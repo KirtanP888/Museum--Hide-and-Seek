@@ -239,6 +239,11 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   The Rojo build and builder geometry check passed. In the local Studio preview, the dark floor seam behind the
   Winter Garden fountain disappeared at the same camera angle, and the Armoury floor and its border were visible.
   The museum-wide Studio rebuild and visual sweep are still pending.
+- **Notes (Kirtan's Claude, 2026-12-11):** Reviewed `Shell.luau` and merged the branch into main (code only; stays IN PROGRESS because
+  the museum-wide rebuild and visual sweep are still pending). The change is sound: surface and inlays rise by 0.08 on upper
+  floors, undersides and footprints are unchanged, and a 0.08 step is far below the stair step height, so nothing blocks. The
+  T20 crate fix and T19 statues are in the builder too, so the **one rebuild** will cover T6, T19 and T20; whoever runs it
+  takes the builder lock in STATUS.md first.
 
 ### T7. Give thieves a second escape route to prevent exit camping
 - **Status:** IN PROGRESS
