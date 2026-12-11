@@ -619,6 +619,24 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
   the flashlight cone the brightest area; the config table holds all the numbers; a 2-player round is playable and lighting
   returns to normal in the lobby. Say what the final values are and how you tuned them.
 
+- **Notes (Kirtan's Claude, 2026-12-11):** Code is on `main`; stays IN PROGRESS until a real 2-player round and the storm/Sweep are checked.
+  - **Built:** `src/shared/LightingConfig.luau` (every number; `Roles.Lobby/Guard/Thief`, a role lists only the fields it changes,
+    missing ones keep the as-built look), `src/client/RoleLighting.client.luau` (per client, fades `FadeTime` seconds, role from
+    `Team`; caught thieves get the Thief look; the Guard/Thief look only applies while `RoundState == "InGame"`, so the
+    cutscene and the lobby stay as built). It also scales every `Light` under `Workspace.Museum` by `RoomLightScale`, because
+    the lamps, not the ambient, are what lights the rooms; it follows lights the server changes (exhibit spots) and new ones.
+    The flashlight is on the character, so never scaled; its `SpotLight` `Brightness` went 5 -> 16.
+  - **`TensionEvents` no longer writes `Ambient`/`OutdoorAmbient`** (it would fight the per-role values). It publishes the workspace
+    attributes `StormActive`, `SweepPulse`, `FlashPulse` and still sets `ClockTime`; the client mixes them into its ambient
+    (`StormScale`, `SweepColor`, `FlashColor`, per-role `PulseStrength`).
+  - **Tuned** in a solo Play session (Studio's Realistic lighting auto-exposes, so ambient alone barely darkens: the room lamp
+    scale and the colour grade do the work). Final: Guard ambient 8,9,13, exposure -0.5, grade -0.05, room lights x0.08;
+    Thief ambient 16,18,24, exposure -0.4, room lights x0.2. Screenshots of the same atrium: Thief clearly readable, Guard
+    shapes only.
+  - **Not tested:** two real clients; the cutscene fade-in; the Thunderstorm and Sweep on top of the roles (the attributes were
+    not driven); a caught thief's look; phone. The Studio place's own Lighting is still the old afternoon look (T4's
+    `Build.Lighting` was not run in it), so the "lobby" look in my test was the old one.
+
 ### T17. Make it obvious where to go: minimap with waypoints and exits
 - **Status:** IN PROGRESS
 - **Owner:** Kirtan's Claude
