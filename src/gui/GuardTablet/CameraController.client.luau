@@ -45,9 +45,9 @@ local NOISE_RED = Color3.fromRGB(200, 50, 45)
 local RED = ColorSequence.new(Color3.fromRGB(142, 84, 94), Color3.fromRGB(86, 46, 56))
 
 type Feed = { part: BasePart, room: MuseumPlan.Room }
-type Alert = { position: Vector3, time: number, isThief: boolean }
+type Alert = { position: Vector3, time: number, isThief: boolean, lostFeed: number? } -- lostFeed: a thief cut this feed
 type AlertRow = { button: TextButton, title: TextLabel, place: TextLabel, age: TextLabel, feed: TextLabel }
-type Thumbnail = { button: GuiButton, tag: TextLabel, viewport: ViewportFrame, view: Camera, feed: number }
+type Thumbnail = { button: GuiButton, tag: TextLabel, viewport: ViewportFrame, view: Camera, feed: number, lost: Frame }
 
 local gui = script.Parent :: ScreenGui
 local player = Players.LocalPlayer
@@ -141,6 +141,21 @@ Ui.box(tablet, 401, -17, 8, 8, Color3.fromRGB(58, 66, 82), 4) -- front camera
 
 local window = outline(WINDOW, WHITE, 2.5, 6)
 local windowTag = feedTag(window, 17)
+
+-- Covers a feed that a thief has cut; the server sets the CameraPart's "DisabledUntil" attribute.
+local function signalLost(parent: Instance, size: number): Frame
+	local cover = Ui.box(parent, 0, 0, 0, 0, ROOM_DARK, 6)
+	cover.Size = UDim2.fromScale(1, 1)
+	cover.ZIndex = 2
+	cover.Visible = false
+	label(cover, "SIGNAL LOST", size, {
+		Size = UDim2.fromScale(1, 1),
+		TextColor3 = NOISE_RED,
+		TextTransparency = 0.1,
+	})
+	return cover
+end
+local windowLost = signalLost(window, 28)
 
 -- Status bar
 local statusBar = Ui.box(tablet, 0, 0, SCREEN.Width, 36, WHITE, 10)
@@ -279,7 +294,14 @@ for _, rect in THUMBNAILS do
 	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = viewport })
 	local view = Ui.create("Camera", { FieldOfView = 70, Parent = viewport })
 	viewport.CurrentCamera = view
-	table.insert(thumbnails, { button = holder, tag = feedTag(holder, 14), viewport = viewport, view = view, feed = 0 })
+	table.insert(thumbnails, {
+		button = holder,
+		tag = feedTag(holder, 14),
+		viewport = viewport,
+		view = view,
+		feed = 0,
+		lost = signalLost(holder, 16),
+	})
 end
 
 local stills: { [number]: Folder } = {} -- by feed; kept while the tablet is open, as copying a gallery is slow
@@ -306,6 +328,10 @@ local function getStill(index: number): Folder
 		end
 	end
 	return still
+end
+
+local function isLost(feed: Feed): boolean
+	return feed.part:GetAttribute("DisabledUntil") ~= nil
 end
 
 local function drawThumbnail(thumbnail: Thumbnail, index: number)
@@ -538,7 +564,10 @@ local function drawAlerts()
 		if alert then
 			local room = getRoom(alert.position)
 			local age = math.floor(os.clock() - alert.time)
-			row.title.Text = if alert.isThief then "Thief spotted by the alarm" else "Noise"
+			row.title.Text = if alert.lostFeed
+				then `Feed {alert.lostFeed} lost`
+				elseif alert.isThief then "Thief spotted by the alarm"
+				else "Noise"
 			row.place.Text = `{room.Title}, {if locate(alert.position) == 0 then "ground" else "upper"} floor`
 			row.age.Text = if age < 60 then `{age}s ago` else `{age // 60}m {age % 60}s ago`
 			row.feed.Text = `Feed {getNearestFeed(room)}`
@@ -709,6 +738,31 @@ ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(posit
 	Debris:AddItem(noise, NOISE_TIME)
 end)
 
+-- A thief cutting a feed is an alert too. The server sets "DisabledUntil" on the CameraPart; a camera that works
+-- again, or one already dark when we joined, adds nothing.
+local function watchCamera(part: Instance)
+	part:GetAttributeChangedSignal("DisabledUntil"):Connect(function()
+		if part:GetAttribute("DisabledUntil") == nil then
+			return
+		end
+		-- The camera hangs high; the alert belongs to the room's floor.
+		local room = MuseumPlan.GetRoom(part:GetAttribute("Room") :: string) :: MuseumPlan.Room
+		local position = (part :: BasePart).Position
+		table.insert(alerts, 1, {
+			position = Vector3.new(position.X, MuseumPlan.GetCenter(room).Position.Y + 3, position.Z),
+			time = os.clock(),
+			isThief = false,
+			lostFeed = part:GetAttribute("Feed") :: number,
+		})
+		alerts[MAX_ALERTS + 1] = nil
+		unseen = math.min(unseen + 1, MAX_ALERTS)
+	end)
+end
+CollectionService:GetInstanceAddedSignal("CameraPart"):Connect(watchCamera)
+for _, part in CollectionService:GetTagged("CameraPart") do
+	watchCamera(part)
+end
+
 -- Roles change between rounds, and alerts are no use in a new museum.
 player:GetPropertyChangedSignal("Team"):Connect(function()
 	table.clear(alerts)
@@ -721,6 +775,14 @@ RunService.Heartbeat:Connect(function()
 		drawAlerts()
 	end
 	tabs["ALERTS"].label.Text = if unseen > 0 then `ALERTS ({unseen})` else "ALERTS"
+	if gui.Enabled then
+		local selectedFeed = feeds[selected]
+		windowLost.Visible = selectedFeed ~= nil and isLost(selectedFeed)
+		for _, thumbnail in thumbnails do
+			local feed = feeds[thumbnail.feed]
+			thumbnail.lost.Visible = feed ~= nil and isLost(feed)
+		end
+	end
 	if mapPage.Visible and root then
 		you.Position = toPosition(root.Position)
 		you.Rotation = math.deg(math.atan2(root.CFrame.LookVector.X, -root.CFrame.LookVector.Z))
