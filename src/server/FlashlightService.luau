@@ -37,7 +37,7 @@ local function getExposedThieves(): { [Player]: boolean }
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if character and root and root.Material == Enum.Material.Plaster then
+		if character and root and character:GetAttribute("Plastered") then
 			local pose = character:GetAttribute("Pose") :: string?
 			local last = samples[player]
 			samples[player] = { cframe = root.CFrame, pose = pose }
