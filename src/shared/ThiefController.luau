@@ -31,6 +31,8 @@ local PLASTER_LINGER = 1.5 -- seconds the plaster look outlasts a pose, so a gua
 local STATUE_MATERIAL = Enum.Material.Marble -- what the museum's statues are made of (Palette.Statue in studio/museum)
 local STATUE_COLOR = Color3.fromRGB(244, 241, 234)
 
+local PLINTH_RADIUS = 2 -- studs between the middle of a plinth and of the statue on it, at most
+
 local START_SCORE = 50
 local ALIGN_TOLERANCE = 12 -- degrees off the prop's facing that still count as aligned
 local ALIGNED_GAIN = 12 -- score per second
@@ -119,9 +121,23 @@ function ThiefController.PingGuards(position: Vector3, isThief: boolean?)
 	end
 end
 
--- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue.
+-- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue. A plinth counts as the
+-- statue standing on it, since that is the prop a thief beside a statue is usually closest to.
 local function getStartingPose(prop: BasePart): number
 	local statue = prop:GetAttribute("Statue")
+	if not statue then
+		local ground = Vector3.new(1, 0, 1)
+		for _, other in CollectionService:GetTagged("BlendProp") do
+			if
+				other:IsA("BasePart")
+				and other:GetAttribute("Statue")
+				and ((other.Position - prop.Position) * ground).Magnitude < PLINTH_RADIUS
+			then
+				statue = other:GetAttribute("Statue")
+				break
+			end
+		end
+	end
 	for index, pose in Poses do
 		if pose.Statue == statue then
 			return index
