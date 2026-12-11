@@ -260,7 +260,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   (needs T2's guard count) is **not built**; try it only if a 4-player test shows camping still works. The door is a solid
   part in the outer wall at the exit spot (as the old exits were), not a hole.
 
-### T8. Full-match test pass on the combined build, then sync, re-export and publish
+### T8. Full-match test pass on the combined build, then sync and re-export
 - **Status:** OPEN
 - **Owner:** (none)
 - **Suggested for:** whoever has two Studio clients to spare, and ideally not the author of T1, T3 or T7
@@ -292,10 +292,9 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
     the T3 camera offsets and `ROPES_CENTRE`. Note the old and new values.
   - Ask the place owner to run `Build.Museum()` if T1 is still waiting for it (the `Statue` attribute). Until that has been
     run, every thief starts as Standing, so check that T1 item for real afterwards.
-  - Re-export `studio/MuseumHeist.rbxl` (File > Download a Copy). Tell the owner to publish the place; that has never been
-    done for the grand museum (README: "version 46 has not been published").
+  - Re-export `studio/MuseumHeist.rbxl` (File > Download a Copy).
 - **Done when:** Notes hold a table of the 6+ rounds and the pass/fail list above, every failure is either fixed or has its
-  own new OPEN task, the snapshot is re-exported and the owner has been asked to publish. Say exactly what you ran.
+  own new OPEN task, and the snapshot is re-exported. Say exactly what you ran.
 
 ### T9. Frame rate and phone pass
 - **Status:** OPEN
