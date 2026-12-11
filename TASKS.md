@@ -32,6 +32,10 @@ Other rules that stop agents colliding:
 
 Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layout variety (T5).
 
+T8 and T9 come before any new feature (T10 to T15): they find out whether the build we already have really works and runs
+well. T10 to T15 are all optional improvements; do them roughly in the order listed, and **only after T8 has been done at
+least once**, so you build on a game that is known to work. T6 and T9 both rebuild the museum, so not at the same time.
+
 ## Tasks
 
 ### T1. Statue imitation and camouflage must work well in a real match
@@ -256,6 +260,261 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   (needs T2's guard count) is **not built**; try it only if a 4-player test shows camping still works. The door is a solid
   part in the outer wall at the exit spot (as the old exits were), not a hole.
 
+### T8. Full-match test pass on the combined build, then sync, re-export and publish
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever has two Studio clients to spare, and ideally not the author of T1, T3 or T7
+- **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now). Do it again after T2 and T5 land.
+- **Files:** none by design. This is a test task; fix only small bugs that block the test and file the rest as new tasks.
+  `studio/MuseumHeist.rbxl` is the one file you will change (the re-export).
+- **Why:** T1, T3 and T7 each say "code written, never played with two real players walking". Each was tested alone on a
+  different branch, so nobody has ever played the merged game. Bugs between features (the breach, the second door, the
+  camouflage and the exit markers) will only show up now.
+- **Do:**
+  - Sync `main` into the place with `rojo serve studio.project.json` (port `34876`; README "Setup" and HANDOFF section 5).
+    Before you accept the sync, read Rojo's preview and check it is talking to the `MuseumHeist` place.
+    T3 says the place still has a test-only `ForceBreach` attribute that syncing removes; that is expected.
+  - Play at least 6 rounds with 2 clients (HANDOFF section 4), **walking**, not teleporting, so both breach types
+    (Helicopter and WallBlast) come up. Write down, for each round: breach type, where the thieves started, where the
+    second door was, how it ended.
+  - Check each of these and mark pass or fail in Notes:
+    1. The cutscene starts at the same moment for both players, can be skipped with Space, and the round clock does not run
+       during it. A client that joins during it skips it.
+    2. Thieves start at the breach, the guard starts far away from it and cannot see the breach before the cutscene.
+    3. A thief can steal an artifact, carry it, and smuggle it out through **either** door; both count towards the same score.
+    4. A thief posed next to a statue (T1) survives a guard walking past, and is caught if they move.
+       The exit markers (T7) show only to thieves, never to the guard.
+    5. The round ends correctly when: 3 artifacts are out, the only thief is caught, the timer runs out, the guard leaves,
+       the last thief leaves. A caught thief's artifact goes back to its stand.
+    6. The next round starts clean: no leftover ropes, hole, door, ghost tools, `Spectating` flags, or sticky Lighting values.
+    7. A player who leaves during the cutscene, or while carrying an artifact, doesn't break the round.
+  - Tune the numbers the earlier tasks flagged as guesses: the T7 150-stud distance between the doors and the marker look;
+    the T3 camera offsets and `ROPES_CENTRE`. Note the old and new values.
+  - Ask the place owner to run `Build.Museum()` if T1 is still waiting for it (the `Statue` attribute). Until that has been
+    run, every thief starts as Standing, so check that T1 item for real afterwards.
+  - Re-export `studio/MuseumHeist.rbxl` (File > Download a Copy). Tell the owner to publish the place; that has never been
+    done for the grand museum (README: "version 46 has not been published").
+- **Done when:** Notes hold a table of the 6+ rounds and the pass/fail list above, every failure is either fixed or has its
+  own new OPEN task, the snapshot is re-exported and the owner has been asked to publish. Say exactly what you ran.
+
+### T9. Frame rate and phone pass
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free (rebuilds the museum, so not at the same time as T4 or T6)
+- **Files:** `studio/museum/Kit.luau` (lights), `studio/museum/Build.luau`, `studio/museum/Furnish.luau`,
+  `studio/museum/Styles.luau`, and on the client side `src/shared/ThiefController.luau` (input), `src/gui/*`. Note any other
+  file here first.
+- **Why:** The handoff says the museum has about 7,800 instances and 230 lights, against original targets of 4,500 and 150,
+  and "Studio sat at 15 fps whatever the view". Nobody has measured the real frame rate or tried a phone. Roblox has a large
+  phone audience; a game that runs at 10 fps there won't keep players.
+- **Do:**
+  - Measure first. Make a table of numbers before you change anything: instance count (`#workspace:GetDescendants()`),
+    lights (PointLight + SpotLight + SurfaceLight), lights with `Shadows = true`, parts with `CastShadow = true`, and frame
+    rate in a **Play** session (F9 > MicroProfiler, and the Stats overlay). Studio in Edit mode and Studio while the
+    screen is locked both give wrong numbers: say how you measured. Repeat in the atrium (the worst case, lots in view), in
+    a small room, and on the second floor.
+  - Use the Studio device emulator (a phone and a low-end tablet) for the same views, then ask the owner to try it on a real
+    phone if possible. Don't trust the emulator for frame rate; it runs on the Mac's GPU.
+  - Cut what costs a lot and nobody notices, in the builder, never by hand:
+    - Turn `Shadows` off on most room lights; keep it on the few that matter (the atrium, the main exhibit spots).
+    - Reduce each light's `Range` and `Brightness` so fewer overlap on screen; merge groups of identical wall lights into one.
+    - Set `CastShadow = false` on small decor, and `CanQuery`/`CanTouch` off on parts nothing interacts with.
+    - Consider `StreamingEnabled` **only after reading** how `RoundManager.Eliminate` uses `ReplicationFocus`
+      and how `FlashlightService` raycasts across the whole museum; it can break both. If you try it, test a caught thief
+      spectating from the other side of the museum.
+  - Phone usability, check each by playing with touch input in the emulator: thieves can move, sprint, pose, steal and
+    smuggle out; the guard can aim the flashlight, switch to the tablet, open its pages, and trigger the alarm; the
+    cutscene skip button works without a keyboard; text isn't cut off at a phone's aspect ratio. Fix what fails. The
+    `Ui.fit` helper in `src/shared/Ui.luau` is the place to look first for scaling bugs.
+- **Done when:** A before/after table of the numbers above is in Notes, the atrium holds a steady target frame rate in a
+  Play session (say the target you chose; 60 on desktop and 30 on a mid-range phone is a good first goal), the museum
+  still looks right in screenshots from the atrium and two rooms (compare with before), and the touch checklist passes.
+  If the target can't be reached, say which parts remain too expensive and open a task for them.
+
+### T10. More thief perks and guard loadouts
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free
+- **Depends on:** nothing, but T2 also edits `RoundManager`, `FlashlightService` and `AlarmService`. Coordinate with its owner.
+- **Files:** `studio/build_lobby.luau` (the stations), `src/server/LobbyService.luau`, `src/server/RoundManager.luau`
+  (`grantTools`), `src/server/FlashlightService.luau` (`BEAMS`), `src/server/AlarmService.luau`,
+  `src/server/ArtifactService.luau` (`STEAL_TIME`, `ESCAPE_TIME`), `src/client/RoundClient.client.luau`
+  (`LOADOUT_NAMES`), new files under `src/storage/` for any new tool.
+- **Goal:** Today there are two choices for each role: guard `WideBeam` or `Spotlight`, thief `SilentFootsteps` or `CoinFlip`.
+  Two options is not a real decision, and every thief ends up with the same plan. Add **two more choices per role**, each with a
+  real cost, so people pick differently from round to round.
+- **Suggested set** (change it if something doesn't work, and say so in Notes):
+  - Thief **Smoke Bomb**: one use. It throws a puff at the thief's feet that lasts about 6 seconds and blocks the
+    guard's sight rays (make a non-solid, `CanQuery = true` part in the default collision group; `FlashlightService` rays
+    use the `Sight` group, which still hits it). Cost: it makes a noise ping like a broken disguise, so the guard knows
+    roughly where it happened.
+  - Thief **Quick Hands**: steals in about half the time and smuggles out in half the time (make `STEAL_TIME` and `ESCAPE_TIME`
+    per player). Cost: sprint drains stamina faster, or walk speed is lower while carrying (see T12). Pick one and note it.
+  - Guard **Motion Sensor**: two small placeable sensors (a Tool that places a part where the guard looks, max 2 alive). Each
+    one sends a tablet alert (the Alerts page already has `Alert` rows) when a non-posed thief walks within about
+    15 studs. Cost: a sensor has a small, always-on red light that a careful thief can see and avoid, and the guard
+    covers only two places, so the rest of the museum is no better watched than before.
+  - Guard **Fast Alarm**: the alarm's `COOLDOWN` goes from 60 to 40 seconds but `SIREN_TIME` from 5 to 3, so thieves
+    have less time to blend in. (Make both values per guard.)
+- **Do:**
+  - Add each station in `studio/build_lobby.luau` next to the existing ones (a plinth with a display object, a `Slot`
+    attribute and a `Blurb`), then rebuild the lobby with that script. Say in Notes who ran it; it replaces `Workspace.Lobby`.
+  - `LobbyService` is already generic over the slot, so it should need only the defaults checked. Add the names to
+    `LOADOUT_NAMES` in `RoundClient` so the top bar shows them.
+  - Implement each effect on the server and keep all state in attributes or the tool, in line with HANDOFF section 6.
+    A client must never decide whether a smoke bomb or sensor works.
+  - Balance by playing: no option may be best in every round. Write one line per option in Notes saying what it is for
+    and when it is bad.
+  - Check a player who joins late, changes their choice mid-lobby, or dies and respawns still gets the right tools.
+- **Done when:** There are four choices per role in the lobby, each one works in a 2-player test and is described in the
+  stations' text, and Notes list the cost and the weakness of every option.
+
+### T11. Give caught thieves something useful to do
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free
+- **Depends on:** T2 (several guards) for the spectator list; works without it.
+- **Files:** `src/client/SpectateClient.client.luau`, `src/shared/SpectateInput.model.json`, `src/server/RoundManager.luau`
+  (`Eliminate`), a new `src/server/GhostService.luau`, a new `src/client/GhostMarkerClient.client.luau`
+  (can copy the idea of `ExitMarkerClient`). Note any other file here first.
+- **Goal:** A caught thief currently loses their character and can only watch until the round ends (up to 5 minutes).
+  Early catches mean a long, boring wait, and in a 4+ player round it is worse. Give them a small, safe way to help their
+  team that doesn't hand over information for free.
+- **Suggested design: the ghost ping.** A spectator presses a key (add a `Ping` action to `SpectateInput`) to drop
+  a marker at the spot their camera is looking at, or on the guard they are currently following. Only players **on the
+  Thieves team** see it, as a fading marker for about 4 seconds, drawn like the exit markers. Limits: one ping per 30
+  seconds per spectator; the server checks it and only relays the position, not the spectator's own identity.
+- **Design questions to settle first, and write the answer in Notes:**
+  - A spectator can follow the guard, so a ping that says "the guard is *here*" is strong. Is it too strong?
+    If playtests say yes, ping only the **direction and a rough distance** to the guard, or only the position of
+    exits and artifacts the guard is near, or make the ping lag by a few seconds.
+  - Chat from spectators is already muted for players in the round (`muteSpectators` in `RoundManager`). Keep it that
+    way; the ping must not be a hidden chat channel (no text, no custom messages, just the one marker).
+  - Alternative if the ping is a bad idea: a short spectator mini-activity, or the right to **revive a caught teammate**
+    once per round at a spot. Only do this if the ping fails, and say why.
+- **Do:** Build the chosen design; the server owns the cooldown and who may ping; the client only draws. Make sure a
+  spectator who is also spectating a thief doesn't ping into nothing, a ping while the round ends is ignored, and
+  `returnToLobby` clears any markers.
+- **Done when:** In a 4-player test (or two clients and one simulated spectator, say which), a caught thief can ping,
+  living thieves see it and the guard does not, it respects its cooldown, and Notes explain what you decided about
+  how strong it is.
+
+### T12. Artifacts that differ: value, weight, and a real cost for carrying
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free
+- **Depends on:** nothing. T3 and T7 already changed the exits, and artifacts count through any `ThiefExit`, so that part is
+  fine. If T5 moves where artifacts can stand (the exhibit set), re-check the `Artifact` spot count after it lands.
+- **Files:** `src/server/MuseumSetup.luau` (`ARTIFACT_COUNT`, `placeArtifacts`), `src/server/ArtifactService.luau`,
+  `src/server/RoundManager.luau` (`ARTIFACTS_TO_WIN`, `getResult`), `src/gui/ThiefHud/HudController.client.luau`
+  (`ArtifactsStolen`/`ArtifactsTotal`), `src/storage/Artifacts/*`, and maybe `blender/` for new models.
+- **Why:** Today all three artifacts (Jade Vase, Ruby Crown, Golden Idol) are equal, there are exactly three, and thieves must
+  steal **all** of them (`ARTIFACT_COUNT` and `ARTIFACTS_TO_WIN` are both 3, in two different files). There is no choice of
+  what to steal first, and carrying has no cost at all: `ThiefController` doesn't read `Carrying` anywhere. So the best
+  play is the same every round.
+- **Do:**
+  - Put the numbers in one place. Replace the two constants with one set (for example `STANDS = 5` and `VALUE_TO_WIN`),
+    and have `getResult` read the replicated `ArtifactsNeeded` instead of its own copy.
+  - Give each artifact template attributes `Value` (1 to 3 points) and `Weight` (light or heavy). Suggested: Jade Vase
+    1 point and light; Ruby Crown 2 points and medium; Golden Idol 3 points and heavy. If there are more stands than
+    templates, allow repeats, or add new models with Blender (see HANDOFF section 3).
+  - Make weight matter: while carrying, set the player attribute `SpeedMultiplier` (already read by `ThiefController`) to
+    something below 1 for heavy items and disable sprint for the heaviest. Always clear it on drop, catch, escape, or leave.
+    A carried item must still show on the thief's back and still not block the guard's rays (`setLoose` already does that).
+  - Place more stands than are needed (for example 5 stands for 6 points to win) so thieves choose a safe-looking route
+    rather than a fixed one. Keep the 70-stud spacing rule and make sure there are enough `Artifact` spots; the existing
+    `pickSpots` asserts if there are not.
+  - Update the HUD to show points (`3 / 6`) rather than a count, and the guard's tablet if it shows the count.
+- **Done when:** A round needs a points total, not all three items; carrying a heavy artifact visibly slows the thief; the
+  HUD and round result are right; a thief caught with an artifact puts it back (as today), and speed is reset. Test
+  winning with two different combinations of artifacts, and losing.
+
+### T13. Security camera sabotage
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free
+- **Depends on:** nothing. The tablet's `LOGS` tab is a non-working placeholder; this task may use it, or just the Alerts page.
+- **Files:** `src/server/SecurityCameras.server.luau`, `src/gui/GuardTablet/CameraController.client.luau`
+  (`feeds`, the thumbnails and the Alerts page), `src/server/ArtifactService.luau` as the model for a `ProximityPrompt`
+  interaction; maybe a new `src/server/CameraSabotage.luau`.
+- **Goal:** The guard's tablet is the guard's second pair of eyes, but thieves can't affect it at all. Let a thief cut a
+  camera's feed for a while, at a risk, so thieves can plan a route through "dark" rooms and guards have to react.
+- **Do:**
+  - On each `CameraPart` (created in `SecurityCameras.server.luau`) add a `ProximityPrompt` "Cut the feed" with a hold of
+    about 2.5 seconds, usable by non-posed thieves only (the same checks as `carry`). Server-side: set the attribute
+    `Disabled` (a server time when it comes back, about 20 seconds later) and add the camera back after.
+  - The tablet shows a disabled feed as static or a "SIGNAL LOST" card in both the main window and the thumbnail, then
+    restores it when the time is up. Never read the disable state from the client.
+  - Cutting a feed also sends a row to the Alerts page ("Feed 4 lost - Room name"), so the guard knows where to look. That is
+    the cost: you get a quiet room for 20 seconds, but the guard knows where you were. If it feels too cheap or too costly in
+    play, tune the hold time, the duration, and the alert.
+  - Limit it so a thief can't switch everything off: one camera at a time per thief, a 45-second cooldown, and a maximum
+    of about a third of the feeds dark at the same moment.
+  - Make sure cameras come back when the round ends, and that a camera cut during the Sweep (last 60 seconds) still works.
+- **Done when:** In a 2-player test the thief cuts a feed, the guard's tablet shows it dark and gets the alert, it comes
+  back by itself, the limits hold, and a new round starts with every feed working.
+
+### T14. Round summary screen
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free
+- **Depends on:** nothing; becomes more useful after T2 and T12.
+- **Files:** `src/client/RoundClient.client.luau`, `src/server/RoundManager.luau` (`getResult`, `PostGame`), plus a small
+  new `src/server/RoundStats.luau` that collects the numbers, and a new `src/gui/RoundSummary` ScreenGui. Note any other
+  file first.
+- **Goal:** The round ends with one line of text in a small top bar for 8 seconds ("All the artifacts are gone. Thieves
+  win!"). Players can't see what happened. Show a proper end-of-round card: who won, why, and a few stats that make people
+  want another round.
+- **Do:**
+  - Add `RoundStats` on the server. Keep it small: record events when they happen (artifact stolen and by whom,
+    artifact smuggled out and how long into the round, thief caught and by which guard and when, number of times the alarm
+    went off). Reset it in `runRound` before the `RoleSelection` state. Publish the result once at the start of
+    `PostGame`, for example as a JSON string in one workspace attribute (`RoundSummary`), not many remotes.
+  - Show on every client: the winner, the reason, the round time, and a short list: each thief with their result
+    (escaped with N artifacts, caught after M seconds, or still free), the guard's catches, and 2 or 3 "highlights" such as
+    "Longest hold-still: <name>, 41 s". Highlights need a clearly defined formula in the code; don't invent them.
+  - Keep it readable on a phone-sized screen and don't cover the lobby spawn view so long that players can't move: it should
+    fade by itself before the next Intermission, or be dismissible.
+  - `PostGame` is only 8 seconds. Decide if 8 is enough to read it; a longer `PostGame` is fine. Say what you chose.
+- **Done when:** After each round in a 2-player test the card shows correct names and numbers for a thieves' win, a guard
+  win by catching, and a guard win by time, and it never shows the previous round's numbers.
+
+### T15. Tutorial and first-time help
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free
+- **Depends on:** T10 and T13 if you want help text for the new items; otherwise none.
+- **Files:** `studio/build_lobby.luau` (a wall poster or a signboard), a new `src/client/HelpClient.client.luau`
+  and `src/gui/Help` ScreenGui, `src/client/RoundClient.client.luau` (the "waiting for players" state). Note any other file
+  first.
+- **Why:** The central trick of the game, copying a statue's pose to disappear, is never explained anywhere in the game
+  itself. A new player has no idea what to do as a thief (sprint, pose, steal, smuggle out) or as a guard (flashlight,
+  tablet, alarm). A lone visitor also sees only "WAITING FOR PLAYERS" with no explanation of why.
+- **Do:**
+  - Write two short cards (thief and guard, no more than five lines each, in plain language): the controls, the goal, the
+    one thing most likely to surprise you. Get the real key names from the input actions in `src/shared/*Input.model.json`;
+    don't write them from memory.
+  - Show the matching card **once** when the player first gets a role (use a player attribute saved for the session; a
+    DataStore is not needed for this task) and again on a key or a button in the lobby. It must close with one tap and
+    never block movement.
+  - Show a clear message in the lobby while there are fewer than `MIN_PLAYERS`: "1 more player needed to start", plus a
+    sign in the gift shop that tells new players where the loadout stations are and what they do.
+  - Make a thief's pose cue visible at the right time: when a thief is near a prop they can copy, show a
+    one-line prompt ("<key> to pose like the statue", with the key read from the input action, not written in by hand). Use
+    the `BlendProp` tag and the `Facing` attribute, as in `ThiefController`, and keep the check on the client for the prompt
+    only (the server still decides if posing works). Note that `ThiefInput` currently has only `NextPose`, `TurnLeft` and
+    `TurnRight`, and is enabled only while posed, so find out how a thief starts a pose first.
+- **Done when:** A fresh player in a 2-player test sees the correct card for each role once, can reopen it from the lobby,
+  and the "waiting for players" message shows and clears correctly when someone joins and leaves.
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
+
+- **Ideas not yet tasks (2026-12-11, Ben's Claude):** make a task of one of these when someone wants it.
+  - *Sound:* the only sound is the siren; the cutscene, footsteps in the dark, pickups and escapes are silent. Needs audio
+    asset ids that the project doesn't have yet (T3 notes the same).
+  - *Saved progress:* stats, unlocks and cosmetics in a DataStore, to give people a reason to come back.
+  - *Bots for a lone player:* a simple AI guard or thief so one person can practise (the round needs `MIN_PLAYERS` = 2).
+  - *Automated checks:* a test runner for the pure logic (`Poses`, round-result rules, flashlight timing) and `selene` /
+    `stylua` in CI. There are no tests at all today.
