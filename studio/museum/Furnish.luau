@@ -400,6 +400,10 @@ function rooms.Giants(p)
 		put(p, "Bench_Gallery", 110, if z > 0 then 39 else -39, if z > 0 then NORTH else SOUTH, UP)
 		put(p, "Palm", 180, z * 1.4, WEST, UP)
 	end
+	picture(p, "Large", "Masters", 2, 120.5, 43, NORTH, 13)
+	picture(p, "Large", "Landscapes", 5, 124, -43, SOUTH, 13)
+	picture(p, "Large", "Landscapes", 1, 154, -43, SOUTH, 13)
+	picture(p, "Large", "Landscapes", 6, 185, 0, WEST, UP + 12.5)
 	spot(p, "Artifact", 110, 40, NORTH)
 	spot(p, "Artifact", 181, 0, WEST)
 	wayfinder(p, "Keeper's Study", 101, -43, SOUTH, 20.4)
@@ -483,6 +487,13 @@ function rooms.Discovery(p)
 			Kit.light(p.Parent, "PointLight", CFrame.new(x, 17, z), { Range = 34, Brightness = 0.7, Color = DAY })
 		end
 	end
+	Kit.sign(
+		p.Parent,
+		CFrame.new(0, 40, -148.8),
+		Vector2.new(104, 5),
+		"EVERY DISCOVERY BEGINS WITH A QUESTION",
+		{ Transparency = 1, TextColor = Color3.fromRGB(150, 116, 60), Fill = 1, LightInfluence = 0.8 }
+	)
 	spot(p, "Artifact", -66, -100, EAST)
 	spot(p, "Artifact", 66, -100, WEST)
 	spot(p, "Exit", -20, -149, SOUTH)

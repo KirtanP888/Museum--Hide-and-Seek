@@ -54,20 +54,33 @@ local function wall(
 			{ Theme = theme }
 		)
 		if style.Dado then
+			local top = style.DadoHeight or 4.4
 			Kit.block(
 				parent,
 				style.Dado,
-				v(width, 4.4, 0.24),
-				frame * CFrame.new(middle, 2.2, thick + 0.12),
+				v(width, top, 0.24),
+				frame * CFrame.new(middle, top / 2, thick + 0.12),
 				{ Theme = theme, CanCollide = false }
 			)
 			Kit.block(
 				parent,
 				"Trim",
 				v(width, 0.45, 0.5),
-				frame * CFrame.new(middle, 4.6, thick + 0.25),
+				frame * CFrame.new(middle, top + 0.2, thick + 0.25),
 				{ Theme = theme, CanCollide = false, CastShadow = false }
 			)
+		end
+		if style.Panels and width > 6 then -- raised frames, with pilasters between them if the style has any
+			local low, high = if style.Dado then 5.8 else 2.4, 21
+			local count = math.max(1, math.round(width / 14))
+			local slot = width / count
+			for i = 1, count do
+				local place = frame * CFrame.new(x0 + slot * (i - 0.5), (low + high) / 2, thick)
+				Kit.put(parent, "PanelFrame", place, theme, v((slot - 4) / 10, (high - low) / 13, 1))
+				if style.Pilasters and i < count then
+					Kit.put(parent, "Pilaster", frame * CFrame.new(x0 + slot * i, 0, thick), theme, v(1, 21.9 / 24, 1))
+				end
+			end
 		end
 		if not style.Plain then
 			Kit.block(

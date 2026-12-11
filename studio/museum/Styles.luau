@@ -1,6 +1,7 @@
 --!strict
 -- How each room looks. Theme recolours the Wall, Trim, Accent, Ceiling and Beam of everything in the room.
--- Plain: no mouldings. Dado: what the lower wall is clad in. Grid: spacing of the strips in the floor.
+-- Plain: no mouldings. Dado: what the lower wall is clad in (4.4 high, or DadoHeight). Panels: raised frames on the
+-- walls, with Pilasters between them or not. Grid: spacing of the strips in the floor.
 -- Ceiling: Flat, Coffers, Beams or Laylight. OpenSide: the side with no wall, as the way it faces.
 
 local rgb = Color3.fromRGB
@@ -14,7 +15,11 @@ local function stone(r: number, g: number, b: number, material: Enum.Material)
 end
 
 return {
-	Atrium = { Floor = "MarbleCream", Theme = { Wall = rgb(214, 192, 158), Trim = CREAM, Accent = rgb(42, 62, 96) } },
+	Atrium = {
+		Floor = "MarbleCream",
+		Panels = true,
+		Theme = { Wall = rgb(214, 192, 158), Trim = CREAM, Accent = rgb(42, 62, 96) },
+	},
 	Lobby = {
 		Plain = true,
 		Theme = { Wall = rgb(52, 72, 66), Trim = CREAM, Accent = "Brass", Ceiling = rgb(52, 72, 66) },
@@ -29,6 +34,8 @@ return {
 		Theme = { Wall = stone(208, 196, 168, Material.Limestone), Trim = rgb(226, 216, 192), Accent = "PaintGreen" },
 	},
 	Court = {
+		Panels = true,
+		Pilasters = true,
 		Floor = "MarbleWhite",
 		Border = "MarbleBlack",
 		Grid = 9.5,
@@ -36,6 +43,8 @@ return {
 		Theme = { Wall = rgb(160, 78, 58), Trim = CREAM, Accent = rgb(36, 52, 90) },
 	},
 	Discovery = {
+		Dado = "WoodPale",
+		DadoHeight = 9.4,
 		Floor = "Concrete",
 		Plain = true,
 		Theme = {
@@ -46,6 +55,8 @@ return {
 		},
 	},
 	Entrance = {
+		Panels = true,
+		Pilasters = true,
 		Floor = "MarbleCream",
 		Border = "MarbleRose",
 		Grid = 8,
@@ -69,6 +80,7 @@ return {
 		},
 	},
 	Cloaks = {
+		Panels = true,
 		Floor = "MarbleBlack",
 		Border = "MarbleCream",
 		Grid = 6,
@@ -147,6 +159,7 @@ return {
 		},
 	},
 	Treasury = {
+		Panels = true,
 		Floor = "MarbleRose",
 		Border = "MarbleBlack",
 		Dado = "MarbleBlack",
@@ -210,6 +223,7 @@ return {
 		Theme = { Wall = rgb(66, 70, 104), Trim = "WoodDark", Accent = rgb(112, 30, 40), Ceiling = rgb(196, 178, 140) },
 	},
 	Casts = {
+		Panels = true,
 		Floor = "MarbleAmber",
 		Border = "MarbleCream",
 		Grid = 10,
@@ -253,6 +267,7 @@ return {
 		Theme = { Wall = rgb(26, 26, 32), Trim = "PaintBlack", Accent = "Brass", Ceiling = rgb(16, 16, 20) },
 	},
 	Cafe = {
+		Panels = true,
 		Floor = "MarbleWhite",
 		Border = "MarbleGreen",
 		Grid = 6,
@@ -262,6 +277,7 @@ return {
 		Theme = { Wall = rgb(190, 210, 194), Trim = rgb(244, 240, 228), Accent = rgb(120, 156, 136) },
 	},
 	Lounge = {
+		Panels = true,
 		Floor = "WoodDark",
 		Border = "WoodRed",
 		Dado = "WoodRed",
