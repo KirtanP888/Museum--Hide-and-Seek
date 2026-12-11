@@ -102,21 +102,53 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
     (see `SeeThrough` collision group in `FlashlightService`).
 - **Done when:** Several rounds in a row show both breach types at random, thieves enter and exit at the same place,
   and a round can still be won and lost.
-- **Notes (Kirtan's Claude, 2026-12-11):** Code written and linted (stylua, selene) but **not run in Studio yet**.
-  - Also added `src/shared/BreachLayout.luau` (timings and rope positions shared by server and client).
-  - Round now has `RoleSelection` = 8s + 7s intro; thieves spawn at `round.Breach.Spawns` and the guard at a `Spawn`
-    spot at least 50 studs from the breach. `ThiefExit` is now one object, built after the cutscene. `ArtifactService` unchanged.
-  - Helicopter: ropes hang from the oculus to the atrium floor north of the platform (the centrepiece fills the platform).
-    The glass and dome are not really broken; the shatter and helicopter exist only in the cutscene.
-  - Wall blast: uses a random `Exit` spot. The wall is **not** really opened (it is builder geometry); a charred plate
-    with rubble marks the hole and thieves start just inside it. A real opening needs a builder change and a `Build.Museum()` run.
-  - Checked in Studio (one solo Play session, `BreachService` driven from the server, 2026-12-11): both cutscenes play and
-    hand the camera back, the ropes fan from the oculus through the open well clear of the dome, the hole and `ThiefExit`
-    prompt are built after the cutscene. This found and fixed two bugs: a `WaitForChild("PlayerModule")` that never returned,
-    and a white screen for the first 1.4s.
-  - **Not checked:** a full 2-player round through `RoundManager` (thief spawns at the breach, guard spawn away from it,
-    winning and losing, skip key), and where thieves land on the helicopter ropes. The place's `RoundManager` and `MuseumSetup`
-    are still the `main` versions, so sync this branch before testing.
+- **Notes (Kirtan's Claude, 2026-12-11):** The code is written; **testing is what is left**, for whoever picks it up.
+  Branch `claude/magical-kapitsa-cfd897` (merged with `main` at a4d8355). Set **Status** to `DONE` only after the checklist below.
+
+  **What was built**
+  - `src/server/BreachService.luau`: `Prepare(exitSpots)` picks Helicopter or WallBlast at random and says where thieves
+    start; `Play(breach, folder)` sets the workspace attributes `BreachType`, `BreachCFrame`, `BreachStartsAt`, waits
+    `INTRO_TIME`, then builds the ropes or the hole plus one `ThiefExit` (tagged, so `ArtifactService` adds the prompt).
+    Nothing is built before `Play`, so the guard cannot see it early. Built parts are non-solid and `CanQuery = false`.
+  - `src/client/IntroCutscene.client.luau`: plays on every client when `BreachStartsAt` changes; scripted camera, letterbox,
+    glass shards, helicopter, rope unroll (helicopter) or blast, debris and smoke (wall); Space or the button skips;
+    movement keys are sunk while it plays. Everything it draws is local and removed afterwards.
+  - `src/shared/BreachLayout.luau` (not in the file list above): `INTRO_TIME` (7s) and rope positions, shared by both sides.
+  - `src/server/MuseumSetup.luau`: the two random exits are gone; `Round` now has `Breach`, and `Spawns` (the guard's) leaves
+    out spots within 50 studs of the breach.
+  - `src/server/RoundManager.luau`: `RoleSelection` is 8s + the intro; `assignSpawns` puts thieves at `round.Breach.Spawns`;
+    `runRound` calls `BreachService.Play` for the last `INTRO_TIME` seconds of `RoleSelection`. `ArtifactService` is unchanged.
+
+  **Already checked** (one solo Play session in Studio, `BreachService` driven from the server): both cutscenes play and give
+  the camera back; the ropes fan from the oculus through the open well, clear of the dome and centrepiece; the hole, rubble
+  and `ThiefExit` prompt are built after the cutscene. That found and fixed two bugs (a `PlayerModule` wait that never returned,
+  and a white screen for the first 1.4s).
+
+  **Left to do**
+  1. Sync this branch into the place (see `DEBUG.md`: port `34876`, check `projectName` says `MuseumHeist`, read the preview).
+     The place's `RoundManager` and `MuseumSetup` are the `main` versions, and its `BreachService` has a test-only
+     `ForceBreach` workspace attribute (`"Helicopter"` / `"WallBlast"`) that the repo version lacks; syncing removes it.
+  2. Play a 2-player round (HANDOFF section 4). Check: thieves start at the breach and the guard well away from it; the
+     cutscene starts for both players together and the round clock does not run during it; Space skips; after it both can
+     move; `ARTIFACTS_TO_WIN` still ends the round; a round can be won and lost.
+  3. Play several rounds in a row and see both breach types come up. Use `ForceBreach` (before syncing) or play enough rounds.
+  4. Helicopter: thieves spawn on the floor under the ropes (north of the atrium platform, the atrium's own `Spawn` spot).
+     Check they do not land on the centrepiece and that the `ThiefExit` prompt (distance 10, centre of the ropes) can be
+     reached from every rope. Move `ROPES_CENTRE` in `BreachService` if not.
+  5. Wall blast: check thieves start inside the room and not inside the wall, for all 10 `Exit` spots (the cutscene camera
+     is 52 studs outside the wall, so check it is not inside another building or looking at a corner). Some exits sit near
+     wall corners; if the shot looks bad, tune the camera offsets in `wallBlastScene`.
+  6. The cutscene's timing and camera positions were only seen in a few frames. Watch it all the way through for both breaches
+     and tune the numbers in `IntroCutscene` and `BreachLayout` if it feels too long or the shots miss.
+  7. Check with a client that joins during the cutscene (it skips it: `LATE` = 1.5s) and a player who leaves during it.
+  8. Re-export `studio/MuseumHeist.rbxl` only if something saved in the place changed (a plain sync does not need it).
+
+  **Known limits / ideas**
+  - The wall is **not** really opened (it is builder geometry): a charred plate with rubble marks the hole, and the crater
+    is on the inside face only. A real opening needs a builder change in `studio/museum` and a `Build.Museum()` run.
+  - The glass and dome are not really broken, and the helicopter exists only in the cutscene.
+  - No sounds (no audio asset ids were available).
+  - The "EXIT" sign on the wall-blast plate was not seen in screenshots; check it faces into the room.
 
 ### T4. Darker museum and a night sky
 - **Status:** OPEN
