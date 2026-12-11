@@ -170,7 +170,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   - The "EXIT" sign on the wall-blast plate was not seen in screenshots; check it faces into the room.
 
 ### T4. Darker museum and a night sky
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Owner:** Ben's Codex
 - **Suggested for:** Ben's Codex (after T2) or whoever is free
 - **Files:** `studio/museum/Build.luau` (`Build.Lighting`), `studio/museum/Styles.luau`, `studio/museum/Kit.luau`,
@@ -185,6 +185,10 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   - Rebuild with the builder (see HANDOFF section 5); do not hand-edit the museum.
 - **Done when:** A screenshot from outside and one from inside a room show night and a dark museum, and a 2-player
   round is still playable.
+- **Notes (Ben's Codex, 2026-12-11):** Captured the exterior and atrium on the updated local snapshot. A two-client
+  Studio test passed with three artifact stands, two exits, a flashlight catch, a guard win and a lobby reset.
+  The storm and Sweep restored the night settings in simulation. Studio denied reloading an uploaded asset in the
+  offline copy, so the snapshot uses the lighting builder and the new fixture gains on the existing museum geometry.
 
 ### T5. Pick the exhibits in the lobby, and keep them for the whole round
 - **Status:** IN PROGRESS
