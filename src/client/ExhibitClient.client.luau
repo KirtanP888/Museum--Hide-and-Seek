@@ -1,17 +1,14 @@
 --!strict
--- Draws the rotating exhibits ExhibitService puts on: curtains, lights and signs, and everything in the museum that turns.
+-- Updates signs for the round's exhibits and animates everything in the museum that turns.
 -- Turning parts follow the server's clock, so every player sees the same.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 
 local ExhibitCatalogue = require(ReplicatedStorage:WaitForChild("ExhibitCatalogue"))
 local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
 
-local FALL = TweenInfo.new(3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
-local CURTAIN_HEIGHT = 22.6 -- let down; gathered, it is as short as it was built
 local SWING_PERIOD = 3
 local SPIN_DISTANCE = 220 -- studs from the camera beyond which nothing turns
 
@@ -72,40 +69,9 @@ local function writeSigns()
 	end
 end
 
--- Curtains and lights --------------------------------------------------------
-
 local function addBay(bay: Model)
 	bays[bay:GetAttribute("Bay") :: string] = bay
-	local curtains = {}
-	for _, child in bay:GetChildren() do
-		if child.Name == "Curtain" and child:IsA("BasePart") then
-			table.insert(curtains, { part = child, size = child.Size, cframe = child.CFrame })
-		end
-	end
-
-	local function update()
-		local closed = bay:GetAttribute("Closed") == true
-		for _, curtain in curtains do
-			local size = if closed then Vector3.new(curtain.size.X, CURTAIN_HEIGHT, curtain.size.Z) else curtain.size
-			local drop = (size.Y - curtain.size.Y) / 2
-			TweenService:Create(curtain.part, FALL, { Size = size, CFrame = curtain.cframe * CFrame.new(0, -drop, 0) })
-				:Play()
-		end
-		local exhibit = getExhibit(bay:GetAttribute("Exhibit") :: string?)
-		for _, light in bay:GetDescendants() do
-			if light:IsA("SpotLight") and light:HasTag("ExhibitLight") then
-				if exhibit and not closed then
-					light.Color = if light.Name == "Back" then exhibit.Back else exhibit.Key
-				end
-				local brightness = if closed or not exhibit then 0 else exhibit.Brightness
-				TweenService:Create(light, FALL, { Brightness = brightness }):Play()
-			end
-		end
-	end
-
-	bay:GetAttributeChangedSignal("Closed"):Connect(update)
 	bay:GetAttributeChangedSignal("Exhibit"):Connect(writeSigns)
-	update()
 	writeSigns()
 end
 

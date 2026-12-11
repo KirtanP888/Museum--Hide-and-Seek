@@ -61,7 +61,7 @@ The map vote only chooses the weather (`Standard` or `Thunderstorm`); every roun
 ## Status
 
 Done: core mechanics, stealth, heist, round loop, guard tablet (feeds, Alerts page), and the grand museum: 31 rooms on two
-floors, with 15 exhibits that rotate 5 at a time. It replaced the randomly generated map.
+floors. The server picks five of the 15 exhibits during intermission and keeps them on display for the whole round.
 
 The museum is built and saved in the Roblox place (version 46), but that version has **not been published**. What is still
 unchecked is listed in HANDOFF.md.
