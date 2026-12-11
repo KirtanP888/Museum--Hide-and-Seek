@@ -1,0 +1,294 @@
+--!strict
+-- The thief's HUD, shown while the player is on the Thieves team. It only displays state owned elsewhere:
+-- "Stamina" on the player, "Pose" on the character, and "ArtifactsStolen", "ArtifactsTotal" and "TimeRemaining"
+-- (seconds) on Workspace, which read "--" until something sets them.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
+
+local MAX_STAMINA = 100
+local SEGMENTS = 8
+local SWEEP = 250 -- degrees the gauge covers, centred on the top
+local SEGMENT_GAP = 3
+local CENTER = Vector2.new(350, 150)
+local RADIUS = 118
+local HOTBAR_HEIGHT = 70 -- pixels
+
+local FONT = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium)
+local TEXT = Color3.fromRGB(214, 216, 220)
+local ACCENT = "#E0A36A"
+local PANEL = Color3.fromRGB(17, 22, 33)
+local GOLD = Color3.fromRGB(150, 116, 82)
+local EMPTY = Color3.fromRGB(44, 53, 72)
+local GAUGE = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(52, 76, 118)),
+	ColorSequenceKeypoint.new(0.45, Color3.fromRGB(86, 108, 146)),
+	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(190, 112, 62)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 158, 66)),
+})
+
+local gui = script.Parent :: ScreenGui
+local player = Players.LocalPlayer
+
+-- Interface ------------------------------------------------------------------
+
+local function anchored(x: number, y: number, size: Vector2): Frame
+	local frame = Ui.create("Frame", {
+		AnchorPoint = Vector2.new(x, y),
+		Position = UDim2.fromScale(x, y),
+		Size = UDim2.fromOffset(size.X, size.Y),
+		BackgroundTransparency = 1,
+		Parent = gui,
+	})
+	return frame
+end
+
+-- A panel that comes to a point on one side. Returns its text.
+local function pointedPanel(
+	parent: Frame,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	side: "Left" | "Right"
+): TextLabel
+	local tip = h / 2
+	local flat = Ui.box(parent, if side == "Left" then x + tip else x, y, w - tip, h, PANEL)
+	local point = Ui.box(parent, 0, 0, h / math.sqrt(2), h / math.sqrt(2), PANEL)
+	point.AnchorPoint = Vector2.new(0.5, 0.5)
+	point.Position = UDim2.fromOffset(if side == "Left" then x + tip else x + w - tip, y + tip)
+	point.Rotation = 45
+	local near, far = if side == "Left" then x + w else x, if side == "Left" then x else x + w
+	local shoulder = if side == "Left" then x + tip else x + w - tip
+	Ui.line(parent, {
+		Vector2.new(near, y),
+		Vector2.new(shoulder, y),
+		Vector2.new(far, y + tip),
+		Vector2.new(shoulder, y + h),
+		Vector2.new(near, y + h),
+	}, GOLD, 2, true)
+	return Ui.create("TextLabel", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		FontFace = FONT,
+		TextSize = 25,
+		TextColor3 = TEXT,
+		RichText = true,
+		ZIndex = 2,
+		Parent = flat,
+	})
+end
+
+local topLeft = anchored(0, 0, Vector2.new(360, 140))
+local artifacts = pointedPanel(topLeft, 24, 12, 300, 50, "Right")
+local bag = Ui.box(topLeft, 24, 72, 66, 54, PANEL)
+Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = bag })
+local SACK = Color3.fromRGB(190, 150, 112)
+Ui.box(bag, 19, 20, 28, 27, SACK, 12)
+Ui.box(bag, 26, 12, 14, 12, SACK, 3)
+Ui.box(bag, 22, 8, 22, 6, SACK, 3)
+Ui.box(bag, 26, 17, 14, 3, GOLD)
+
+local topRight = anchored(1, 0, Vector2.new(400, 140))
+local health = pointedPanel(topRight, 56, 12, 320, 50, "Left")
+local timeRemaining = pointedPanel(topRight, 36, 72, 340, 50, "Left")
+
+local bottom = anchored(0.5, 1, Vector2.new(700, 286))
+local staminaText = pointedPanel(bottom, 0, 206, 350, 50, "Left")
+local poseText = pointedPanel(bottom, 350, 206, 350, 50, "Right")
+staminaText.Size = UDim2.new(1, -110, 1, 0) -- the gauge covers the inner ends
+poseText.Size = UDim2.new(1, -110, 1, 0)
+poseText.Position = UDim2.fromOffset(120, 0)
+
+local disc = Ui.box(bottom, CENTER.X - 142, CENTER.Y - 142, 284, 284, PANEL, 142)
+disc.ZIndex = 2
+Ui.create("UIStroke", { Color = GOLD, Thickness = 3, Parent = disc })
+local DISC_CENTER = Vector2.new(142, 142)
+local inner = Ui.box(disc, 46, 46, 192, 192, Color3.fromRGB(12, 16, 25), 96)
+Ui.create("UIStroke", { Color = GOLD, Thickness = 1.5, Parent = inner })
+
+local function colorAt(t: number): Color3
+	local keypoints = GAUGE.Keypoints
+	for i = 2, #keypoints do
+		local a, b = keypoints[i - 1], keypoints[i]
+		if t <= b.Time then
+			return a.Value:Lerp(b.Value, (t - a.Time) / (b.Time - a.Time))
+		end
+	end
+	return keypoints[#keypoints].Value
+end
+
+type Segment = { fill: Path2D, from: number, to: number }
+local segments: { Segment } = {}
+for i = 1, SEGMENTS do
+	local from = -SWEEP / 2 + (i - 1) * SWEEP / SEGMENTS + SEGMENT_GAP / 2
+	local to = from + SWEEP / SEGMENTS - SEGMENT_GAP
+	local track = Ui.path(disc, EMPTY, 30)
+	Ui.setArc(track, DISC_CENTER, RADIUS, from, to)
+	local fill = Ui.path(disc, colorAt((i - 1) / (SEGMENTS - 1)), 30)
+	fill.ZIndex = 2
+	segments[i] = { fill = fill, from = from, to = to }
+end
+
+local gaugeText = Ui.create("TextLabel", {
+	Position = UDim2.fromOffset(32, 242),
+	Size = UDim2.fromOffset(220, 26),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = 20,
+	TextColor3 = TEXT,
+	RichText = true,
+	ZIndex = 3,
+	Parent = disc,
+})
+
+-- Status icon: a figure standing like a statue while posing and running otherwise.
+local FIGURE = Color3.fromRGB(176, 179, 186)
+Ui.box(disc, 133, 60, 18, 21, FIGURE, 9).ZIndex = 3
+Ui.box(disc, 129, 84, 26, 48, FIGURE, 8).ZIndex = 3
+
+type Bone = { frame: Frame, length: number }
+local function bone(width: number, length: number): Bone
+	local frame = Ui.box(disc, 0, 0, width, length, FIGURE, width / 2)
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.ZIndex = 3
+	return { frame = frame, length = length }
+end
+
+-- Hangs a bone from a joint and returns where it ends. Angles are degrees forward (right) of straight down.
+local function swing(limb: Bone, joint: Vector2, angle: number): Vector2
+	local direction = Vector2.new(math.sin(math.rad(angle)), math.cos(math.rad(angle)))
+	local middle = joint + direction * (limb.length / 2 - limb.frame.Size.X.Offset / 2)
+	limb.frame.Position = UDim2.fromOffset(middle.X, middle.Y)
+	limb.frame.Rotation = -angle
+	return joint + direction * (limb.length - limb.frame.Size.X.Offset)
+end
+
+type Limb = { upper: Bone, lower: Bone, joint: Vector2, static: { number }, moving: { number } }
+local limbs: { Limb } = {
+	{
+		upper = bone(8, 30),
+		lower = bone(8, 29),
+		joint = Vector2.new(128, 90),
+		static = { -5, -2 },
+		moving = { -50, 35 },
+	},
+	{ upper = bone(8, 30), lower = bone(8, 29), joint = Vector2.new(156, 90), static = { 5, 2 }, moving = { 45, 125 } },
+	{
+		upper = bone(11, 40),
+		lower = bone(10, 40),
+		joint = Vector2.new(136, 128),
+		static = { -2, 0 },
+		moving = { -30, -75 },
+	},
+	{
+		upper = bone(11, 40),
+		lower = bone(10, 40),
+		joint = Vector2.new(148, 128),
+		static = { 2, 0 },
+		moving = { 50, -5 },
+	},
+}
+
+local DESIGN = Vector2.new(1408, 710)
+Ui.fit(gui, topLeft, DESIGN)
+Ui.fit(gui, topRight, DESIGN)
+Ui.fit(gui, bottom, DESIGN / 0.7) -- smaller than the mockup, so the thief can see their own pose
+
+-- State ----------------------------------------------------------------------
+
+local function updateStamina()
+	local fraction = (player:GetAttribute("Stamina") or MAX_STAMINA) / MAX_STAMINA
+	for i, segment in segments do
+		local filled = math.clamp(fraction * SEGMENTS - (i - 1), 0, 1)
+		segment.fill.Visible = filled > 0
+		if filled > 0 then
+			Ui.setArc(
+				segment.fill,
+				DISC_CENTER,
+				RADIUS,
+				segment.from,
+				segment.from + (segment.to - segment.from) * filled
+			)
+		end
+	end
+	local text = `STAMINA: <font color="{ACCENT}">{math.ceil(fraction * 100)}%</font>`
+	staminaText.Text = text
+	gaugeText.Text = text
+end
+
+local function updatePose()
+	local character = player.Character
+	local posing = character ~= nil and character:GetAttribute("Pose") ~= nil
+	poseText.Text = `POSE: <font color="{ACCENT}">{if posing then "STATIC" else "MOVING"}</font>`
+	for _, limb in limbs do
+		local angles = if posing then limb.static else limb.moving
+		swing(limb.lower, swing(limb.upper, limb.joint, angles[1]), angles[2])
+	end
+end
+
+local function updateObjectives()
+	local stolen, total = workspace:GetAttribute("ArtifactsStolen"), workspace:GetAttribute("ArtifactsTotal")
+	artifacts.Text = `ARTIFACTS: {stolen or "--"}/{total or "--"}`
+	local seconds = workspace:GetAttribute("TimeRemaining")
+	local clock = if seconds then string.format("%02d:%02d", seconds // 60, seconds % 60) else "--:--"
+	timeRemaining.Text = `TIME REMAINING: {clock}`
+end
+
+-- Roblox's tool hotbar takes the bottom centre of the screen while the thief has a tool.
+local function updateLift()
+	local backpack, character = player:FindFirstChildOfClass("Backpack"), player.Character
+	local hasTool = (backpack and backpack:FindFirstChildOfClass("Tool"))
+		or (character and character:FindFirstChildOfClass("Tool"))
+	bottom.Position = UDim2.new(0.5, 0, 1, if hasTool then -HOTBAR_HEIGHT else 0)
+end
+
+local function watchTools(container: Instance)
+	container.ChildAdded:Connect(updateLift)
+	container.ChildRemoved:Connect(updateLift)
+	updateLift()
+end
+
+local function updateRole()
+	gui.Enabled = player.Team ~= nil and player.Team.Name == "Thieves"
+	-- Both sit where the health and time panels go.
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not gui.Enabled)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, not gui.Enabled)
+end
+
+local function addCharacter(character: Model)
+	character:GetAttributeChangedSignal("Pose"):Connect(updatePose)
+	updatePose()
+	watchTools(character)
+	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	local function updateHealth()
+		health.Text = `HEALTH: {math.ceil(humanoid.Health)}`
+	end
+	humanoid.HealthChanged:Connect(updateHealth)
+	updateHealth()
+end
+
+player:GetAttributeChangedSignal("Stamina"):Connect(updateStamina)
+for _, attribute in { "ArtifactsStolen", "ArtifactsTotal", "TimeRemaining" } do
+	workspace:GetAttributeChangedSignal(attribute):Connect(updateObjectives)
+end
+player:GetPropertyChangedSignal("Team"):Connect(updateRole)
+updateStamina()
+updatePose()
+updateObjectives()
+updateRole()
+
+player.ChildAdded:Connect(function(child)
+	if child:IsA("Backpack") then -- replaced on every spawn
+		watchTools(child)
+	end
+end)
+watchTools(player:WaitForChild("Backpack"))
+
+player.CharacterAdded:Connect(addCharacter)
+if player.Character then
+	addCharacter(player.Character)
+end

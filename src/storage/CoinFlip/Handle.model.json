@@ -1,0 +1,36 @@
+{
+  "ClassName": "Part",
+  "Properties": {
+    "Size": [
+      0.12,
+      0.7,
+      0.7
+    ],
+    "CFrame": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "Color": [
+      0.83,
+      0.62,
+      0.2
+    ],
+    "Material": "Metal",
+    "Shape": "Cylinder",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "Anchored": false,
+    "CanCollide": false,
+    "Massless": true
+  }
+}

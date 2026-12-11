@@ -1,0 +1,20 @@
+--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local AlarmService = require(ServerScriptService.AlarmService)
+local ArtifactService = require(ServerScriptService.ArtifactService)
+local FlashlightService = require(ServerScriptService.FlashlightService)
+local LobbyService = require(ServerScriptService.LobbyService)
+local RoundManager = require(ServerScriptService.RoundManager)
+local ThiefController = require(ReplicatedStorage.ThiefController)
+
+ThiefController.StartServer()
+ArtifactService.Start()
+AlarmService.Start()
+FlashlightService.Start()
+FlashlightService.Detected:Connect(function(_, thief)
+	RoundManager.Eliminate(thief)
+end)
+LobbyService.Start()
+RoundManager.Start()

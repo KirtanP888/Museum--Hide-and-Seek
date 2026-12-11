@@ -1,0 +1,278 @@
+{
+  "ClassName": "Model",
+  "Properties": {
+    "WorldPivotData": {
+      "OptionalCFrame": {
+        "position": [
+          0,
+          1.06,
+          0
+        ],
+        "orientation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "Children": [
+    {
+      "Name": "Foot",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.2,
+          0.8,
+          0.8
+        ],
+        "CFrame": [
+          0,
+          0.1,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Lower",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.4,
+          1.1,
+          1.1
+        ],
+        "CFrame": [
+          0,
+          0.4,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.16,
+          0.55,
+          0.36
+        ],
+        "Material": "Marble",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Belly",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.6,
+          1.5,
+          1.5
+        ],
+        "CFrame": [
+          0,
+          0.9,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.16,
+          0.55,
+          0.36
+        ],
+        "Material": "Marble",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "BandRing",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.1,
+          1.54,
+          1.54
+        ],
+        "CFrame": [
+          0,
+          0.9,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Shoulder",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.35,
+          1.1,
+          1.1
+        ],
+        "CFrame": [
+          0,
+          1.37,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.16,
+          0.55,
+          0.36
+        ],
+        "Material": "Marble",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Neck",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          0.6,
+          0.6
+        ],
+        "CFrame": [
+          0,
+          1.75,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.16,
+          0.55,
+          0.36
+        ],
+        "Material": "Marble",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Lip",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.14,
+          0.9,
+          0.9
+        ],
+        "CFrame": [
+          0,
+          2.05,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "ClassName": "Tool",
+  "Properties": {
+    "CanBeDropped": false,
+    "ToolTip": "Flashlight"
+  },
+  "Children": [
+    {
+      "Name": "Handle",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.4,
+          0.4,
+          1.4
+        ],
+        "Color": [
+          0.1,
+          0.1,
+          0.1
+        ],
+        "Material": "Metal",
+        "CanCollide": false,
+        "Massless": true
+      },
+      "Children": [
+        {
+          "Name": "Beam",
+          "ClassName": "Attachment",
+          "Properties": {
+            "CFrame": [
+              1,
+              0.5,
+              -1.5,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          "Children": [
+            {
+              "Name": "Light",
+              "ClassName": "SpotLight",
+              "Properties": {
+                "Face": "Front",
+                "Range": 60,
+                "Angle": 50,
+                "Brightness": 5,
+                "Color": [
+                  1,
+                  0.93,
+                  0.78
+                ],
+                "Shadows": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+--!strict
+-- Lets a caught thief (player attribute "Spectating") follow anyone still in the round. It is only a camera: nothing here
+-- reaches the server.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
+
+local PANEL = Color3.fromRGB(17, 22, 33)
+local GOLD = Color3.fromRGB(150, 116, 82)
+local TEXT = Color3.fromRGB(214, 216, 220)
+local ROLES = { Guards = "GUARD", Thieves = "THIEF" }
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local input = ReplicatedStorage:WaitForChild("SpectateInput") :: InputContext
+
+local gui = Ui.create("ScreenGui", {
+	Name = "SpectateHud",
+	Enabled = false,
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	Parent = player:WaitForChild("PlayerGui"),
+})
+local panel = Ui.box(gui, 0, 0, 440, 64, PANEL, 8)
+panel.AnchorPoint = Vector2.new(0.5, 1)
+panel.Position = UDim2.new(0.5, 0, 1, -24)
+Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = panel })
+
+local function text(className: string, x: number, width: number, content: string): any
+	return Ui.create(className, {
+		Position = UDim2.fromOffset(x, 0),
+		Size = UDim2.new(0, width, 1, 0),
+		BackgroundTransparency = 1,
+		FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium),
+		Text = content,
+		TextSize = 22,
+		TextColor3 = TEXT,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = panel,
+	})
+end
+local previousButton = text("TextButton", 0, 70, "< Q")
+local label = text("TextLabel", 70, 300, "")
+local nextButton = text("TextButton", 370, 70, "E >")
+Ui.fit(gui, panel, Vector2.new(1408, 710))
+
+local target: Player?
+
+-- Moves `step` places through the players still in the round.
+local function switch(step: number)
+	local targets = {}
+	for _, other in Players:GetPlayers() do
+		if other.Team then
+			table.insert(targets, other)
+		end
+	end
+	local index = target and table.find(targets, target) or 0
+	target = targets[(index - 1 + step) % math.max(#targets, 1) + 1]
+end
+
+local function switchBack()
+	switch(-1)
+end
+local function switchForward()
+	switch(1)
+end
+previousButton.Activated:Connect(switchBack)
+nextButton.Activated:Connect(switchForward);
+(input:WaitForChild("Previous") :: InputAction).Pressed:Connect(switchBack);
+(input:WaitForChild("Next") :: InputAction).Pressed:Connect(switchForward)
+
+RunService.Heartbeat:Connect(function()
+	local spectating = player:GetAttribute("Spectating") == true
+	gui.Enabled = spectating
+	input.Enabled = spectating
+	if not spectating then
+		target = nil
+		return
+	end
+	if not (target and target.Parent and target.Team) then -- they left or were caught
+		switch(1)
+	end
+	if not (target and target.Team) then
+		return
+	end
+	label.Text = `{target.DisplayName} ({ROLES[target.Team.Name]})`
+	local humanoid = target.Character and target.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid and camera.CameraSubject ~= humanoid then -- a new target, or they respawned
+		camera.CameraSubject = humanoid
+	end
+end)

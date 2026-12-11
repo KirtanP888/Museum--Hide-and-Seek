@@ -1,0 +1,25 @@
+{
+  "ClassName": "InputContext",
+  "Children": [
+    {
+      "Name": "Sprint",
+      "ClassName": "InputAction",
+      "Children": [
+        {
+          "Name": "Keyboard",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "LeftShift"
+          }
+        },
+        {
+          "Name": "Gamepad",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "ButtonL3"
+          }
+        }
+      ]
+    }
+  ]
+}

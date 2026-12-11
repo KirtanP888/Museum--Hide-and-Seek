@@ -1,0 +1,7 @@
+{
+  "className": "Tool",
+  "properties": {
+    "CanBeDropped": false,
+    "ToolTip": "Coin Flip: throw a coin to distract the guard"
+  }
+}

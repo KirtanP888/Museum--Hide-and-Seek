@@ -1,0 +1,316 @@
+-- Builds Workspace.Lobby, the Museum Gift Shop, and makes it the only default spawn.
+-- Run in Studio's command bar in Edit mode (the lobby is saved in the place, like MapAssets). Safe to run again.
+
+local ORIGIN = CFrame.new(0, 0, 600) -- on the baseplate, well clear of the museum
+local WIDTH, DEPTH, HEIGHT = 64, 48, 16 -- inside the walls
+local FLOOR = 1 -- floor top
+
+local WALL = Color3.fromRGB(236, 233, 226)
+local BLACK = Color3.fromRGB(28, 29, 33)
+local OAK = Color3.fromRGB(190, 150, 108)
+local GOLD = Color3.fromRGB(212, 175, 85)
+local TEAL = Color3.fromRGB(38, 110, 118)
+local CORAL = Color3.fromRGB(222, 104, 84)
+local CREAM = Color3.fromRGB(245, 240, 228)
+
+local old = workspace:FindFirstChild("Lobby")
+if old then
+	old:Destroy()
+end
+local lobby = Instance.new("Model")
+lobby.Name = "Lobby"
+
+local function folder(name)
+	local f = Instance.new("Folder")
+	f.Name = name
+	f.Parent = lobby
+	return f
+end
+local shell, decor, mapVotes, loadouts = folder("Shell"), folder("Decor"), folder("MapVotes"), folder("Loadouts")
+
+-- x is right, z is toward the entrance wall, y is the height of the part's centre above the floor.
+local function part(parent, name, size, x, y, z, color, material, rotation)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = ORIGIN * CFrame.new(x, FLOOR + y, z) * (rotation or CFrame.identity)
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function surface(target, face)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = face
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 50
+	gui.LightInfluence = 0.3
+	gui.Parent = target
+	return gui
+end
+
+local function text(gui, name, value, y, height, color, font)
+	local label = Instance.new("TextLabel")
+	label.Name = name
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromScale(0.06, y)
+	label.Size = UDim2.fromScale(0.88, height)
+	label.Font = font or Enum.Font.GothamBold
+	label.Text = value
+	label.TextColor3 = color
+	label.TextScaled = true
+	label.Parent = gui
+	return label
+end
+
+-- Shell
+local T = 1
+part(shell, "Floor", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, -0.5, 0, OAK, Enum.Material.WoodPlanks)
+part(shell, "Ceiling", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, HEIGHT + 0.5, 0, BLACK)
+part(shell, "WallNorth", Vector3.new(WIDTH + 2 * T, HEIGHT, T), 0, HEIGHT / 2, -(DEPTH + T) / 2, WALL)
+part(shell, "WallSouth", Vector3.new(WIDTH + 2 * T, HEIGHT, T), 0, HEIGHT / 2, (DEPTH + T) / 2, WALL)
+part(shell, "WallWest", Vector3.new(T, HEIGHT, DEPTH), -(WIDTH + T) / 2, HEIGHT / 2, 0, WALL)
+part(shell, "WallEast", Vector3.new(T, HEIGHT, DEPTH), (WIDTH + T) / 2, HEIGHT / 2, 0, WALL)
+for _, z in { -DEPTH / 2 + 0.1, DEPTH / 2 - 0.1 } do
+	part(shell, "Baseboard", Vector3.new(WIDTH, 0.8, 0.2), 0, 0.4, z, BLACK)
+end
+for _, x in { -WIDTH / 2 + 0.1, WIDTH / 2 - 0.1 } do
+	part(shell, "Baseboard", Vector3.new(0.2, 0.8, DEPTH), x, 0.4, 0, BLACK)
+end
+for _, x in { -20, 0, 20 } do
+	for _, z in { -13, 9 } do
+		local panel = part(shell, "LightPanel", Vector3.new(10, 0.2, 3), x, HEIGHT - 0.1, z, CREAM, Enum.Material.Neon)
+		local light = Instance.new("SurfaceLight")
+		light.Face = Enum.NormalId.Bottom
+		light.Angle = 140
+		light.Range = 26
+		light.Brightness = 1.1
+		light.Color = Color3.fromRGB(255, 244, 225)
+		light.Parent = panel
+	end
+end
+
+-- Default spawn
+local rug = part(decor, "Rug", Vector3.new(16, 0.1, 12), 0, 0.05, 8, TEAL, Enum.Material.Fabric)
+rug.CanCollide = false
+local spawn = Instance.new("SpawnLocation")
+spawn.Name = "LobbySpawn"
+spawn.Size = Vector3.new(14, 1, 10)
+spawn.CFrame = ORIGIN * CFrame.new(0, FLOOR - 0.5, 8) -- flush with the floor, facing the vote board
+spawn.Transparency = 1
+spawn.Anchored = true
+spawn.Duration = 0
+spawn.Neutral = true
+spawn.Parent = lobby
+
+-- Map vote board (north wall)
+local NORTH = -DEPTH / 2
+part(decor, "BoardFrame", Vector3.new(25, 11, 0.4), 0, 7.5, NORTH + 0.2, BLACK)
+part(
+	decor,
+	"BoardCork",
+	Vector3.new(24, 10, 0.2),
+	0,
+	7.5,
+	NORTH + 0.45,
+	Color3.fromRGB(176, 132, 88),
+	Enum.Material.Fabric
+)
+local boardTitle = part(decor, "BoardTitle", Vector3.new(16, 1.6, 0.2), 0, 11.2, NORTH + 0.6, BLACK)
+text(surface(boardTitle, Enum.NormalId.Back), "Title", "TONIGHT'S EXHIBITION: VOTE", 0.1, 0.8, CREAM)
+local function voteCard(map, blurb, x, color)
+	local card = part(mapVotes, map, Vector3.new(9, 7, 0.2), x, 6.6, NORTH + 0.6, color)
+	card:SetAttribute("Label", map)
+	local gui = surface(card, Enum.NormalId.Back)
+	text(gui, "Title", map, 0.08, 0.25, CREAM)
+	text(gui, "Blurb", blurb, 0.4, 0.2, CREAM, Enum.Font.Gotham)
+	text(gui, "Votes", "0 votes", 0.7, 0.2, GOLD)
+end
+voteCard("Standard", "A quiet night at the museum", -5.5, TEAL)
+voteCard("Thunderstorm", "Lights out. Lightning gives you away", 5.5, Color3.fromRGB(44, 48, 78))
+
+-- Loadout stations: a wall sign and two display plinths each
+local function station(title, slot, side, options)
+	local wallX = side * (WIDTH / 2)
+	local face = if side < 0 then Enum.NormalId.Right else Enum.NormalId.Left
+	local sign = part(decor, slot .. "Sign", Vector3.new(0.3, 2, 14), wallX - side * 0.15, 11, -8, BLACK)
+	text(surface(sign, face), "Title", title, 0.1, 0.8, CREAM)
+	for i, option in options do
+		local z = -8 + (i - 1.5) * 8
+		local plinth =
+			part(loadouts, option.Name, Vector3.new(4, 3.4, 4), wallX - side * 4, 1.7, z, CREAM, Enum.Material.Marble)
+		plinth:SetAttribute("Slot", slot)
+		plinth:SetAttribute("Label", option.Label)
+		local gui = surface(plinth, face)
+		text(gui, "Title", option.Label, 0.12, 0.3, BLACK)
+		text(gui, "Blurb", option.Blurb, 0.5, 0.36, BLACK, Enum.Font.Gotham)
+		option.Display(wallX - side * 4, 3.4, z)
+	end
+end
+
+local function torch(headSize)
+	return function(x, y, z)
+		local lie = CFrame.Angles(0, math.rad(90), 0)
+		part(decor, "TorchBody", Vector3.new(0.5, 0.5, 1.8), x, y + 0.5, z, BLACK, Enum.Material.Metal)
+		local head = part(
+			decor,
+			"TorchHead",
+			Vector3.new(0.6, headSize, headSize),
+			x,
+			y + headSize / 2,
+			z - 1.2,
+			BLACK,
+			Enum.Material.Metal,
+			lie
+		)
+		head.Shape = Enum.PartType.Cylinder
+		local lens = part(
+			decor,
+			"TorchLens",
+			Vector3.new(0.1, headSize * 0.8, headSize * 0.8),
+			x,
+			y + headSize / 2,
+			z - 1.53,
+			Color3.fromRGB(255, 236, 170),
+			Enum.Material.Neon,
+			lie
+		)
+		lens.Shape = Enum.PartType.Cylinder
+	end
+end
+station("GUARD EQUIPMENT", "GuardLoadout", -1, {
+	{ Name = "WideBeam", Label = "Wide-Beam", Blurb = "Lights a whole room, but not far", Display = torch(1.6) },
+	{ Name = "Spotlight", Label = "Spotlight", Blurb = "A narrow beam with a long reach", Display = torch(0.8) },
+})
+station("THIEF PERKS", "ThiefPerk", 1, {
+	{
+		Name = "SilentFootsteps",
+		Label = "Silent Footsteps",
+		Blurb = "Nobody hears you run",
+		Display = function(x, y, z)
+			for _, dz in { -0.5, 0.5 } do
+				part(decor, "ShoeSole", Vector3.new(2, 0.2, 0.8), x, y + 0.1, z + dz, CREAM)
+				part(
+					decor,
+					"ShoeToe",
+					Vector3.new(1.1, 0.4, 0.7),
+					x - 0.4,
+					y + 0.4,
+					z + dz,
+					CORAL,
+					Enum.Material.Fabric
+				)
+				part(
+					decor,
+					"ShoeHeel",
+					Vector3.new(0.8, 0.9, 0.7),
+					x + 0.55,
+					y + 0.65,
+					z + dz,
+					CORAL,
+					Enum.Material.Fabric
+				)
+			end
+		end,
+	},
+	{
+		Name = "CoinFlip",
+		Label = "Coin Flip",
+		Blurb = "Toss a coin to distract the guard",
+		Display = function(x, y, z)
+			local coin = part(decor, "Coin", Vector3.new(0.2, 1.8, 1.8), x, y + 0.9, z, GOLD, Enum.Material.Metal)
+			coin.Shape = Enum.PartType.Cylinder
+		end,
+	},
+})
+
+-- Checkout (south wall)
+local SOUTH = DEPTH / 2
+local signBoard = part(decor, "ShopSign", Vector3.new(26, 3, 0.3), 0, 12, SOUTH - 0.15, BLACK)
+text(surface(signBoard, Enum.NormalId.Front), "Title", "MUSEUM GIFT SHOP", 0.15, 0.7, GOLD)
+part(decor, "Counter", Vector3.new(16, 3.4, 3), 0, 1.7, SOUTH - 6, CREAM)
+part(decor, "CounterTop", Vector3.new(16.6, 0.3, 3.6), 0, 3.55, SOUTH - 6, OAK, Enum.Material.Wood)
+part(decor, "Register", Vector3.new(2, 0.8, 1.6), -4, 4.1, SOUTH - 6, BLACK)
+part(
+	decor,
+	"RegisterScreen",
+	Vector3.new(1.8, 1.3, 0.15),
+	-4,
+	5.1,
+	SOUTH - 6,
+	TEAL,
+	Enum.Material.Glass,
+	CFrame.Angles(math.rad(15), 0, 0)
+)
+for i = 1, 5 do
+	part(decor, "GiftBag", Vector3.new(0.9, 1.2, 0.6), 1 + i * 1.1, 4.3, SOUTH - 6, if i % 2 == 0 then CORAL else TEAL)
+end
+
+-- Merchandise shelves along the south corners and display tables in the middle
+local rng = Random.new(6)
+local palette = { TEAL, CORAL, GOLD, CREAM, Color3.fromRGB(92, 70, 120) }
+local function merchandise(x, y, z)
+	local kind = rng:NextInteger(1, 3)
+	local color = palette[rng:NextInteger(1, #palette)]
+	if kind == 1 then -- mug
+		local mug = part(
+			decor,
+			"Mug",
+			Vector3.new(0.9, 0.8, 0.8),
+			x,
+			y + 0.45,
+			z,
+			color,
+			nil,
+			CFrame.Angles(0, 0, math.rad(90))
+		)
+		mug.Shape = Enum.PartType.Cylinder
+	elseif kind == 2 then -- book
+		part(decor, "Book", Vector3.new(0.9, 1.2, 0.3), x, y + 0.6, z, color)
+	else -- miniature bust
+		part(decor, "BustBase", Vector3.new(0.7, 0.4, 0.7), x, y + 0.2, z, BLACK)
+		part(decor, "BustHead", Vector3.new(0.7, 0.9, 0.7), x, y + 0.8, z, Color3.new(1, 1, 1), Enum.Material.Marble).Shape =
+			Enum.PartType.Ball
+	end
+end
+for _, side in { -1, 1 } do
+	local x = side * 22
+	part(decor, "ShelfBack", Vector3.new(16, 9, 0.3), x, 4.5, SOUTH - 0.15, OAK, Enum.Material.Wood)
+	for level = 0, 2 do
+		local y = 1.5 + level * 2.6
+		part(decor, "Shelf", Vector3.new(16, 0.3, 2), x, y, SOUTH - 1.2, OAK, Enum.Material.Wood)
+		for i = 0, 7 do
+			merchandise(x - 7 + i * 2, y + 0.15, SOUTH - 1.2)
+		end
+	end
+	local tableX = side * 15
+	part(decor, "TableTop", Vector3.new(7, 0.3, 5), tableX, 2.85, 6, OAK, Enum.Material.Wood)
+	part(decor, "TableBase", Vector3.new(6, 2.7, 4), tableX, 1.35, 6, BLACK)
+	for dx = -2, 2, 2 do
+		for dz = -1.2, 1.2, 2.4 do
+			merchandise(tableX + dx, 3, 6 + dz)
+		end
+	end
+end
+
+-- Posters
+for _, poster in
+	{
+		{ "THE CLASSICAL WING", -22, TEAL },
+		{ "DEEP SEA & SAIL", 22, CORAL },
+	}
+do
+	local p = part(decor, "Poster", Vector3.new(7, 9, 0.2), poster[2], 7.5, NORTH + 0.1, poster[3])
+	local gui = surface(p, Enum.NormalId.Back)
+	text(gui, "Title", poster[1], 0.1, 0.3, CREAM)
+	text(gui, "Blurb", "Now showing", 0.8, 0.1, CREAM, Enum.Font.Gotham)
+end
+
+local template = workspace:FindFirstChild("SpawnLocation")
+if template then
+	template:Destroy() -- the default template's spawn, inside the museum
+end
+lobby.Parent = workspace

@@ -1,0 +1,348 @@
+{
+  "ClassName": "Model",
+  "Properties": {
+    "WorldPivotData": {
+      "OptionalCFrame": {
+        "position": [
+          0,
+          1.1,
+          0
+        ],
+        "orientation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "Children": [
+    {
+      "Name": "Base",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.3,
+          0.3,
+          1.1
+        ],
+        "CFrame": [
+          0,
+          0.15,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.2,
+          0.13,
+          0.08
+        ],
+        "Material": "Wood",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Body",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.9,
+          1,
+          0.7
+        ],
+        "CFrame": [
+          0,
+          0.8,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Belt",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1,
+          0.18,
+          0.8
+        ],
+        "CFrame": [
+          0,
+          0.55,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Glass",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "ArmL",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.8,
+          0.3
+        ],
+        "CFrame": [
+          0.55,
+          0.85,
+          -0.1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "ArmR",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.8,
+          0.3
+        ],
+        "CFrame": [
+          -0.55,
+          0.85,
+          -0.1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Head",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "CFrame": [
+          0,
+          1.6,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Crest",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.9,
+          0.5,
+          0.14
+        ],
+        "CFrame": [
+          0,
+          1.95,
+          0.1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "EyeL",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.16,
+          0.16,
+          0.16
+        ],
+        "CFrame": [
+          0.17,
+          1.66,
+          -0.32,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Neon",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "EyeR",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.16,
+          0.16,
+          0.16
+        ],
+        "CFrame": [
+          -0.17,
+          1.66,
+          -0.32,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Neon",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    }
+  ]
+}

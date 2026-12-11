@@ -1,0 +1,41 @@
+{
+  "name": "MuseumHeist",
+  "servePort": 34875,
+  "servePlaceIds": [92148171243348],
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$path": "src/shared",
+      "$ignoreUnknownInstances": true
+    },
+    "ServerScriptService": {
+      "$path": "src/server",
+      "$ignoreUnknownInstances": true
+    },
+    "ServerStorage": {
+      "$path": "src/storage",
+      "$ignoreUnknownInstances": true
+    },
+    "StarterGui": {
+      "$path": "src/gui",
+      "$ignoreUnknownInstances": true
+    },
+    "StarterPlayer": {
+      "$properties": { "EnableMouseLockOption": false },
+      "StarterPlayerScripts": {
+        "$path": "src/client",
+        "$ignoreUnknownInstances": true
+      }
+    },
+    "Teams": {
+      "Thieves": {
+        "$className": "Team",
+        "$properties": { "TeamColor": { "BrickColor": 106 }, "AutoAssignable": false }
+      },
+      "Guards": {
+        "$className": "Team",
+        "$properties": { "TeamColor": { "BrickColor": 23 }, "AutoAssignable": false }
+      }
+    }
+  }
+}

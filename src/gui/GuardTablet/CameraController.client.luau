@@ -1,0 +1,610 @@
+--!strict
+-- The guard's tablet, open while the Tablet tool is held. Workspace.CurrentCamera moves to one of the museum's
+-- CameraParts and shows through a window in the tablet; everything around the window is opaque.
+-- CameraMode stays LockFirstPerson throughout, so putting the tablet away returns to first person.
+
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
+
+local WIDE_FOV, ZOOM_FOV = 105, 60 -- of the whole viewport; the window shows a bit under half of it
+local SCREEN = Rect.new(0, 0, 810, 560)
+local WINDOW = Rect.new(52, 43, 494, 384)
+local THUMBNAILS = { -- the feeds after the one in the window
+	Rect.new(504, 43, 710, 208),
+	Rect.new(504, 219, 710, 384),
+	Rect.new(52, 394, 272, 552),
+	Rect.new(282, 394, 494, 552),
+	Rect.new(504, 394, 710, 552),
+}
+local PAGE = Rect.new(52, 43, 710, 552) -- everything the window and thumbnails cover
+local PLAN_CELL = 38 -- pixels per map cell; a storey is at most 8 x 8 cells
+local PLAN_CENTERS = { Vector2.new(169, 232), Vector2.new(489, 232) } -- the atrium on each storey, within the page
+local NOISE_TIME = 10 -- seconds a noise stays on the map
+
+local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
+local WHITE = Color3.fromRGB(236, 240, 246)
+local GREEN = "#6FD08C"
+local ROOM_DARK = Color3.fromRGB(9, 11, 15)
+local SCREEN_BLUE = Color3.fromRGB(27, 37, 60)
+local EDGE = Color3.fromRGB(112, 116, 124)
+local BLUE = ColorSequence.new(Color3.fromRGB(78, 100, 142), Color3.fromRGB(38, 52, 84))
+local FLOOR = Color3.fromRGB(62, 78, 112)
+local GOLD = Color3.fromRGB(240, 190, 80)
+local CYAN = Color3.fromRGB(110, 215, 255)
+local NOISE_RED = Color3.fromRGB(200, 50, 45)
+local RED = ColorSequence.new(Color3.fromRGB(142, 84, 94), Color3.fromRGB(86, 46, 56))
+
+type Feed = { part: BasePart, name: string }
+type Thumbnail = { button: GuiButton, tag: TextLabel, viewport: ViewportFrame, view: Camera, feed: number }
+
+local gui = script.Parent :: ScreenGui
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local input = ReplicatedStorage:WaitForChild("TabletInput") :: InputContext
+
+local feeds: { Feed } = {}
+local selected = 1
+local zoomed = false
+
+-- Interface ------------------------------------------------------------------
+
+local tablet = Ui.create("Frame", {
+	Name = "Tablet",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.49),
+	Size = UDim2.fromOffset(SCREEN.Width, SCREEN.Height),
+	BackgroundTransparency = 1,
+	Parent = gui,
+})
+
+-- Fills `outer` except for the window. The bands overlap so no feed shows through at the joins.
+local function fillAroundWindow(outer: Rect, color: Color3)
+	local x, y, w, h = outer.Min.X, outer.Min.Y, outer.Width, outer.Height
+	Ui.box(tablet, x, y, w, WINDOW.Min.Y - y, color)
+	Ui.box(tablet, x, WINDOW.Max.Y, w, outer.Max.Y - WINDOW.Max.Y, color)
+	Ui.box(tablet, x, y, WINDOW.Min.X - x, h, color)
+	Ui.box(tablet, WINDOW.Max.X, y, outer.Max.X - WINDOW.Max.X, h, color)
+end
+
+local function stroke(parent: Instance, color: Color3, thickness: number): UIStroke
+	return Ui.create("UIStroke", {
+		Color = color,
+		Thickness = thickness,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = parent,
+	})
+end
+
+local function outline(rect: Rect, color: Color3, thickness: number, radius: number): Frame
+	local frame = Ui.box(tablet, rect.Min.X, rect.Min.Y, rect.Width, rect.Height, color, radius)
+	frame.BackgroundTransparency = 1
+	stroke(frame, color, thickness)
+	return frame
+end
+
+local function label(parent: Instance, text: string, size: number, properties: { [string]: any }): TextLabel
+	local result = Ui.create("TextLabel", {
+		Text = text,
+		TextSize = size,
+		FontFace = FONT,
+		TextColor3 = WHITE,
+		RichText = true,
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+	for property, value in properties do
+		result[property] = value
+	end
+	return result
+end
+
+-- A feed's name, on a dark tag in its corner.
+local function feedTag(parent: Instance, size: number): TextLabel
+	local tag = label(parent, "", size, {
+		AutomaticSize = Enum.AutomaticSize.XY,
+		Position = UDim2.fromOffset(6, 6),
+		BackgroundTransparency = 0.35,
+		BackgroundColor3 = Color3.fromRGB(16, 18, 22),
+		ZIndex = 3,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 5), Parent = tag })
+	Ui.create("UIPadding", {
+		PaddingLeft = UDim.new(0, 6),
+		PaddingRight = UDim.new(0, 6),
+		PaddingTop = UDim.new(0, 2),
+		PaddingBottom = UDim.new(0, 2),
+		Parent = tag,
+	})
+	return tag
+end
+
+fillAroundWindow(Rect.new(-3000, -3000, 4000, 4000), ROOM_DARK)
+fillAroundWindow(SCREEN, SCREEN_BLUE)
+outline(SCREEN, Color3.fromRGB(16, 17, 20), 26, 14)
+outline(Rect.new(-26, -26, 836, 586), Color3.fromRGB(74, 78, 86), 2, 38)
+Ui.box(tablet, 401, -17, 8, 8, Color3.fromRGB(58, 66, 82), 4) -- front camera
+
+local window = outline(WINDOW, WHITE, 2.5, 6)
+local windowTag = feedTag(window, 17)
+
+-- Status bar
+local statusBar = Ui.box(tablet, 0, 0, SCREEN.Width, 36, WHITE, 10)
+Ui.create("UIGradient", {
+	Color = ColorSequence.new(Color3.fromRGB(58, 76, 116), SCREEN_BLUE),
+	Rotation = 90,
+	Parent = statusBar,
+})
+local badge = Ui.box(statusBar, 17, 9, 18, 18, WHITE, 2)
+badge.Rotation = 15
+Ui.box(badge, 6, 6, 6, 6, SCREEN_BLUE)
+local clock = label(statusBar, "", 17, {
+	Position = UDim2.fromOffset(50, 0),
+	Size = UDim2.new(0, 200, 1, 0),
+	TextXAlignment = Enum.TextXAlignment.Left,
+})
+label(
+	statusBar,
+	`Battery: <font color="{GREEN}">89%</font>  |  Server: <font color="{GREEN}">SYNCED</font>`,
+	16,
+	{ Position = UDim2.new(1, -412, 0, 0), Size = UDim2.new(0, 400, 1, 0), TextXAlignment = Enum.TextXAlignment.Right }
+)
+
+-- Dims and disables a control that can't be used now, or whose feature isn't in the game yet.
+local function setWorking(control: GuiButton, working: boolean)
+	control.BackgroundColor3 = if working then Color3.new(1, 1, 1) else Color3.fromRGB(150, 150, 150)
+	control.AutoButtonColor = working
+	control.Interactable = working
+end
+
+local function button(rect: Rect, colors: ColorSequence, working: boolean): CanvasGroup & TextButton
+	local result = Ui.create("TextButton", {
+		Position = UDim2.fromOffset(rect.Min.X, rect.Min.Y),
+		Size = UDim2.fromOffset(rect.Width, rect.Height),
+		Text = "",
+		Parent = tablet,
+	})
+	setWorking(result, working)
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 12), Parent = result })
+	Ui.create("UIGradient", { Color = colors, Rotation = 90, Parent = result })
+	stroke(result, EDGE, 1.5)
+	return result
+end
+
+-- Left tabs
+local tabs: { [string]: { button: TextButton, label: TextLabel } } = {}
+for _, tab in
+	{
+		{ name = "CAM NETWORK", y = 44, height = 170, working = true },
+		{ name = "LOGS", y = 224, height = 100, working = false },
+		{ name = "MAP", y = 334, height = 99, working = true },
+		{ name = "ALERTS", y = 443, height = 100, working = false },
+	}
+do
+	local holder = button(Rect.new(7, tab.y, 43, tab.y + tab.height), BLUE, tab.working)
+	local text = label(holder, tab.name, 15, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(tab.height, 36),
+		Rotation = -90,
+		TextTransparency = if tab.working then 0 else 0.5,
+	})
+	tabs[tab.name] = { button = holder, label = text }
+end
+
+-- Right-hand actions. Icons are drawn in a 40 x 40 box.
+local function action(y: number, text: string, colors: ColorSequence, working: boolean): (TextButton, Frame, TextLabel)
+	local holder = button(Rect.new(726, y, 800, y + 114), colors, working)
+	local icon = Ui.create("Frame", {
+		Position = UDim2.fromOffset(17, 16),
+		Size = UDim2.fromOffset(40, 40),
+		BackgroundTransparency = 1,
+		Parent = holder,
+	})
+	local caption = label(holder, text, 13, {
+		Position = UDim2.fromOffset(0, 62),
+		Size = UDim2.new(1, 0, 0, 40),
+		TextTransparency = if working then 0 else 0.5,
+	})
+	return holder, icon, caption
+end
+
+local FADED = Color3.fromRGB(136, 146, 164)
+local DARK = Color3.fromRGB(48, 60, 86)
+
+local switchButton, switchIcon = action(44, "SWITCH\nFEED", BLUE, true)
+Ui.line(switchIcon, { Vector2.new(5, 19), Vector2.new(5, 11), Vector2.new(34, 11) }, WHITE, 4)
+Ui.line(switchIcon, { Vector2.new(27, 4), Vector2.new(34, 11), Vector2.new(27, 18) }, WHITE, 4)
+Ui.line(switchIcon, { Vector2.new(35, 21), Vector2.new(35, 29), Vector2.new(6, 29) }, WHITE, 4)
+Ui.line(switchIcon, { Vector2.new(13, 22), Vector2.new(6, 29), Vector2.new(13, 36) }, WHITE, 4)
+
+local zoomButton, zoomIcon = action(171, "ZOOM", BLUE, true)
+stroke(Ui.box(zoomIcon, 4, 4, 23, 23, DARK, 12), WHITE, 3.5)
+Ui.line(zoomIcon, { Vector2.new(24, 24), Vector2.new(37, 37) }, WHITE, 5)
+Ui.line(zoomIcon, { Vector2.new(10, 15.5), Vector2.new(21, 15.5) }, WHITE, 3).ZIndex = 2
+local zoomPlus = Ui.line(zoomIcon, { Vector2.new(15.5, 10), Vector2.new(15.5, 21) }, WHITE, 3)
+zoomPlus.ZIndex = 2
+
+local alarmButton, bellIcon, alarmCaption = action(298, "TRIGGER\nALARM", RED, true)
+Ui.box(bellIcon, 17, 1, 6, 8, WHITE, 3)
+Ui.box(bellIcon, 9, 4, 22, 30, WHITE, 11)
+Ui.box(bellIcon, 5, 25, 30, 6, WHITE, 3)
+Ui.box(bellIcon, 15, 31, 10, 7, WHITE, 4)
+
+local _, photoIcon = action(425, "TAKE\nPHOTO", BLUE, false)
+Ui.box(photoIcon, 12, 4, 16, 12, FADED, 3)
+Ui.box(photoIcon, 1, 9, 38, 27, FADED, 5)
+Ui.box(photoIcon, 11, 13, 18, 18, DARK, 9)
+Ui.box(photoIcon, 15, 17, 10, 10, FADED, 5)
+
+-- The first-person camera locks the mouse; a visible Modal button frees it for the tablet.
+Ui.create("TextButton", { Size = UDim2.new(), Text = "", BackgroundTransparency = 1, Modal = true, Parent = gui })
+
+-- Feeds ----------------------------------------------------------------------
+
+-- Stills of each room. ViewportFrames can't show the live world, so only the window is live.
+local thumbnails: { Thumbnail } = {}
+for _, rect in THUMBNAILS do
+	local holder = Ui.create("TextButton", {
+		Position = UDim2.fromOffset(rect.Min.X, rect.Min.Y),
+		Size = UDim2.fromOffset(rect.Width, rect.Height),
+		Text = "",
+		BackgroundColor3 = ROOM_DARK,
+		Parent = tablet,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = holder })
+	stroke(holder, EDGE, 1.5)
+	local viewport = Ui.create("ViewportFrame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(120, 126, 140),
+		LightColor = Color3.fromRGB(150, 150, 150),
+		LightDirection = Vector3.new(-0.4, -1, -0.6),
+		Parent = holder,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = viewport })
+	local view = Ui.create("Camera", { FieldOfView = 70, Parent = viewport })
+	viewport.CurrentCamera = view
+	table.insert(thumbnails, { button = holder, tag = feedTag(holder, 14), viewport = viewport, view = view, feed = 0 })
+end
+
+local function clearThumbnail(thumbnail: Thumbnail)
+	local room = thumbnail.viewport:FindFirstChildOfClass("Model")
+	if room then
+		room:Destroy()
+	end
+end
+
+local function drawThumbnail(thumbnail: Thumbnail, index: number)
+	clearThumbnail(thumbnail)
+	local feed = feeds[index]
+	thumbnail.feed = index
+	thumbnail.tag.Text = `Feed {index} · {feed.name}`
+	thumbnail.view.CFrame = feed.part.CFrame
+	local room = (feed.part.Parent :: Instance):Clone();
+	(room:FindFirstChild("CameraPart") :: Instance):Destroy() -- feeds are found by tag, so leave no tagged copy
+	room.Parent = thumbnail.viewport
+end
+
+-- Map ------------------------------------------------------------------------
+
+-- Both storeys from above, north up, covering the feeds while open.
+local mapPage = Ui.box(tablet, PAGE.Min.X, PAGE.Min.Y, PAGE.Width, PAGE.Height, SCREEN_BLUE)
+mapPage.ZIndex = 2
+mapPage.Active = true -- keeps clicks off the thumbnails underneath
+mapPage.Visible = false
+stroke(mapPage, SCREEN_BLUE, 4) -- hides the outlines of the window and thumbnails
+local roomButtons: { TextButton } = {} -- by feed
+
+for storey, title in { "GROUND FLOOR", "UPPER FLOOR" } do
+	local center = PLAN_CENTERS[storey]
+	label(mapPage, title, 17, {
+		Position = UDim2.fromOffset(center.X - 100, 22),
+		Size = UDim2.fromOffset(200, 24),
+	})
+	local atrium = Ui.box(mapPage, center.X - 38, center.Y - 38, 76, 76, FLOOR, 6)
+	label(atrium, "ATRIUM", 13, { Size = UDim2.fromScale(1, 1) })
+end
+
+-- A round marker centred on its position.
+local function marker(color: Color3, text: string, size: number): TextLabel
+	local result = label(mapPage, text, size * 0.7, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(size, size),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = color,
+		ZIndex = 4,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = result })
+	return result
+end
+
+-- The guard: a dot with a pointer the way they face.
+local function guardMarker(): TextLabel
+	local result = marker(CYAN, "", 14)
+	result.ZIndex = 5
+	stroke(result, WHITE, 1.5)
+	Ui.box(result, 5, -9, 4, 8, WHITE, 2)
+	return result
+end
+
+local you = guardMarker()
+
+guardMarker().Position = UDim2.fromOffset(60, 440)
+marker(GOLD, "", 14).Position = UDim2.fromOffset(176, 440)
+marker(NOISE_RED, "!", 18).Position = UDim2.fromOffset(332, 440)
+for x, text in { [74] = "You", [190] = "Camera in use", [348] = "Noise, or a thief the alarm caught" } do
+	label(mapPage, text, 14, {
+		Position = UDim2.fromOffset(x, 428),
+		Size = UDim2.fromOffset(280, 24),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+end
+label(mapPage, "Pick a room to watch its camera", 14, {
+	Position = UDim2.fromOffset(0, 466),
+	Size = UDim2.new(1, 0, 0, 24),
+	TextTransparency = 0.3,
+})
+
+-- A world position's cell: X and Z from the atrium, and Y the storey (see MapGenerator).
+local function getCell(position: Vector3): Vector3
+	local cellSize = (ReplicatedStorage:FindFirstChild("MapAssets") :: any).Hall_Straight:GetExtentsSize()
+	local storey = math.clamp((position.Y + 1) // cellSize.Y, 0, 1) -- + 1 so a floor's own height is on that floor
+	return Vector3.new(position.X / cellSize.X, storey, position.Z / cellSize.Z)
+end
+
+local function toPage(cell: Vector3): Vector2
+	return PLAN_CENTERS[cell.Y + 1] + Vector2.new(cell.X, cell.Z) * PLAN_CELL
+end
+
+local function toPosition(position: Vector3): UDim2
+	local point = toPage(getCell(position))
+	return UDim2.fromOffset(point.X, point.Y)
+end
+
+local function clearPlan()
+	local plan = mapPage:FindFirstChild("Plan")
+	if plan then
+		plan:Destroy()
+	end
+	table.clear(roomButtons)
+end
+
+-- Neighbouring cells always open into each other, so a hallway reaches halfway to each of its neighbours.
+local function drawPlan()
+	clearPlan()
+	local plan = Ui.box(mapPage, 0, 0, PAGE.Width, PAGE.Height, FLOOR)
+	plan.Name = "Plan"
+	plan.BackgroundTransparency = 1
+
+	local cells: { [Vector3]: boolean } = {}
+	for _, module in (workspace:FindFirstChild("Museum") :: Model):GetChildren() do
+		if module:IsA("Model") and (module.Name:match("^Hall_") or module.Name:match("^Room_")) then
+			local cell = getCell(module:GetPivot().Position)
+			cells[Vector3.new(math.round(cell.X * 2) / 2, cell.Y, math.round(cell.Z * 2) / 2)] = true
+		end
+	end
+	for cell in cells do
+		local center = toPage(cell)
+		Ui.box(plan, center.X - 7, center.Y - 7, 14, 14, FLOOR)
+		for _, direction in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+			local neighbor = cell + direction
+			if cells[neighbor] or (math.abs(neighbor.X) < 1 and math.abs(neighbor.Z) < 1) then
+				local middle = center + Vector2.new(direction.X, direction.Z) * PLAN_CELL / 4
+				local w = if direction.X ~= 0 then PLAN_CELL / 2 else 14
+				local h = if direction.Z ~= 0 then PLAN_CELL / 2 else 14
+				Ui.box(plan, middle.X - w / 2, middle.Y - h / 2, w, h, FLOOR)
+			end
+		end
+	end
+
+	for i, feed in feeds do
+		local room = Ui.create("TextButton", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = toPosition((feed.part.Parent :: Model):GetPivot().Position),
+			Size = UDim2.fromOffset(32, 32),
+			Text = tostring(i),
+			TextSize = 16,
+			FontFace = FONT,
+			ZIndex = 2,
+			Parent = plan,
+		})
+		Ui.create("UICorner", { CornerRadius = UDim.new(0, 6), Parent = room })
+		stroke(room, EDGE, 1.5)
+		roomButtons[i] = room
+	end
+end
+
+Ui.fit(gui, tablet, Vector2.new(960, 720))
+
+-- Points the camera so that what the CameraPart faces is centred in the window, not in the viewport.
+local function aim()
+	local feed = feeds[selected]
+	if not (gui.Enabled and feed) then
+		return
+	end
+	local fov = if zoomed then ZOOM_FOV else WIDE_FOV
+	local center = window.AbsolutePosition - gui.AbsolutePosition + window.AbsoluteSize / 2
+	local offset = center - gui.AbsoluteSize / 2
+	local toWindow = Vector3.new(offset.X, -offset.Y, -gui.AbsoluteSize.Y / 2 / math.tan(math.rad(fov / 2)))
+	camera.FieldOfView = fov
+	camera.CFrame = feed.part.CFrame * CFrame.lookAlong(Vector3.zero, toWindow):Inverse()
+end
+
+local function showMap(value: boolean)
+	mapPage.Visible = value
+	setWorking(zoomButton, not value)
+	for name, tab in tabs do
+		local isOpen = name == (if value then "MAP" else "CAM NETWORK");
+		(tab.button:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = if isOpen then WHITE else EDGE
+	end
+end
+
+local function showFeed(index: number)
+	selected = index
+	showMap(false)
+	for i, room in roomButtons do
+		room.BackgroundColor3 = if i == index then GOLD else DARK
+		room.TextColor3 = if i == index then ROOM_DARK else WHITE
+	end
+	windowTag.Text = `Feed {index} · {feeds[index].name}`
+	for slot, thumbnail in thumbnails do
+		thumbnail.button.Visible = slot < #feeds
+		if slot < #feeds then
+			drawThumbnail(thumbnail, (index + slot - 1) % #feeds + 1)
+		end
+	end
+	aim()
+end
+
+local function setZoomed(value: boolean)
+	zoomed = value
+	zoomPlus.Visible = not value
+	aim()
+end
+
+local function open()
+	local parts = CollectionService:GetTagged("CameraPart")
+	if gui.Enabled or #parts == 0 then
+		return
+	end
+	table.sort(parts, function(a, b)
+		return a:GetAttribute("Feed") < b:GetAttribute("Feed")
+	end)
+	for i, part in parts do
+		local name = (part.Parent :: Instance).Name:gsub("^Room_", "")
+		feeds[i] = { part = part :: BasePart, name = name }
+	end
+	tabs["CAM NETWORK"].label.Text = `CAM NETWORK ({#feeds})`
+
+	gui.Enabled = true
+	input.Enabled = true
+	camera.CameraType = Enum.CameraType.Scriptable
+	setZoomed(false)
+	drawPlan()
+	for i, room in roomButtons do
+		room.Activated:Connect(function()
+			showFeed(i)
+		end)
+	end
+	showFeed(math.min(selected, #feeds))
+end
+
+local function close()
+	if not gui.Enabled then
+		return
+	end
+	gui.Enabled = false
+	input.Enabled = false
+	for _, thumbnail in thumbnails do
+		clearThumbnail(thumbnail)
+	end
+	clearPlan()
+	table.clear(feeds)
+	camera.FieldOfView = 70
+	camera.CameraType = Enum.CameraType.Custom
+end
+
+-- Wiring ---------------------------------------------------------------------
+
+local function switchFeed()
+	showFeed(selected % #feeds + 1)
+end
+
+local function toggleZoom()
+	if not mapPage.Visible then
+		setZoomed(not zoomed)
+	end
+end
+
+local function triggerAlarm()
+	ReplicatedStorage.TriggerAlarm:FireServer()
+end
+
+for _, thumbnail in thumbnails do
+	thumbnail.button.Activated:Connect(function()
+		showFeed(thumbnail.feed)
+	end)
+end
+tabs["CAM NETWORK"].button.Activated:Connect(function()
+	showMap(false)
+end)
+tabs["MAP"].button.Activated:Connect(function()
+	showMap(true)
+end)
+switchButton.Activated:Connect(switchFeed)
+zoomButton.Activated:Connect(toggleZoom)
+alarmButton.Activated:Connect(triggerAlarm);
+(input:WaitForChild("Map") :: InputAction).Pressed:Connect(function()
+	showMap(not mapPage.Visible)
+end);
+(input:WaitForChild("SwitchFeed") :: InputAction).Pressed:Connect(switchFeed);
+(input:WaitForChild("Zoom") :: InputAction).Pressed:Connect(toggleZoom);
+(input:WaitForChild("Alarm") :: InputAction).Pressed:Connect(triggerAlarm)
+window:GetPropertyChangedSignal("AbsoluteSize"):Connect(aim)
+
+-- The server enforces the cooldown; this shows it.
+RunService.Heartbeat:Connect(function()
+	local now = workspace:GetServerTimeNow()
+	local wait = math.ceil((workspace:GetAttribute("AlarmReadyAt") or 0) - now)
+	local ready = wait <= 0
+	setWorking(alarmButton, ready)
+	alarmCaption.Text = if ready
+		then "TRIGGER\nALARM"
+		elseif now < workspace:GetAttribute("AlarmEndsAt") then "ALARM\nACTIVE"
+		else `READY IN\n{wait}s`
+end)
+
+-- Kept up to date while the tablet is away too, so a noise still shows if the map is opened just after it.
+ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(position: Vector3)
+	local noise = marker(NOISE_RED, "!", 22)
+	noise.Position = toPosition(position)
+	local fade = TweenInfo.new(NOISE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	TweenService:Create(noise, fade, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+	Debris:AddItem(noise, NOISE_TIME)
+end)
+
+RunService.Heartbeat:Connect(function()
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if mapPage.Visible and root then
+		you.Position = toPosition(root.Position)
+		you.Rotation = math.deg(math.atan2(root.CFrame.LookVector.X, -root.CFrame.LookVector.Z))
+	end
+end)
+
+local function updateClock()
+	local minutes = math.floor(Lighting.ClockTime * 60)
+	local hour = minutes // 60
+	clock.Text = string.format("%02d:%02d %s", (hour - 1) % 12 + 1, minutes % 60, if hour < 12 then "AM" else "PM")
+end
+Lighting:GetPropertyChangedSignal("ClockTime"):Connect(updateClock)
+updateClock()
+
+local function isTablet(child: Instance): boolean
+	return child:IsA("Tool") and child.Name == "Tablet"
+end
+
+local function addCharacter(character: Model)
+	character.ChildAdded:Connect(function(child)
+		if isTablet(child) then
+			open()
+		end
+	end)
+	character.ChildRemoved:Connect(function(child)
+		if isTablet(child) then
+			close()
+		end
+	end)
+end
+
+player.CharacterAdded:Connect(addCharacter)
+player.CharacterRemoving:Connect(close)
+if player.Character then
+	addCharacter(player.Character)
+end

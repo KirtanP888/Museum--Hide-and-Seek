@@ -1,0 +1,64 @@
+{
+  "ClassName": "InputContext",
+  "Properties": { "Enabled": false, "Priority": 3000, "Sink": true },
+  "Children": [
+    {
+      "Name": "SwitchFeed",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "R" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonX" } }
+      ]
+    },
+    {
+      "Name": "Zoom",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "F" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonY" } }
+      ]
+    },
+    {
+      "Name": "Alarm",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "T" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonB" } }
+      ]
+    },
+    {
+      "Name": "Map",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "M" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "DPadUp" } }
+      ]
+    },
+    {
+      "Name": "BlockMove",
+      "ClassName": "InputAction",
+      "Properties": { "Type": "Direction2D" },
+      "Children": [
+        {
+          "Name": "Letters",
+          "ClassName": "InputBinding",
+          "Properties": { "Up": "W", "Down": "S", "Left": "A", "Right": "D" }
+        },
+        {
+          "Name": "Arrows",
+          "ClassName": "InputBinding",
+          "Properties": { "Up": "Up", "Down": "Down", "Left": "Left", "Right": "Right" }
+        },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "Thumbstick1" } }
+      ]
+    },
+    {
+      "Name": "BlockJump",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "Space" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonA" } }
+      ]
+    }
+  ]
+}

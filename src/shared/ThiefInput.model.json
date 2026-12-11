@@ -1,0 +1,30 @@
+{
+  "ClassName": "InputContext",
+  "Properties": { "Enabled": false },
+  "Children": [
+    {
+      "Name": "NextPose",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "Q" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonY" } }
+      ]
+    },
+    {
+      "Name": "TurnLeft",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "A" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "DPadLeft" } }
+      ]
+    },
+    {
+      "Name": "TurnRight",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "D" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "DPadRight" } }
+      ]
+    }
+  ]
+}

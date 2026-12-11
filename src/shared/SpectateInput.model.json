@@ -1,0 +1,22 @@
+{
+  "ClassName": "InputContext",
+  "Properties": { "Enabled": false },
+  "Children": [
+    {
+      "Name": "Previous",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "Q" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonL1" } }
+      ]
+    },
+    {
+      "Name": "Next",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "E" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonR1" } }
+      ]
+    }
+  ]
+}

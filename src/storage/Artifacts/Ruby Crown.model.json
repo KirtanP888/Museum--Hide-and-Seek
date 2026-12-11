@@ -1,0 +1,558 @@
+{
+  "ClassName": "Model",
+  "Properties": {
+    "WorldPivotData": {
+      "OptionalCFrame": {
+        "position": [
+          0,
+          0.745,
+          0
+        ],
+        "orientation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "Children": [
+    {
+      "Name": "Cushion",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          1.7,
+          0.35,
+          1.7
+        ],
+        "CFrame": [
+          0,
+          0.175,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.3,
+          0.05,
+          0.2
+        ],
+        "Material": "Fabric",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Band",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.4,
+          1.45,
+          1.45
+        ],
+        "CFrame": [
+          0,
+          0.55,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Velvet",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.5,
+          1.2,
+          1.2
+        ],
+        "CFrame": [
+          0,
+          0.65,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Fabric",
+        "Shape": "Cylinder",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Spike0",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.2,
+          0.6,
+          0.2
+        ],
+        "CFrame": [
+          0.6,
+          1.0,
+          0.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Ruby0",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          0.6,
+          1.38,
+          0.0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Glass",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Spike1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.2,
+          0.6,
+          0.2
+        ],
+        "CFrame": [
+          0.30000000000000004,
+          1.0,
+          0.5196152422706631,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Ruby1",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          0.30000000000000004,
+          1.38,
+          0.5196152422706631,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Glass",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Spike2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.2,
+          0.6,
+          0.2
+        ],
+        "CFrame": [
+          -0.2999999999999999,
+          1.0,
+          0.5196152422706632,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Ruby2",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -0.2999999999999999,
+          1.38,
+          0.5196152422706632,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Glass",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Spike3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.2,
+          0.6,
+          0.2
+        ],
+        "CFrame": [
+          -0.6,
+          1.0,
+          7.347880794884119e-17,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Ruby3",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -0.6,
+          1.38,
+          7.347880794884119e-17,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Glass",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Spike4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.2,
+          0.6,
+          0.2
+        ],
+        "CFrame": [
+          -0.30000000000000027,
+          1.0,
+          -0.519615242270663,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Ruby4",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          -0.30000000000000027,
+          1.38,
+          -0.519615242270663,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Glass",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Spike5",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.2,
+          0.6,
+          0.2
+        ],
+        "CFrame": [
+          0.30000000000000004,
+          1.0,
+          -0.5196152422706631,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.83,
+          0.62,
+          0.2
+        ],
+        "Material": "Metal",
+        "Shape": "Block",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    },
+    {
+      "Name": "Ruby5",
+      "ClassName": "Part",
+      "Properties": {
+        "Size": [
+          0.22,
+          0.22,
+          0.22
+        ],
+        "CFrame": [
+          0.30000000000000004,
+          1.38,
+          -0.5196152422706631,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Color": [
+          0.75,
+          0.06,
+          0.12
+        ],
+        "Material": "Glass",
+        "Shape": "Ball",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Anchored": true
+      }
+    }
+  ]
+}
