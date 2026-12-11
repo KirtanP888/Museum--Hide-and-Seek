@@ -524,11 +524,13 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   - **Deviation:** no `src/gui/Help` ScreenGui; the card is built in code like `RoundClient`'s bar.
   - **Tested** (solo Play in Studio, code injected at runtime, nothing saved to the place): the lobby button shows with no role, **H**
     opens the card, and it reads "[G]", "[A]/[D]", "[Q]", "[Shift]" from the real actions and prop prompts.
-  - **Not tested** (Studio closed under me during the test): the auto-show once per role at `InGame`, "Got it" and the thief/guard
-    switch, the card not reappearing in a second round, the guard card's text, the waiting message (`RoundClient` change) and its
-    clearing when someone joins, a 2-player run, and the new lobby sign (the lobby was not rebuilt: **the owner has to run
-    `studio/build_lobby.luau`**, which replaces `Workspace.Lobby`). Phone width was not checked either (the card is 90% of the width up
-    to 380 px).
+  - **Tested later the same day** (second Play session, runtime-injected): "1 more player needed to start" shows with no round
+    clock; a player given the Guards team when `InGame` starts gets the guard card by itself, with the keys from the actions; in
+    the next round as a guard it does **not** come back.
+  - **Not tested:** the thief card opening by itself (only the guard's was seen; same code path), "Got it", the thief/guard
+    switch button and the 30 s auto-hide, the waiting text clearing when a second player joins, a 2-player run, phone width, and
+    the new lobby sign (the lobby was not rebuilt: **the owner has to run `studio/build_lobby.luau`**, which replaces
+    `Workspace.Lobby`). Left IN PROGRESS for that reason; PR #11 was merged at the owner's request.
 
 ## Notes and follow-ups
 
