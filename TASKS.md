@@ -35,8 +35,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
 ## Tasks
 
 ### T1. Statue imitation and camouflage must work well in a real match
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Suggested for:** Kirtan's Claude
 - **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/FlashlightService.luau`,
   `src/client/ThiefClient.client.luau`, `src/gui/BlendScore`
