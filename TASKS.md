@@ -143,6 +143,25 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
 - **Done when:** Several rounds in a row show different sets of exhibits, the set is identical from round start to
   round end, and a 2-player round can still be won and lost.
 
+### T6. Fix flickering surfaces (z-fighting) where meshes overlap
+- **Status:** OPEN
+- **Owner:** -
+- **Suggested for:** whoever is free (rebuilds the museum, so not at the same time as another builder task)
+- **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, `studio/museum/Styles.luau`.
+  Note any other file here before touching it.
+- **Goal:** Where two surfaces sit in the exact same plane (wall against wall, floor against a room's floor, a room
+  model's wall against the shell wall) the two meshes compete to be drawn in front and flicker. Find these spots and
+  remove the flicker.
+- **Do:**
+  - Walk the whole museum (both floors, halls, every exhibit room) and list every place that flickers or shows a
+    shimmering patch, with a screenshot or the position.
+  - Fix each one in the builder, not by hand in Studio. Usual fix: move one of the surfaces a hair back (about
+    0.05 to 0.1 studs, enough to stop the tie but invisible to players), shrink or grow a part slightly, or delete the hidden
+    duplicate face. Check the move doesn't open a visible gap or a hole the guard's sight rays or players can slip through.
+  - Check it from far away and close up, and from the second floor looking down: flicker is worst at a distance.
+  - Rebuild with the builder (see HANDOFF section 5) and say in Notes that you did, since it replaces `Workspace.Museum`.
+- **Done when:** A walk through every room and hall shows no flickering surfaces, with a short list of what was moved.
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
