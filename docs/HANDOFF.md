@@ -48,8 +48,8 @@ collision. Rooms go in `ReplicatedStorage.MapAssets`, props in `MapAssets.Standa
 exec(compile(open(path).read(), path, "exec"), {"__file__": path})
 ```
 
-or headless: `blender --background --python blender/build.py`. Outputs land in `GameAssets/`. Rooms are 1 stud = 0.28 m
-modules that connect on a grid (openings listed at the top of `src/server/MapGenerator.luau`).
+or headless: `blender --background --python blender/build.py`. Outputs land in `GameAssets/`. Rooms are modules (imported at 1/0.28 scale)
+that connect on a grid (openings listed at the top of `src/server/MapGenerator.luau`).
 
 ## 4. Testing a match
 
