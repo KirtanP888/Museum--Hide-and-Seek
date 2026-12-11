@@ -19,6 +19,7 @@ local CONFIG = {
 	MinHeight = 120, -- pixels, so a phone still gets a readable map
 	MaxHeight = 230,
 	Margin = 12, -- pixels from the corner
+	TopOffset = 0.26, -- share of the screen height from the top: below the thief HUD's health and time panels
 	DisplayOrder = 5,
 
 	ThiefSeesArtifacts = true,
@@ -59,7 +60,7 @@ gui.Enabled = false
 
 local panel = Instance.new("Frame")
 panel.AnchorPoint = Vector2.new(1, 0)
-panel.Position = UDim2.new(1, -CONFIG.Margin, 0, CONFIG.Margin)
+panel.Position = UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
 panel.BackgroundColor3 = CONFIG.BackColor
 panel.BackgroundTransparency = CONFIG.BackTransparency
 panel.BorderSizePixel = 0

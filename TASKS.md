@@ -663,6 +663,23 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** In a 2-player round, a thief and a guard each get a map with the right markers, nothing shows the other
   side's position, and a new player can find an artifact and an exit without asking. Screenshots of both views in the PR.
 
+- **Notes (Kirtan's Claude, 2026-12-11):** Code is on `main`; stays IN PROGRESS until a real 2-player round shows both maps.
+  - **Built the full minimap**, `src/client/Minimap.client.luau` (a client script in code, not a `src/gui/Minimap` ScreenGui, like
+    `RoundClient`). Top right, below the thief HUD's health and time panels. Top-down floor plan from `MuseumPlan.Rooms`, north
+    (-Z) up, shows the floor you stand on; tap or click the map to lock the other floor, again to follow you. You are an arrow that
+    turns with the camera. Sizes, corner, colours and which markers show are in `CONFIG` at the top.
+  - **Thief:** all artifact stands that still hold their artifact, all `ThiefExit` parts (the breach and the second door,
+    which are built after the cutscene, so the map re-reads the tags every 0.25 s), and a pulsing waypoint ring plus a caption
+    ("-> ARTIFACT 110" / "-> EXIT 185", arrow relative to the camera) to the nearest artifact, or the nearest exit while
+    `Carrying`. **Guard:** own marker and the artifact stands only. **Decision: exits are hidden from the guard**
+    (`GuardSeesExits = false`), matching `ExitMarkerClient`; the 3D exit markers are kept as they were, both read the same tag
+    so they cannot disagree. No other player is ever drawn. Hidden in the lobby, during the cutscene (`RoundState` is not
+    `InGame` yet), after a catch and when spectating.
+  - **Tested** (solo Play in Studio, script injected at runtime, fake stands/exits tagged by script, nothing saved): thief map
+    with artifacts, exit and waypoint; the waypoint switches to the exit when `Carrying` is set; the guard sees the three stands,
+    no exits and no caption. **Not tested:** two real clients; the floor lock tap and the upper floor; the arrow turning (only
+    the code path); a phone (the map is 120 to 230 px high; check it does not sit on the touch jump button).
+
 ### T18. Standard thief look ("mecha chameleon") so every thief can blend in
 - **Status:** OPEN
 - **Owner:** (none)
