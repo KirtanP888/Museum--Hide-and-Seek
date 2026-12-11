@@ -121,13 +121,13 @@ local spinners: { Spinner } = {}
 local function addSpinner(instance: Instance)
 	local part = instance :: BasePart
 	local center = part:GetAttribute("SpinCenter") :: Vector3
-	local rest = part:GetAttribute("SpinRest") :: Vector3
+	local rest = part:GetAttribute("SpinRest") :: CFrame
 	table.insert(spinners, {
 		part = part,
 		model = part:FindFirstAncestorOfClass("Model") :: Model,
 		center = CFrame.new(center),
 		axis = part:GetAttribute("SpinAxis") :: Vector3,
-		rest = CFrame.new(rest - center),
+		rest = rest - center,
 		speed = math.rad(part:GetAttribute("SpinSpeed") :: number),
 		swings = part:GetAttribute("SpinSwing") == true,
 	})

@@ -101,6 +101,9 @@ local function matches(name: string, patterns: { string }): boolean
 	return false
 end
 
+-- Roblox imports a GLB file turned half way round.
+local HALF_TURN = CFrame.Angles(0, math.pi, 0)
+
 local Assets = {}
 
 local function toVector(list: { number }): Vector3
@@ -158,7 +161,8 @@ local function assemble(
 		mesh.Parent = nil
 		mesh.Name = entry.part
 		mesh.Anchored = true
-		mesh.CFrame = CFrame.new(toVector(entry.center))
+		mesh.CFrame = CFrame.new(toVector(entry.center)) * HALF_TURN
+		mesh.PivotOffset = CFrame.identity
 		Kit.paint(mesh, entry.material)
 		mesh:SetAttribute("Material", entry.material)
 		mesh.DoubleSided = OPEN_SURFACES[entry.material] == true or piece:find("Atrium_Dome") ~= nil
@@ -169,7 +173,7 @@ local function assemble(
 		local spin = entry.spin
 		if spin then
 			mesh:SetAttribute("SpinCenter", toVector(spin.center))
-			mesh:SetAttribute("SpinRest", toVector(entry.center))
+			mesh:SetAttribute("SpinRest", mesh.CFrame)
 			mesh:SetAttribute("SpinAxis", toVector(spin.axis).Unit)
 			mesh:SetAttribute("SpinSpeed", spin.speed)
 			mesh:SetAttribute("SpinSwing", spin.swing)
@@ -181,7 +185,7 @@ local function assemble(
 					rival:SetAttribute("Facing", nil)
 				end
 				props[entry.part] = mesh
-				mesh:SetAttribute("Facing", entry.facing)
+				mesh:SetAttribute("Facing", (entry.facing + 180) % 360) -- it is measured from the part
 			end
 		end
 		table.insert(parts, mesh)

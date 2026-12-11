@@ -11,6 +11,8 @@ export type Theme = { [string]: any } -- Wall, Trim and Accent: a Color3, the na
 
 local Kit = {}
 
+local LIGHT_GAIN = 0.45 -- every lamp at once, against Build.Lighting
+
 -- Gives a part a material from the palette. A room's theme can replace Wall, Trim and Accent.
 function Kit.paint(part: BasePart, material: string, theme: Theme?)
 	local chosen = theme and theme[material]
@@ -79,7 +81,7 @@ function Kit.put(parent: Instance, piece: string, cframe: CFrame, theme: Theme?,
 	local parts = {}
 	for _, original in template:GetChildren() do
 		local part = original:Clone() :: BasePart
-		local offset = original:GetPivot()
+		local offset = (original :: BasePart).CFrame
 		part.Size = original.Size * scale
 		part.CFrame = MuseumPlan.Origin * cframe * CFrame.new(offset.Position * scale) * offset.Rotation
 		local material = original:GetAttribute("Material") :: string
@@ -139,6 +141,7 @@ function Kit.light(parent: Instance, kind: string, cframe: CFrame, properties: O
 	for key, value in properties do
 		(light :: any)[key] = value
 	end
+	light.Brightness *= LIGHT_GAIN
 	light.Parent = holder
 	holder.Parent = parent
 	return light
