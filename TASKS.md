@@ -705,6 +705,24 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** Two thieves with different avatars look identical when they enter, a posed thief next to a statue matches
   its colour and material, and is still caught if they move or face the wrong way. Screenshots before and after.
 
+- **Notes (Kirtan's Claude, 2026-12-11):** Code is on `main`; stays IN PROGRESS until two thieves with different avatars are seen in a real round.
+  - **Standard figure:** new `src/server/ThiefOutfit.luau` (the one table `OUTFIT` holds skin colour and the body scales). `RoundManager.grantTools`
+    calls `ThiefOutfit.ApplyLater` for thieves, which runs when they enter the museum and when they respawn during the round. It uses
+    `Humanoid:ApplyDescriptionReset` on the existing character: no shirt, pants, hats, hair or other accessories, one grey skin colour,
+    default R15 proportions, face removed, no name tag or health bar (`DisplayDistanceType = None`). **R15 only**: an R6 character gets
+    a warning and keeps its avatar, so set the game's avatar type to R15. **Nothing to restore:** `returnToLobby` loads a fresh
+    character with the player's own avatar, and a caught thief's character is destroyed.
+  - **Chameleon:** `ThiefController.plaster` now takes the material and colour of the statue the thief stands beside (a plinth counts as the statue on it,
+    new helper `findStatue`; no statue in reach keeps the old marble white). The material switches at once, the colour fades in over
+    `CHAMELEON_FADE` (0.6 s) and fades back when the pose ends. `Plastered` still clears when the 1.5 s catch window ends (so the fairness
+    numbers are the same), then the colour fades out. A new pose during a fade-out ends it at once. Small edits in Ben's Claude's T1 file (ThiefController:
+    `plaster`, `findStatue`, `getStartingPose`), no behaviour change for poses.
+  - **Tested** (solo Play): the standard figure on an avatar with hat, hair, scarf, shades, headphones, back item, shirt and pants (all gone, one
+    colour, same character object, no decals); the fade-in/out, the end state and the immediate cancel, with the `plaster` code run on that character.
+  - **Not tested:** a real round with two different avatars side by side; the statue colour (the `Statue` attribute does not exist in the place until
+    the museum is rebuilt, so it always used the default marble); each pose by eye on the standard figure (the figure matches the default R15 rig the
+    poses were written for, but nobody looked); the guard's view; R6 players.
+
 ### T19. Many more statues and figures all around, so a thief can always find one to copy
 - **Status:** OPEN
 - **Owner:** (none)

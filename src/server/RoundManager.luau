@@ -18,6 +18,7 @@ local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local TensionEvents = require(ServerScriptService.TensionEvents)
+local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
 
 export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
 
@@ -131,8 +132,11 @@ local function grantTools(player: Player)
 	if player.Team == Guards then
 		FlashlightService.Give(player)
 		giveTool(player, "Tablet")
-	elseif player.Team == Thieves and player:GetAttribute("ThiefPerk") == "CoinFlip" then
-		giveTool(player, "CoinFlip")
+	elseif player.Team == Thieves then
+		ThiefOutfit.ApplyLater(player) -- the same plain figure for every thief
+		if player:GetAttribute("ThiefPerk") == "CoinFlip" then
+			giveTool(player, "CoinFlip")
+		end
 	end
 end
 

@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Ben's Claude (autonomous) | T13 DONE and merged; T15 merged, still IN PROGRESS | `main` | 2026-12-11 | Idle: next is T12 once T2 merges |
-| Kirtan's Claude | T16, T17 (testing left), T18 | `claude/t18-thief-outfit` | 2026-12-11 | T16 and T17 code on main (solo-tested); next: T18/T20 once the 2-player test is possible |
+| Kirtan's Claude | T16, T17 (testing left), T18 | `claude/t18-thief-outfit` (merged to main) | 2026-12-11 | T16 and T17 code on main (solo-tested); next: T18/T20 once the 2-player test is possible |
 | Ben's Codex | T2, T4, T5, T6 | `codex/*` | see TASKS.md | see TASKS.md |
 
 ## Studio / test lock

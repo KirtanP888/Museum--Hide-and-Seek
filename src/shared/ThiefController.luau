@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Poses = require(ReplicatedStorage.Poses)
@@ -30,6 +31,7 @@ local ACTION_COOLDOWN = 0.08 -- a little under TURN_INTERVAL, so network jitter 
 local PLASTER_LINGER = 1.5 -- seconds the plaster look outlasts a pose, so a guard can catch a broken one
 local STATUE_MATERIAL = Enum.Material.Marble -- what the museum's statues are made of (Palette.Statue in studio/museum)
 local STATUE_COLOR = Color3.fromRGB(244, 241, 234)
+local CHAMELEON_FADE = 0.6 -- seconds for the body to take on the statue's colour when posing, and to lose it again
 
 local PLINTH_RADIUS = 2 -- studs between the middle of a plinth and of the statue on it, at most
 
@@ -49,12 +51,16 @@ local ThiefController = {}
 -- Server ---------------------------------------------------------------------
 
 local active: { [Player]: ActivePose } = {}
-local removePlaster: { [Player]: () -> () } = {}
+local removePlaster: { [Player]: (immediate: boolean?) -> () } = {}
 local lastAction: { [Player]: number } = {}
 local sprinting: { [Player]: boolean } = {}
 
-local function plaster(player: Player, character: Model)
+-- Turns the thief to stone. The look comes from the statue they stand beside (a chameleon, not a perfect copy): its
+-- material at once and its colour over CHAMELEON_FADE, and the same in reverse when it comes off.
+local function plaster(player: Player, character: Model, material: Enum.Material, color: Color3)
 	local undo: { () -> () } = {}
+	local tweens: { Tween } = {}
+	local originalColors: { [BasePart]: Color3 } = {}
 	local function set(instance: any, property: string, value: any)
 		local old = instance[property]
 		instance[property] = value
@@ -62,11 +68,20 @@ local function plaster(player: Player, character: Model)
 			instance[property] = old
 		end)
 	end
+	local function fade(part: BasePart, to: Color3)
+		local tween = TweenService:Create(part, TweenInfo.new(CHAMELEON_FADE), { Color = to })
+		table.insert(tweens, tween)
+		tween:Play()
+	end
 
 	for _, item in character:GetDescendants() do
 		if item:IsA("BasePart") then
-			set(item, "Material", STATUE_MATERIAL)
-			set(item, "Color", STATUE_COLOR)
+			set(item, "Material", material)
+			originalColors[item] = item.Color
+			table.insert(undo, function()
+				item.Color = originalColors[item]
+			end)
+			fade(item, color)
 			if item:IsA("MeshPart") then
 				set(item, "TextureID", "")
 			end
@@ -83,14 +98,55 @@ local function plaster(player: Player, character: Model)
 		character:SetAttribute("Plastered", nil)
 	end)
 
-	removePlaster[player] = function()
-		removePlaster[player] = nil
+	local finished = false
+	local function finish()
+		if finished then
+			return
+		end
+		finished = true
+		for _, tween in tweens do
+			tween:Cancel()
+		end
 		if character.Parent then
 			for _, restore in undo do
 				restore()
 			end
 		end
 	end
+
+	local fading = false
+	local remove
+	remove = function(immediate: boolean?)
+		if finished or (fading and not immediate) then
+			return
+		end
+		if immediate then
+			if removePlaster[player] == remove then
+				removePlaster[player] = nil
+			end
+			finish()
+			return
+		end
+		-- The guard's window to catch a broken pose is over: lose the statue's colour, then the material.
+		fading = true
+		character:SetAttribute("Plastered", nil)
+		for _, tween in tweens do
+			tween:Cancel()
+		end
+		table.clear(tweens)
+		for part, original in originalColors do
+			if part.Parent then
+				fade(part, original)
+			end
+		end
+		task.delay(CHAMELEON_FADE, function()
+			if removePlaster[player] == remove then
+				removePlaster[player] = nil
+			end
+			finish()
+		end)
+	end
+	removePlaster[player] = remove
 end
 
 local function stopPosing(player: Player)
@@ -121,25 +177,30 @@ function ThiefController.PingGuards(position: Vector3, isThief: boolean?)
 	end
 end
 
--- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue. A plinth counts as the
--- statue standing on it, since that is the prop a thief beside a statue is usually closest to.
-local function getStartingPose(prop: BasePart): number
-	local statue = prop:GetAttribute("Statue")
-	if not statue then
-		local ground = Vector3.new(1, 0, 1)
-		for _, other in CollectionService:GetTagged("BlendProp") do
-			if
-				other:IsA("BasePart")
-				and other:GetAttribute("Statue")
-				and ((other.Position - prop.Position) * ground).Magnitude < PLINTH_RADIUS
-			then
-				statue = other:GetAttribute("Statue")
-				break
-			end
+-- The statue the thief stands beside: the prop itself, or the statue standing on it when it is a plinth (the prop a thief
+-- beside a statue is usually closest to). Nil when the prop is no statue.
+local function findStatue(prop: BasePart): BasePart?
+	if prop:GetAttribute("Statue") then
+		return prop
+	end
+	local ground = Vector3.new(1, 0, 1)
+	for _, other in CollectionService:GetTagged("BlendProp") do
+		if
+			other:IsA("BasePart")
+			and other:GetAttribute("Statue")
+			and ((other.Position - prop.Position) * ground).Magnitude < PLINTH_RADIUS
+		then
+			return other
 		end
 	end
+	return nil
+end
+
+-- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue.
+local function getStartingPose(statue: BasePart?): number
+	local name = statue and statue:GetAttribute("Statue")
 	for index, pose in Poses do
-		if pose.Statue == statue then
+		if pose.Statue == name then
 			return index
 		end
 	end
@@ -160,12 +221,18 @@ local function startPosing(player: Player, prop: BasePart)
 		return
 	end
 	if removePlaster[player] then -- still fading from the last pose
-		removePlaster[player]()
+		removePlaster[player](true)
 	end
 
 	root.Anchored = true
-	plaster(player, character)
-	local index = getStartingPose(prop)
+	local statue = findStatue(prop)
+	plaster(
+		player,
+		character,
+		if statue then statue.Material else STATUE_MATERIAL,
+		if statue then statue.Color else STATUE_COLOR
+	)
+	local index = getStartingPose(statue)
 	active[player] = { prop = prop, character = character, root = root, index = index, score = START_SCORE, motion = 0 }
 	player:SetAttribute("BlendScore", START_SCORE)
 	character:SetAttribute("Pose", Poses[index].Name)
