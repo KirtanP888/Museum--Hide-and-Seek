@@ -73,7 +73,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   (3) Only the atrium statues were tried with a real second player; a full match with two players walking was not played.
 
 ### T2. More than one guard when there are more players
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Owner:** Ben's Codex
 - **Suggested for:** Ben's Codex
 - **Files:** `src/server/RoundManager.luau` (`assignRoles`, `assignSpawns`, `getResult`, the round loop),
@@ -556,6 +556,12 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
 
+- 2026-12-11, Ben's Codex, T2. Keep the alarm cooldown shared by the guard team. One alarm reveals exposed thieves
+  to all guards, and independent cooldowns would let teammates chain that reveal.
+- T2 guard spawns are separated from the breach introduced by T3. Thieves still use the cutscene entry.
+- T2 validation used 2- and 4-player simulations of the server code. Both checked guard gear, spawn separation,
+  flashlight catches, Sweep boosts, and guard and thief wins. The 4-player case also checked that one guard can
+  leave without ending the round. A live Studio multiplayer playtest is still open.
 - **Ideas not yet tasks (2026-12-11, Ben's Claude):** make a task of one of these when someone wants it.
   - *Sound:* the only sound is the siren; the cutscene, footsteps in the dark, pickups and escapes are silent. Needs audio
     asset ids that the project doesn't have yet (T3 notes the same).
