@@ -103,8 +103,14 @@ Rounds need `Workspace.Museum` and fail with an error without it.
 - Real frame rate. Studio sat at 15 fps whatever the view, which looks like background throttling. The museum has about 7,800
   instances and 230 lights, over the original targets of 4,500 and 150, so measure this first.
 - Phones.
-- A full 2-player round since the last visual pass. One passed before it.
 - The place is saved but not published.
+
+Two-player rounds were played on the final build on 2026-12-11: both wins (3 artifacts out, thief caught), the caught
+thief's artifact going back, and the reset to the lobby. The players were teleported between spots, not walked.
+
+`Workspace.Museum` must stay at `MuseumPlan.Origin` (0, 1, 0). That test found it 15 studs west of there in Studio (cause
+unknown), which put a stand outside the building; the spots use absolute positions and do not follow. `Museum:PivotTo(Plan.Origin)`
+fixes it.
 
 ## 6. Conventions
 
