@@ -30,7 +30,7 @@ Other rules that stop agents colliding:
 
 ## Priority order
 
-Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
+Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layout variety (T5).
 
 ## Tasks
 
@@ -82,8 +82,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
   thief, and the round ends correctly for both win conditions. The 2-player case still works.
 
 ### T3. Cutscene on loading in, and one random breach point for entering and escaping
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** Ben's Claude
 - **Files:** new `src/server/BreachService.luau` and `src/client/IntroCutscene.client.luau`, plus `src/server/MuseumSetup.luau`,
   `src/server/RoundManager.luau`, `src/server/ArtifactService.luau` (exits). Note any other file here before touching it.
@@ -104,8 +104,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
   and a round can still be won and lost.
 
 ### T4. Darker museum and a night sky
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Codex
 - **Suggested for:** Ben's Codex (after T2) or whoever is free
 - **Files:** `studio/museum/Build.luau` (`Build.Lighting`), `studio/museum/Styles.luau`, `studio/museum/Kit.luau`,
   `src/server/TensionEvents.luau` (it sets `ClockTime` and the storm look)
@@ -119,6 +119,67 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
   - Rebuild with the builder (see HANDOFF section 5); do not hand-edit the museum.
 - **Done when:** A screenshot from outside and one from inside a room show night and a dark museum, and a 2-player
   round is still playable.
+
+### T5. Pick the exhibits in the lobby, and keep them for the whole round
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Codex
+- **Suggested for:** whoever is free
+- **Files:** `src/server/ExhibitService.luau`, `src/client/ExhibitClient.client.luau`, `src/server/RoundManager.luau`,
+  `src/server/LobbyService.luau`, `src/shared/ExhibitCatalogue.luau`. Note any other file here before touching it.
+- **Goal:** Today 5 of the 15 exhibits in `ExhibitCatalogue` are on show and they swap every 2 minutes *during* the
+  round. Change it so the set is chosen once, while the players are in the lobby, and then never changes until the round
+  is over. Every game gets a different random set from the full pool, so the museum feels new each time.
+- **Do:**
+  - Keep all exhibits in the pool (`ReplicatedStorage.Exhibits`). While the lobby/intermission runs, draw N at random
+    and build the museum with only those on show (in the bays from `MuseumPlan`). Put N in one constant at the top
+    (current behaviour is 5; decide whether it should scale with player count and say so in Notes).
+  - Remove the mid-round rotation (`INTERVAL`, `NextExhibitsAt`, the curtain swap in `ExhibitClient`). Keep the
+    `ExhibitInterval` attribute out, or make it a debug switch that is off by default.
+  - Avoid drawing the same set twice in a row, and make sure the pick is done before the round timer and the thieves'
+    spawn, so nobody ever sees a swap.
+  - Things that depend on which exhibits are showing (blend props and statues from T1, artifacts and exits from
+    `MuseumSetup`, security cameras) must follow the chosen set.
+  - After the round, put the exhibits back in the pool and re-draw for the next lobby.
+- **Done when:** Several rounds in a row show different sets of exhibits, the set is identical from round start to
+  round end, and a 2-player round can still be won and lost.
+
+### T6. Fix flickering surfaces (z-fighting) where meshes overlap
+- **Status:** OPEN
+- **Owner:** -
+- **Suggested for:** whoever is free (rebuilds the museum, so not at the same time as another builder task)
+- **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, `studio/museum/Styles.luau`.
+  Note any other file here before touching it.
+- **Goal:** Where two surfaces sit in the exact same plane (wall against wall, floor against a room's floor, a room
+  model's wall against the shell wall) the two meshes compete to be drawn in front and flicker. Find these spots and
+  remove the flicker.
+- **Do:**
+  - Walk the whole museum (both floors, halls, every exhibit room) and list every place that flickers or shows a
+    shimmering patch, with a screenshot or the position.
+  - Fix each one in the builder, not by hand in Studio. Usual fix: move one of the surfaces a hair back (about
+    0.05 to 0.1 studs, enough to stop the tie but invisible to players), shrink or grow a part slightly, or delete the hidden
+    duplicate face. Check the move doesn't open a visible gap or a hole the guard's sight rays or players can slip through.
+  - Check it from far away and close up, and from the second floor looking down: flicker is worst at a distance.
+  - Rebuild with the builder (see HANDOFF section 5) and say in Notes that you did, since it replaces `Workspace.Museum`.
+- **Done when:** A walk through every room and hall shows no flickering surfaces, with a short list of what was moved.
+
+### T7. Give thieves a second escape route to prevent exit camping
+- **Status:** OPEN
+- **Owner:** -
+- **Depends on:** T3's breach and T2's guard scaling. Coordinate with the T3 owner before editing shared files.
+- **Likely files:** `src/server/BreachService.luau`, `src/server/MuseumSetup.luau`, `src/server/ArtifactService.luau`,
+  `src/shared/MuseumPlan.luau`. Note any other file here before touching it.
+- **Goal:** A guard can watch one exit, but a thief carrying an artifact has a viable route out elsewhere.
+  Guards can still win by intercepting thieves on the way.
+- **Suggested first pass:** Keep T3's breach as the entry and primary escape. Open a second escape point across
+  the museum, with a separate approach and no shared doorway or flashlight sightline. Make both routes readable
+  to thieves during play, and let either count toward the same artifact goal.
+- **If camping still works in larger rounds:** Try a third exit when there are multiple guards. If three permanent
+  exits make defense too hard, open the third only after a stretch with no successful deliveries and tell thieves
+  where it opened. If one guard can see two exits from the same position, add cover or turn one approach around a corner.
+- **Done when:** With two players, a guard stays at the breach and a thief can deliver an artifact through the other
+  route, with enough travel time for a guard who changes position to intercept. Repeat with four players and two
+  guards to check whether they can shut down every route by staying put. Confirm all open exits count artifacts and
+  that both teams can still win.
 
 ## Notes and follow-ups
 
