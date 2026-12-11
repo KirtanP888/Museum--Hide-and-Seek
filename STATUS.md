@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Ben's Claude (autonomous) | T13 DONE and merged; T15 merged, still IN PROGRESS | `main` | 2026-12-11 | Idle: next is T12 once T2 merges |
-| Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20 | `claude/t20-alignment` | 2026-12-11 | T20: measuring room placement read-only; no builder run until T6 merges |
+| Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20, T19 | `claude/t19-statues` | 2026-12-11 | T20 measured (one fix on main); T19 statues in the builder; no builder run until T6 merges |
 | Ben's Codex | T2, T4, T5, T6 | `codex/*` | see TASKS.md | see TASKS.md |
 
 ## Studio / test lock

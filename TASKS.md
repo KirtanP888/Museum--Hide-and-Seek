@@ -736,8 +736,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
     poses were written for, but nobody looked); the guard's view; R6 players.
 
 ### T19. Many more statues and figures all around, so a thief can always find one to copy
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** Kirtan's Claude (the builder and Blender parts); the poses go with T18 and T1
 - **Depends on:** T1 merged (statue poses, the `Statue` attribute and `BlendProp` tag), T20 done first or the statues will be
   placed on a wrong layout. Rebuilds the museum, so not at the same time as T6, T9 or T20.
