@@ -430,8 +430,8 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   winning with two different combinations of artifacts, and losing.
 
 ### T13. Security camera sabotage
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Suggested for:** whoever is free
 - **Depends on:** nothing. The tablet's `LOGS` tab is a non-working placeholder; this task may use it, or just the Alerts page.
 - **Files:** `src/server/SecurityCameras.server.luau`, `src/gui/GuardTablet/CameraController.client.luau`
