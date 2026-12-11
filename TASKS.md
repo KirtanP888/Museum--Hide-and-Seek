@@ -236,7 +236,9 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - **Notes (Ben's Codex, 2026-12-11):** The saved place has coplanar upper-floor and ground-floor wall tops at world
   `Y = 27`, including the Garden above the Library and the Armoury above Explorers. The first fix raises the
   surface and inlays of 11 upper-floor slabs by 0.08 studs while keeping each slab's underside and footprint.
-  The Rojo build and a builder geometry check passed. The Studio rebuild and visual sweep are still pending.
+  The Rojo build and builder geometry check passed. In the local Studio preview, the dark floor seam behind the
+  Winter Garden fountain disappeared at the same camera angle, and the Armoury floor and its border were visible.
+  The museum-wide Studio rebuild and visual sweep are still pending.
 
 ### T7. Give thieves a second escape route to prevent exit camping
 - **Status:** IN PROGRESS
