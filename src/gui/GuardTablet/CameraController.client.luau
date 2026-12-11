@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local WIDE_FOV, ZOOM_FOV = 105, 60 -- of the whole viewport; the window shows a bit under half of it
@@ -24,8 +25,8 @@ local THUMBNAILS = { -- the feeds after the one in the window
 	Rect.new(504, 394, 710, 552),
 }
 local PAGE = Rect.new(52, 43, 710, 552) -- everything the window and thumbnails cover
-local PLAN_CELL = 38 -- pixels per map cell; a storey is at most 8 x 8 cells
-local PLAN_CENTERS = { Vector2.new(169, 232), Vector2.new(489, 232) } -- the atrium on each storey, within the page
+local PLAN_SCALE = 0.84 -- pixels per stud on the map
+local PLAN_CENTERS = { Vector2.new(168, 232), Vector2.new(490, 232) } -- the atrium on each storey, within the page
 local NOISE_TIME = 10 -- seconds a noise stays on the map
 local MAX_ALERTS = 7 -- rows on the alerts page
 
@@ -37,12 +38,13 @@ local SCREEN_BLUE = Color3.fromRGB(27, 37, 60)
 local EDGE = Color3.fromRGB(112, 116, 124)
 local BLUE = ColorSequence.new(Color3.fromRGB(78, 100, 142), Color3.fromRGB(38, 52, 84))
 local FLOOR = Color3.fromRGB(62, 78, 112)
+local OPEN_FLOOR = Color3.fromRGB(38, 50, 78) -- upstairs, a hall open to the floor below
 local GOLD = Color3.fromRGB(240, 190, 80)
 local CYAN = Color3.fromRGB(110, 215, 255)
 local NOISE_RED = Color3.fromRGB(200, 50, 45)
 local RED = ColorSequence.new(Color3.fromRGB(142, 84, 94), Color3.fromRGB(86, 46, 56))
 
-type Feed = { part: BasePart, name: string }
+type Feed = { part: BasePart, room: MuseumPlan.Room }
 type Alert = { position: Vector3, time: number, isThief: boolean }
 type AlertRow = { button: TextButton, title: TextLabel, place: TextLabel, age: TextLabel, feed: TextLabel }
 type Thumbnail = { button: GuiButton, tag: TextLabel, viewport: ViewportFrame, view: Camera, feed: number }
@@ -280,22 +282,38 @@ for _, rect in THUMBNAILS do
 	table.insert(thumbnails, { button = holder, tag = feedTag(holder, 14), viewport = viewport, view = view, feed = 0 })
 end
 
-local function clearThumbnail(thumbnail: Thumbnail)
-	local room = thumbnail.viewport:FindFirstChildOfClass("Model")
-	if room then
-		room:Destroy()
+local stills: { [number]: Folder } = {} -- by feed; kept while the tablet is open, as copying a gallery is slow
+
+-- Copies of the parts in a feed's room and of the exhibit on show there, without the tags and prompts of the real ones.
+local function getStill(index: number): Folder
+	local still = stills[index]
+	if not still then
+		still = Instance.new("Folder")
+		stills[index] = still
+		local room = feeds[index].part.Parent :: Instance
+		local bay = (room.Parent :: Instance):FindFirstChild(`Bay_{feeds[index].room.Id}`)
+		for _, source in { room, bay } :: { Instance } do
+			for _, part in source:GetDescendants() do
+				if part:IsA("BasePart") and part.Transparency < 1 and part.Name ~= "CameraPart" then
+					local copy = part:Clone()
+					copy:ClearAllChildren()
+					for _, tag in copy:GetTags() do
+						copy:RemoveTag(tag)
+					end
+					copy.Parent = still
+				end
+			end
+		end
 	end
+	return still
 end
 
 local function drawThumbnail(thumbnail: Thumbnail, index: number)
-	clearThumbnail(thumbnail)
 	local feed = feeds[index]
 	thumbnail.feed = index
-	thumbnail.tag.Text = `Feed {index} · {feed.name}`
+	thumbnail.tag.Text = `Feed {index} · {feed.room.Title}`
 	thumbnail.view.CFrame = feed.part.CFrame
-	local room = (feed.part.Parent :: Instance):Clone();
-	(room:FindFirstChild("CameraPart") :: Instance):Destroy() -- feeds are found by tag, so leave no tagged copy
-	room.Parent = thumbnail.viewport
+	getStill(index).Parent = thumbnail.viewport
 end
 
 -- A page that covers the feeds while its tab is open.
@@ -342,8 +360,6 @@ for storey, title in { "GROUND FLOOR", "UPPER FLOOR" } do
 		Position = UDim2.fromOffset(center.X - 100, 22),
 		Size = UDim2.fromOffset(200, 24),
 	})
-	local atrium = Ui.box(mapPage, center.X - 38, center.Y - 38, 76, 76, FLOOR, 6)
-	label(atrium, "ATRIUM", 13, { Size = UDim2.fromScale(1, 1) })
 end
 
 -- The guard: a dot with a pointer the way they face.
@@ -369,19 +385,19 @@ for x, text in { [74] = "You", [190] = "Camera in use", [348] = "Noise, or a thi
 end
 pageHint(mapPage, "Pick a room to watch its camera")
 
--- A world position's cell: X and Z from the atrium, and Y the storey (see MapGenerator).
-local function getCell(position: Vector3): Vector3
-	local cellSize = (ReplicatedStorage:FindFirstChild("MapAssets") :: any).Hall_Straight:GetExtentsSize()
-	local storey = math.clamp((position.Y + 1) // cellSize.Y, 0, 1) -- + 1 so a floor's own height is on that floor
-	return Vector3.new(position.X / cellSize.X, storey, position.Z / cellSize.Z)
+-- The storey a position is on, 0 or 1, and the position from the middle of the atrium.
+local function locate(position: Vector3): (number, Vector3)
+	local offset = MuseumPlan.Origin:PointToObjectSpace(position)
+	return math.clamp((offset.Y + 2) // MuseumPlan.Storey, 0, 1), offset -- + 2 so a floor's own height is on that floor
 end
 
-local function toPage(cell: Vector3): Vector2
-	return PLAN_CENTERS[cell.Y + 1] + Vector2.new(cell.X, cell.Z) * PLAN_CELL
+local function toPage(storey: number, x: number, z: number): Vector2
+	return PLAN_CENTERS[storey + 1] + Vector2.new(x, z) * PLAN_SCALE
 end
 
 local function toPosition(position: Vector3): UDim2
-	local point = toPage(getCell(position))
+	local storey, offset = locate(position)
+	local point = toPage(storey, offset.X, offset.Z)
 	return UDim2.fromOffset(point.X, point.Y)
 end
 
@@ -393,41 +409,55 @@ local function clearPlan()
 	table.clear(roomButtons)
 end
 
--- Neighbouring cells always open into each other, so a hallway reaches halfway to each of its neighbours.
 local function drawPlan()
 	clearPlan()
 	local plan = Ui.box(mapPage, 0, 0, PAGE.Width, PAGE.Height, FLOOR)
 	plan.Name = "Plan"
 	plan.BackgroundTransparency = 1
 
-	local cells: { [Vector3]: boolean } = {}
-	for _, module in (workspace:FindFirstChild("Museum") :: Model):GetChildren() do
-		if module:IsA("Model") and (module.Name:match("^Hall_") or module.Name:match("^Room_")) then
-			local cell = getCell(module:GetPivot().Position)
-			cells[Vector3.new(math.round(cell.X * 2) / 2, cell.Y, math.round(cell.Z * 2) / 2)] = true
+	for _, room in MuseumPlan.Rooms do
+		for storey = room.Storey, if room.Tall then 1 else room.Storey do
+			local corner = toPage(storey, room.X0, room.Z0)
+			local w, h = (room.X1 - room.X0) * PLAN_SCALE, (room.Z1 - room.Z0) * PLAN_SCALE
+			local color = if storey > room.Storey then OPEN_FLOOR else FLOOR
+			local box = Ui.box(plan, corner.X + 1, corner.Y + 1, w - 2, h - 2, color, 3)
+			local narrow = w < h / 2 -- its name runs up the room
+			local long = (if narrow then h else w) - 4
+			local longest = 1 -- letters in its longest word, which must fit on a line
+			for word in room.Title:gmatch("%S+") do
+				longest = math.max(longest, #word)
+			end
+			label(box, room.Title, math.min(8, long / longest / 0.68), {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5, 0, 0.5, 8), -- below the camera's button
+				Size = if narrow then UDim2.fromOffset(long - 20, w - 4) else UDim2.fromOffset(long, h - 22),
+				Rotation = if narrow then -90 else 0,
+				TextWrapped = true,
+				LineHeight = 0.9,
+				TextTransparency = 0.15,
+			})
 		end
 	end
-	for cell in cells do
-		local center = toPage(cell)
-		Ui.box(plan, center.X - 7, center.Y - 7, 14, 14, FLOOR)
-		for _, direction in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
-			local neighbor = cell + direction
-			if cells[neighbor] or (math.abs(neighbor.X) < 1 and math.abs(neighbor.Z) < 1) then
-				local middle = center + Vector2.new(direction.X, direction.Z) * PLAN_CELL / 4
-				local w = if direction.X ~= 0 then PLAN_CELL / 2 else 14
-				local h = if direction.Z ~= 0 then PLAN_CELL / 2 else 14
-				Ui.box(plan, middle.X - w / 2, middle.Y - h / 2, w, h, FLOOR)
-			end
+	for _, door in MuseumPlan.Doorways do
+		local x, z, storey = door[1], door[2], door[3] // MuseumPlan.Storey
+		local acrossX = false -- through an east or west wall, rather than a north or south one
+		for _, room in MuseumPlan.Rooms do
+			acrossX = acrossX or (room.X0 == x or room.X1 == x) and room.Z0 < z and z < room.Z1
 		end
+		local center = toPage(storey, x, z)
+		local width = door[4] * PLAN_SCALE
+		local w, h = if acrossX then 4 else width, if acrossX then width else 4
+		Ui.box(plan, center.X - w / 2, center.Y - h / 2, w, h, FLOOR)
 	end
 
 	for i, feed in feeds do
+		local top = toPage(feed.room.Storey, (feed.room.X0 + feed.room.X1) / 2, feed.room.Z0)
 		local room = Ui.create("TextButton", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = toPosition((feed.part.Parent :: Model):GetPivot().Position),
-			Size = UDim2.fromOffset(32, 32),
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.fromOffset(top.X, top.Y + 3),
+			Size = UDim2.fromOffset(24, 16),
 			Text = tostring(i),
-			TextSize = 16,
+			TextSize = 12,
 			FontFace = FONT,
 			ZIndex = 2,
 			Parent = plan,
@@ -474,17 +504,29 @@ for i = 1, MAX_ALERTS do
 	}
 end
 
--- The camera closest to a position, on the same storey, and how far the position is from its room, in cells.
-local function getNearestFeed(position: Vector3): (number, Vector3)
-	local nearest, best = 1, Vector3.one * math.huge
-	for i, feed in feeds do
-		local offset = getCell(position) - getCell((feed.part.Parent :: Model):GetPivot().Position)
-		offset *= Vector3.new(1, 100, 1) -- another storey always counts as further
-		if offset.Magnitude < best.Magnitude then
-			nearest, best = i, offset
+-- The room a position is in. Stairs and landings around the atrium count as the atrium.
+local function getRoom(position: Vector3): MuseumPlan.Room
+	local storey, offset = locate(position)
+	for _, room in MuseumPlan.Rooms do
+		local onStorey = room.Storey == storey or room.Tall
+		if onStorey and offset.X >= room.X0 and offset.X < room.X1 and offset.Z >= room.Z0 and offset.Z < room.Z1 then
+			return room
 		end
 	end
-	return nearest, best
+	return MuseumPlan.Rooms[1]
+end
+
+-- The camera in a room, or the closest one on the same storey.
+local function getNearestFeed(room: MuseumPlan.Room): number
+	local nearest, best = 1, math.huge
+	for i, feed in feeds do
+		local offset = MuseumPlan.GetCenter(feed.room).Position - MuseumPlan.GetCenter(room).Position
+		local distance = (offset * Vector3.new(1, 100, 1)).Magnitude -- another storey always counts as further
+		if distance < best then
+			nearest, best = i, distance
+		end
+	end
+	return nearest
 end
 
 local function drawAlerts()
@@ -494,19 +536,12 @@ local function drawAlerts()
 		local alert = alerts[i]
 		row.button.Visible = alert ~= nil
 		if alert then
-			local cell = getCell(alert.position)
-			local feed, offset = getNearestFeed(alert.position)
-			local place = `Near the {feeds[feed].name} room`
-			if math.max(math.abs(cell.X), math.abs(cell.Z)) < 1 then
-				place = "Atrium"
-			elseif math.max(math.abs(offset.X), math.abs(offset.Z)) < 0.5 then
-				place = `{feeds[feed].name} room`
-			end
+			local room = getRoom(alert.position)
 			local age = math.floor(os.clock() - alert.time)
 			row.title.Text = if alert.isThief then "Thief spotted by the alarm" else "Noise"
-			row.place.Text = `{place}, {if cell.Y == 0 then "ground" else "upper"} floor`
+			row.place.Text = `{room.Title}, {if locate(alert.position) == 0 then "ground" else "upper"} floor`
 			row.age.Text = if age < 60 then `{age}s ago` else `{age // 60}m {age % 60}s ago`
-			row.feed.Text = `Feed {feed}`
+			row.feed.Text = `Feed {getNearestFeed(room)}`
 		end
 	end
 end
@@ -544,7 +579,7 @@ local function showFeed(index: number)
 		room.BackgroundColor3 = if i == index then GOLD else DARK
 		room.TextColor3 = if i == index then ROOM_DARK else WHITE
 	end
-	windowTag.Text = `Feed {index} · {feeds[index].name}`
+	windowTag.Text = `Feed {index} · {feeds[index].room.Title}`
 	for slot, thumbnail in thumbnails do
 		thumbnail.button.Visible = slot < #feeds
 		if slot < #feeds then
@@ -569,8 +604,10 @@ local function open()
 		return a:GetAttribute("Feed") < b:GetAttribute("Feed")
 	end)
 	for i, part in parts do
-		local name = (part.Parent :: Instance).Name:gsub("^Room_", "")
-		feeds[i] = { part = part :: BasePart, name = name }
+		feeds[i] = {
+			part = part :: BasePart,
+			room = MuseumPlan.GetRoom(part:GetAttribute("Room") :: string) :: MuseumPlan.Room,
+		}
 	end
 	tabs["CAM NETWORK"].label.Text = `CAM NETWORK ({#feeds})`
 
@@ -593,9 +630,10 @@ local function close()
 	end
 	gui.Enabled = false
 	input.Enabled = false
-	for _, thumbnail in thumbnails do
-		clearThumbnail(thumbnail)
+	for _, still in stills do
+		still:Destroy()
 	end
+	table.clear(stills)
 	clearPlan()
 	table.clear(feeds)
 	camera.FieldOfView = 70
@@ -625,7 +663,7 @@ for _, thumbnail in thumbnails do
 end
 for i, row in alertRows do
 	row.button.Activated:Connect(function()
-		showFeed((getNearestFeed(alerts[i].position)))
+		showFeed(getNearestFeed(getRoom(alerts[i].position)))
 	end)
 end
 for name, tab in tabs do

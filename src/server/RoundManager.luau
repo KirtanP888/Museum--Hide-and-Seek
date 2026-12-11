@@ -12,7 +12,7 @@ local TextChatService = game:GetService("TextChatService")
 
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
-local MapGenerator = require(ServerScriptService.MapGenerator)
+local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local TensionEvents = require(ServerScriptService.TensionEvents)
 
 export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
@@ -26,7 +26,6 @@ local DURATION: { [State]: number } = {
 }
 local ARTIFACTS_TO_WIN = 3
 local CHECK_INTERVAL = 0.25
-local SPAWN_HEIGHT = 1.2 -- spawn centre above a hallway's pivot; the floor is at 0.714
 
 local Guards, Thieves = Teams.Guards, Teams.Thieves
 
@@ -69,20 +68,16 @@ local function assignRoles(): Player
 	return guard
 end
 
--- Puts an invisible spawn in every hallway: one random one for the guard, the furthest from it for the thieves.
-local function assignSpawns(museum: Model, guard: Player)
-	local halls = {}
-	for _, module in museum:GetChildren() do
-		if module:IsA("Model") and module.Name:match("^Hall_") then
-			table.insert(halls, module:GetPivot())
-		end
-	end
+-- Gives everyone an invisible spawn in one of the museum's places for them: a random one for the guard, the furthest from
+-- it for the thieves.
+local function assignSpawns(round: MuseumSetup.Round, guard: Player)
+	local places = round.Spawns
 
-	local function assign(player: Player, hall: CFrame)
+	local function assign(player: Player, place: CFrame)
 		local spawn = Instance.new("SpawnLocation")
 		spawn.Name = "MuseumSpawn"
 		spawn.Size = Vector3.new(4, 1, 4)
-		spawn.CFrame = hall + Vector3.yAxis * SPAWN_HEIGHT
+		spawn.CFrame = place + Vector3.yAxis * spawn.Size.Y / 2
 		spawn.Transparency = 1
 		spawn.Anchored = true
 		spawn.CanCollide = false
@@ -90,17 +85,17 @@ local function assignSpawns(museum: Model, guard: Player)
 		spawn.Duration = 0 -- no force field
 		spawn.Neutral = false -- keeps players without a role in the lobby
 		spawn.TeamColor = (player.Team :: Team).TeamColor
-		spawn.Parent = museum
+		spawn.Parent = round.Folder
 		player.RespawnLocation = spawn
 	end
 
-	local guardHall = table.remove(halls, math.random(#halls)) :: CFrame
-	assign(guard, guardHall)
-	table.sort(halls, function(a, b)
-		return (a.Position - guardHall.Position).Magnitude > (b.Position - guardHall.Position).Magnitude
+	local guardPlace = table.remove(places, math.random(#places)) :: CFrame
+	assign(guard, guardPlace)
+	table.sort(places, function(a, b)
+		return (a.Position - guardPlace.Position).Magnitude > (b.Position - guardPlace.Position).Magnitude
 	end)
 	for i, thief in Thieves:GetPlayers() do
-		assign(thief, halls[(i - 1) % #halls + 1])
+		assign(thief, places[(i - 1) % #places + 1])
 	end
 end
 
@@ -172,7 +167,7 @@ local function runRound()
 	local endsAt = setState("RoleSelection")
 	workspace:SetAttribute("RoundMap", map)
 	local guard = assignRoles()
-	assignSpawns(MapGenerator.Generate(), guard)
+	assignSpawns(MuseumSetup.Prepare(), guard)
 	waitUntil(endsAt)
 
 	endsAt = setState("InGame")
