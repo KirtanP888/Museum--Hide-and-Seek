@@ -1,0 +1,369 @@
+--!strict
+-- The short cutscene that opens a round, played on every client when BreachService announces the breach (workspace
+-- attributes "BreachType", "BreachCFrame", "BreachStartsAt"). The camera follows a script, gameplay input is off, and
+-- Space (or the button) skips it. Everything drawn here is local to this client and removed when it ends; the server
+-- builds the real ropes or hole at the same moment.
+
+local ContextActionService = game:GetService("ContextActionService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local BreachLayout = require(ReplicatedStorage:WaitForChild("BreachLayout"))
+local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
+
+local ACTION = "IntroCutscene"
+local LATE = 1.5 -- seconds after the start that joining the cutscene is still worth it
+local BARS = 0.1 -- of the screen's height, top and bottom
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera :: Camera
+
+local rng = Random.new()
+local playing = false
+
+type Scene = {
+	setup: (cleanup: { Instance }) -> (),
+	frame: (t: number) -> (),
+}
+
+local function smooth(a: number): number
+	return a * a * (3 - 2 * a)
+end
+
+local function between(t: number, from: number, to: number): number
+	return smooth(math.clamp((t - from) / (to - from), 0, 1))
+end
+
+local function makePart(
+	size: Vector3,
+	cframe: CFrame,
+	color: Color3,
+	material: Enum.Material,
+	cleanup: { Instance }
+): Part
+	local part = Instance.new("Part")
+	part.Size = size
+	part.CFrame = cframe
+	part.Color = color
+	part.Material = material
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Parent = workspace
+	table.insert(cleanup, part)
+	return part
+end
+
+-- A little shaking of the camera, `strength` studs.
+local function shake(cframe: CFrame, strength: number): CFrame
+	return cframe * CFrame.new(rng:NextNumber(-1, 1) * strength, rng:NextNumber(-1, 1) * strength, 0)
+end
+
+-- ------------------------------------------------------------------ the screen
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "IntroCutscene"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 100
+gui.Enabled = false
+
+local function createBar(anchorY: number): Frame
+	local bar = Instance.new("Frame")
+	bar.AnchorPoint = Vector2.new(0, anchorY)
+	bar.Position = UDim2.fromScale(0, anchorY)
+	bar.Size = UDim2.fromScale(1, BARS)
+	bar.BackgroundColor3 = Color3.new(0, 0, 0)
+	bar.BorderSizePixel = 0
+	bar.Parent = gui
+	return bar
+end
+createBar(0)
+createBar(1)
+
+local flash = Instance.new("Frame")
+flash.Size = UDim2.fromScale(1, 1)
+flash.BackgroundColor3 = Color3.new(1, 1, 1)
+flash.BorderSizePixel = 0
+flash.BackgroundTransparency = 1
+flash.Parent = gui
+
+local skipButton = Instance.new("TextButton")
+skipButton.AnchorPoint = Vector2.new(1, 1)
+skipButton.Position = UDim2.new(1, -16, 1 - BARS, -8)
+skipButton.Size = UDim2.fromOffset(150, 34)
+skipButton.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+skipButton.BackgroundTransparency = 0.3
+skipButton.Font = Enum.Font.GothamMedium
+skipButton.Text = "Skip (Space)"
+skipButton.TextColor3 = Color3.fromRGB(240, 240, 245)
+skipButton.TextSize = 16
+skipButton.Parent = gui
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- ------------------------------------------------------------------ helicopter
+
+local function helicopterScene(entry: CFrame): Scene
+	local oculus = MuseumPlan.Origin * CFrame.new(0, 124, 0) -- the glass
+	local ropes = BreachLayout.GetRopes(entry, MuseumPlan.Origin)
+	local height = BreachLayout.HELICOPTER_HEIGHT
+	local body: Part, tail: Part, fin: Part, rotor: Part, rotor2: Part
+	local ropeParts: { Part } = {}
+
+	local function setup(cleanup: { Instance })
+		local dark, metal = Color3.fromRGB(38, 42, 48), Enum.Material.Metal
+		body = makePart(Vector3.new(7, 6, 12), CFrame.identity, dark, metal, cleanup)
+		body.Shape = Enum.PartType.Ball
+		tail = makePart(Vector3.new(1.2, 1.2, 12), CFrame.identity, dark, metal, cleanup)
+		fin = makePart(Vector3.new(0.4, 4, 2), CFrame.identity, dark, metal, cleanup)
+		rotor = makePart(Vector3.new(30, 0.15, 1.4), CFrame.identity, Color3.fromRGB(20, 20, 20), metal, cleanup)
+		rotor2 = makePart(Vector3.new(1.4, 0.15, 30), CFrame.identity, Color3.fromRGB(20, 20, 20), metal, cleanup)
+		for i = 1, #ropes do
+			ropeParts[i] = makePart(
+				Vector3.new(0.3, 0.3, 0.1),
+				CFrame.identity,
+				Color3.fromRGB(176, 150, 98),
+				Enum.Material.Fabric,
+				cleanup
+			)
+		end
+	end
+
+	-- The helicopter is built round `body`; its other parts are placed from it each frame.
+	local function place(at: CFrame, t: number)
+		body.CFrame = at
+		tail.CFrame = at * CFrame.new(0, 0.6, 9)
+		fin.CFrame = at * CFrame.new(0, 2.6, 14.5)
+		local spin = at * CFrame.new(0, 4, 0) * CFrame.Angles(0, t * 40, 0)
+		rotor.CFrame = spin
+		rotor2.CFrame = spin
+	end
+
+	local broke = false
+	local function breakGlass(cleanup: { Instance })
+		broke = true
+		flash.BackgroundTransparency = 0
+		for _ = 1, 70 do
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local radius = rng:NextNumber(0, 11)
+			local size = rng:NextNumber(0.4, 1.4)
+			local shard = makePart(
+				Vector3.new(size, size * 0.2, size * rng:NextNumber(0.6, 1.2)),
+				oculus * CFrame.new(math.cos(angle) * radius, 0, math.sin(angle) * radius),
+				Color3.fromRGB(190, 225, 240),
+				Enum.Material.Glass,
+				cleanup
+			)
+			shard.Transparency = 0.4
+			shard.Anchored = false
+			shard.AssemblyLinearVelocity =
+				Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(-20, 0), rng:NextNumber(-8, 8))
+			shard.AssemblyAngularVelocity = Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(-6, 6), 0)
+			Debris:AddItem(shard, 3.5)
+		end
+	end
+
+	local liveCleanup: { Instance }
+	local function frame(t: number)
+		local hover = MuseumPlan.Origin.Position + Vector3.yAxis * height -- over the oculus
+		local descent = between(t, 1.4, 3.4)
+		local at = CFrame.new(hover + Vector3.yAxis * 120 * (1 - descent)) * CFrame.Angles(0, t * 0.15, 0)
+		place(at, t)
+		if t >= 1.4 and not broke then
+			breakGlass(liveCleanup)
+		end
+		flash.BackgroundTransparency = if t < 1.4 then 1 else math.clamp((t - 1.4) / 0.5, 0, 1)
+
+		local unroll = between(t, 3.4, 5.4)
+		for i, rope in ropes do
+			local tip = rope.Top:Lerp(rope.Base, unroll)
+			local part = ropeParts[i]
+			part.Size = Vector3.new(0.3, 0.3, math.max(0.1, (rope.Top - tip).Magnitude))
+			part.CFrame = CFrame.lookAt((rope.Top + tip) / 2, tip)
+		end
+
+		-- From the floor looking up through the well, then down to where the ropes land.
+		local from = Vector3.new(0, 10, 40) + MuseumPlan.Origin.Position
+		local lookUp = MuseumPlan.Origin.Position + Vector3.new(0, 105, 0)
+		local lookDown = entry.Position + Vector3.new(0, 6, 0)
+		local look = lookUp:Lerp(lookDown, between(t, 4.6, 6.4))
+		local rumble = if t > 1.2 and t < 3.6 then 0.5 else 0.05
+		camera.CFrame = shake(CFrame.lookAt(from, look), rumble)
+	end
+
+	return {
+		setup = function(cleanup)
+			liveCleanup = cleanup
+			setup(cleanup)
+		end,
+		frame = frame,
+	}
+end
+
+-- ------------------------------------------------------------------ wall blast
+
+local function wallBlastScene(wall: CFrame): Scene
+	local into = wall.RightVector
+	local centre = wall.Position + Vector3.yAxis * 5
+	local blast: Part, crater: Part
+	local fired = false
+	local liveCleanup: { Instance }
+
+	local function explode()
+		fired = true
+		blast.Transparency = 0
+		crater.Transparency = 0
+		flash.BackgroundTransparency = 0.2
+		for _ = 1, 28 do
+			local size = rng:NextNumber(0.6, 2)
+			local chunk = makePart(
+				Vector3.one * size,
+				CFrame.new(
+					centre
+						- into * 1.5
+						+ Vector3.new(rng:NextNumber(-3, 3), rng:NextNumber(-3, 3), rng:NextNumber(-3, 3))
+				) * CFrame.Angles(rng:NextNumber(0, 3), rng:NextNumber(0, 3), 0),
+				Color3.fromRGB(110, 106, 100),
+				Enum.Material.Concrete,
+				liveCleanup
+			)
+			chunk.Anchored = false
+			chunk.CanCollide = true
+			chunk.AssemblyLinearVelocity = -into * rng:NextNumber(30, 65)
+				+ Vector3.new(rng:NextNumber(-12, 12), rng:NextNumber(8, 28), rng:NextNumber(-12, 12))
+			chunk.AssemblyAngularVelocity =
+				Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(-8, 8), rng:NextNumber(-8, 8))
+			Debris:AddItem(chunk, 4)
+		end
+		local smoke = Instance.new("Smoke")
+		smoke.Size = 12
+		smoke.Opacity = 0.5
+		smoke.RiseVelocity = 6
+		smoke.Parent = crater
+	end
+
+	return {
+		setup = function(cleanup)
+			liveCleanup = cleanup
+			blast = makePart(
+				Vector3.one * 2,
+				CFrame.new(centre - into),
+				Color3.fromRGB(255, 160, 40),
+				Enum.Material.Neon,
+				cleanup
+			)
+			blast.Shape = Enum.PartType.Ball
+			blast.Transparency = 1
+			-- The hole as seen from outside the wall.
+			crater = makePart(
+				Vector3.new(0.6, 10, 9),
+				wall * CFrame.new(-0.4, 5, 0),
+				Color3.fromRGB(22, 20, 20),
+				Enum.Material.Slate,
+				cleanup
+			)
+			crater.Transparency = 1
+		end,
+		frame = function(t: number)
+			if t >= 2.6 and not fired then
+				explode()
+			end
+			if fired then
+				local age = t - 2.6
+				blast.Size = Vector3.one * (2 + 40 * between(age, 0, 0.5))
+				blast.Transparency = math.clamp(age / 0.8, 0, 1)
+				flash.BackgroundTransparency = math.clamp(0.2 + age / 0.6, 0, 1)
+			end
+			-- A slow push-in towards the wall from outside, which the blast then rocks.
+			local back = 52 - 14 * between(t, 0, 5.5)
+			local from = centre - into * back + Vector3.yAxis * 6
+			local rock = if fired then 0.9 * math.exp(-(t - 2.6) * 1.2) else 0.05
+			camera.CFrame = shake(CFrame.lookAt(from, centre), rock)
+		end,
+	}
+end
+
+-- ------------------------------------------------------------------ playing it
+
+local function play(kind: string, entry: CFrame)
+	local scene = if kind == "Helicopter" then helicopterScene(entry) else wallBlastScene(entry)
+	local cleanup: { Instance } = {}
+	local skipped = false
+
+	-- The key sink below stops the keys; this also stops touch and gamepad movement when the default controls exist.
+	local module = player:WaitForChild("PlayerScripts"):FindFirstChild("PlayerModule")
+	local controls = if module then (require(module :: ModuleScript) :: any):GetControls() else nil
+	if controls then
+		controls:Disable()
+	end
+	ContextActionService:BindActionAtPriority(ACTION, function(_, state, input)
+		if
+			state == Enum.UserInputState.Begin
+			and (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA)
+		then
+			skipped = true
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.ContextActionPriority.High.Value, Enum.UserInputType.Keyboard, Enum.UserInputType.Gamepad1)
+	local skipConnection = skipButton.Activated:Connect(function()
+		skipped = true
+	end)
+
+	camera.CameraType = Enum.CameraType.Scriptable
+	gui.Enabled = true
+	flash.BackgroundTransparency = 1
+
+	local ok, err = pcall(function()
+		scene.setup(cleanup)
+		local started = os.clock()
+		while not skipped do
+			local t = os.clock() - started
+			if t >= BreachLayout.INTRO_TIME then
+				break
+			end
+			scene.frame(t)
+			RunService.RenderStepped:Wait()
+		end
+	end)
+	if not ok then
+		warn(`Intro cutscene failed: {err}`)
+	end
+
+	skipConnection:Disconnect()
+	ContextActionService:UnbindAction(ACTION)
+	if controls then
+		controls:Enable()
+	end
+	for _, instance in cleanup do
+		instance:Destroy()
+	end
+	gui.Enabled = false
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	camera.CameraType = Enum.CameraType.Custom
+	if humanoid then
+		camera.CameraSubject = humanoid
+	end
+end
+
+local function onBreach()
+	local kind = workspace:GetAttribute("BreachType")
+	local entry = workspace:GetAttribute("BreachCFrame")
+	local startsAt = workspace:GetAttribute("BreachStartsAt")
+	if playing or not (kind and entry and startsAt) then
+		return
+	end
+	if workspace:GetServerTimeNow() - startsAt > LATE then -- joined too late to see it
+		return
+	end
+	playing = true
+	play(kind, entry)
+	playing = false
+end
+
+workspace:GetAttributeChangedSignal("BreachStartsAt"):Connect(onBreach)
+task.spawn(onBreach)
