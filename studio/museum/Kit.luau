@@ -11,7 +11,8 @@ export type Theme = { [string]: any } -- Wall, Trim and Accent: a Color3, the na
 
 local Kit = {}
 
-local LIGHT_GAIN = 0.75 -- every lamp at once, against Build.Lighting
+local FILL_LIGHT_GAIN = 0.48
+local SPOTLIGHT_GAIN = 0.68 -- keep focused lighting on exhibits above the room fill
 
 -- Gives a part a material from the palette. A room's theme can replace Wall, Trim and Accent.
 function Kit.paint(part: BasePart, material: string, theme: Theme?)
@@ -141,7 +142,7 @@ function Kit.light(parent: Instance, kind: string, cframe: CFrame, properties: O
 	for key, value in properties do
 		(light :: any)[key] = value
 	end
-	light.Brightness *= LIGHT_GAIN
+	light.Brightness *= if kind == "SpotLight" then SPOTLIGHT_GAIN else FILL_LIGHT_GAIN
 	light.Parent = holder
 	holder.Parent = parent
 	return light
