@@ -747,7 +747,7 @@ function rooms.Cabinet(p)
 	put(p, "Globe", -76, -93, -45)
 	put(p, "Bookcase", -82, -94.4, SOUTH)
 	put(p, "StoreShelf", -111, -49, EAST)
-	put(p, "Crate", -77, -49, 130)
+	put(p, "Crate", -86, -48, 130) -- clear of the doorway to the stair lobby at (-72, -52)
 	put(p, "ShieldTrophy", -73, -74, WEST, 13)
 	put(p, "ShieldTrophy", -115, -84, EAST, 13)
 	for _, at in { { -104, -84 }, { -84, -84 }, { -94, -56 } } do
