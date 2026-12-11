@@ -506,6 +506,29 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
     `TurnRight`, and is enabled only while posed, so find out how a thief starts a pose first.
 - **Done when:** A fresh player in a 2-player test sees the correct card for each role once, can reopen it from the lobby,
   and the "waiting for players" message shows and clears correctly when someone joins and leaves.
+- **Notes (Ben's Claude, 2026-12-11):** Branch `claude/t15-tutorial`. The code is written; **the task stays IN PROGRESS until the
+  checks under "Not tested" are done.**
+  - **Built.** `src/client/HelpClient.client.luau`: one card per role (5 lines each, no numbers that could go stale), shown once
+    per session when the first round with that role reaches `InGame` (after the cutscene, so it never covers it), hides on a tap
+    on "Got it", after 30 s, or when the round ends; it is a small card on the left and never takes input from movement.
+    In the lobby (no team) a "How to play [H]" button and the **H** key open it, with a button to flip between the thief and guard
+    card. `src/shared/HelpInput.model.json` is the new `Help` input action (H). Key names come from the input actions
+    (`ThiefInput`, `MovementInput`, `TabletInput`, `HelpInput`) and the pose key from the `PosePrompt` on the blend props.
+    `RoundClient`: with no round clock the detail line says "N more player(s) needed to start";
+    `RoundManager.Start` now sets the workspace attribute `MinPlayers` so the client doesn't carry its own copy (one line in a
+    file T2 also edits). `studio/build_lobby.luau`: a "NEW HERE?" sign on the south wall (where the stations are and that you walk
+    up and press the prompt).
+  - **How a thief starts a pose (the open question in the task):** a `ProximityPrompt` named `PosePrompt` (key **G**, "Blend in /
+    break off") that `ThiefController` puts on every `BlendProp`. It already appears when a thief is near a prop, with its key, so I
+    did not add a second one-line cue; the card tells the key. `ThiefInput` (Q, A, D) only works while posed.
+  - **Deviation:** no `src/gui/Help` ScreenGui; the card is built in code like `RoundClient`'s bar.
+  - **Tested** (solo Play in Studio, code injected at runtime, nothing saved to the place): the lobby button shows with no role, **H**
+    opens the card, and it reads "[G]", "[A]/[D]", "[Q]", "[Shift]" from the real actions and prop prompts.
+  - **Not tested** (Studio closed under me during the test): the auto-show once per role at `InGame`, "Got it" and the thief/guard
+    switch, the card not reappearing in a second round, the guard card's text, the waiting message (`RoundClient` change) and its
+    clearing when someone joins, a 2-player run, and the new lobby sign (the lobby was not rebuilt: **the owner has to run
+    `studio/build_lobby.luau`**, which replaces `Workspace.Lobby`). Phone width was not checked either (the card is 90% of the width up
+    to 380 px).
 
 ## Notes and follow-ups
 

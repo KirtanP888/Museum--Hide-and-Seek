@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Ben's Claude (autonomous) | T15 (T13 in PR #10) | `claude/t15-tutorial` | 2026-12-11 | Reading input and lobby code, then building the help cards |
+| Ben's Claude (autonomous) | T15 in PR (needs checks), T13 in PR #10 | `claude/t15-tutorial` | 2026-12-11 | Waiting for Studio to be reopened to finish the T15 checks |
 | Ben's Codex | T2, T4, T5, T6 | `codex/*` | see TASKS.md | see TASKS.md |
 
 ## Studio / test lock
@@ -20,7 +20,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude (T15) | 2026-12-11 | Solo Play test of help cards; Play-mode only, nothing saved to the place |
+| Roblox Studio (shared place) | (free) | | Studio was closed during the T15 test; nothing was saved |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
