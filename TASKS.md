@@ -104,8 +104,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   and a round can still be won and lost.
 
 ### T4. Darker museum and a night sky
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Codex
 - **Suggested for:** Ben's Codex (after T2) or whoever is free
 - **Files:** `studio/museum/Build.luau` (`Build.Lighting`), `studio/museum/Styles.luau`, `studio/museum/Kit.luau`,
   `src/server/TensionEvents.luau` (it sets `ClockTime` and the storm look)
