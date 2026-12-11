@@ -614,8 +614,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
     door at (129, 129), the Cabinet and Stores crates, a Giants statue at the hall door (94, 44)).
 
 ### T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Suggested for:** Kirtan's Claude (build on T4; Ben's Codex owns T4, so talk to them first)
 - **Depends on:** T4 (it sets the base night look in `Build.Lighting`). Agree with T4's owner where the base values end and
   the per-role ones start; if T4 is not merged yet, do the per-role part client-side only and leave `Build.Lighting` alone.
@@ -639,6 +639,32 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** Two screenshots of the same room, one from a guard and one from a thief, show the guard clearly darker, with
   the flashlight cone the brightest area; the config table holds all the numbers; a 2-player round is playable and lighting
   returns to normal in the lobby. Say what the final values are and how you tuned them.
+
+- **Notes (Ben's Claude, 2026-12-11):** Branch `claude/top-priority-t20-t16-t17-t18-t19`. Code written and tried in a solo Play
+  session in Studio (code injected at runtime, nothing saved to the place); **a real 2-player round and a Rojo sync are what is left.**
+  - **Built.** `src/shared/LightingConfig.luau` holds every number (`Lobby`, `Guard`, `Thief`, `Events`), commented. `src/client/RoleLighting.client.luau`
+    applies the look for the local player's role while `RoundState` is `InGame` (guard team: Guard; thief team or a caught thief
+    watching: Thief; everyone else and every other state: the place's own look, i.e. what `Build.Lighting` set), fades between looks
+    in 0.8 s, and restores it in the lobby. It sets `Lighting`, `Atmosphere` and `ColorCorrection` properties **on that client only**, and
+    scales the Brightness of every light in `Workspace.Museum` (`RoomLightScale` for point/surface lights, `SpotLightScale` for the
+    exhibit spots), because exposure alone darkens the beam too.
+  - **Storm and Sweep no longer fight it.** `TensionEvents` used to write `Lighting.Ambient` every frame on the server, which would
+    overwrite each client's look. It now only publishes `Storm`, `FlashAt` and `SweepStartsAt` on `workspace` (same timings, same
+    speed boost for guards) and the client draws the lightning, the dark sky and the red pulse on top of its role look
+    (`FlashStrength` and `SweepStrength` per role). Nothing else writes to `Lighting`.
+  - **Flashlight:** `Flashlight.model.json` SpotLight Brightness 5 -> 30. Range, Angle and the hold/close rules in `FlashlightService`
+    are untouched; darkness is visual only.
+  - **Tuned in Studio** (atrium, with `Build.Lighting`'s night values set on the server for the test, because the saved place still has the
+    older bright lighting): the engine adapts exposure over a few seconds, so a very low `Ambient` alone does not make a scene darker
+    after a short while; `ExposureCompensation` is the setting that does. Guard values: exposure -2.2 left the beam barely visible even at
+    brightness 16, -1.3 with the beam at 30 gave a black room with the cone clearly the brightest thing; so Guard = exposure -1.3, room lights x0.1, exhibit spots
+    x0.3, ambient (4,5,7). Thief = exposure -0.7, room lights x0.5, spots x0.75, ambient (22,24,32). The Thief numbers were set by
+    comparison and were not looked at again after the last change (only the guard look was re-screenshotted).
+    Storm check by script: `ClockTime` goes to 0, the flash and the red pulse show in `Ambient` (guard strength lower), and when the round
+    state leaves `InGame` every value, including the lights' brightness, returns to the original.
+  - **Not tested:** a real 2-player round; a caught thief's look; the storm in a full round (`RoundManager` picks it); phones; whether
+    thieves can read the way at Thief values in a full round (T17's minimap should help); the saved place needs `Build.Lighting` run (T4) for the
+    lobby look to be the night one. Needs a Rojo sync to go live.
 
 ### T17. Make it obvious where to go: minimap with waypoints and exits
 - **Status:** OPEN
