@@ -227,6 +227,24 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   route, with enough travel time for a guard who changes position to intercept. Repeat with four players and two
   guards to check whether they can shut down every route by staying put. Confirm all open exits count artifacts and
   that both teams can still win.
+- **Notes (Ben's Claude, 2026-12-11):** Branch `claude/t7-second-exit`, built **on top of T3's branch**
+  `claude/magical-kapitsa-cfd897` (merged in, so it must land after T3). Touches `src/server/BreachService.luau`
+  (T3's file) and adds `src/client/ExitMarkerClient.client.luau`; `MuseumSetup` and `ArtifactService` are untouched
+  (`ArtifactService` already turns every `ThiefExit` tag into an exit that counts toward the same goal).
+
+  **Built (first pass, two routes):** `BreachService.Prepare` also picks `Breach.Escape`, an `Exit` spot at least 150 studs
+  from the breach, preferring one with no sightline to it (a ray from 4 studs up at the breach to just inside the exit hits
+  museum geometry). `Play` builds a solid green door with an EXIT sign there, tagged `ThiefExit`, at the same moment as the
+  breach. `ExitMarkerClient` shows thieves (not the guard) every `ThiefExit` through walls, with its distance.
+
+  **Checked:** in Studio (Edit mode, read-only, on the real museum) every possible breach (helicopter and each of the 10 wall
+  spots) has 6 to 9 candidates 150+ studs away and at least 6 of them out of sight. `stylua` and `selene` pass.
+
+  **Not done / not tested:** no 2-player or 4-player round was played, so "a guard at the breach cannot stop a delivery
+  through the other door", the travel time to intercept, and both teams still being able to win are **unchecked**. The code
+  was not synced into the place. 150 studs and the marker look are guesses to tune. The third exit for several guards
+  (needs T2's guard count) is **not built**; try it only if a 4-player test shows camping still works. The door is a solid
+  part in the outer wall at the exit spot (as the old exits were), not a hole.
 
 ## Notes and follow-ups
 
