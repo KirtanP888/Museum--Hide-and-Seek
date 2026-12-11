@@ -144,8 +144,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   round end, and a 2-player round can still be won and lost.
 
 ### T6. Fix flickering surfaces (z-fighting) where meshes overlap
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Codex
 - **Suggested for:** whoever is free (rebuilds the museum, so not at the same time as another builder task)
 - **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, `studio/museum/Styles.luau`.
   Note any other file here before touching it.
