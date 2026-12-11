@@ -18,6 +18,7 @@ local TensionEvents = require(ServerScriptService.TensionEvents)
 export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
 
 local MIN_PLAYERS = 2
+local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
 local DURATION: { [State]: number } = {
 	Intermission = 30,
 	RoleSelection = 8,
@@ -59,18 +60,22 @@ local function runIntermission(): string
 	return LobbyService.CloseVoting()
 end
 
-local function assignRoles(): Player
-	local players = Players:GetPlayers()
-	local guard = players[math.random(#players)]
-	for _, player in players do
-		player.Team = if player == guard then Guards else Thieves
+local function assignRoles(players: { Player }, spawnCount: number): { Player }
+	local guardCount = math.min(math.ceil(#players / PLAYERS_PER_GUARD), #players - 1, spawnCount - 1)
+	local guards = {}
+	for i = 1, guardCount do
+		local pick = math.random(i, #players)
+		players[i], players[pick] = players[pick], players[i]
+		guards[i] = players[i]
 	end
-	return guard
+	for i, player in players do
+		player.Team = if i <= guardCount then Guards else Thieves
+	end
+	return guards
 end
 
--- Gives everyone an invisible spawn in one of the museum's places for them: a random one for the guard, the furthest from
--- it for the thieves.
-local function assignSpawns(round: MuseumSetup.Round, guard: Player)
+-- Each guard gets a different random spot. Thieves start as far as possible from the nearest guard.
+local function assignSpawns(round: MuseumSetup.Round, guards: { Player })
 	local places = round.Spawns
 
 	local function assign(player: Player, place: CFrame)
@@ -89,10 +94,21 @@ local function assignSpawns(round: MuseumSetup.Round, guard: Player)
 		player.RespawnLocation = spawn
 	end
 
-	local guardPlace = table.remove(places, math.random(#places)) :: CFrame
-	assign(guard, guardPlace)
+	local guardPlaces = {}
+	for _, guard in guards do
+		local place = table.remove(places, math.random(#places)) :: CFrame
+		table.insert(guardPlaces, place)
+		assign(guard, place)
+	end
+	local function nearestGuardDistance(place: CFrame): number
+		local distance = math.huge
+		for _, guardPlace in guardPlaces do
+			distance = math.min(distance, (place.Position - guardPlace.Position).Magnitude)
+		end
+		return distance
+	end
 	table.sort(places, function(a, b)
-		return (a.Position - guardPlace.Position).Magnitude > (b.Position - guardPlace.Position).Magnitude
+		return nearestGuardDistance(a) > nearestGuardDistance(b)
 	end)
 	for i, thief in Thieves:GetPlayers() do
 		assign(thief, places[(i - 1) % #places + 1])
@@ -150,11 +166,11 @@ function RoundManager.Eliminate(thief: Player)
 	thief:WaitForChild("Backpack"):ClearAllChildren()
 end
 
-local function getResult(guard: Player): string?
-	if guard.Parent == nil then
-		return "The guard left. Thieves win!"
+local function getResult(): string?
+	if #Guards:GetPlayers() == 0 then
+		return "The guards left. Thieves win!"
 	elseif #Thieves:GetPlayers() == 0 then
-		return "No thieves left. The guard wins!"
+		return "No thieves left. Guards win!"
 	elseif (workspace:GetAttribute("ArtifactsStolen") or 0) >= ARTIFACTS_TO_WIN then
 		return "All the artifacts are gone. Thieves win!"
 	end
@@ -163,15 +179,21 @@ end
 
 local function runRound()
 	local map = runIntermission()
+	local players = Players:GetPlayers()
+	if #players < MIN_PLAYERS then
+		return
+	end
 
+	local round = MuseumSetup.Prepare()
+	assert(#round.Spawns >= 2, "The museum needs at least two spawn spots")
 	local endsAt = setState("RoleSelection")
 	workspace:SetAttribute("RoundMap", map)
-	local guard = assignRoles()
-	assignSpawns(MuseumSetup.Prepare(), guard)
+	local guards = assignRoles(players, #round.Spawns)
+	assignSpawns(round, guards)
 	waitUntil(endsAt)
 
 	endsAt = setState("InGame")
-	local stopEvents = TensionEvents.Start(guard, map == "Thunderstorm", endsAt)
+	local stopEvents = TensionEvents.Start(guards, map == "Thunderstorm", endsAt)
 	for _, player in Players:GetPlayers() do
 		if player.Team then
 			enterMuseum(player)
@@ -181,12 +203,12 @@ local function runRound()
 	repeat
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
-		result = getResult(guard)
+		result = getResult()
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
 
 	endsAt = setState("PostGame")
-	workspace:SetAttribute("RoundResult", result or "Time's up. The guard wins!")
+	workspace:SetAttribute("RoundResult", result or "Time's up. Guards win!")
 	stopEvents()
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then

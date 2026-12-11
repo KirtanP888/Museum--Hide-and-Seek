@@ -10,7 +10,7 @@ local TITLES = {
 	InGame = "HEIST IN PROGRESS",
 	PostGame = "ROUND OVER",
 }
-local ROLES = { Guards = "You are the GUARD", Thieves = "You are a THIEF" }
+local ROLES = { Guards = "You are a GUARD", Thieves = "You are a THIEF" }
 local LOADOUT_NAMES = {
 	WideBeam = "Wide-Beam",
 	Spotlight = "Spotlight",
