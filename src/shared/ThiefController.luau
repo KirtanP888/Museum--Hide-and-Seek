@@ -2,7 +2,7 @@
 -- Blend Mode (thieves posing beside a prop) and sprinting, which share one stamina pool.
 -- The server owns all state; clients send input and draw the pose. What replicates:
 --   player "Stamina" (0-100), "BlendScore" (0-100) and "BlendAligned" (both nil when not blending)
---   character "Pose" (pose name, nil when mobile)
+--   character "Pose" (pose name, nil when mobile) and "Plastered" (true while it wears the stone look, which outlasts the pose)
 -- It reads workspace "ThiefDrainMultiplier" and player "SpeedMultiplier", both 1 if unset.
 
 local CollectionService = game:GetService("CollectionService")
@@ -28,6 +28,8 @@ local TURN_STEP = math.rad(8)
 local TURN_INTERVAL = 0.1 -- seconds between steps while a turn key is held
 local ACTION_COOLDOWN = 0.08 -- a little under TURN_INTERVAL, so network jitter doesn't drop steps
 local PLASTER_LINGER = 1.5 -- seconds the plaster look outlasts a pose, so a guard can catch a broken one
+local STATUE_MATERIAL = Enum.Material.Marble -- what the museum's statues are made of (Palette.Statue in studio/museum)
+local STATUE_COLOR = Color3.fromRGB(244, 241, 234)
 
 local START_SCORE = 50
 local ALIGN_TOLERANCE = 12 -- degrees off the prop's facing that still count as aligned
@@ -61,8 +63,8 @@ local function plaster(player: Player, character: Model)
 
 	for _, item in character:GetDescendants() do
 		if item:IsA("BasePart") then
-			set(item, "Material", Enum.Material.Plaster)
-			set(item, "Color", Color3.new(1, 1, 1))
+			set(item, "Material", STATUE_MATERIAL)
+			set(item, "Color", STATUE_COLOR)
 			if item:IsA("MeshPart") then
 				set(item, "TextureID", "")
 			end
@@ -74,6 +76,10 @@ local function plaster(player: Player, character: Model)
 			set(item, "Parent", nil)
 		end
 	end
+	character:SetAttribute("Plastered", true)
+	table.insert(undo, function()
+		character:SetAttribute("Plastered", nil)
+	end)
 
 	removePlaster[player] = function()
 		removePlaster[player] = nil
@@ -113,6 +119,17 @@ function ThiefController.PingGuards(position: Vector3, isThief: boolean?)
 	end
 end
 
+-- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue.
+local function getStartingPose(prop: BasePart): number
+	local statue = prop:GetAttribute("Statue")
+	for index, pose in Poses do
+		if pose.Statue == statue then
+			return index
+		end
+	end
+	return 1
+end
+
 -- Blends in where the thief stands, facing whichever way they face: lining up with the prop is up to them.
 local function startPosing(player: Player, prop: BasePart)
 	local character = player.Character
@@ -132,9 +149,10 @@ local function startPosing(player: Player, prop: BasePart)
 
 	root.Anchored = true
 	plaster(player, character)
-	active[player] = { prop = prop, character = character, root = root, index = 1, score = START_SCORE, motion = 0 }
+	local index = getStartingPose(prop)
+	active[player] = { prop = prop, character = character, root = root, index = index, score = START_SCORE, motion = 0 }
 	player:SetAttribute("BlendScore", START_SCORE)
-	character:SetAttribute("Pose", Poses[1].Name)
+	character:SetAttribute("Pose", Poses[index].Name)
 end
 
 -- Degrees between the way the thief faces and the way the prop does.
