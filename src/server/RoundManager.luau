@@ -5,11 +5,15 @@
 -- who have the player attribute "Spectating" until the round ends.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 local TextChatService = game:GetService("TextChatService")
 
+local BreachLayout = require(ReplicatedStorage.BreachLayout)
+local BreachService = require(ServerScriptService.BreachService)
+local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
@@ -18,9 +22,10 @@ local TensionEvents = require(ServerScriptService.TensionEvents)
 export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
 
 local MIN_PLAYERS = 2
+local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
 local DURATION: { [State]: number } = {
 	Intermission = 30,
-	RoleSelection = 8,
+	RoleSelection = 8 + BreachLayout.INTRO_TIME, -- then the breach's cutscene
 	InGame = 300,
 	PostGame = 8,
 }
@@ -46,6 +51,7 @@ end
 local function runIntermission(): string
 	LobbyService.OpenVoting()
 	local endsAt = setState("Intermission")
+	ExhibitService.PrepareRound()
 	while workspace:GetServerTimeNow() < endsAt do
 		if #Players:GetPlayers() < MIN_PLAYERS then
 			workspace:SetAttribute("RoundEndsAt", nil)
@@ -59,18 +65,22 @@ local function runIntermission(): string
 	return LobbyService.CloseVoting()
 end
 
-local function assignRoles(): Player
-	local players = Players:GetPlayers()
-	local guard = players[math.random(#players)]
-	for _, player in players do
-		player.Team = if player == guard then Guards else Thieves
+local function assignRoles(players: { Player }, spawnCount: number): { Player }
+	local guardCount = math.min(math.ceil(#players / PLAYERS_PER_GUARD), #players - 1, spawnCount)
+	local guards = {}
+	for i = 1, guardCount do
+		local pick = math.random(i, #players)
+		players[i], players[pick] = players[pick], players[i]
+		guards[i] = players[i]
 	end
-	return guard
+	for i, player in players do
+		player.Team = if i <= guardCount then Guards else Thieves
+	end
+	return guards
 end
 
--- Gives everyone an invisible spawn in one of the museum's places for them: a random one for the guard, the furthest from
--- it for the thieves.
-local function assignSpawns(round: MuseumSetup.Round, guard: Player)
+-- Guards start at different spots away from the breach. Thieves enter where the cutscene puts them.
+local function assignSpawns(round: MuseumSetup.Round, guards: { Player })
 	local places = round.Spawns
 
 	local function assign(player: Player, place: CFrame)
@@ -89,13 +99,22 @@ local function assignSpawns(round: MuseumSetup.Round, guard: Player)
 		player.RespawnLocation = spawn
 	end
 
-	local guardPlace = table.remove(places, math.random(#places)) :: CFrame
-	assign(guard, guardPlace)
+	local entries = round.Breach.Spawns
+	local function nearestEntryDistance(place: CFrame): number
+		local distance = math.huge
+		for _, entry in entries do
+			distance = math.min(distance, (place.Position - entry.Position).Magnitude)
+		end
+		return distance
+	end
 	table.sort(places, function(a, b)
-		return (a.Position - guardPlace.Position).Magnitude > (b.Position - guardPlace.Position).Magnitude
+		return nearestEntryDistance(a) > nearestEntryDistance(b)
 	end)
+	for i, guard in guards do
+		assign(guard, places[i])
+	end
 	for i, thief in Thieves:GetPlayers() do
-		assign(thief, places[(i - 1) % #places + 1])
+		assign(thief, entries[(i - 1) % #entries + 1])
 	end
 end
 
@@ -150,11 +169,11 @@ function RoundManager.Eliminate(thief: Player)
 	thief:WaitForChild("Backpack"):ClearAllChildren()
 end
 
-local function getResult(guard: Player): string?
-	if guard.Parent == nil then
-		return "The guard left. Thieves win!"
+local function getResult(): string?
+	if #Guards:GetPlayers() == 0 then
+		return "The guards left. Thieves win!"
 	elseif #Thieves:GetPlayers() == 0 then
-		return "No thieves left. The guard wins!"
+		return "No thieves left. Guards win!"
 	elseif (workspace:GetAttribute("ArtifactsStolen") or 0) >= ARTIFACTS_TO_WIN then
 		return "All the artifacts are gone. Thieves win!"
 	end
@@ -163,15 +182,23 @@ end
 
 local function runRound()
 	local map = runIntermission()
+	local players = Players:GetPlayers()
+	if #players < MIN_PLAYERS then
+		return
+	end
 
+	local round = MuseumSetup.Prepare()
+	assert(#round.Spawns > 0 and #round.Breach.Spawns > 0, "Missing guard or breach spawn spots")
 	local endsAt = setState("RoleSelection")
 	workspace:SetAttribute("RoundMap", map)
-	local guard = assignRoles()
-	assignSpawns(MuseumSetup.Prepare(), guard)
+	local guards = assignRoles(players, #round.Spawns)
+	assignSpawns(round, guards)
+	waitUntil(endsAt - BreachLayout.INTRO_TIME)
+	BreachService.Play(round.Breach, round.Folder) -- the clients' cutscene, then the way in and out is built
 	waitUntil(endsAt)
 
 	endsAt = setState("InGame")
-	local stopEvents = TensionEvents.Start(guard, map == "Thunderstorm", endsAt)
+	local stopEvents = TensionEvents.Start(guards, map == "Thunderstorm", endsAt)
 	for _, player in Players:GetPlayers() do
 		if player.Team then
 			enterMuseum(player)
@@ -181,12 +208,12 @@ local function runRound()
 	repeat
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
-		result = getResult(guard)
+		result = getResult()
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
 
 	endsAt = setState("PostGame")
-	workspace:SetAttribute("RoundResult", result or "Time's up. The guard wins!")
+	workspace:SetAttribute("RoundResult", result or "Time's up. Guards win!")
 	stopEvents()
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then
@@ -215,6 +242,7 @@ local function muteSpectators()
 end
 
 function RoundManager.Start()
+	workspace:SetAttribute("MinPlayers", MIN_PLAYERS) -- the lobby text says how many more are needed
 	task.spawn(muteSpectators)
 	Players.PlayerAdded:Connect(addPlayer)
 	for _, player in Players:GetPlayers() do

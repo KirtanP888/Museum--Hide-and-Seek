@@ -1,0 +1,12 @@
+{
+  "ClassName": "InputContext",
+  "Children": [
+    {
+      "Name": "Help",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "H" } }
+      ]
+    }
+  ]
+}

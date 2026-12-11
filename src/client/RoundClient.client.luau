@@ -10,7 +10,7 @@ local TITLES = {
 	InGame = "HEIST IN PROGRESS",
 	PostGame = "ROUND OVER",
 }
-local ROLES = { Guards = "You are the GUARD", Thieves = "You are a THIEF" }
+local ROLES = { Guards = "You are a GUARD", Thieves = "You are a THIEF" }
 local LOADOUT_NAMES = {
 	WideBeam = "Wide-Beam",
 	Spotlight = "Spotlight",
@@ -69,6 +69,12 @@ local function getDetail(state: string): string
 	return `Guard: {guard}  |  Thief: {thief}`
 end
 
+-- No round clock means the round is waiting for enough players.
+local function getWaitingText(): string
+	local missing = math.max(1, (workspace:GetAttribute("MinPlayers") or 2) - #Players:GetPlayers())
+	return `{missing} more {if missing == 1 then "player" else "players"} needed to start`
+end
+
 RunService.Heartbeat:Connect(function()
 	local state = workspace:GetAttribute("RoundState")
 	gui.Enabled = state ~= nil
@@ -88,7 +94,7 @@ RunService.Heartbeat:Connect(function()
 		else "WAITING FOR PLAYERS"
 	clock.Text = if left then string.format("%d:%02d", left // 60, left % 60) else "--:--"
 	clock.TextColor3 = if alarm or sweeping then RED else WHITE
-	detail.Text = getDetail(state)
+	detail.Text = if left then getDetail(state) else getWaitingText()
 end)
 
 -- Footsteps are played by each client for every character, so each client mutes them for thieves with the perk.

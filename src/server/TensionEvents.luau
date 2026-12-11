@@ -1,8 +1,9 @@
 --!strict
 -- Lighting events during a round: thunderstorm lightning, and the Sweep alarm for the last minute.
--- The Sweep also sets the player attribute "SpeedMultiplier" (guard) and workspace attribute "ThiefDrainMultiplier".
+-- The Sweep also sets the guards' "SpeedMultiplier" and workspace attribute "ThiefDrainMultiplier".
 
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local FLASH_INTERVAL = NumberRange.new(45, 60)
@@ -20,7 +21,7 @@ local SWEEP_THIEF_DRAIN = 1.15
 local TensionEvents = {}
 
 -- Runs a round's events until the returned function is called, which also puts everything back.
-function TensionEvents.Start(guard: Player, isStorm: boolean, endsAt: number): () -> ()
+function TensionEvents.Start(guards: { Player }, isStorm: boolean, endsAt: number): () -> ()
 	local original = {
 		ClockTime = Lighting.ClockTime,
 		Ambient = Lighting.Ambient,
@@ -44,7 +45,11 @@ function TensionEvents.Start(guard: Player, isStorm: boolean, endsAt: number): (
 		if sweepTime >= 0 then
 			if not sweeping then
 				sweeping = true
-				guard:SetAttribute("SpeedMultiplier", SWEEP_GUARD_SPEED)
+				for _, guard in guards do
+					if guard.Parent == Players then
+						guard:SetAttribute("SpeedMultiplier", SWEEP_GUARD_SPEED)
+					end
+				end
 				workspace:SetAttribute("ThiefDrainMultiplier", SWEEP_THIEF_DRAIN)
 			end
 			sweep = (1 - math.cos(sweepTime / SWEEP_PERIOD * 2 * math.pi)) / 2
@@ -67,7 +72,11 @@ function TensionEvents.Start(guard: Player, isStorm: boolean, endsAt: number): (
 		Lighting.ClockTime = original.ClockTime
 		Lighting.Ambient = original.Ambient
 		Lighting.OutdoorAmbient = original.OutdoorAmbient
-		guard:SetAttribute("SpeedMultiplier", nil)
+		for _, guard in guards do
+			if guard.Parent == Players then
+				guard:SetAttribute("SpeedMultiplier", nil)
+			end
+		end
 		workspace:SetAttribute("ThiefDrainMultiplier", nil)
 	end
 end

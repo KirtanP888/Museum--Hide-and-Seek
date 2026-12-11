@@ -87,7 +87,7 @@ function Build.Exhibits(only: { string }?)
 	end
 end
 
--- Late afternoon: low sun through the glass roofs, a golden haze, and dim enough inside for the lamps to matter.
+-- Moonlight through the glass roofs, with enough ambient fill to read the galleries between lamps.
 function Build.Lighting()
 	local function set(instance: Instance, properties: { [string]: any })
 		for property, value in properties do
@@ -101,31 +101,32 @@ function Build.Lighting()
 	end
 	set(Lighting, {
 		LightingStyle = Enum.LightingStyle.Realistic,
-		ClockTime = 16.6,
+		ClockTime = 22.5,
 		GeographicLatitude = 28,
-		Brightness = 3,
-		Ambient = Color3.fromRGB(82, 72, 64),
-		OutdoorAmbient = Color3.fromRGB(116, 102, 90),
-		EnvironmentDiffuseScale = 0.2,
-		EnvironmentSpecularScale = 0.8,
-		ExposureCompensation = 0.2,
+		Brightness = 1.4,
+		Ambient = Color3.fromRGB(45, 47, 55),
+		OutdoorAmbient = Color3.fromRGB(48, 56, 77),
+		EnvironmentDiffuseScale = 0.12,
+		EnvironmentSpecularScale = 0.45,
+		ExposureCompensation = 0.05,
 		ShadowSoftness = 0.25,
 	})
+	set(effect("Sky"), { CelestialBodiesShown = true, MoonAngularSize = 10, StarCount = 1800 })
 	set(effect("Atmosphere"), {
-		Density = 0.28,
-		Offset = 0.1,
-		Color = Color3.fromRGB(255, 222, 186),
-		Decay = Color3.fromRGB(214, 140, 96),
-		Haze = 1.9,
-		Glare = 0.35,
+		Density = 0.18,
+		Offset = 0.05,
+		Color = Color3.fromRGB(179, 197, 231),
+		Decay = Color3.fromRGB(74, 87, 125),
+		Haze = 0.6,
+		Glare = 0,
 	})
 	set(effect("ColorCorrectionEffect"), {
-		TintColor = Color3.fromRGB(255, 247, 236),
-		Contrast = 0.06,
-		Saturation = 0.04,
+		TintColor = Color3.fromRGB(245, 248, 255),
+		Contrast = 0.04,
+		Saturation = -0.03,
 	})
-	set(effect("BloomEffect"), { Intensity = 0.5, Size = 30, Threshold = 1.7 })
-	set(effect("SunRaysEffect"), { Intensity = 0.06, Spread = 0.6 })
+	set(effect("BloomEffect"), { Intensity = 0.35, Size = 24, Threshold = 1.7 })
+	set(effect("SunRaysEffect"), { Enabled = false })
 end
 
 function Build.All()

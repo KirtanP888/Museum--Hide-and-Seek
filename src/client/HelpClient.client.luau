@@ -1,0 +1,234 @@
+--!strict
+-- How-to-play cards. The card for your role shows once, when your first round with that role starts, and any time on the
+-- Help key (or the button, which is there in the lobby). It never takes over the screen: one tap closes it, it hides
+-- itself after a while, and it doesn't block movement. Key names are read from the input actions, not written here.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local SHOW_TIME = 30 -- seconds before a card hides itself
+local PANEL = Color3.fromRGB(18, 20, 26)
+local WHITE = Color3.fromRGB(240, 240, 245)
+local GOLD = Color3.fromRGB(224, 163, 106)
+local KEY_LABELS = { LeftShift = "Shift", RightShift = "Shift" }
+
+local localPlayer = Players.LocalPlayer
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+
+local function getKey(contextName: string, actionName: string): string
+	local context = ReplicatedStorage:WaitForChild(contextName)
+	local binding = context:WaitForChild(actionName):WaitForChild("Keyboard") :: InputBinding
+	return KEY_LABELS[binding.KeyCode.Name] or binding.KeyCode.Name
+end
+
+-- The pose prompt is made by the server on every blend prop, with its own key.
+local function getPoseKey(): string
+	for _, prop in CollectionService:GetTagged("BlendProp") do
+		local prompt = prop:FindFirstChild("PosePrompt")
+		if prompt and prompt:IsA("ProximityPrompt") then
+			return KEY_LABELS[prompt.KeyboardKeyCode.Name] or prompt.KeyboardKeyCode.Name
+		end
+	end
+	return "the prompt key" -- nothing to pose beside yet
+end
+
+local function key(name: string): string
+	return `<b>[{name}]</b>`
+end
+
+local function getCards(): { [string]: { string } }
+	local pose, left, right, nextPose =
+		getPoseKey(),
+		getKey("ThiefInput", "TurnLeft"),
+		getKey("ThiefInput", "TurnRight"),
+		getKey("ThiefInput", "NextPose")
+	local sprint = getKey("MovementInput", "Sprint")
+	local feed, zoom, map =
+		getKey("TabletInput", "SwitchFeed"), getKey("TabletInput", "Zoom"), getKey("TabletInput", "Map")
+	local alerts, alarm = getKey("TabletInput", "Alerts"), getKey("TabletInput", "Alarm")
+	return {
+		Thieves = {
+			"Steal artifacts: hold the prompt on a stand, then carry it out through an exit. Markers show where the exits are.",
+			`Hide: stand by a statue or prop and press {key(pose)}. Face the way it faces: {key(left)} and {key(right)} turn, {key(
+				nextPose
+			)} changes pose.`,
+			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
+			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
+			"Surprise: moving your camera while posed wears the disguise down. Stay still.",
+		},
+		Guards = {
+			"Catch every thief before time runs out. If enough artifacts get out, the thieves win.",
+			"Flashlight: aim with your camera. A thief is caught when the beam stays on them, or at once when you are close.",
+			"Statues can be thieves. Look for one that turned, moved or doesn't belong in its room.",
+			`Tablet (pick it from your toolbar): {key(feed)} next feed, {key(zoom)} zoom, {key(map)} map, {key(alerts)} alerts.`,
+			`Surprise: the alarm ({key(alarm)} on the tablet) marks every thief who isn't posed, so they have to freeze.`,
+		},
+	}
+end
+
+local TITLES = { Thieves = "THIEF: HOW TO PLAY", Guards = "GUARD: HOW TO PLAY" }
+local OTHER = { Thieves = "Guards", Guards = "Thieves" }
+
+-- Interface ------------------------------------------------------------------
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "Help"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 2
+gui.Enabled = true
+gui.Parent = playerGui
+
+local card = Instance.new("Frame")
+card.AnchorPoint = Vector2.new(0, 0.5)
+card.Position = UDim2.new(0, 12, 0.5, 0)
+card.Size = UDim2.fromScale(0.9, 0)
+card.AutomaticSize = Enum.AutomaticSize.Y
+card.BackgroundColor3 = PANEL
+card.BackgroundTransparency = 0.12
+card.Visible = false
+card.Parent = gui
+Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize = Vector2.new(380, math.huge)
+limit.Parent = card
+local padding = Instance.new("UIPadding")
+padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+padding.Parent = card
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 8)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = card
+
+local function createLabel(order: number, size: number, font: Enum.Font, color: Color3): TextLabel
+	local label = Instance.new("TextLabel")
+	label.LayoutOrder = order
+	label.Size = UDim2.fromScale(1, 0)
+	label.AutomaticSize = Enum.AutomaticSize.Y
+	label.BackgroundTransparency = 1
+	label.Font = font
+	label.TextSize = size
+	label.TextColor3 = color
+	label.TextWrapped = true
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.RichText = true
+	label.Parent = card
+	return label
+end
+
+local title = createLabel(1, 18, Enum.Font.GothamBold, GOLD)
+local lines = {}
+for i = 1, 5 do
+	lines[i] = createLabel(1 + i, 15, Enum.Font.Gotham, WHITE)
+end
+
+local function createButton(order: number, text: string): TextButton
+	local button = Instance.new("TextButton")
+	button.LayoutOrder = order
+	button.Size = UDim2.new(1, 0, 0, 34)
+	button.BackgroundColor3 = Color3.fromRGB(44, 53, 72)
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 15
+	button.TextColor3 = WHITE
+	button.Text = text
+	button.Parent = card
+	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+	return button
+end
+local switchButton = createButton(7, "")
+local closeButton = createButton(8, "Got it")
+
+-- A button in the lobby, so a player on a phone can open the cards too.
+local openButton = Instance.new("TextButton")
+openButton.AnchorPoint = Vector2.new(0, 0.5)
+openButton.Position = UDim2.new(0, 12, 0.5, 0)
+openButton.Size = UDim2.fromOffset(150, 38)
+openButton.BackgroundColor3 = PANEL
+openButton.BackgroundTransparency = 0.12
+openButton.Font = Enum.Font.GothamBold
+openButton.TextSize = 15
+openButton.TextColor3 = WHITE
+openButton.RichText = true
+openButton.Visible = false
+openButton.Parent = gui
+Instance.new("UICorner", openButton).CornerRadius = UDim.new(0, 10)
+
+-- Behaviour ------------------------------------------------------------------
+
+local shown: string? -- the role whose card is open
+local shownAt = 0
+
+local function hide()
+	shown = nil
+	card.Visible = false
+	openButton.Visible = localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= nil
+end
+
+local function show(role: string)
+	local text = getCards()[role]
+	title.Text = TITLES[role]
+	for i, line in lines do
+		line.Text = text[i]
+	end
+	switchButton.Visible = localPlayer.Team == nil -- in the lobby you can read the other role's card
+	switchButton.Text = if role == "Thieves" then "Show the guard card" else "Show the thief card"
+	shown = role
+	shownAt = os.clock()
+	card.Visible = true
+	openButton.Visible = false
+end
+
+-- The card for this role opens by itself once, when a round starts with the player in it.
+local function showFirstTime()
+	local team = localPlayer.Team
+	if
+		team
+		and workspace:GetAttribute("RoundState") == "InGame"
+		and not localPlayer:GetAttribute(`HelpSeen{team.Name}`)
+	then
+		localPlayer:SetAttribute(`HelpSeen{team.Name}`, true) -- kept for this session only
+		show(team.Name)
+	end
+end
+
+local function toggle()
+	if shown then
+		hide()
+	else
+		show(if localPlayer.Team then localPlayer.Team.Name else "Thieves")
+	end
+end
+
+closeButton.Activated:Connect(hide)
+openButton.Activated:Connect(toggle)
+switchButton.Activated:Connect(function()
+	if shown then
+		show(OTHER[shown])
+	end
+end);
+(ReplicatedStorage:WaitForChild("HelpInput"):WaitForChild("Help") :: InputAction).Pressed:Connect(toggle)
+openButton.Text = `How to play  {key(getKey("HelpInput", "Help"))}`
+
+workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
+	if workspace:GetAttribute("RoundState") ~= "InGame" and localPlayer.Team then
+		hide() -- an in-round card isn't wanted in the next lobby
+	end
+	showFirstTime()
+end)
+localPlayer:GetPropertyChangedSignal("Team"):Connect(function()
+	if shown and localPlayer.Team and workspace:GetAttribute("RoundState") ~= "InGame" then
+		hide() -- roles were just handed out; the cutscene is next
+	end
+	showFirstTime()
+	openButton.Visible = not shown and localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= nil
+end)
+
+RunService.Heartbeat:Connect(function()
+	if shown and localPlayer.Team and os.clock() - shownAt > SHOW_TIME then -- a card opened in the lobby stays
+		hide()
+	elseif not shown then
+		openButton.Visible = localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= nil
+	end
+end)

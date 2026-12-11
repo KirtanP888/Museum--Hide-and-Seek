@@ -1,18 +1,20 @@
 --!strict
 -- Gets Workspace.Museum (built in Studio by studio/museum/Build.luau) ready for a round: puts artifacts on stands and
--- opens exits at places picked from Museum.Spots, where the builder marked everywhere they can go.
+-- picks the thieves' breach (BreachService) from Museum.Spots, where the builder marked everywhere they can go.
 
 local CollectionService = game:GetService("CollectionService")
+local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
-export type Round = { Folder: Folder, Spawns: { CFrame } } -- what the round added, and where players can start
+local BreachService = require(ServerScriptService.BreachService)
+
+-- What the round added, where the guard can start, and how the thieves get in (they start at its Spawns).
+export type Round = { Folder: Folder, Spawns: { CFrame }, Breach: BreachService.Breach }
 
 local ARTIFACT_COUNT = 3
 local ARTIFACT_SPACING = 70 -- studs between artifacts, so one guard can't stand by two
 local STAND_SIZE = Vector3.new(2.4, 3.2, 2.4)
-local EXIT_COUNT = 2
-local EXIT_SPACING = 120
-local EXIT_SIZE = Vector3.new(0.4, 8, 5)
+local GUARD_DISTANCE = 50 -- studs the guard starts from the breach, at least
 
 local MuseumSetup = {}
 
@@ -68,35 +70,6 @@ local function placeArtifacts(museum: Instance, folder: Folder)
 	workspace:SetAttribute("ArtifactsStolen", 0)
 end
 
--- Doors in the outer walls, where thieves carry artifacts out.
-local function placeExits(museum: Instance, folder: Folder)
-	for _, spot in pickSpots(museum, "Exit", EXIT_COUNT, EXIT_SPACING) do
-		local door = Instance.new("Part")
-		door.Name = "ThiefExit"
-		door.Size = EXIT_SIZE
-		door.Anchored = true
-		door.Material = Enum.Material.Metal
-		door.Color = Color3.fromRGB(38, 66, 50)
-		door.CFrame = spot * CFrame.new(0, EXIT_SIZE.Y / 2, 0)
-
-		local sign = Instance.new("SurfaceGui")
-		sign.Face = Enum.NormalId.Right
-		sign.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		sign.LightInfluence = 0
-		local text = Instance.new("TextLabel")
-		text.Size = UDim2.fromScale(1, 0.2)
-		text.BackgroundColor3 = Color3.fromRGB(20, 120, 60)
-		text.Text = "EXIT"
-		text.TextColor3 = Color3.new(1, 1, 1)
-		text.TextScaled = true
-		text.Parent = sign
-		sign.Parent = door
-
-		CollectionService:AddTag(door, "ThiefExit")
-		door.Parent = folder
-	end
-end
-
 -- Clears away the last round and sets out a new one.
 function MuseumSetup.Prepare(): Round
 	local museum = workspace:FindFirstChild("Museum")
@@ -109,8 +82,14 @@ function MuseumSetup.Prepare(): Round
 	folder.Name = "Round"
 	folder.Parent = museum
 	placeArtifacts(museum, folder)
-	placeExits(museum, folder)
-	return { Folder = folder, Spawns = getSpots(museum, "Spawn") }
+	local breach = BreachService.Prepare(getSpots(museum, "Exit"))
+	local spawns = {}
+	for _, spawn in getSpots(museum, "Spawn") do
+		if (spawn.Position - breach.CFrame.Position).Magnitude >= GUARD_DISTANCE then
+			table.insert(spawns, spawn)
+		end
+	end
+	return { Folder = folder, Spawns = spawns, Breach = breach }
 end
 
 return MuseumSetup

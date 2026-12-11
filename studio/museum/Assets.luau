@@ -208,6 +208,9 @@ local function assemble(
 				end
 				props[entry.part] = mesh
 				mesh:SetAttribute("Facing", (entry.facing + 180) % 360) -- it is measured from the part
+				if piece:find("^Statue_") then -- ThiefController gives a thief this statue's pose
+					mesh:SetAttribute("Statue", piece:sub(#"Statue_" + 1))
+				end
 			end
 		end
 		table.insert(parts, mesh)
