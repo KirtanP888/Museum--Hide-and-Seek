@@ -114,17 +114,7 @@ local function wall(
 					{ Theme = theme }
 				)
 			end
-			if style.Plain then -- a plain metal edge
-				for _, side in { -1, 1 } do
-					Kit.block(
-						parent,
-						"Accent",
-						v(0.5, SPRING, thick + 0.5),
-						frame * CFrame.new(opening.At + side * half, SPRING / 2, thick / 2),
-						{ Theme = theme, CanCollide = false }
-					)
-				end
-			else
+			if not style.Plain then
 				Kit.put(parent, `ArchTrim_{opening.Width}`, frame * CFrame.new(opening.At, 0, thick), theme)
 			end
 		else

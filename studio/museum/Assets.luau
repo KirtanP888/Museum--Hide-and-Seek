@@ -90,7 +90,29 @@ local SMALL = {
 	"Rope",
 	"Stanchion",
 	"Curtain",
-} -- cast no shadow
+	"Chandelier",
+	"Balustrade",
+	"Railing",
+	"Ring_Rail",
+	"Palm",
+	"Fern",
+	"BroadLeaf",
+	"Bookcase",
+	"StoreShelf",
+	"Case_",
+	"Globe",
+	"Armour",
+	"Chair",
+	"Crate",
+	"Banner",
+	"Atrium_Floor",
+	"Atrium_Rail",
+	"CafeTable",
+	"Topiary",
+	"ShieldTrophy",
+} -- cast no shadow: too small or too detailed to be worth it
+local ORNATE = { "Atrium_", "Vault", "Column_", "Plinth" } -- their gilding lies flat on something that casts one
+local GILT = { Brass = true, BrassDark = true, Gold = true }
 
 local function matches(name: string, patterns: { string }): boolean
 	for _, pattern in patterns do
@@ -166,7 +188,7 @@ local function assemble(
 		Kit.paint(mesh, entry.material)
 		mesh:SetAttribute("Material", entry.material)
 		mesh.DoubleSided = OPEN_SURFACES[entry.material] == true or piece:find("Atrium_Dome") ~= nil
-		if matches(piece, SMALL) then
+		if matches(piece, SMALL) or (GILT[entry.material] and matches(piece, ORNATE)) then
 			mesh.CastShadow = false
 		end
 		collide(mesh, piece, entry, isExhibit)

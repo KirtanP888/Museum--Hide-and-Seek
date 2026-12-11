@@ -11,7 +11,7 @@ export type Theme = { [string]: any } -- Wall, Trim and Accent: a Color3, the na
 
 local Kit = {}
 
-local LIGHT_GAIN = 0.45 -- every lamp at once, against Build.Lighting
+local LIGHT_GAIN = 0.75 -- every lamp at once, against Build.Lighting
 
 -- Gives a part a material from the palette. A room's theme can replace Wall, Trim and Accent.
 function Kit.paint(part: BasePart, material: string, theme: Theme?)

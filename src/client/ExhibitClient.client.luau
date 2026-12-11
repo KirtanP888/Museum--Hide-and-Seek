@@ -56,7 +56,7 @@ local function writeSigns()
 		local exhibit = getShown(bay)
 		local room = MuseumPlan.GetRoom(bay) :: MuseumPlan.Room
 		label.Text = if exhibit
-			then `<font size="18">NOW SHOWING</font>\n\n<b>{exhibit.Name}</b>\n\n<font size="18">{exhibit.Theme}\n\n{room.Title}</font>`
+			then `<font size="28">NOW SHOWING</font>\n\n<b>{exhibit.Name}</b>\n\n<font size="28">{exhibit.Theme}\n\n{room.Title}</font>`
 			else ""
 	end
 	local lines = { `<font size="40" color="{GOLD}"><b>On show now</b></font>` }

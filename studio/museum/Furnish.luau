@@ -98,6 +98,28 @@ local function beam(
 	)
 end
 
+-- A painting's canvas, facing +Z. lit: 0 glows by itself, 1 needs a lamp.
+local function hangCanvas(p: Place, set: string, index: number, size: Vector2, place: CFrame, lit: number)
+	local canvas =
+		Kit.block(p.Parent, "Canvas", v(size.X, size.Y, 0.2), place, { CanCollide = false, CastShadow = false })
+	canvas.Name = "Painting"
+	local images = Pictures[set]
+	if images and #images > 0 then
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = Enum.NormalId.Back
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.LightInfluence = lit
+		gui.MaxDistance = 260
+		local image = Instance.new("ImageLabel")
+		image.Size = UDim2.fromScale(1, 1)
+		image.BorderSizePixel = 0
+		image.Image = images[(index - 1) % #images + 1]
+		image.ScaleType = Enum.ScaleType.Crop
+		image.Parent = gui
+		gui.Parent = canvas
+	end
+end
+
 -- Hangs a picture on a wall. at: the wall's face; facing: the way the wall looks.
 local function picture(
 	p: Place,
@@ -113,28 +135,7 @@ local function picture(
 	local size = sizes[kind]
 	local frame = CFrame.new(x, p.Y + (y or 11.5), z) * turn(facing)
 	Kit.put(p.Parent, `Frame_{kind}`, frame, p.Theme)
-	local canvas = Kit.block(
-		p.Parent,
-		"Canvas",
-		v(size.X + 0.4, size.Y + 0.4, 0.2),
-		frame * CFrame.new(0, 0, 0.35),
-		{ CanCollide = false, CastShadow = false }
-	)
-	canvas.Name = "Painting"
-	local images = Pictures[set]
-	if images and #images > 0 then
-		local gui = Instance.new("SurfaceGui")
-		gui.Face = Enum.NormalId.Back
-		gui.LightInfluence = 0.8
-		gui.MaxDistance = 260
-		local image = Instance.new("ImageLabel")
-		image.Size = UDim2.fromScale(1, 1)
-		image.BorderSizePixel = 0
-		image.Image = images[(index - 1) % #images + 1]
-		image.ScaleType = Enum.ScaleType.Crop
-		image.Parent = gui
-		gui.Parent = canvas
-	end
+	hangCanvas(p, set, index, size + Vector2.new(0.4, 0.4), frame * CFrame.new(0, 0, 0.35), 0.8)
 	Kit.spot(
 		p.Parent,
 		(frame * CFrame.new(0, 9, 9)).Position,
@@ -318,9 +319,9 @@ function rooms.Atrium(p)
 	do
 		local angle, bay = hung[1] :: number, hung[2] :: string
 		local place = turn(angle) * CFrame.new(46, 49.6, 0) * turn(-90)
-		Kit.put(p.Parent, "Banner", place, { Accent = Color3.fromRGB(34, 44, 78) })
+		Kit.put(p.Parent, "Banner", place, { Accent = Color3.fromRGB(34, 44, 78) }, v(1.5, 1, 1))
 		for _, flip in { 0, 180 } do
-			local label = Kit.sign(p.Parent, place * turn(flip) * CFrame.new(0, -8.6, 0.12), Vector2.new(5.2, 14), "", {
+			local label = Kit.sign(p.Parent, place * turn(flip) * CFrame.new(0, -8.6, 0.12), Vector2.new(8, 14), "", {
 				Board = "PaintNavy",
 				Transparency = 1,
 				TextColor = Color3.fromRGB(244, 214, 150),
@@ -329,7 +330,7 @@ function rooms.Atrium(p)
 			})
 			label.RichText = true
 			label.TextScaled = false
-			label.TextSize = 26
+			label.TextSize = 46
 			label.TextWrapped = true
 			CollectionService:AddTag(label, "ExhibitBanner")
 			label:SetAttribute("Bay", bay)
@@ -494,6 +495,20 @@ function rooms.Discovery(p)
 		"EVERY DISCOVERY BEGINS WITH A QUESTION",
 		{ Transparency = 1, TextColor = Color3.fromRGB(150, 116, 60), Fill = 1, LightInfluence = 0.8 }
 	)
+	for _, panel in -- backlit photographs
+		{
+			{ "Masters", 7, -54, -148.8, SOUTH },
+			{ "Landscapes", 6, -34, -148.8, SOUTH },
+			{ "Landscapes", 1, 34, -148.8, SOUTH },
+			{ "Masters", 6, 54, -148.8, SOUTH },
+			{ "Landscapes", 5, -32, -73.2, NORTH },
+			{ "Masters", 2, 32, -73.2, NORTH },
+		}
+	do
+		local place = CFrame.new(panel[3] :: number, 16.6, panel[4] :: number) * turn(panel[5] :: number)
+		Kit.block(p.Parent, "PaintBlack", v(17, 10.6, 0.5), place, { CanCollide = false })
+		hangCanvas(p, panel[1] :: string, panel[2] :: number, Vector2.new(16, 9.6), place * CFrame.new(0, 0, 0.2), 0)
+	end
 	spot(p, "Artifact", -66, -100, EAST)
 	spot(p, "Artifact", 66, -100, WEST)
 	spot(p, "Exit", -20, -149, SOUTH)
@@ -560,11 +575,11 @@ function rooms.Entrance(p)
 		board.TextSize = 24
 		board.TextWrapped = true
 		CollectionService:AddTag(board, "ExhibitProgramme")
-		Kit.block(p.Parent, "Brass", v(0.4, 3, 0.4), CFrame.new(x, 1.5, 99))
+		Kit.block(p.Parent, "Brass", v(0.4, 3, 0.4), CFrame.new(x, 1.5, 98.4))
 		Kit.block(p.Parent, "Brass", v(5, 0.3, 2.4), CFrame.new(x, 0.15, 99))
 	end
-	lamp(p, "Chandelier", 0, 102, 50, 2, 58, WARM)
-	lamp(p, "Chandelier", 0, 132, 50, 2, 58, WARM)
+	lamp(p, "Chandelier", 0, 102, 50, 1.5, 58, WARM)
+	lamp(p, "Chandelier", 0, 132, 50, 1.5, 58, WARM)
 	for _, x in { -24, 24 } do
 		lamp(p, nil, x, 80, 22, 1, 32, WARM)
 		lamp(p, nil, x, 130, 26, 1, 44, WARM)
@@ -691,6 +706,10 @@ function rooms.Explorers(p)
 		lamp(p, "Lantern", at[1], at[2], 23.9, 0.9, 34, CANDLE)
 	end
 	lamp(p, nil, -151, -55, 22, 0.7, 30, Color3.fromRGB(130, 150, 255))
+	picture(p, "Large", "Masters", 7, -151, -149, SOUTH, 14.5) -- where the explorers went
+	picture(p, "Large", "Maps", 1, -185, -64, EAST, 13)
+	picture(p, "Large", "Maps", 2, -185, -136, EAST, 13)
+	picture(p, "Large", "Landscapes", 5, -117, -97, WEST, 14)
 	spot(p, "Artifact", -151, -147, SOUTH)
 	spot(p, "Exit", -185, -110, EAST)
 	spot(p, "Spawn", -130, -70, SOUTH)
@@ -1088,7 +1107,7 @@ function rooms.Casts(p)
 		local x = 84 + 14 * ((i - 1) % 3) + (if i > 3 then 62 else 0)
 		statue(p, name, x, if i % 2 == 0 then 64 else 90, if i % 2 == 0 then SOUTH else NORTH)
 	end
-	for _, x in { 98, 160 } do -- plaster casts of two doorways, standing as screens
+	for _, x in { 105, 153 } do -- plaster casts of two doorways, standing as screens
 		Kit.block(p.Parent, "Plaster", v(1.6, 24, 4), CFrame.new(x, p.Y + 12, 77 - 12.9))
 		Kit.block(p.Parent, "Plaster", v(1.6, 24, 4), CFrame.new(x, p.Y + 12, 77 + 12.9))
 		Kit.put(p.Parent, "ArchHead_22", CFrame.new(x, p.Y + 10, 77) * turn(90), { Wall = "Plaster" })
@@ -1154,7 +1173,7 @@ function rooms.Echo(p)
 		p.Parent,
 		v(150, p.Y + 22, 116),
 		v(157.5, p.Y + 11, 133),
-		{ Range = 50, Angle = 46, Brightness = 7, Color = DAY, Shadows = true }
+		{ Range = 50, Angle = 46, Brightness = 4, Color = DAY, Shadows = true }
 	)
 	Kit.spot(
 		p.Parent,

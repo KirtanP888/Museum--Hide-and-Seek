@@ -87,18 +87,45 @@ function Build.Exhibits(only: { string }?)
 	end
 end
 
--- Late afternoon: low sun through the glass roofs, and dim enough inside for the lamps to matter.
+-- Late afternoon: low sun through the glass roofs, a golden haze, and dim enough inside for the lamps to matter.
 function Build.Lighting()
-	Lighting.LightingStyle = Enum.LightingStyle.Realistic
-	Lighting.ClockTime = 16.9
-	Lighting.GeographicLatitude = 28
-	Lighting.Brightness = 2.6
-	Lighting.Ambient = Color3.fromRGB(58, 50, 46)
-	Lighting.OutdoorAmbient = Color3.fromRGB(88, 78, 74)
-	Lighting.EnvironmentDiffuseScale = 0.25
-	Lighting.EnvironmentSpecularScale = 1
-	Lighting.ExposureCompensation = 0.1
-	Lighting.ShadowSoftness = 0.25
+	local function set(instance: Instance, properties: { [string]: any })
+		for property, value in properties do
+			(instance :: any)[property] = value
+		end
+	end
+	local function effect(class: string): Instance
+		local found = Lighting:FindFirstChildOfClass(class) or Instance.new(class :: any)
+		found.Parent = Lighting
+		return found
+	end
+	set(Lighting, {
+		LightingStyle = Enum.LightingStyle.Realistic,
+		ClockTime = 16.6,
+		GeographicLatitude = 28,
+		Brightness = 3,
+		Ambient = Color3.fromRGB(82, 72, 64),
+		OutdoorAmbient = Color3.fromRGB(116, 102, 90),
+		EnvironmentDiffuseScale = 0.2,
+		EnvironmentSpecularScale = 0.8,
+		ExposureCompensation = 0.2,
+		ShadowSoftness = 0.25,
+	})
+	set(effect("Atmosphere"), {
+		Density = 0.28,
+		Offset = 0.1,
+		Color = Color3.fromRGB(255, 222, 186),
+		Decay = Color3.fromRGB(214, 140, 96),
+		Haze = 1.9,
+		Glare = 0.35,
+	})
+	set(effect("ColorCorrectionEffect"), {
+		TintColor = Color3.fromRGB(255, 247, 236),
+		Contrast = 0.06,
+		Saturation = 0.04,
+	})
+	set(effect("BloomEffect"), { Intensity = 0.5, Size = 30, Threshold = 1.7 })
+	set(effect("SunRaysEffect"), { Intensity = 0.06, Spread = 0.6 })
 end
 
 function Build.All()
