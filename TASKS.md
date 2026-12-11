@@ -142,6 +142,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   - After the round, put the exhibits back in the pool and re-draw for the next lobby.
 - **Done when:** Several rounds in a row show different sets of exhibits, the set is identical from round start to
   round end, and a 2-player round can still be won and lost.
+- **Notes (Ben's Codex, 2026-12-11):** Keep five exhibits for every player count because the museum has five bays.
+  Update `README.md` and `docs/HANDOFF.md` to describe round-based exhibits and remove the old interval instructions.
 
 ## Notes and follow-ups
 
