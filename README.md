@@ -6,6 +6,7 @@ posing like a statue beside a prop; a guard's flashlight only catches a posed th
 approached closely). Needs at least 2 players for a round.
 
 If you are picking this project up (human, Codex or Claude Code), read this file, then [docs/HANDOFF.md](docs/HANDOFF.md).
+Open work is on [TASKS.md](TASKS.md): **claim a task there (commit and push the claim) before you start it.**
 Also read [CLAUDE.md](CLAUDE.md) for the coding guidelines used on this project.
 
 ## What lives where
