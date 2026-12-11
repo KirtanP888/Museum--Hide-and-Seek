@@ -69,7 +69,6 @@ the Studio MCP `execute_luau` call `StudioTestService:ExecuteMultiplayerTestAsyn
 - Equip the Tablet with the **2** key (a script that resets `CameraType` breaks the camera feed).
 - Wait for one test's server window to exit before starting another.
 - Keep tests to 2 clients; the author's machine has 8 GB of RAM.
-- Set the workspace attribute `ExhibitInterval` (seconds) to see the exhibits change sooner than every 2 minutes.
 - Paintings can take a minute to appear when the machine is short of memory. They are not broken.
 - Studio stops drawing while the Mac's screen is locked, so screenshots fail.
 
@@ -79,8 +78,8 @@ One fixed building of 31 rooms on two floors, which replaced the random `MapGene
 
 - `src/shared/MuseumPlan.luau` is the floor plan: rooms, exhibit stages ("bays") and security cameras.
 - `src/server/MuseumSetup.luau` sets out each round: 3 artifacts and 2 exits, at places picked from `Workspace.Museum.Spots`.
-- `src/server/ExhibitService.luau` and `src/client/ExhibitClient.client.luau` run the rotating exhibits: 5 of the 15 in
-  `ExhibitCatalogue` are on show, the rest wait in `ReplicatedStorage.Exhibits`.
+- `src/server/ExhibitService.luau` draws five of the 15 exhibits in `ExhibitCatalogue` each intermission and keeps them
+  in the same bays through the round. Offstage exhibits wait in `ReplicatedStorage.Exhibits`.
 - `studio/museum` builds it all in Studio: `Shell` (walls, floors, roofs), `Furnish` (what stands in each room), `Styles`
   (each room's look), `Assets` (loads the uploaded models), `Kit` (places pieces and lights), `Build` (runs the others).
 
