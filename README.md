@@ -12,21 +12,25 @@ Also read [CLAUDE.md](CLAUDE.md) for the coding guidelines used on this project.
 
 | Path | What it is |
 |---|---|
-| `src/server` | ServerScriptService: round loop, map, flashlight, artifacts, alarm, lobby, tension events |
-| `src/shared` | ReplicatedStorage: `ThiefController` (blend + sprint), `Poses`, `Ui` helpers, remote events (`*.model.json`) |
-| `src/client` | StarterPlayerScripts: round HUD, spectating, noise pings, camera |
+| `src/server` | ServerScriptService: round loop, museum setup, rotating exhibits, flashlight, artifacts, alarm, lobby, tension events |
+| `src/shared` | ReplicatedStorage: `ThiefController` (blend + sprint), `Poses`, `Ui` helpers, `MuseumPlan` (floor plan), `ExhibitCatalogue`, remote events (`*.model.json`) |
+| `src/client` | StarterPlayerScripts: round HUD, spectating, noise pings, camera, exhibit curtains and signs |
 | `src/gui` | StarterGui: Guard Tablet, Thief HUD, Blend score meter |
 | `src/storage` | ServerStorage: Tablet and Flashlight tools, artifact models, coin-flip tool |
-| `default.project.json` | Rojo project (port 34875, place id 92148171243348) |
-| `studio/MuseumHeist.rbxl` | Full snapshot of the Roblox place (version 25, 2026-12-11) |
-| `studio/MapAssets.rbxm` | Snapshot of `ReplicatedStorage.MapAssets` (the room/prop models) |
+| `default.project.json` | Rojo project for the game code (port 34875, place id 92148171243348) |
+| `studio.project.json` | The same plus the museum builder (port 34876); use it to work on the museum |
+| `studio/museum` | The builder: creates `Workspace.Museum`, the exhibits and the lighting in Studio |
+| `studio/MuseumHeist.rbxl` | Snapshot of the Roblox place. **Out of date:** version 25, from before the museum was built |
+| `studio/MapAssets.rbxm` | The old random map's room and prop models, no longer used |
 | `studio/build_lobby.luau` | Script that builds `Workspace.Lobby` (the gift shop) in Studio |
 | `blender/*.py` | Python (bpy) scripts that generate every 3D model procedurally |
-| `GameAssets/*.glb` | Exported models (halls, 4 themed rooms, atrium, 16 exhibit rooms, 4 props) |
+| `GameAssets/*.glb` | The old random map's models, no longer used |
+| `blender/grand`, `GameAssets/Grand` | The museum's model and painting generators, and what they export |
 
 **Important:** Rojo only syncs scripts and small models from `src/`. Things saved *inside the Roblox place* (not in
-Rojo): `MapAssets` (uploaded meshes), `Workspace.Lobby`, lighting, teams' spawn setup. The `.rbxl`/`.rbxm` snapshots in
-`studio/` are the backup of that; refresh them whenever you change those things.
+Rojo): `Workspace.Museum`, `ReplicatedStorage.Exhibits`, `Workspace.Lobby`, lighting, teams' spawn setup. The museum and lobby can
+be rebuilt with the scripts in `studio/`; `studio/MuseumHeist.rbxl` is meant to back up the whole place, so refresh it
+whenever you change those things.
 
 ## Setup
 
@@ -37,7 +41,8 @@ rojo serve            # then connect the Rojo plugin in Studio
 ```
 
 Open the place: either the Roblox place `92148171243348` (Team Create, owner's account) or, to work offline, open
-`studio/MuseumHeist.rbxl` in Studio and connect Rojo to it. Lint with `selene src`, format with `stylua src`.
+`studio/MuseumHeist.rbxl` in Studio and connect Rojo to it. That snapshot has no museum yet, and rounds need one: see
+"The museum" in HANDOFF.md to build it. Lint with `selene src studio/museum`, format with `stylua src studio/museum`.
 
 ## Round loop
 
@@ -50,11 +55,12 @@ and pick a guard loadout / thief perk at stations in the gift shop (`LobbyServic
 
 Each script has a header comment describing its contract and the attributes it replicates. Read those first.
 
+The map vote only chooses the weather (`Standard` or `Thunderstorm`); every round uses the same museum.
+
 ## Status
 
-Phases 1-5 are done and on `main`: core mechanics, museum + stealth + heist + round loop, guard tablet (feeds, Alerts page),
-asset import (the 20 models listed in HANDOFF.md are uploaded to Roblox). The map is currently **randomly generated**
-by `MapGenerator` from the room modules.
+Done: core mechanics, stealth, heist, round loop, guard tablet (feeds, Alerts page), and the grand museum: 31 rooms on two
+floors, with 15 exhibits that rotate 5 at a time. It replaced the randomly generated map.
 
-**In flight:** a "grand museum" redesign (one large hand-designed museum with rotating exhibits instead of the random map)
-is on branch `claude/clever-carson-82953e`. It is **not merged on purpose** - see HANDOFF.md.
+The museum is built and saved in the Roblox place (version 46), but that version has **not been published**. What is still
+unchecked is listed in HANDOFF.md.

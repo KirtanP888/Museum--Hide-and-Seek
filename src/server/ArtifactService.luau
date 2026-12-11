@@ -1,6 +1,6 @@
 --!strict
 -- The thieves' objective: steal artifacts from their stands and carry them out through an exit, one at a time.
--- MapGenerator places and tags the stands and exits. Player attribute "Carrying" names the artifact a thief has;
+-- MuseumSetup places and tags the stands and exits. Player attribute "Carrying" names the artifact a thief has;
 -- workspace attribute "ArtifactsStolen" counts the ones carried out.
 
 local CollectionService = game:GetService("CollectionService")

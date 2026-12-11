@@ -1,0 +1,23 @@
+-- The uploaded files of GameAssets/Grand, by name.
+return {
+	AgeOfSteam = 80523513627511,
+	AmethystGeode = 79799608747868,
+	Architecture = 130267902748335,
+	Centerpiece = 119546141152622,
+	CodeOfLife = 102290095620322,
+	FirstFlight = 103539830578441,
+	Furniture = 139056074805737,
+	GiantSquid = 85845264681131,
+	GreatClockwork = 100746229112652,
+	InventorsDream = 77701681635797,
+	JaguarTemple = 104618245946740,
+	LunarLanding = 83313394629248,
+	RestlessEarth = 116470062606752,
+	Roofs = 112978204846671,
+	SeaWolves = 116443158170025,
+	ShogunGarden = 74070977025345,
+	Statues = 77609894811461,
+	SunPharaoh = 96482126491427,
+	TerracottaArmy = 105160979237102,
+	TyrantKing = 108406682052431,
+}

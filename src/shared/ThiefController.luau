@@ -186,6 +186,15 @@ local function onAction(player: Player, action: unknown)
 	end
 end
 
+-- Breaks off anyone blending in beside a prop that is about to be taken away.
+function ThiefController.Release(container: Instance)
+	for player, pose in active do
+		if pose.prop:IsDescendantOf(container) then
+			stopPosing(player)
+		end
+	end
+end
+
 local function addPrompt(prop: Instance)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "PosePrompt"
