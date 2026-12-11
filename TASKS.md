@@ -681,8 +681,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
     the code path); a phone (the map is 120 to 230 px high; check it does not sit on the touch jump button).
 
 ### T18. Standard thief look ("mecha chameleon") so every thief can blend in
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** Kirtan's Claude (works with T1, which Ben's Claude owns; talk to them first)
 - **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/RoundManager.luau` (where roles and
   spawns are set), a new `src/server/ThiefOutfit.luau`. Note others first.
