@@ -11,8 +11,8 @@ The game is a Roblox place (id `92148171243348`, Team Create, owned by the proje
 2. **Things saved only in the place**, backed up as snapshots in `studio/`:
    - `Workspace.Museum`, `ReplicatedStorage.Exhibits` and the lighting (rebuilt by `studio/museum`, see section 5)
    - `Workspace.Lobby` (gift shop; rebuilt by `studio/build_lobby.luau`), spawns
-   - whole place -> `studio/MuseumHeist.rbxl`. **Out of date:** it is place version 25, from before the museum. Replace it
-     with a fresh export (*File > Save to File*).
+   - whole place -> `studio/MuseumHeist.rbxl`. exported 2026-12-11 with the grand museum. Refresh it with *File > Download a Copy*
+     after changing the place.
    - `ServerStorage.Archive_OldMap` holds the old random map (`MapAssets`, `MapGenerator`). Nothing uses it.
 
    These do not update themselves. After changing them in Studio, re-export and commit the snapshots.
