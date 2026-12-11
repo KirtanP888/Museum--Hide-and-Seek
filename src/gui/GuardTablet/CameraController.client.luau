@@ -27,6 +27,7 @@ local PAGE = Rect.new(52, 43, 710, 552) -- everything the window and thumbnails 
 local PLAN_CELL = 38 -- pixels per map cell; a storey is at most 8 x 8 cells
 local PLAN_CENTERS = { Vector2.new(169, 232), Vector2.new(489, 232) } -- the atrium on each storey, within the page
 local NOISE_TIME = 10 -- seconds a noise stays on the map
+local MAX_ALERTS = 7 -- rows on the alerts page
 
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
 local WHITE = Color3.fromRGB(236, 240, 246)
@@ -42,6 +43,8 @@ local NOISE_RED = Color3.fromRGB(200, 50, 45)
 local RED = ColorSequence.new(Color3.fromRGB(142, 84, 94), Color3.fromRGB(86, 46, 56))
 
 type Feed = { part: BasePart, name: string }
+type Alert = { position: Vector3, time: number, isThief: boolean }
+type AlertRow = { button: TextButton, title: TextLabel, place: TextLabel, age: TextLabel, feed: TextLabel }
 type Thumbnail = { button: GuiButton, tag: TextLabel, viewport: ViewportFrame, view: Camera, feed: number }
 
 local gui = script.Parent :: ScreenGui
@@ -52,6 +55,9 @@ local input = ReplicatedStorage:WaitForChild("TabletInput") :: InputContext
 local feeds: { Feed } = {}
 local selected = 1
 local zoomed = false
+local page = "CAM NETWORK" -- the open tab
+local alerts: { Alert } = {} -- newest first
+local unseen = 0
 
 -- Interface ------------------------------------------------------------------
 
@@ -184,7 +190,7 @@ for _, tab in
 		{ name = "CAM NETWORK", y = 44, height = 170, working = true },
 		{ name = "LOGS", y = 224, height = 100, working = false },
 		{ name = "MAP", y = 334, height = 99, working = true },
-		{ name = "ALERTS", y = 443, height = 100, working = false },
+		{ name = "ALERTS", y = 443, height = 100, working = true },
 	}
 do
 	local holder = button(Rect.new(7, tab.y, 43, tab.y + tab.height), BLUE, tab.working)
@@ -292,14 +298,42 @@ local function drawThumbnail(thumbnail: Thumbnail, index: number)
 	room.Parent = thumbnail.viewport
 end
 
+-- A page that covers the feeds while its tab is open.
+local function addPage(): Frame
+	local result = Ui.box(tablet, PAGE.Min.X, PAGE.Min.Y, PAGE.Width, PAGE.Height, SCREEN_BLUE)
+	result.ZIndex = 2
+	result.Active = true -- keeps clicks off the thumbnails underneath
+	result.Visible = false
+	stroke(result, SCREEN_BLUE, 4) -- hides the outlines of the window and thumbnails
+	return result
+end
+
+-- A round marker centred on its position.
+local function marker(parent: Instance, color: Color3, text: string, size: number): TextLabel
+	local result = label(parent, text, size * 0.7, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(size, size),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = color,
+		ZIndex = 4,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = result })
+	return result
+end
+
+-- What picking something on a page does.
+local function pageHint(parent: Frame, text: string)
+	label(parent, text, 14, {
+		Position = UDim2.fromOffset(0, 466),
+		Size = UDim2.new(1, 0, 0, 24),
+		TextTransparency = 0.3,
+	})
+end
+
 -- Map ------------------------------------------------------------------------
 
--- Both storeys from above, north up, covering the feeds while open.
-local mapPage = Ui.box(tablet, PAGE.Min.X, PAGE.Min.Y, PAGE.Width, PAGE.Height, SCREEN_BLUE)
-mapPage.ZIndex = 2
-mapPage.Active = true -- keeps clicks off the thumbnails underneath
-mapPage.Visible = false
-stroke(mapPage, SCREEN_BLUE, 4) -- hides the outlines of the window and thumbnails
+-- Both storeys from above, north up.
+local mapPage = addPage()
 local roomButtons: { TextButton } = {} -- by feed
 
 for storey, title in { "GROUND FLOOR", "UPPER FLOOR" } do
@@ -312,22 +346,9 @@ for storey, title in { "GROUND FLOOR", "UPPER FLOOR" } do
 	label(atrium, "ATRIUM", 13, { Size = UDim2.fromScale(1, 1) })
 end
 
--- A round marker centred on its position.
-local function marker(color: Color3, text: string, size: number): TextLabel
-	local result = label(mapPage, text, size * 0.7, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(size, size),
-		BackgroundTransparency = 0,
-		BackgroundColor3 = color,
-		ZIndex = 4,
-	})
-	Ui.create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = result })
-	return result
-end
-
 -- The guard: a dot with a pointer the way they face.
 local function guardMarker(): TextLabel
-	local result = marker(CYAN, "", 14)
+	local result = marker(mapPage, CYAN, "", 14)
 	result.ZIndex = 5
 	stroke(result, WHITE, 1.5)
 	Ui.box(result, 5, -9, 4, 8, WHITE, 2)
@@ -337,20 +358,16 @@ end
 local you = guardMarker()
 
 guardMarker().Position = UDim2.fromOffset(60, 440)
-marker(GOLD, "", 14).Position = UDim2.fromOffset(176, 440)
-marker(NOISE_RED, "!", 18).Position = UDim2.fromOffset(332, 440)
-for x, text in { [74] = "You", [190] = "Camera in use", [348] = "Noise, or a thief the alarm caught" } do
+marker(mapPage, GOLD, "", 14).Position = UDim2.fromOffset(176, 440)
+marker(mapPage, NOISE_RED, "!", 18).Position = UDim2.fromOffset(332, 440)
+for x, text in { [74] = "You", [190] = "Camera in use", [348] = "Noise, or a thief the alarm spotted" } do
 	label(mapPage, text, 14, {
 		Position = UDim2.fromOffset(x, 428),
 		Size = UDim2.fromOffset(280, 24),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 end
-label(mapPage, "Pick a room to watch its camera", 14, {
-	Position = UDim2.fromOffset(0, 466),
-	Size = UDim2.new(1, 0, 0, 24),
-	TextTransparency = 0.3,
-})
+pageHint(mapPage, "Pick a room to watch its camera")
 
 -- A world position's cell: X and Z from the atrium, and Y the storey (see MapGenerator).
 local function getCell(position: Vector3): Vector3
@@ -421,6 +438,79 @@ local function drawPlan()
 	end
 end
 
+-- Alerts ---------------------------------------------------------------------
+
+-- The latest noises and thieves the alarm spotted, newest first.
+local alertsPage = addPage()
+label(alertsPage, "RECENT ALERTS", 17, { Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 24) })
+pageHint(alertsPage, "Pick an alert to watch the nearest camera")
+local noAlerts = label(alertsPage, "Nothing heard yet", 16, { Size = UDim2.fromScale(1, 1) })
+
+local alertRows: { AlertRow } = {}
+for i = 1, MAX_ALERTS do
+	local holder = Ui.create("TextButton", {
+		Position = UDim2.fromOffset(24, 8 + 53 * i),
+		Size = UDim2.fromOffset(610, 47),
+		Text = "",
+		BackgroundColor3 = DARK,
+		Parent = alertsPage,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = holder })
+	stroke(holder, EDGE, 1.5)
+	marker(holder, NOISE_RED, "!", 24).Position = UDim2.fromOffset(28, 23)
+	local function text(y: number, size: number, alignment: Enum.TextXAlignment): TextLabel
+		return label(holder, "", size, {
+			Position = UDim2.fromOffset(54, y),
+			Size = UDim2.new(1, -70, 0, 20),
+			TextXAlignment = alignment,
+		})
+	end
+	alertRows[i] = {
+		button = holder,
+		title = text(4, 15, Enum.TextXAlignment.Left),
+		place = text(23, 13, Enum.TextXAlignment.Left),
+		age = text(4, 13, Enum.TextXAlignment.Right),
+		feed = text(23, 13, Enum.TextXAlignment.Right),
+	}
+end
+
+-- The camera closest to a position, on the same storey, and how far the position is from its room, in cells.
+local function getNearestFeed(position: Vector3): (number, Vector3)
+	local nearest, best = 1, Vector3.one * math.huge
+	for i, feed in feeds do
+		local offset = getCell(position) - getCell((feed.part.Parent :: Model):GetPivot().Position)
+		offset *= Vector3.new(1, 100, 1) -- another storey always counts as further
+		if offset.Magnitude < best.Magnitude then
+			nearest, best = i, offset
+		end
+	end
+	return nearest, best
+end
+
+local function drawAlerts()
+	unseen = 0
+	noAlerts.Visible = #alerts == 0
+	for i, row in alertRows do
+		local alert = alerts[i]
+		row.button.Visible = alert ~= nil
+		if alert then
+			local cell = getCell(alert.position)
+			local feed, offset = getNearestFeed(alert.position)
+			local place = `Near the {feeds[feed].name} room`
+			if math.max(math.abs(cell.X), math.abs(cell.Z)) < 1 then
+				place = "Atrium"
+			elseif math.max(math.abs(offset.X), math.abs(offset.Z)) < 0.5 then
+				place = `{feeds[feed].name} room`
+			end
+			local age = math.floor(os.clock() - alert.time)
+			row.title.Text = if alert.isThief then "Thief spotted by the alarm" else "Noise"
+			row.place.Text = `{place}, {if cell.Y == 0 then "ground" else "upper"} floor`
+			row.age.Text = if age < 60 then `{age}s ago` else `{age // 60}m {age % 60}s ago`
+			row.feed.Text = `Feed {feed}`
+		end
+	end
+end
+
 Ui.fit(gui, tablet, Vector2.new(960, 720))
 
 -- Points the camera so that what the CameraPart faces is centred in the window, not in the viewport.
@@ -437,18 +527,19 @@ local function aim()
 	camera.CFrame = feed.part.CFrame * CFrame.lookAlong(Vector3.zero, toWindow):Inverse()
 end
 
-local function showMap(value: boolean)
-	mapPage.Visible = value
-	setWorking(zoomButton, not value)
-	for name, tab in tabs do
-		local isOpen = name == (if value then "MAP" else "CAM NETWORK");
-		(tab.button:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = if isOpen then WHITE else EDGE
+local function showPage(name: string)
+	page = name
+	mapPage.Visible = name == "MAP"
+	alertsPage.Visible = name == "ALERTS"
+	setWorking(zoomButton, name == "CAM NETWORK")
+	for tabName, tab in tabs do
+		(tab.button:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = if tabName == name then WHITE else EDGE
 	end
 end
 
 local function showFeed(index: number)
 	selected = index
-	showMap(false)
+	showPage("CAM NETWORK")
 	for i, room in roomButtons do
 		room.BackgroundColor3 = if i == index then GOLD else DARK
 		room.TextColor3 = if i == index then ROOM_DARK else WHITE
@@ -518,7 +609,7 @@ local function switchFeed()
 end
 
 local function toggleZoom()
-	if not mapPage.Visible then
+	if page == "CAM NETWORK" then
 		setZoomed(not zoomed)
 	end
 end
@@ -532,18 +623,24 @@ for _, thumbnail in thumbnails do
 		showFeed(thumbnail.feed)
 	end)
 end
-tabs["CAM NETWORK"].button.Activated:Connect(function()
-	showMap(false)
-end)
-tabs["MAP"].button.Activated:Connect(function()
-	showMap(true)
-end)
+for i, row in alertRows do
+	row.button.Activated:Connect(function()
+		showFeed((getNearestFeed(alerts[i].position)))
+	end)
+end
+for name, tab in tabs do
+	tab.button.Activated:Connect(function()
+		showPage(name)
+	end)
+end
+for binding, name in { Map = "MAP", Alerts = "ALERTS" } do
+	(input:WaitForChild(binding) :: InputAction).Pressed:Connect(function()
+		showPage(if page == name then "CAM NETWORK" else name)
+	end)
+end
 switchButton.Activated:Connect(switchFeed)
 zoomButton.Activated:Connect(toggleZoom)
 alarmButton.Activated:Connect(triggerAlarm);
-(input:WaitForChild("Map") :: InputAction).Pressed:Connect(function()
-	showMap(not mapPage.Visible)
-end);
 (input:WaitForChild("SwitchFeed") :: InputAction).Pressed:Connect(switchFeed);
 (input:WaitForChild("Zoom") :: InputAction).Pressed:Connect(toggleZoom);
 (input:WaitForChild("Alarm") :: InputAction).Pressed:Connect(triggerAlarm)
@@ -561,17 +658,31 @@ RunService.Heartbeat:Connect(function()
 		else `READY IN\n{wait}s`
 end)
 
--- Kept up to date while the tablet is away too, so a noise still shows if the map is opened just after it.
-ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(position: Vector3)
-	local noise = marker(NOISE_RED, "!", 22)
+-- Kept up to date while the tablet is away too, so the map and alerts show what the guard missed.
+ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(position: Vector3, isThief: boolean?)
+	table.insert(alerts, 1, { position = position, time = os.clock(), isThief = isThief == true })
+	alerts[MAX_ALERTS + 1] = nil
+	unseen = math.min(unseen + 1, MAX_ALERTS)
+
+	local noise = marker(mapPage, NOISE_RED, "!", 22)
 	noise.Position = toPosition(position)
 	local fade = TweenInfo.new(NOISE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	TweenService:Create(noise, fade, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
 	Debris:AddItem(noise, NOISE_TIME)
 end)
 
+-- Roles change between rounds, and alerts are no use in a new museum.
+player:GetPropertyChangedSignal("Team"):Connect(function()
+	table.clear(alerts)
+	unseen = 0
+end)
+
 RunService.Heartbeat:Connect(function()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if gui.Enabled and page == "ALERTS" then
+		drawAlerts()
+	end
+	tabs["ALERTS"].label.Text = if unseen > 0 then `ALERTS ({unseen})` else "ALERTS"
 	if mapPage.Visible and root then
 		you.Position = toPosition(root.Position)
 		you.Rotation = math.deg(math.atan2(root.CFrame.LookVector.X, -root.CFrame.LookVector.Z))

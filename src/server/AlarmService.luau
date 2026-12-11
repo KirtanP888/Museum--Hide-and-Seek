@@ -24,7 +24,7 @@ local function markThieves()
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root and player.Team and player.Team.Name == "Thieves" and not (character :: Model):GetAttribute("Pose") then
-			ThiefController.PingGuards(root.Position)
+			ThiefController.PingGuards(root.Position, true)
 		end
 	end
 end

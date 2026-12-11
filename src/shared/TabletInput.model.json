@@ -35,6 +35,14 @@
       ]
     },
     {
+      "Name": "Alerts",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "N" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "DPadDown" } }
+      ]
+    },
+    {
       "Name": "BlockMove",
       "ClassName": "InputAction",
       "Properties": { "Type": "Direction2D" },
