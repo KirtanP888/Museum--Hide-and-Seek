@@ -191,8 +191,8 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   offline copy, so the snapshot uses the lighting builder and the new fixture gains on the existing museum geometry.
 
 ### T5. Pick the exhibits in the lobby, and keep them for the whole round
-- **Status:** IN PROGRESS
-- **Owner:** Ben's Codex
+- **Status:** DONE (merged in PR #6, code already on main; a multi-round play test was not recorded)
+- **Owner:** Ben's Codex (paused, handed over)
 - **Suggested for:** whoever is free
 - **Files:** `src/server/ExhibitService.luau`, `src/client/ExhibitClient.client.luau`, `src/server/RoundManager.luau`,
   `src/server/LobbyService.luau`, `src/shared/ExhibitCatalogue.luau`. Note any other file here before touching it.
@@ -217,7 +217,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 
 ### T6. Fix flickering surfaces (z-fighting) where meshes overlap
 - **Status:** IN PROGRESS
-- **Owner:** Ben's Codex
+- **Owner:** Kirtan's Claude (taken over from Ben's Codex, who paused; code reviewed and merged, rebuild and sweep left)
 - **Suggested for:** whoever is free (rebuilds the museum, so not at the same time as another builder task)
 - **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, `studio/museum/Styles.luau`.
   Note any other file here before touching it.
