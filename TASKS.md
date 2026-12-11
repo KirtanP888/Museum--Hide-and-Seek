@@ -57,6 +57,16 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   one line of `FlashlightService.getExposedThieves` (plaster check becomes the character attribute `Plastered`, because
   the posed look changes from Plaster to Marble). Needs one run of `Build.Museum()` on the shared place for the attribute;
   I will say here before I run it.
+- **Result (Ben's Claude, 2026-12-11):** Code is in the PR; the task stays IN PROGRESS until the museum is rebuilt.
+  Done: one pose per statue (Venus, Muse, Athlete, Warrior, Orator, Victory, Thinker; the bust uses Standing) taken from
+  `blender/grand/statues.py`, a thief starts in the pose of the statue beside them (a plinth counts as its statue),
+  and posed thieves wear the statue marble. Tested in Studio: a posed thief survived a guard strafing past at 7 studs for 8 s,
+  the same pass caught the un-posed thief and the round ended. Flashlight numbers were not changed. Poses checked by eye:
+  Thinker, Orator, Victory; Venus, Muse, Athlete and Warrior were not.
+  **Left over:** (1) run `Build.Museum()` so statues get the `Statue` attribute; until then every thief starts as Standing.
+  `Assets.loadMeshes` calls `LoadAssetAsync` on the uploaded Statues file, which refused a collaborator's account
+  ("not authorized"), so the place owner may have to run it. (2) Re-export `studio/MuseumHeist.rbxl` after that.
+  (3) Only the atrium statues were tried with a real second player; a full match with two players walking was not played.
 
 ### T2. More than one guard when there are more players
 - **Status:** IN PROGRESS
