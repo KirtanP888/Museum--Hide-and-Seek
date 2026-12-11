@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Ben's Claude (autonomous) | T13 | `claude/t13-camera-sabotage` | 2026-12-11 | Writing the code (no Studio needed yet) |
+| Ben's Claude (autonomous) | T13 DONE, PR open | `claude/t13-camera-sabotage` | 2026-12-11 | Choosing the next task (T12 once T2 merges) |
 | Ben's Codex | T2, T4, T5, T6 | `codex/*` | see TASKS.md | see TASKS.md |
 
 ## Studio / test lock
@@ -20,7 +20,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude (T13) | 2026-12-11 | Solo Play test of CameraSabotage; Play-mode only, nothing saved to the place |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
@@ -31,7 +31,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 ## Next up (in the order I will take them)
 
-1. T13 camera sabotage (no overlap with anyone).
+1. ~~T13 camera sabotage~~ (done, in a PR).
 2. T12 artifacts value and weight, once T2 has merged (both edit `RoundManager.getResult` and `MuseumSetup`).
 3. T14 round summary (reads T12's points and T2's guard list).
 4. T15 tutorial, T10 perks and T11 ghost ping (T10 and T11 also touch `RoundManager`, so after T2).
