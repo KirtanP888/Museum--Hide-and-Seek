@@ -171,6 +171,25 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   - Rebuild with the builder (see HANDOFF section 5) and say in Notes that you did, since it replaces `Workspace.Museum`.
 - **Done when:** A walk through every room and hall shows no flickering surfaces, with a short list of what was moved.
 
+### T7. Give thieves a second escape route to prevent exit camping
+- **Status:** OPEN
+- **Owner:** -
+- **Depends on:** T3's breach and T2's guard scaling. Coordinate with the T3 owner before editing shared files.
+- **Likely files:** `src/server/BreachService.luau`, `src/server/MuseumSetup.luau`, `src/server/ArtifactService.luau`,
+  `src/shared/MuseumPlan.luau`. Note any other file here before touching it.
+- **Goal:** A guard can watch one exit, but a thief carrying an artifact has a viable route out elsewhere.
+  Guards can still win by intercepting thieves on the way.
+- **Suggested first pass:** Keep T3's breach as the entry and primary escape. Open a second escape point across
+  the museum, with a separate approach and no shared doorway or flashlight sightline. Make both routes readable
+  to thieves during play, and let either count toward the same artifact goal.
+- **If camping still works in larger rounds:** Try a third exit when there are multiple guards. If three permanent
+  exits make defense too hard, open the third only after a stretch with no successful deliveries and tell thieves
+  where it opened. If one guard can see two exits from the same position, add cover or turn one approach around a corner.
+- **Done when:** With two players, a guard stays at the breach and a thief can deliver an artifact through the other
+  route, with enough travel time for a guard who changes position to intercept. Repeat with four players and two
+  guards to check whether they can shut down every route by staying put. Confirm all open exits count artifacts and
+  that both teams can still win.
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
