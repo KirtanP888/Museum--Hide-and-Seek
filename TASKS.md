@@ -30,7 +30,12 @@ Other rules that stop agents colliding:
 
 ## Priority order
 
-Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layout variety (T5).
+**Top priority (Kirtan, 2026-12-11): T20, T16, T17, T18 and T19 come before everything else below**, in that order
+(T20 first because T19 places statues and T16 tunes light on the same layout). Tasks already IN PROGRESS are finished
+as planned; do not start T5 or T8 to T15 while one of these five is OPEN. T8 is redone after T16 to T19 land, because
+they change what a match looks and plays like.
+
+Then, as before: gameplay (T1, T2), the heist flow (T3), the look (T4), layout variety (T5).
 
 T8 and T9 come before any new feature (T10 to T15): they find out whether the build we already have really works and runs
 well. T10 to T15 are all optional improvements; do them roughly in the order listed, and **only after T8 has been done at
@@ -553,6 +558,138 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
     switch button and the 30 s auto-hide, the waiting text clearing when a second player joins, a 2-player run, phone width, and
     the new lobby sign (the lobby was not rebuilt: **the owner has to run `studio/build_lobby.luau`**, which replaces
     `Workspace.Lobby`). Left IN PROGRESS for that reason; PR #11 was merged at the owner's request.
+
+## Top-priority tasks (added by Kirtan, 2026-12-11)
+
+These five were asked for by the project owner and outrank T1 to T15. Several rebuild the museum (T19, T20, and T16 if
+it touches `Build.Lighting`), so **only one of them runs the builder at a time**: say so in Notes before you do.
+
+### T20. Fix map parts that are not lined up
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** Kirtan's Claude
+- **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, `studio/museum/manifest/*.json`,
+  `blender/grand/*.py` (if a model's origin or size is off). Note any other file here before touching it.
+- **Why:** The owner reports that some parts of the museum are not lined up properly. No list of spots yet, so the first
+  job is to find them. This is about **position and fit** (gaps, offsets, rotated or wrong-size pieces); flicker where
+  surfaces overlap is T6, so do not redo that here.
+- **Do:**
+  - Ask Kirtan for screenshots or positions if he has them; otherwise walk both floors, every hall and all 16 exhibit rooms
+    and write down every spot that is off, with position and a screenshot. Check at least: room models against the shell
+    walls and doorways, halls against rooms, the stairs and the second floor against the atrium, floors that step or leave a
+    crack, walls that stick out or stop short, props and furniture floating or sunk, paintings off their walls,
+    anything rotated 90 or 180 degrees the wrong way.
+  - Find the cause for each (wrong offset in the plan, model origin or pivot in Blender, the `1/0.28` import scale,
+    rotation applied twice, rounding) and fix it **in the builder or the Blender script**, never by hand in Studio.
+  - Check that a fix does not open a gap players or sight rays can slip through, and that doorways are still wide enough
+    to walk through.
+  - Rebuild with the builder (HANDOFF section 5) and say in Notes that you did; it replaces `Workspace.Museum`.
+- **Done when:** Notes list each spot that was found and fixed (position, cause, fix), and a walk through the whole museum
+  shows nothing misaligned. Spots that could not be fixed become their own OPEN tasks.
+- **Notes:** Do not run at the same time as T6 or T19 (all three rebuild the museum).
+
+### T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** Kirtan's Claude (build on T4; Ben's Codex owns T4, so talk to them first)
+- **Depends on:** T4 (it sets the base night look in `Build.Lighting`). Agree with T4's owner where the base values end and
+  the per-role ones start; if T4 is not merged yet, do the per-role part client-side only and leave `Build.Lighting` alone.
+- **Files:** a new `src/client/RoleLighting.client.luau`, a new `src/shared/LightingConfig.luau`, `src/server/TensionEvents.luau`
+  (it changes `Lighting` for the storm; the two must not fight), `src/storage/Flashlight.model.json`. Note others first.
+- **Goal:** The museum is much darker for the guard than for the thieves. The guard sees mainly **through the flashlight**
+  and everything else is dim. Thieves have no light, so they get a bit more ambient light than the guard, but still
+  darker than it is today.
+- **Do:**
+  - Apply lighting **per client** by role (`Team`, see `RoundClient`), so the two sides really see different brightness.
+    Set `Ambient`, `OutdoorAmbient`, `Brightness`, `EnvironmentDiffuseScale` / `EnvironmentSpecularScale`, `ExposureCompensation`
+    and an `Atmosphere` / `ColorCorrection` for each role, and restore them when the round ends, the player is caught
+    (spectators get the thief or neutral look) or the player is in the lobby.
+  - Put every number in `LightingConfig`: one table with a `Guard`, a `Thief` and a `Lobby` entry, so they can be tuned
+    without touching code (this is the "make everything settable with different values" part). Comment what each does.
+  - Make the flashlight the brightest thing: check range, `Brightness`, `Angle` and shadows on the `SpotLight`, and that a
+    guard standing in a dark room still sees the exhibit and any thief the beam lands on. Do not let the darkness change the
+    fairness rules (hold time and range) in `FlashlightService`: darkness is only visual.
+  - Thieves must still be able to read the way (T17's minimap helps) and see artifacts; posed thieves must still blend in (T1).
+  - Check the Thunderstorm event in `TensionEvents` still works on top of the per-role values.
+- **Done when:** Two screenshots of the same room, one from a guard and one from a thief, show the guard clearly darker, with
+  the flashlight cone the brightest area; the config table holds all the numbers; a 2-player round is playable and lighting
+  returns to normal in the lobby. Say what the final values are and how you tuned them.
+
+### T17. Make it obvious where to go: minimap with waypoints and exits
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** Kirtan's Claude
+- **Depends on:** T20 is better done first (the map must be correct), but not required. Fits with T16 (dark museum).
+- **Files:** a new `src/gui/Minimap` (ScreenGui + client script), `src/gui/ThiefHud`, `src/client/ExitMarkerClient.client.luau`,
+  `src/shared/MuseumPlan.luau` (for the floor layout). Note any other file first.
+- **Goal:** In the dark it must be clear what you are supposed to do and where to go. Show a **minimap in a corner of the
+  screen** with a waypoint to the current objective and the exits.
+- **Do:**
+  - Draw a top-down map of the museum from `MuseumPlan` (rooms, halls, the two floors, with a floor switch or the current
+    floor shown), with a marker for yourself that turns with the camera. Works with mouse and touch, and does not cover the HUD
+    on a phone.
+  - **Thief:** a waypoint to the nearest artifact still on its stand (or to the exit when carrying one), plus the exits
+    (`ThiefExit` parts: the breach and the second door). The artifact the thief carries and the score stay on the HUD.
+  - **Guard:** their own marker, the artifact stands they protect, and the exits. **Never show where a thief is**, and
+    never show the exits to the guard if `ExitMarkerClient` keeps them thieves-only (T7); decide, and say which in Notes.
+  - Keep the 3D markers from T7 (`ExitMarkerClient`), or fold them into the minimap; do not leave two things that disagree.
+  - The map must update when exits appear (the breach is built after the cutscene, T3), and be hidden during the cutscene,
+    in the lobby and for spectators if it would spoil anything.
+  - Keep the numbers (size, corner, zoom, colours, which markers are on) in one config table at the top so they are easy
+    to change. If the full minimap turns out too much work, a smaller version is acceptable: a compass strip with waypoint
+    arrows to the artifact and the exits. Say which you built.
+- **Done when:** In a 2-player round, a thief and a guard each get a map with the right markers, nothing shows the other
+  side's position, and a new player can find an artifact and an exit without asking. Screenshots of both views in the PR.
+
+### T18. Standard thief look ("mecha chameleon") so every thief can blend in
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** Kirtan's Claude (works with T1, which Ben's Claude owns; talk to them first)
+- **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/RoundManager.luau` (where roles and
+  spawns are set), a new `src/server/ThiefOutfit.luau`. Note others first.
+- **Why:** Right now every thief looks like their own Roblox avatar (any shape, colours and accessories), so they stand
+  out against a statue however well they pose. If every thief has the same body, a pose can really match a statue.
+- **Goal:** When thieves enter the museum they all become the **same standard figure**, and while posed they take on the
+  look of the statue next to them, like a chameleon.
+- **Do:**
+  - On round start (when the thief spawns at the breach), apply one fixed look through `HumanoidDescription`: R15, the
+    same body scales and proportions for everyone, no hats, hair, accessories or face decals that break the silhouette
+    (keep a name tag off). Put the numbers in one table. Restore the player's own avatar when the round ends or they are
+    caught, and handle respawn and players joining late.
+  - The standard figure matches the rig the poses were written for (`Poses` uses R15 joints), so check each pose again
+    on it.
+  - **Chameleon part:** when a thief poses, blend the body colour and material into the nearest statue (T1 already swaps
+    to marble): take the colour and material from the statue they stand beside, fade it in over a short time, and fade
+    back when they un-pose. Not perfect on purpose: the thief still has to line up and face the right way.
+  - Do not give the guard a way to tell which standard figure is a player: no name tags, no outline, no different shadow.
+  - Check this does not break `FlashlightService.getExposedThieves` (it reads the `Plastered` attribute).
+- **Done when:** Two thieves with different avatars look identical when they enter, a posed thief next to a statue matches
+  its colour and material, and is still caught if they move or face the wrong way. Screenshots before and after.
+
+### T19. Many more statues and figures all around, so a thief can always find one to copy
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** Kirtan's Claude (the builder and Blender parts); the poses go with T18 and T1
+- **Depends on:** T1 merged (statue poses, the `Statue` attribute and `BlendProp` tag), T20 done first or the statues will be
+  placed on a wrong layout. Rebuilds the museum, so not at the same time as T6, T9 or T20.
+- **Files:** `blender/grand/statues.py` (new figures), `blender/grand/build.py`, `studio/museum/manifest/*.json`,
+  `studio/museum/Furnish.luau`, `studio/museum/Assets.luau`, `studio/museum/Build.luau`, `src/shared/Poses.luau`.
+  Note others first.
+- **Goal:** Put a lot of statues and similar figures (astronauts, armour, mummies, mannequins, anything a person could stand
+  in for) in the **halls and in every exhibit room**, so a thief is never far from one. It does not need to look perfect:
+  the thief still has to line up with it, and that is part of the game.
+- **Do:**
+  - Add new figures that fit the themes (an astronaut in the Space room, a knight in Medieval, a pharaoh in Egypt, a
+    dinosaur-hunter in Jurassic, and so on) plus some plain statues for the halls. Each figure needs a pose a player can
+    copy: add a matching entry in `Poses` with the `Statue` name, and check it by eye on the T18 standard figure.
+  - Place them so that every hall stretch and every room has at least 2 or 3, in different corners and some in plain sight,
+    some tucked away. Give each one the `Facing` attribute so it becomes a `BlendProp`, and a clear footprint so a thief
+    can stand next to it without clipping.
+  - Keep them on floors, not on top of artifacts or in doorways, and keep the part count low (T9: frame rate).
+  - Keep a short list in Notes of figures and rooms, so nobody has to count them in Studio.
+  - Rebuild with the builder and say so in Notes; re-export `studio/MuseumHeist.rbxl`.
+- **Done when:** A walk through the museum shows a figure within about 15 studs of anywhere a thief would reasonably go, each
+  has a working pose, and a posed thief next to a new figure survives a guard walking past (same test as T1).
 
 ## Notes and follow-ups
 
