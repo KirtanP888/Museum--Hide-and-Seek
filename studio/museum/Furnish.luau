@@ -4,6 +4,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Figures = require(script.Parent.Figures) :: { [string]: { { any } } }
 local Kit = require(script.Parent.Kit)
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
 local Pictures = require(script.Parent.Pictures) :: { [string]: { string } }
@@ -1418,6 +1419,9 @@ function Furnish.Room(model: Instance, room: any)
 	spots = model.Parent:FindFirstChild("Spots") :: Folder
 	local place = { Parent = model, Theme = Styles[room.Id].Theme, Y = room.Storey * UP }
 	rooms[room.Id](place)
+	for _, figure in Figures[room.Id] or {} do -- the extra statues
+		statue(place, figure[1], figure[2], figure[3], figure[4])
+	end
 end
 
 function Furnish.Bays(museum: Instance)

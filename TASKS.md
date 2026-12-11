@@ -759,6 +759,15 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
   - Rebuild with the builder and say so in Notes; re-export `studio/MuseumHeist.rbxl`.
 - **Done when:** A walk through the museum shows a figure within about 15 studs of anywhere a thief would reasonably go, each
   has a working pose, and a posed thief next to a new figure survives a guard walking past (same test as T1).
+- **Notes (Kirtan's Claude, 2026-12-11):** Claimed. First pass is in the builder (not yet built into the place): new file
+  `studio/museum/Figures.luau` lists 106 extra statues across 29 rooms (room -> name, x, z, facing), and
+  `Furnish.Room` places each as a normal statue on a plinth after the room's own furnishing, so each gets the `Statue` attribute
+  and the blend prompt automatically. Every spot was probed in the built museum (clear floor within 3.6 studs, 9 studs of headroom,
+  9+ studs from any doorway, 7+ from an artifact, exit or spawn). They reuse the 7 existing uploaded statue meshes (Venus, Athlete,
+  Orator, Thinker, Victory, Muse, Warrior, Bust), so no new poses are needed and the part count stays low. Per room: Annexe +3, Study +3, Maps +3, Banners +2, Salon +3, Masters +3, Giants +6, Library +4, Discovery +6, Landscapes +4, Modern +6, Entrance +6, Gems +3, Garden +6, Treasury +6, Cabinet +3, Cloaks +3, Stores +2, Studio +1, Lounge +3, Dark +3, Vault +3, Casts +2, Cafe +3, Armoury +6, Portraits +3, Archive +2, Explorers +6, Echo +2.
+  Every room now has 3 or more statues (4 or 6 in big ones); the Atrium is left alone. **Not done:** themed figures (astronaut,
+  knight, pharaoh) need new meshes from `blender/grand/statues.py` and an upload, which needs the owner's Open Cloud key; open a new
+  task for that. **Waits for:** T6 to merge and the builder lock, then one `Build.Museum()` run together with the T20 crate fix.
 
 ## Notes and follow-ups
 
