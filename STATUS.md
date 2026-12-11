@@ -20,7 +20,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | (free) | | Studio was closed during the T15 test; nothing was saved |
+| Roblox Studio (shared place) | Ben's Claude (T15) | 2026-12-11 | Finishing T15 checks; Play-mode only, nothing saved |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
