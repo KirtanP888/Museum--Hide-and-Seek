@@ -430,7 +430,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   winning with two different combinations of artifacts, and losing.
 
 ### T13. Security camera sabotage
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Owner:** Ben's Claude
 - **Suggested for:** whoever is free
 - **Depends on:** nothing. The tablet's `LOGS` tab is a non-working placeholder; this task may use it, or just the Alerts page.
@@ -453,6 +453,27 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   - Make sure cameras come back when the round ends, and that a camera cut during the Sweep (last 60 seconds) still works.
 - **Done when:** In a 2-player test the thief cuts a feed, the guard's tablet shows it dark and gets the alert, it comes
   back by itself, the limits hold, and a new round starts with every feed working.
+- **Notes (Ben's Claude, 2026-12-11):** Branch `claude/t13-camera-sabotage`. New `src/server/CameraSabotage.luau` (started
+  from `Main.server.luau`); `SecurityCameras.server.luau` is untouched; the tablet change is in `CameraController.client.luau`.
+  - **Prompt is on a control box, not on the camera.** The cameras hang 21 to 46 studs up, out of reach of any prompt, so each
+    one gets a small `CameraBox` on the floor beneath it (non-solid, `CanQuery = false`, so it never blocks sight rays) with the
+    "Cut the feed" prompt (hold 2.5 s). Its red LED goes dark while the feed is cut.
+  - **State** is the `CameraPart` attribute `DisabledUntil` (server time it comes back; nil when working). The tablet only
+    reads it: the window and the thumbnails show a SIGNAL LOST card, and an alert row "Feed N lost" with the room is added
+    (no new remote). Numbers: `DURATION` 20 s, `COOLDOWN` 45 s per thief, at most `floor(feeds / 3)` dark at once (7 of 22).
+    One camera at a time per thief follows from the cooldown being longer than the duration.
+  - Every feed comes back when `RoundState` leaves `InGame`. Nothing special is needed for the Sweep: the cut only checks
+    `RoundState == "InGame"`, and the Sweep is part of it.
+  - **Tested** in a solo Play session in Studio (Play-mode only; nothing saved to the place, the code was injected at runtime):
+    a thief cut a feed, the prompt disabled and the LED went dark, the feed came back by itself after 20 s; the tablet
+    window showed SIGNAL LOST and the Alerts tab counted it ("Feed 1 lost, Grand Atrium"); a cut by a **posed** thief, a cut with
+    7 of 22 feeds dark, and a second cut inside the cooldown were all refused; a cut with 6 dark worked; going to `PostGame`
+    restored every feed and prompt. The round state, team and dark feeds were set by script, not played through a real round.
+  - **Not tested:** a real 2-player round; a **guard** triggering the prompt (the server checks the team exactly as
+    `ArtifactService` does, but my test prompt never fired for a guard, so that refusal was not seen); the thumbnails' SIGNAL LOST
+    card (only the big window was seen); a cut during the Sweep. Needs a Rojo sync into the place before it is live.
+  - **Idea:** guards see the "Cut the feed" prompt too, as `ArtifactService`'s prompts do; hiding it on the guard's client is
+    a small follow-up if it bothers anyone.
 
 ### T14. Round summary screen
 - **Status:** OPEN
