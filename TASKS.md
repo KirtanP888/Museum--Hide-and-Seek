@@ -55,8 +55,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
   move, with a short note of what you tuned.
 
 ### T2. More than one guard when there are more players
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Codex
 - **Suggested for:** Ben's Codex
 - **Files:** `src/server/RoundManager.luau` (`assignRoles`, `assignSpawns`, `getResult`, the round loop),
   `src/server/TensionEvents.luau` (`Start` takes one guard), `src/server/FlashlightService.luau`,
