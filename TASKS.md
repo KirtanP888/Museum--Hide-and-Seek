@@ -778,6 +778,13 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** A walk through the museum shows a figure within about 15 studs of anywhere a thief would reasonably go, each
   has a working pose, and a posed thief next to a new figure survives a guard walking past (same test as T1).
 
+- **Note (Ben's Claude, 2026-12-11), not started:** the new figures need Blender and the Roblox asset upload, and neither works from
+  my machine (no Blender installed; `LoadAssetAsync` says "User is not authorized to access Asset" for my account, so I also
+  cannot run `Build.Museum()` to check placement). Found while looking: the saved place already has 426 `BlendProp` parts and
+  every room has at least 3, but **none of them carries the `Statue` attribute yet** (the place was built before T1's builder
+  change), so the statue poses only appear after `Build.Museum()` is run. Whoever takes T19 should run the builder first and
+  count `Statue` props per room from the result.
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
