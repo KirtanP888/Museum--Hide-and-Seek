@@ -65,7 +65,7 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   Thinker, Orator, Victory; Venus, Muse, Athlete and Warrior were not.
   **Left over:** (1) run `Build.Museum()` so statues get the `Statue` attribute; until then every thief starts as Standing.
   `Assets.loadMeshes` calls `LoadAssetAsync` on the uploaded Statues file, which refused a collaborator's account
-  ("not authorized"), so the place owner may have to run it. (2) Re-export `studio/MuseumHeist.rbxl` after that.
+  ("not authorized"), so the place owner will run it (agreed with Ben; I have not run it). (2) Re-export `studio/MuseumHeist.rbxl` after that.
   (3) Only the atrium statues were tried with a real second player; a full match with two players walking was not played.
 
 ### T2. More than one guard when there are more players
