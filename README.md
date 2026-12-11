@@ -20,6 +20,7 @@ Also read [CLAUDE.md](CLAUDE.md) for the coding guidelines used on this project.
 | `default.project.json` | Rojo project for the game code (port 34875, place id 92148171243348) |
 | `studio.project.json` | The same plus the museum builder (port 34876); use it to work on the museum |
 | `studio/museum` | The builder: creates `Workspace.Museum`, the exhibits and the lighting in Studio |
+| `.claude/skills` | Claude Code skills used on this project (Roblox, Blender). Copies of three third-party repos, each with its own README/licence: AshExplained/roblox-skills, brockmartin/roblox-game-skill, kevinbadi/blender-skills |
 | `studio/MuseumHeist.rbxl` | Snapshot of the Roblox place. **Out of date:** version 25, from before the museum was built |
 | `studio/MapAssets.rbxm` | The old random map's room and prop models, no longer used |
 | `studio/build_lobby.luau` | Script that builds `Workspace.Lobby` (the gift shop) in Studio |
