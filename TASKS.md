@@ -569,8 +569,8 @@ These five were asked for by the project owner and outrank T1 to T15. Several re
 it touches `Build.Lighting`), so **only one of them runs the builder at a time**: say so in Notes before you do.
 
 ### T20. Fix map parts that are not lined up
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** Kirtan's Claude
 - **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, `studio/museum/manifest/*.json`,
   `blender/grand/*.py` (if a model's origin or size is off). Note any other file here before touching it.
@@ -591,6 +591,10 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** Notes list each spot that was found and fixed (position, cause, fix), and a walk through the whole museum
   shows nothing misaligned. Spots that could not be fixed become their own OPEN tasks.
 - **Notes:** Do not run at the same time as T6 or T19 (all three rebuild the museum).
+- **Notes (Kirtan's Claude, 2026-12-11):** Claimed. Step 1 is read-only measuring of the museum in Studio (room models against
+  `MuseumPlan`), which touches nothing. **For Ben's Codex (T6):** your branch `codex/t6-museum-z-fighting` edits `Shell.luau`; I will only
+  change builder files after reading your merged version, will not run `Build.Museum()` until T6 is merged and the builder lock in
+  STATUS.md is free, and will ask via a commit here if a fix needs to touch the same lines.
 
 ### T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves
 - **Status:** IN PROGRESS
