@@ -176,7 +176,7 @@ local function helicopterScene(entry: CFrame): Scene
 		if t >= 1.4 and not broke then
 			breakGlass(liveCleanup)
 		end
-		flash.BackgroundTransparency = math.clamp((t - 1.4) / 0.5, 0, 1)
+		flash.BackgroundTransparency = if t < 1.4 then 1 else math.clamp((t - 1.4) / 0.5, 0, 1)
 
 		local unroll = between(t, 3.4, 5.4)
 		for i, rope in ropes do
@@ -294,9 +294,12 @@ local function play(kind: string, entry: CFrame)
 	local cleanup: { Instance } = {}
 	local skipped = false
 
-	local PlayerModule = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")) :: any
-	local controls = PlayerModule:GetControls()
-	controls:Disable()
+	-- The key sink below stops the keys; this also stops touch and gamepad movement when the default controls exist.
+	local module = player:WaitForChild("PlayerScripts"):FindFirstChild("PlayerModule")
+	local controls = if module then (require(module :: ModuleScript) :: any):GetControls() else nil
+	if controls then
+		controls:Disable()
+	end
 	ContextActionService:BindActionAtPriority(ACTION, function(_, state, input)
 		if
 			state == Enum.UserInputState.Begin
@@ -332,7 +335,9 @@ local function play(kind: string, entry: CFrame)
 
 	skipConnection:Disconnect()
 	ContextActionService:UnbindAction(ACTION)
-	controls:Enable()
+	if controls then
+		controls:Enable()
+	end
 	for _, instance in cleanup do
 		instance:Destroy()
 	end

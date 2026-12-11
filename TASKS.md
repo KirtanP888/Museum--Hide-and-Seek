@@ -110,7 +110,13 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
     The glass and dome are not really broken; the shatter and helicopter exist only in the cutscene.
   - Wall blast: uses a random `Exit` spot. The wall is **not** really opened (it is builder geometry); a charred plate
     with rubble marks the hole and thieves start just inside it. A real opening needs a builder change and a `Build.Museum()` run.
-  - Still to check in a 2-player run: rope angles clear the dome, camera shots, skip, win and lose.
+  - Checked in Studio (one solo Play session, `BreachService` driven from the server, 2026-12-11): both cutscenes play and
+    hand the camera back, the ropes fan from the oculus through the open well clear of the dome, the hole and `ThiefExit`
+    prompt are built after the cutscene. This found and fixed two bugs: a `WaitForChild("PlayerModule")` that never returned,
+    and a white screen for the first 1.4s.
+  - **Not checked:** a full 2-player round through `RoundManager` (thief spawns at the breach, guard spawn away from it,
+    winning and losing, skip key), and where thieves land on the helicopter ropes. The place's `RoundManager` and `MuseumSetup`
+    are still the `main` versions, so sync this branch before testing.
 
 ### T4. Darker museum and a night sky
 - **Status:** OPEN
