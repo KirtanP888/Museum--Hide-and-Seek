@@ -54,20 +54,28 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
 - **Done when:** In a 2-player test a posed thief next to a statue survives a guard walking past, and is caught when they
   move, with a short note of what you tuned.
 
-### T2. Scale up the guards
+### T2. More than one guard when there are more players
 - **Status:** OPEN
 - **Owner:** -
 - **Suggested for:** Ben's Codex
-- **Files:** `src/server/RoundManager.luau` (grantTools / enterMuseum area), `src/server/FlashlightService.luau`
-- **Goal:** The guard looks big and threatening next to the thieves.
+- **Files:** `src/server/RoundManager.luau` (`assignRoles`, `assignSpawns`, `getResult`, the round loop),
+  `src/server/TensionEvents.luau` (`Start` takes one guard), `src/server/FlashlightService.luau`,
+  `src/server/AlarmService.luau`, `src/client/RoundClient.client.luau`
+- **Goal:** Today every round has exactly one guard. Rounds with more players should have several guards, and the rest
+  are thieves.
 - **Do:**
-  - Scale the guard's character when the round starts (`Humanoid` scale values or `Model:ScaleTo`, try around 1.5x)
-    and reset it when the round ends or the guard returns to the lobby (`returnToLobby`).
-  - Check the flashlight beam still starts at the right place, that the guard fits through doors and halls, and that the
-    camera and walk speed still feel right. Adjust `CLOSE_RANGE` or the beam origin if needed.
-  - Make sure thieves are not scaled and that the scale doesn't carry into the lobby or the next round.
-- **Done when:** In a 2-player test the guard is clearly bigger, can walk through every door, and the beam catches a
-  thief as before.
+  - Pick the number of guards from the player count. Suggested: 2 players = 1 guard, then about 1 guard per 3 thieves
+    (4-6 players = 2 guards), never fewer than 1 guard and 1 thief. Put the numbers in one constant at the top.
+  - Make every place that assumes a single `guard` work for a list: `assignRoles` returns the guards, `assignSpawns`
+    gives each a different spawn (still far from the thieves), `TensionEvents.Start` applies the Sweep speed-up to all
+    of them, and `getResult` says "The guards left. Thieves win!" only when all guards are gone.
+  - Each guard gets their own flashlight and tablet (check `grantTools`). `FlashlightService` already scans every guard.
+  - The alarm cooldown lives on `workspace` attributes, so one guard's alarm blocks the others'. Decide whether that
+    is right and say so in Notes.
+  - Check the round result text, HUD and spectating for the plural, and that a guard who leaves mid-round doesn't end
+    the round while other guards remain.
+- **Done when:** A 4-player test (or a simulated one, say which) gives 2 guards and 2 thieves, each guard can catch a
+  thief, and the round ends correctly for both win conditions. The 2-player case still works.
 
 ### T3. Cutscene on loading in, and one random breach point for entering and escaping
 - **Status:** OPEN
