@@ -121,8 +121,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   round is still playable.
 
 ### T5. Pick the exhibits in the lobby, and keep them for the whole round
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Codex
 - **Suggested for:** whoever is free
 - **Files:** `src/server/ExhibitService.luau`, `src/client/ExhibitClient.client.luau`, `src/server/RoundManager.luau`,
   `src/server/LobbyService.luau`, `src/shared/ExhibitCatalogue.luau`. Note any other file here before touching it.
