@@ -11,6 +11,7 @@ local STOREY = MuseumPlan.Storey
 local CLEAR = 24 -- floor to ceiling
 local SPRING = 10 -- where an arch starts to curve
 local ROOF = 50 -- underside of the first floor's ceilings
+local UPPER_FLOOR_FINISH = 0.08 -- keep the floor surface above ground-floor wall tops
 
 local Shell = {}
 
@@ -175,9 +176,11 @@ end
 local function layFloor(parent: Instance, style: { [string]: any }, room: any, y: number)
 	local x0, x1, z0, z1 = room.X0 + 1, room.X1 - 1, room.Z0 + 1, room.Z1 - 1
 	local theme = style.Theme
-	Kit.span(parent, style.Floor, v(room.X0, y - 1, room.Z0), v(room.X1, y, room.Z1), { Theme = theme })
+	local surfaceY = if room.Storey > 0 then y + UPPER_FLOOR_FINISH else y
+	Kit.span(parent, style.Floor, v(room.X0, y - 1, room.Z0), v(room.X1, surfaceY, room.Z1), { Theme = theme })
 	if style.Border then
-		local inset, wide, top = 3, 1.6, y + 0.03
+		local inset, wide, top = 3, 1.6, surfaceY + 0.03
+		local bottom = surfaceY - 0.1
 		local flat = { Theme = theme, CanCollide = false, CastShadow = false, CanQuery = false }
 		for _, strip in
 			{
@@ -187,7 +190,7 @@ local function layFloor(parent: Instance, style: { [string]: any }, room: any, y
 				{ x1 - inset - wide, x1 - inset, z0 + inset + wide, z1 - inset - wide },
 			}
 		do
-			Kit.span(parent, style.Border, v(strip[1], y - 0.1, strip[3]), v(strip[2], top, strip[4]), flat)
+			Kit.span(parent, style.Border, v(strip[1], bottom, strip[3]), v(strip[2], top, strip[4]), flat)
 		end
 		if style.Grid then
 			local function lines(a0: number, a1: number, place: (number) -> ())
@@ -198,10 +201,10 @@ local function layFloor(parent: Instance, style: { [string]: any }, room: any, y
 			end
 			local a, b = inset + wide, 0.2
 			lines(x0 + a, x1 - a, function(x)
-				Kit.span(parent, style.Border, v(x - b, y - 0.1, z0 + a), v(x + b, y + 0.015, z1 - a), flat)
+				Kit.span(parent, style.Border, v(x - b, bottom, z0 + a), v(x + b, surfaceY + 0.015, z1 - a), flat)
 			end)
 			lines(z0 + a, z1 - a, function(z)
-				Kit.span(parent, style.Border, v(x0 + a, y - 0.1, z - b), v(x1 - a, y + 0.02, z + b), flat)
+				Kit.span(parent, style.Border, v(x0 + a, bottom, z - b), v(x1 - a, surfaceY + 0.02, z + b), flat)
 			end)
 		end
 	end
