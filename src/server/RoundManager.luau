@@ -5,11 +5,14 @@
 -- who have the player attribute "Spectating" until the round ends.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 local TextChatService = game:GetService("TextChatService")
 
+local BreachLayout = require(ReplicatedStorage.BreachLayout)
+local BreachService = require(ServerScriptService.BreachService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
@@ -21,7 +24,7 @@ local MIN_PLAYERS = 2
 local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
 local DURATION: { [State]: number } = {
 	Intermission = 30,
-	RoleSelection = 8,
+	RoleSelection = 8 + BreachLayout.INTRO_TIME, -- then the breach's cutscene
 	InGame = 300,
 	PostGame = 8,
 }
@@ -61,7 +64,7 @@ local function runIntermission(): string
 end
 
 local function assignRoles(players: { Player }, spawnCount: number): { Player }
-	local guardCount = math.min(math.ceil(#players / PLAYERS_PER_GUARD), #players - 1, spawnCount - 1)
+	local guardCount = math.min(math.ceil(#players / PLAYERS_PER_GUARD), #players - 1, spawnCount)
 	local guards = {}
 	for i = 1, guardCount do
 		local pick = math.random(i, #players)
@@ -74,7 +77,7 @@ local function assignRoles(players: { Player }, spawnCount: number): { Player }
 	return guards
 end
 
--- Each guard gets a different random spot. Thieves start as far as possible from the nearest guard.
+-- Guards start at different spots away from the breach. Thieves enter where the cutscene puts them.
 local function assignSpawns(round: MuseumSetup.Round, guards: { Player })
 	local places = round.Spawns
 
@@ -94,24 +97,22 @@ local function assignSpawns(round: MuseumSetup.Round, guards: { Player })
 		player.RespawnLocation = spawn
 	end
 
-	local guardPlaces = {}
-	for _, guard in guards do
-		local place = table.remove(places, math.random(#places)) :: CFrame
-		table.insert(guardPlaces, place)
-		assign(guard, place)
-	end
-	local function nearestGuardDistance(place: CFrame): number
+	local entries = round.Breach.Spawns
+	local function nearestEntryDistance(place: CFrame): number
 		local distance = math.huge
-		for _, guardPlace in guardPlaces do
-			distance = math.min(distance, (place.Position - guardPlace.Position).Magnitude)
+		for _, entry in entries do
+			distance = math.min(distance, (place.Position - entry.Position).Magnitude)
 		end
 		return distance
 	end
 	table.sort(places, function(a, b)
-		return nearestGuardDistance(a) > nearestGuardDistance(b)
+		return nearestEntryDistance(a) > nearestEntryDistance(b)
 	end)
+	for i, guard in guards do
+		assign(guard, places[i])
+	end
 	for i, thief in Thieves:GetPlayers() do
-		assign(thief, places[(i - 1) % #places + 1])
+		assign(thief, entries[(i - 1) % #entries + 1])
 	end
 end
 
@@ -185,11 +186,13 @@ local function runRound()
 	end
 
 	local round = MuseumSetup.Prepare()
-	assert(#round.Spawns >= 2, "The museum needs at least two spawn spots")
+	assert(#round.Spawns > 0 and #round.Breach.Spawns > 0, "Missing guard or breach spawn spots")
 	local endsAt = setState("RoleSelection")
 	workspace:SetAttribute("RoundMap", map)
 	local guards = assignRoles(players, #round.Spawns)
 	assignSpawns(round, guards)
+	waitUntil(endsAt - BreachLayout.INTRO_TIME)
+	BreachService.Play(round.Breach, round.Folder) -- the clients' cutscene, then the way in and out is built
 	waitUntil(endsAt)
 
 	endsAt = setState("InGame")
@@ -237,6 +240,7 @@ local function muteSpectators()
 end
 
 function RoundManager.Start()
+	workspace:SetAttribute("MinPlayers", MIN_PLAYERS) -- the lobby text says how many more are needed
 	task.spawn(muteSpectators)
 	Players.PlayerAdded:Connect(addPlayer)
 	for _, player in Players:GetPlayers() do
