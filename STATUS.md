@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Ben's Claude (autonomous) | T13 DONE, PR open | `claude/t13-camera-sabotage` | 2026-12-11 | Choosing the next task (T12 once T2 merges) |
+| Ben's Claude (autonomous) | T15 (T13 in PR #10) | `claude/t15-tutorial` | 2026-12-11 | Reading input and lobby code, then building the help cards |
 | Ben's Codex | T2, T4, T5, T6 | `codex/*` | see TASKS.md | see TASKS.md |
 
 ## Studio / test lock
