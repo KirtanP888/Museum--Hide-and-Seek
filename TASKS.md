@@ -667,8 +667,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
     lobby look to be the night one. Needs a Rojo sync to go live.
 
 ### T17. Make it obvious where to go: minimap with waypoints and exits
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Suggested for:** Kirtan's Claude
 - **Depends on:** T20 is better done first (the map must be correct), but not required. Fits with T16 (dark museum).
 - **Files:** a new `src/gui/Minimap` (ScreenGui + client script), `src/gui/ThiefHud`, `src/client/ExitMarkerClient.client.luau`,
@@ -691,6 +691,23 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
     arrows to the artifact and the exits. Say which you built.
 - **Done when:** In a 2-player round, a thief and a guard each get a map with the right markers, nothing shows the other
   side's position, and a new player can find an artifact and an exit without asking. Screenshots of both views in the PR.
+
+- **Notes (Ben's Claude, 2026-12-11):** Branch `claude/top-priority-t20-t16-t17-t18-t19`. **Built the full minimap** (not the compass-strip
+  fallback). Tried in a solo Play session with the script injected; a real 2-player round, a phone and a Rojo sync are still to do.
+  - `src/gui/Minimap/` (`init.meta.json` makes the ScreenGui, `MinimapController.client.luau` builds and updates it). Every number
+    (size, margin, view distance, which markers show, colours) is in the `CONFIG` table at the top, with separate touch values.
+  - Draws `MuseumPlan` rooms and doorways for both floors; the plan rotates so up is where the camera looks, with an `N` marker, a
+    fixed `▲` for yourself, and a `FLOOR n` label (the other floor is drawn faded). Shown only while `RoundState` is `InGame` for a thief
+    or guard, so it is hidden in the lobby, for spectators and during the intro cutscene.
+  - **Thief:** gold diamonds for artifact stands that still hold their artifact, green dots for `ThiefExit` parts (appear on the map when
+    the breach is built), and a waypoint (ring on the map, edge arrow when off the map) to the nearest artifact, or to the nearest exit
+    while carrying one; the label gives name and distance, and says upstairs or downstairs.
+  - **Guard:** own marker and the artifact stands. **Decision: guards do not see the exits**, the same as `ExitMarkerClient` (thieves only),
+    so the two do not disagree (switch: `CONFIG.Shown.GuardExits`). `ExitMarkerClient` is unchanged. **No other player is ever drawn.**
+  - Lint (stylua, selene) clean and `rojo build` succeeds. Seen working in Studio: rotation with the camera (facing east puts N on the
+    left), exit dots and artifact arrow pointing the right way, guard upstairs showing `FLOOR 2` and no exits.
+  - **Not tested:** 2-player round; phone layout; the rounded-square frame was changed after the last screenshot (circle did not clip
+    rotated content); stands/exits added after the map is built are only picked up through the tagged-instance signals, which I did not exercise.
 
 ### T18. Standard thief look ("mecha chameleon") so every thief can blend in
 - **Status:** OPEN
