@@ -17,6 +17,7 @@ local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
+local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
 local TensionEvents = require(ServerScriptService.TensionEvents)
 
 export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
@@ -142,6 +143,9 @@ local function enterMuseum(player: Player)
 	if character and humanoid and humanoid.Health > 0 then -- otherwise they respawn in the museum
 		character:PivotTo((player.RespawnLocation :: SpawnLocation).CFrame + Vector3.yAxis * 3)
 		grantTools(player)
+		if player.Team == Thieves then
+			task.spawn(ThiefOutfit.Apply, player) -- yields while the look loads
+		end
 	end
 end
 
@@ -227,6 +231,9 @@ local function addPlayer(player: Player)
 	player.CharacterAdded:Connect(function()
 		if workspace:GetAttribute("RoundState") == "InGame" then -- respawned in the museum
 			grantTools(player)
+			if player.Team == Thieves then
+				task.spawn(ThiefOutfit.Apply, player)
+			end
 		end
 	end)
 end

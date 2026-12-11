@@ -710,8 +710,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
     rotated content); stands/exits added after the map is built are only picked up through the tagged-instance signals, which I did not exercise.
 
 ### T18. Standard thief look ("mecha chameleon") so every thief can blend in
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Suggested for:** Kirtan's Claude (works with T1, which Ben's Claude owns; talk to them first)
 - **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/RoundManager.luau` (where roles and
   spawns are set), a new `src/server/ThiefOutfit.luau`. Note others first.
@@ -733,6 +733,25 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
   - Check this does not break `FlashlightService.getExposedThieves` (it reads the `Plastered` attribute).
 - **Done when:** Two thieves with different avatars look identical when they enter, a posed thief next to a statue matches
   its colour and material, and is still caught if they move or face the wrong way. Screenshots before and after.
+
+- **Notes (Ben's Claude, 2026-12-11):** Branch `claude/top-priority-t20-t16-t17-t18-t19`. Code written; only the outfit was tried in Studio
+  (solo Play, code injected). **The chameleon colour fade, a 2-player check and screenshots are not done.**
+  - `src/server/ThiefOutfit.luau`: `Apply(player)` runs `Humanoid:ApplyDescriptionReset` with one `HumanoidDescription` (all body parts the
+    same grey, scales and proportions from the `LOOK` table at the top, no hat, hair, clothes or face) and turns the name tag off
+    (`DisplayDistanceType = None`). R6 characters are skipped with a warning (the poses are R15 only). `RoundManager` calls it when
+    thieves are moved into the museum and when a thief respawns during `InGame`. **Restoring needs no code:** a caught thief's character
+    is destroyed and the round end loads a new character, which uses the player's own avatar. Players who join mid-round have no
+    team, so they are not thieves until the next round.
+  - Tried: after `Apply` the solo character was R15, torso grey, no accessories/clothes/face decal, name tag off. **Not seen in a
+    screenshot** (`screen_capture` timed out in Play). Not checked: that every pose looks right on the standard figure (same
+    R15 joints as before, so it should), what happens with a player whose avatar is R6, whether the place's own avatar
+    settings limit the scales.
+  - **Chameleon:** `ThiefController.plaster` now takes the look (colour and material) of the statue the thief stands beside
+    (`findStatue`: the prop, or the statue on a plinth; marble white when there is none). The material swaps at once, the colour
+    fades over `PLASTER_FADE` (0.5 s) with a server `TweenService` tween, and fades back during the last 0.5 s of `PLASTER_LINGER`
+    after un-posing. `Plastered` is still set for the whole time, so `FlashlightService.getExposedThieves` is unchanged. **Not run:**
+    it needs a prop, a prompt and a thief, which I could not trigger from a script; lint and `rojo build` are clean.
+  - A guard can still tell a grey figure is a thief when it is not posed (it is the only thing like it). That is the game.
 
 ### T19. Many more statues and figures all around, so a thief can always find one to copy
 - **Status:** OPEN

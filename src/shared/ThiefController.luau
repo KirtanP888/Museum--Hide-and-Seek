@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Poses = require(ReplicatedStorage.Poses)
@@ -28,6 +29,7 @@ local TURN_STEP = math.rad(8)
 local TURN_INTERVAL = 0.1 -- seconds between steps while a turn key is held
 local ACTION_COOLDOWN = 0.08 -- a little under TURN_INTERVAL, so network jitter doesn't drop steps
 local PLASTER_LINGER = 1.5 -- seconds the plaster look outlasts a pose, so a guard can catch a broken one
+local PLASTER_FADE = 0.5 -- seconds to take on the statue's colour, and to lose it again (the material swaps at once)
 local STATUE_MATERIAL = Enum.Material.Marble -- what the museum's statues are made of (Palette.Statue in studio/museum)
 local STATUE_COLOR = Color3.fromRGB(244, 241, 234)
 
@@ -50,11 +52,14 @@ local ThiefController = {}
 
 local active: { [Player]: ActivePose } = {}
 local removePlaster: { [Player]: () -> () } = {}
+local fadePlaster: { [Player]: () -> () } = {} -- starts the colour fading back, so it is gone when removePlaster runs
 local lastAction: { [Player]: number } = {}
 local sprinting: { [Player]: boolean } = {}
 
-local function plaster(player: Player, character: Model)
+local function plaster(player: Player, character: Model, look: { Color: Color3, Material: Enum.Material })
 	local undo: { () -> () } = {}
+	local tweens: { Tween } = {}
+	local fades: { () -> () } = {}
 	local function set(instance: any, property: string, value: any)
 		local old = instance[property]
 		instance[property] = value
@@ -65,8 +70,19 @@ local function plaster(player: Player, character: Model)
 
 	for _, item in character:GetDescendants() do
 		if item:IsA("BasePart") then
-			set(item, "Material", STATUE_MATERIAL)
-			set(item, "Color", STATUE_COLOR)
+			set(item, "Material", look.Material)
+			local old = item.Color
+			set(item, "Color", old) -- so removing the plaster puts the colour straight back
+			local function fade(color: Color3): Tween
+				local tween = TweenService:Create(item, TweenInfo.new(PLASTER_FADE), { Color = color })
+				table.insert(tweens, tween)
+				tween:Play()
+				return tween
+			end
+			fade(look.Color)
+			table.insert(fades, function()
+				fade(old)
+			end)
 			if item:IsA("MeshPart") then
 				set(item, "TextureID", "")
 			end
@@ -83,8 +99,17 @@ local function plaster(player: Player, character: Model)
 		character:SetAttribute("Plastered", nil)
 	end)
 
+	fadePlaster[player] = function()
+		for _, fade in fades do
+			fade()
+		end
+	end
 	removePlaster[player] = function()
 		removePlaster[player] = nil
+		fadePlaster[player] = nil
+		for _, tween in tweens do
+			tween:Cancel()
+		end
 		if character.Parent then
 			for _, restore in undo do
 				restore()
@@ -104,7 +129,12 @@ local function stopPosing(player: Player)
 	player:SetAttribute("BlendAligned", nil)
 	pose.root.Anchored = false
 
-	local remove = removePlaster[player]
+	local remove, fade = removePlaster[player], fadePlaster[player]
+	task.delay(PLASTER_LINGER - PLASTER_FADE, function()
+		if removePlaster[player] == remove then
+			fade()
+		end
+	end)
 	task.delay(PLASTER_LINGER, function()
 		if removePlaster[player] == remove then
 			remove()
@@ -121,25 +151,29 @@ function ThiefController.PingGuards(position: Vector3, isThief: boolean?)
 	end
 end
 
--- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue. A plinth counts as the
--- statue standing on it, since that is the prop a thief beside a statue is usually closest to.
-local function getStartingPose(prop: BasePart): number
-	local statue = prop:GetAttribute("Statue")
-	if not statue then
-		local ground = Vector3.new(1, 0, 1)
-		for _, other in CollectionService:GetTagged("BlendProp") do
-			if
-				other:IsA("BasePart")
-				and other:GetAttribute("Statue")
-				and ((other.Position - prop.Position) * ground).Magnitude < PLINTH_RADIUS
-			then
-				statue = other:GetAttribute("Statue")
-				break
-			end
+-- The statue the thief stands beside: the prop itself, or the statue standing on it when it is a plinth, since that is the
+-- prop a thief beside a statue is usually closest to. Nil when the prop isn't a statue.
+local function findStatue(prop: BasePart): BasePart?
+	if prop:GetAttribute("Statue") then
+		return prop
+	end
+	local ground = Vector3.new(1, 0, 1)
+	for _, other in CollectionService:GetTagged("BlendProp") do
+		if
+			other:IsA("BasePart")
+			and other:GetAttribute("Statue")
+			and ((other.Position - prop.Position) * ground).Magnitude < PLINTH_RADIUS
+		then
+			return other
 		end
 	end
+	return nil
+end
+
+-- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue.
+local function getStartingPose(statue: BasePart?): number
 	for index, pose in Poses do
-		if pose.Statue == statue then
+		if statue and pose.Statue == statue:GetAttribute("Statue") then
 			return index
 		end
 	end
@@ -164,8 +198,12 @@ local function startPosing(player: Player, prop: BasePart)
 	end
 
 	root.Anchored = true
-	plaster(player, character)
-	local index = getStartingPose(prop)
+	local statue = findStatue(prop)
+	plaster(player, character, {
+		Color = if statue then statue.Color else STATUE_COLOR,
+		Material = if statue then statue.Material else STATUE_MATERIAL,
+	})
+	local index = getStartingPose(statue)
 	active[player] = { prop = prop, character = character, root = root, index = index, score = START_SCORE, motion = 0 }
 	player:SetAttribute("BlendScore", START_SCORE)
 	character:SetAttribute("Pose", Poses[index].Name)
