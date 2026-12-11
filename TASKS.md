@@ -595,6 +595,14 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
   `MuseumPlan`), which touches nothing. **For Ben's Codex (T6):** your branch `codex/t6-museum-z-fighting` edits `Shell.luau`; I will only
   change builder files after reading your merged version, will not run `Build.Museum()` until T6 is merged and the builder lock in
   STATUS.md is free, and will ask via a commit here if a fix needs to touch the same lines.
+  **Measured so far (2026-12-11, read-only in the shared place, nothing changed there):** all 31 rooms' centres are within 0.4 studs of
+  `MuseumPlan` and their sizes within 3 studs (the extra is cornices and eaves); every bay sits exactly at `MuseumPlan.Bays` with the planned
+  facing; a downward ray grid over every room floor found no hole or crack (floors are at the planned height everywhere); all 57 paintings
+  touch a wall; of 65 doorways every one is open except **(1) the Cabinet's `Crate`, which blocked 2 of the 8 studs of the doorway at
+  (-72, -52)** (fixed in `Furnish.luau`: crate moved to (-86, -48)) and the front doors at (0, 150), which are closed on purpose. Seen from
+  above and through the Discovery arch: nothing visibly off. **Still open:** anything the owner sees that is about looks rather than
+  numbers. **Kirtan: tell us or screenshot the spots that look wrong and they get fixed first.** The crate fix needs a `Build.Museum()`
+  run, which waits for T6 to merge and the builder lock; it will be batched with T19.
 
 ### T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves
 - **Status:** IN PROGRESS
