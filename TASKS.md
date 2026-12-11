@@ -501,8 +501,8 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   win by catching, and a guard win by time, and it never shows the previous round's numbers.
 
 ### T15. Tutorial and first-time help
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Suggested for:** whoever is free
 - **Depends on:** T10 and T13 if you want help text for the new items; otherwise none.
 - **Files:** `studio/build_lobby.luau` (a wall poster or a signboard), a new `src/client/HelpClient.client.luau`
