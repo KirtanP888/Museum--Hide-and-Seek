@@ -11,6 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Ben's Claude (autonomous) | T13 DONE and merged; T15 merged, still IN PROGRESS | `main` | 2026-12-11 | Idle: next is T12 once T2 merges |
+| Kirtan's Claude | T16, T17 (T3 merged, testing left) | `claude/t16-t17-*` | 2026-12-11 | Claimed; starting T16 role lighting (client-side) |
 | Ben's Codex | T2, T4, T5, T6 | `codex/*` | see TASKS.md | see TASKS.md |
 
 ## Studio / test lock

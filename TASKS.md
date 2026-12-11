@@ -593,8 +593,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Notes:** Do not run at the same time as T6 or T19 (all three rebuild the museum).
 
 ### T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** Kirtan's Claude (build on T4; Ben's Codex owns T4, so talk to them first)
 - **Depends on:** T4 (it sets the base night look in `Build.Lighting`). Agree with T4's owner where the base values end and
   the per-role ones start; if T4 is not merged yet, do the per-role part client-side only and leave `Build.Lighting` alone.
@@ -620,8 +620,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
   returns to normal in the lobby. Say what the final values are and how you tuned them.
 
 ### T17. Make it obvious where to go: minimap with waypoints and exits
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** Kirtan's Claude
 - **Depends on:** T20 is better done first (the map must be correct), but not required. Fits with T16 (dark museum).
 - **Files:** a new `src/gui/Minimap` (ScreenGui + client script), `src/gui/ThiefHud`, `src/client/ExitMarkerClient.client.luau`,
