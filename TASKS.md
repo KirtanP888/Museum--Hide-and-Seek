@@ -53,6 +53,10 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
     either never or always caught.
 - **Done when:** In a 2-player test a posed thief next to a statue survives a guard walking past, and is caught when they
   move, with a short note of what you tuned.
+- **Notes (Ben's Claude, 2026-12-11):** Also touching `studio/museum/Assets.luau` (statue meshes get a `Statue` attribute) and
+  one line of `FlashlightService.getExposedThieves` (plaster check becomes the character attribute `Plastered`, because
+  the posed look changes from Plaster to Marble). Needs one run of `Build.Museum()` on the shared place for the attribute;
+  I will say here before I run it.
 
 ### T2. More than one guard when there are more players
 - **Status:** IN PROGRESS
