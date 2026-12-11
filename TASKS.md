@@ -163,8 +163,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
 - **Done when:** A walk through every room and hall shows no flickering surfaces, with a short list of what was moved.
 
 ### T7. Give thieves a second escape route to prevent exit camping
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Depends on:** T3's breach and T2's guard scaling. Coordinate with the T3 owner before editing shared files.
 - **Likely files:** `src/server/BreachService.luau`, `src/server/MuseumSetup.luau`, `src/server/ArtifactService.luau`,
   `src/shared/MuseumPlan.luau`. Note any other file here before touching it.
