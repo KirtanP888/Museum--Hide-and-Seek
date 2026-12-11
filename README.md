@@ -21,7 +21,7 @@ Also read [CLAUDE.md](CLAUDE.md) for the coding guidelines used on this project.
 | `studio.project.json` | The same plus the museum builder (port 34876); use it to work on the museum |
 | `studio/museum` | The builder: creates `Workspace.Museum`, the exhibits and the lighting in Studio |
 | `.claude/skills` | Claude Code skills used on this project (Roblox, Blender). Copies of three third-party repos, each with its own README/licence: AshExplained/roblox-skills, brockmartin/roblox-game-skill, kevinbadi/blender-skills |
-| `studio/MuseumHeist.rbxl` | Snapshot of the Roblox place. **Out of date:** version 25, from before the museum was built |
+| `studio/MuseumHeist.rbxl` | Snapshot of the Roblox place, exported 2026-12-11 with the grand museum, exhibits and lobby in it. Re-export after changing them in Studio |
 | `studio/MapAssets.rbxm` | The old random map's room and prop models, no longer used |
 | `studio/build_lobby.luau` | Script that builds `Workspace.Lobby` (the gift shop) in Studio |
 | `blender/*.py` | Python (bpy) scripts that generate every 3D model procedurally |
@@ -42,8 +42,7 @@ rojo serve            # then connect the Rojo plugin in Studio
 ```
 
 Open the place: either the Roblox place `92148171243348` (Team Create, owner's account) or, to work offline, open
-`studio/MuseumHeist.rbxl` in Studio and connect Rojo to it. That snapshot has no museum yet, and rounds need one: see
-"The museum" in HANDOFF.md to build it. Lint with `selene src studio/museum`, format with `stylua src studio/museum`.
+`studio/MuseumHeist.rbxl` in Studio and connect Rojo to it. The snapshot already contains the museum. Lint with `selene src studio/museum`, format with `stylua src studio/museum`.
 
 ## Round loop
 
