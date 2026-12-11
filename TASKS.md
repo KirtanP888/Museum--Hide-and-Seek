@@ -102,6 +102,15 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
     (see `SeeThrough` collision group in `FlashlightService`).
 - **Done when:** Several rounds in a row show both breach types at random, thieves enter and exit at the same place,
   and a round can still be won and lost.
+- **Notes (Kirtan's Claude, 2026-12-11):** Code written and linted (stylua, selene) but **not run in Studio yet**.
+  - Also added `src/shared/BreachLayout.luau` (timings and rope positions shared by server and client).
+  - Round now has `RoleSelection` = 8s + 7s intro; thieves spawn at `round.Breach.Spawns` and the guard at a `Spawn`
+    spot at least 50 studs from the breach. `ThiefExit` is now one object, built after the cutscene. `ArtifactService` unchanged.
+  - Helicopter: ropes hang from the oculus to the atrium floor north of the platform (the centrepiece fills the platform).
+    The glass and dome are not really broken; the shatter and helicopter exist only in the cutscene.
+  - Wall blast: uses a random `Exit` spot. The wall is **not** really opened (it is builder geometry); a charred plate
+    with rubble marks the hole and thieves start just inside it. A real opening needs a builder change and a `Build.Museum()` run.
+  - Still to check in a 2-player run: rope angles clear the dome, camera shots, skip, win and lose.
 
 ### T4. Darker museum and a night sky
 - **Status:** OPEN

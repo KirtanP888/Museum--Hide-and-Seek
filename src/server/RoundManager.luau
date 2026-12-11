@@ -5,11 +5,14 @@
 -- who have the player attribute "Spectating" until the round ends.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 local TextChatService = game:GetService("TextChatService")
 
+local BreachLayout = require(ReplicatedStorage.BreachLayout)
+local BreachService = require(ServerScriptService.BreachService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
@@ -20,7 +23,7 @@ export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
 local MIN_PLAYERS = 2
 local DURATION: { [State]: number } = {
 	Intermission = 30,
-	RoleSelection = 8,
+	RoleSelection = 8 + BreachLayout.INTRO_TIME, -- then the breach's cutscene
 	InGame = 300,
 	PostGame = 8,
 }
@@ -68,8 +71,7 @@ local function assignRoles(): Player
 	return guard
 end
 
--- Gives everyone an invisible spawn in one of the museum's places for them: a random one for the guard, the furthest from
--- it for the thieves.
+-- Gives everyone an invisible spawn: a random one of the museum's places for the guard, and the breach for the thieves.
 local function assignSpawns(round: MuseumSetup.Round, guard: Player)
 	local places = round.Spawns
 
@@ -89,13 +91,10 @@ local function assignSpawns(round: MuseumSetup.Round, guard: Player)
 		player.RespawnLocation = spawn
 	end
 
-	local guardPlace = table.remove(places, math.random(#places)) :: CFrame
-	assign(guard, guardPlace)
-	table.sort(places, function(a, b)
-		return (a.Position - guardPlace.Position).Magnitude > (b.Position - guardPlace.Position).Magnitude
-	end)
+	assign(guard, places[math.random(#places)])
+	local entries = round.Breach.Spawns
 	for i, thief in Thieves:GetPlayers() do
-		assign(thief, places[(i - 1) % #places + 1])
+		assign(thief, entries[(i - 1) % #entries + 1])
 	end
 end
 
@@ -167,7 +166,10 @@ local function runRound()
 	local endsAt = setState("RoleSelection")
 	workspace:SetAttribute("RoundMap", map)
 	local guard = assignRoles()
-	assignSpawns(MuseumSetup.Prepare(), guard)
+	local round = MuseumSetup.Prepare()
+	assignSpawns(round, guard)
+	waitUntil(endsAt - BreachLayout.INTRO_TIME)
+	BreachService.Play(round.Breach, round.Folder) -- the clients' cutscene, then the way in and out is built
 	waitUntil(endsAt)
 
 	endsAt = setState("InGame")

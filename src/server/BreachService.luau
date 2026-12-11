@@ -1,0 +1,142 @@
+--!strict
+-- How the thieves get in, which is also the only way out. Each round has one breach, picked at random:
+--   Helicopter: ropes hang from the atrium's oculus to the floor, and thieves slide down them.
+--   WallBlast: a wall is blown open at one of the museum's exit spots.
+-- Prepare picks it and says where thieves start, but builds nothing, so nobody can see it early. Play announces it with
+-- workspace attributes (see BreachLayout), waits for the clients' cutscene, then builds the ropes or the hole and a
+-- ThiefExit there, which ArtifactService turns into the way to smuggle artifacts out.
+-- Everything it builds is neither solid nor in the way of sight rays, so it is never a gap and never blocks the flashlight.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local BreachLayout = require(ReplicatedStorage.BreachLayout)
+local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
+
+export type Breach = {
+	Type: "Helicopter" | "WallBlast",
+	CFrame: CFrame, -- the entry point, on the floor
+	Spawns: { CFrame }, -- where thieves start
+}
+
+local ROPE_THICKNESS = 0.3
+local ROPES_CENTRE = CFrame.new(0, 0, 34) -- on the atrium floor, north of the platform; the atrium's own spawn is here
+local CRATER_SIZE = Vector3.new(0.6, 10, 9)
+local RUBBLE_COUNT = 9
+local WALL_SPAWN_DEPTH = 8 -- studs in from the wall
+local WALL_SPAWN_SPACING = 4
+
+local BreachService = {}
+
+local rng = Random.new()
+
+local function makePart(name: string, size: Vector3, cframe: CFrame, parent: Instance): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = cframe
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false -- sight rays go through it
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Parent = parent
+	return part
+end
+
+local function addSign(exit: Part)
+	local sign = Instance.new("SurfaceGui")
+	sign.Face = Enum.NormalId.Right
+	sign.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sign.LightInfluence = 0
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1, 0.2)
+	text.BackgroundColor3 = Color3.fromRGB(20, 120, 60)
+	text.Text = "EXIT"
+	text.TextColor3 = Color3.new(1, 1, 1)
+	text.TextScaled = true
+	text.Parent = sign
+	sign.Parent = exit
+end
+
+-- Picks how thieves get in this round. exits are the museum's exit spots, +X into the room.
+function BreachService.Prepare(exits: { CFrame }): Breach
+	for _, name in { "BreachType", "BreachCFrame", "BreachStartsAt" } do
+		workspace:SetAttribute(name, nil)
+	end
+
+	if #exits == 0 or rng:NextInteger(1, 2) == 1 then
+		local entry = MuseumPlan.Origin * ROPES_CENTRE
+		local spawns = {}
+		for _, rope in BreachLayout.GetRopes(entry, MuseumPlan.Origin) do
+			table.insert(spawns, CFrame.new(rope.Base))
+		end
+		return { Type = "Helicopter", CFrame = entry, Spawns = spawns }
+	end
+
+	local wall = exits[rng:NextInteger(1, #exits)]
+	local spawns = {}
+	for i = -1, 1 do
+		local position = (wall * CFrame.new(WALL_SPAWN_DEPTH, 0, i * WALL_SPAWN_SPACING)).Position
+		table.insert(spawns, CFrame.lookAt(position, position + wall.RightVector))
+	end
+	return { Type = "WallBlast", CFrame = wall, Spawns = spawns }
+end
+
+local function buildRopes(breach: Breach, folder: Folder): Part
+	for i, rope in BreachLayout.GetRopes(breach.CFrame, MuseumPlan.Origin) do
+		local length = (rope.Top - rope.Base).Magnitude
+		local part = makePart(
+			`Rope{i}`,
+			Vector3.new(ROPE_THICKNESS, ROPE_THICKNESS, length),
+			CFrame.lookAt((rope.Top + rope.Base) / 2, rope.Base),
+			folder
+		)
+		part.Material = Enum.Material.Fabric
+		part.Color = Color3.fromRGB(176, 150, 98)
+	end
+	-- The way out is between the ropes, within reach of all of them.
+	local exit = makePart("ThiefExit", Vector3.new(2, 6, 2), breach.CFrame * CFrame.new(0, 3, 0), folder)
+	exit.Transparency = 1
+	return exit
+end
+
+local function buildHole(breach: Breach, folder: Folder): Part
+	local hole = makePart("ThiefExit", CRATER_SIZE, breach.CFrame * CFrame.new(0, CRATER_SIZE.Y / 2, 0), folder)
+	hole.Material = Enum.Material.Slate
+	hole.Color = Color3.fromRGB(22, 20, 20)
+	addSign(hole)
+	local smoke = Instance.new("Smoke")
+	smoke.Size = 6
+	smoke.Opacity = 0.25
+	smoke.RiseVelocity = 4
+	smoke.Parent = hole
+	for i = 1, RUBBLE_COUNT do
+		local size = rng:NextNumber(0.8, 2.4)
+		local lift = size / 2
+		local rubble = makePart(
+			`Rubble{i}`,
+			Vector3.new(size, size * rng:NextNumber(0.5, 1), size * rng:NextNumber(0.7, 1.3)),
+			breach.CFrame
+				* CFrame.new(rng:NextNumber(1, 6), lift, rng:NextNumber(-6, 6))
+				* CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
+			folder
+		)
+		rubble.Material = Enum.Material.Concrete
+		rubble.Color = Color3.fromRGB(110, 106, 100)
+	end
+	return hole
+end
+
+-- Announces the breach, gives the clients its cutscene, then builds it. Takes BreachLayout.INTRO_TIME.
+function BreachService.Play(breach: Breach, folder: Folder)
+	workspace:SetAttribute("BreachType", breach.Type)
+	workspace:SetAttribute("BreachCFrame", breach.CFrame)
+	workspace:SetAttribute("BreachStartsAt", workspace:GetServerTimeNow()) -- last: clients start on this
+	task.wait(BreachLayout.INTRO_TIME)
+
+	local exit = if breach.Type == "Helicopter" then buildRopes(breach, folder) else buildHole(breach, folder)
+	CollectionService:AddTag(exit, "ThiefExit")
+end
+
+return BreachService
