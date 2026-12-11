@@ -30,7 +30,7 @@ Other rules that stop agents colliding:
 
 ## Priority order
 
-Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
+Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layout variety (T5).
 
 ## Tasks
 
@@ -119,6 +119,29 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4).
   - Rebuild with the builder (see HANDOFF section 5); do not hand-edit the museum.
 - **Done when:** A screenshot from outside and one from inside a room show night and a dark museum, and a 2-player
   round is still playable.
+
+### T5. Pick the exhibits in the lobby, and keep them for the whole round
+- **Status:** OPEN
+- **Owner:** -
+- **Suggested for:** whoever is free
+- **Files:** `src/server/ExhibitService.luau`, `src/client/ExhibitClient.client.luau`, `src/server/RoundManager.luau`,
+  `src/server/LobbyService.luau`, `src/shared/ExhibitCatalogue.luau`. Note any other file here before touching it.
+- **Goal:** Today 5 of the 15 exhibits in `ExhibitCatalogue` are on show and they swap every 2 minutes *during* the
+  round. Change it so the set is chosen once, while the players are in the lobby, and then never changes until the round
+  is over. Every game gets a different random set from the full pool, so the museum feels new each time.
+- **Do:**
+  - Keep all exhibits in the pool (`ReplicatedStorage.Exhibits`). While the lobby/intermission runs, draw N at random
+    and build the museum with only those on show (in the bays from `MuseumPlan`). Put N in one constant at the top
+    (current behaviour is 5; decide whether it should scale with player count and say so in Notes).
+  - Remove the mid-round rotation (`INTERVAL`, `NextExhibitsAt`, the curtain swap in `ExhibitClient`). Keep the
+    `ExhibitInterval` attribute out, or make it a debug switch that is off by default.
+  - Avoid drawing the same set twice in a row, and make sure the pick is done before the round timer and the thieves'
+    spawn, so nobody ever sees a swap.
+  - Things that depend on which exhibits are showing (blend props and statues from T1, artifacts and exits from
+    `MuseumSetup`, security cameras) must follow the chosen set.
+  - After the round, put the exhibits back in the pool and re-draw for the next lobby.
+- **Done when:** Several rounds in a row show different sets of exhibits, the set is identical from round start to
+  round end, and a 2-player round can still be won and lost.
 
 ## Notes and follow-ups
 
