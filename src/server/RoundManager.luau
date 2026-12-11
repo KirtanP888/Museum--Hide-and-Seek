@@ -13,6 +13,7 @@ local TextChatService = game:GetService("TextChatService")
 
 local BreachLayout = require(ReplicatedStorage.BreachLayout)
 local BreachService = require(ServerScriptService.BreachService)
+local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
@@ -50,6 +51,7 @@ end
 local function runIntermission(): string
 	LobbyService.OpenVoting()
 	local endsAt = setState("Intermission")
+	ExhibitService.PrepareRound()
 	while workspace:GetServerTimeNow() < endsAt do
 		if #Players:GetPlayers() < MIN_PLAYERS then
 			workspace:SetAttribute("RoundEndsAt", nil)
