@@ -82,8 +82,8 @@ Gameplay first (T1, T2), then the heist flow (T3), then the look (T4), then layo
   thief, and the round ends correctly for both win conditions. The 2-player case still works.
 
 ### T3. Cutscene on loading in, and one random breach point for entering and escaping
-- **Status:** OPEN
-- **Owner:** -
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** Ben's Claude
 - **Files:** new `src/server/BreachService.luau` and `src/client/IntroCutscene.client.luau`, plus `src/server/MuseumSetup.luau`,
   `src/server/RoundManager.luau`, `src/server/ArtifactService.luau` (exits). Note any other file here before touching it.
