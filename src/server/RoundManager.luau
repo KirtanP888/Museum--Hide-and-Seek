@@ -217,6 +217,7 @@ local function muteSpectators()
 end
 
 function RoundManager.Start()
+	workspace:SetAttribute("MinPlayers", MIN_PLAYERS) -- the lobby text says how many more are needed
 	task.spawn(muteSpectators)
 	Players.PlayerAdded:Connect(addPlayer)
 	for _, player in Players:GetPlayers() do

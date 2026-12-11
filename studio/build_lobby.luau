@@ -231,6 +231,14 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 local SOUTH = DEPTH / 2
 local signBoard = part(decor, "ShopSign", Vector3.new(26, 3, 0.3), 0, 12, SOUTH - 0.15, BLACK)
 text(surface(signBoard, Enum.NormalId.Front), "Title", "MUSEUM GIFT SHOP", 0.15, 0.7, GOLD)
+
+-- New players: where the loadout stations are and what they do. The how-to-play cards are in HelpClient.
+local helpBoard = part(decor, "HelpSign", Vector3.new(15, 5, 0.3), -21, 9.5, SOUTH - 0.15, BLACK)
+local helpGui = surface(helpBoard, Enum.NormalId.Front)
+text(helpGui, "Title", "NEW HERE?", 0.06, 0.24, GOLD)
+text(helpGui, "Blurb1", "GUARD EQUIPMENT: your flashlight (west wall)", 0.34, 0.16, CREAM, Enum.Font.Gotham)
+text(helpGui, "Blurb2", "THIEF PERKS: your trick (east wall)", 0.52, 0.16, CREAM, Enum.Font.Gotham)
+text(helpGui, "Blurb3", "Walk up to a plinth and press its prompt", 0.7, 0.14, CREAM, Enum.Font.Gotham)
 part(decor, "Counter", Vector3.new(16, 3.4, 3), 0, 1.7, SOUTH - 6, CREAM)
 part(decor, "CounterTop", Vector3.new(16.6, 0.3, 3.6), 0, 3.55, SOUTH - 6, OAK, Enum.Material.Wood)
 part(decor, "Register", Vector3.new(2, 0.8, 1.6), -4, 4.1, SOUTH - 6, BLACK)
