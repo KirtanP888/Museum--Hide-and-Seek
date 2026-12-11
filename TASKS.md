@@ -569,8 +569,8 @@ These five were asked for by the project owner and outrank T1 to T15. Several re
 it touches `Build.Lighting`), so **only one of them runs the builder at a time**: say so in Notes before you do.
 
 ### T20. Fix map parts that are not lined up
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Ben's Claude
 - **Suggested for:** Kirtan's Claude
 - **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, `studio/museum/manifest/*.json`,
   `blender/grand/*.py` (if a model's origin or size is off). Note any other file here before touching it.
@@ -591,6 +591,27 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** Notes list each spot that was found and fixed (position, cause, fix), and a walk through the whole museum
   shows nothing misaligned. Spots that could not be fixed become their own OPEN tasks.
 - **Notes:** Do not run at the same time as T6 or T19 (all three rebuild the museum).
+- **Notes (Ben's Claude, 2026-12-11):** Branch `claude/top-priority-t20-t16-t17-t18-t19`. No list of spots came with the task, so
+  I checked the saved place in Studio (Edit mode, read-only; one temporary test folder, removed) with scripts:
+  - Doorways: for all 40 `Doorways` entries, no wall or floor step in the opening, and a `PathfindingService` path (agent radius 2)
+    runs through every one except the outer front door (closed by the great doors on purpose). Floors meet at the same height on both sides.
+  - Paintings and signs: all 114 sit flush on a wall (gap under 0.45 studs); the 8 atrium signs hang 1 stud off, on purpose.
+  - Exterior: 7 heights x the whole perimeter, no gap in the shell.
+  - Parts outside their room's rectangle: only intended overhangs (hall vaults, gables, the Entrance arcade columns at x = +-42.5 for
+    the Café and Lounge), **plus one real fault (fixed): the north hall's flat roof.**
+  - **Found and fixed (builder only):**
+    1. Vault of Discovery roof (`Shell.BuildEye`): the 8 slabs round the glass eye reached 22 studs out from it, but the room is
+       only 78 deep, so 4 of them stuck 13.3 studs out over the north wall and over the atrium side (seen as flaps hanging
+       off the roof edge in a screenshot from (60, 110, -230)). Now slabs and four corner wedges that stop exactly at the room's
+       edge; checked in Studio on a copy: 4,845 sample points, the hole is the same 8-sided eye and nothing else is open.
+    2. Armoury (`Furnish.rooms.Armoury`): a suit of armour at (-102, -98) stood in front of the doorway to the Long Gallery
+       (-100, -94). Skipped that one.
+  - **Not done:** (1) `Build.Museum()` has **not** been run, so the place still has the old roof: `Assets.loadMeshes` is refused
+    ("User is not authorized to access Asset") for this account, same as T1. The place owner must run it. (2) Interiors were
+    only looked at in about 6 screenshots (atrium, Discovery, a lobby, the Cabinet doorway); every room was not walked. If the
+    owner can name the spots he saw, add them here. (3) Prop checks that were too noisy to trust: floating or sunk statues (the
+    ray hit the prop's own collision) and a few pieces beside doorways that leave the way open (Echo bench in front of the
+    door at (129, 129), the Cabinet and Stores crates, a Giants statue at the hall door (94, 44)).
 
 ### T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves
 - **Status:** OPEN

@@ -1218,7 +1218,9 @@ function rooms.Armoury(p)
 	for i = 0, 3 do
 		local x = -94 - 22 * i
 		put(p, if i % 2 == 0 then "Armour" else "Armour_Halberd", x, -146, SOUTH)
-		put(p, if i % 2 == 0 then "Armour_Halberd" else "Armour", x - 8, -98, NORTH)
+		if i > 0 then -- the first one would stand in the doorway to the Long Gallery at x = -100
+			put(p, if i % 2 == 0 then "Armour_Halberd" else "Armour", x - 8, -98, NORTH)
+		end
 		put(p, "ShieldTrophy", x - 11, -149, SOUTH, 13)
 	end
 	put(p, "ShieldTrophy", -129, -95, NORTH, 13)

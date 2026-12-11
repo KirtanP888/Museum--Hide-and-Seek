@@ -608,14 +608,31 @@ function Shell.BuildEye(parent: Instance, room: any)
 	local solid = { Theme = theme }
 	Kit.span(parent, "Ceiling", v(room.X0, y0, room.Z0), v(cx - half, y1, room.Z1), solid)
 	Kit.span(parent, "Ceiling", v(cx + half, y0, room.Z0), v(room.X1, y1, room.Z1), solid)
-	for k = 0, 7 do
-		local apothem, reach = 30.3, 22
+	-- The rest of the plate round the 8-sided eye (apothem 30.3), cut to the room: slabs outside the eye's bounding
+	-- square, then a wedge in each corner of that square. (Eight slabs reaching out 22 from the eye stuck 13 studs
+	-- out of the roof, because the room is only 78 deep.)
+	local apothem = 30.3
+	local legs = apothem - apothem * math.tan(math.rad(22.5)) -- the corner wedges' legs
+	for _, side in { -1, 1 } do
+		local edge = if side < 0 then room.Z0 else room.Z1
+		Kit.span(parent, "Ceiling", v(cx - half, y0, cz + side * apothem), v(cx + half, y1, edge), solid)
+		local across = cx + side * apothem
+		Kit.span(parent, "Ceiling", v(across, y0, cz - apothem), v(cx + side * half, y1, cz + apothem), solid)
+	end
+	for k = 0, 3 do
+		-- right angle at the square's corner, legs towards the eye (as the lobbies' triangles)
+		local corner = CFrame.fromMatrix(
+			v(apothem - legs / 2, (y0 + y1) / 2, apothem - legs / 2),
+			Vector3.yAxis,
+			-Vector3.xAxis,
+			Vector3.zAxis
+		)
 		Kit.block(
 			parent,
 			"Ceiling",
-			v(reach, 0.94 + 0.01 * k, 2 * (apothem + reach) * math.tan(math.rad(22.5))),
-			CFrame.new(cx, y0 + 0.5, cz) * turn(45 * k) * CFrame.new(apothem + reach / 2, 0, 0),
-			solid
+			v(y1 - y0, legs, legs),
+			CFrame.new(cx, 0, cz) * turn(90 * k) * corner,
+			{ Wedge = true, Theme = theme }
 		)
 	end
 	Kit.put(parent, "North_Ceiling", CFrame.new(cx, ROOF, cz), theme)
