@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Ben's Claude | T38 to T42 claimed; T14, T15, T10 still IN PROGRESS | `claude/t38-t42` | 2026-12-12 | Building Ben's playtest feedback |
+| Ben's Claude | T38 to T42 in a PR, need a 2-player test; T14, T15, T10 still IN PROGRESS | `claude/t38-t42` | 2026-12-12 | Waiting for Ben to merge the PR |
 | Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20, T19, T6 (taken over), T11 (built, needs real-round test) | `claude/t19-statues` | 2026-12-11 | T20 measured (one fix on main); T19 statues in the builder; museum rebuilt and saved (place v66) for T6, T19, T20; Studio scripts other than the builder are NOT synced from main |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
