@@ -511,6 +511,9 @@ local function onAction(player: Player, action: unknown)
 		return
 	end
 	local pose = active[player]
+	if pose and workspace:GetAttribute("RoundState") == "PostGame" then
+		return -- held for the end-of-round reveal
+	end
 	local now = os.clock()
 	if now - (lastAction[player] or 0) < ACTION_COOLDOWN then
 		return
@@ -643,6 +646,9 @@ local function updatePlayer(player: Player, deltaTime: number)
 	if pose and (pose.character ~= character or not pose.character.Parent) then
 		stopPosing(player) -- the body it was on is gone
 		pose = nil
+	end
+	if pose and workspace:GetAttribute("RoundState") == "PostGame" then
+		return -- held for the end-of-round reveal
 	end
 
 	local rate = REGEN_PER_SECOND

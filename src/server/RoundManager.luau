@@ -1,7 +1,8 @@
 --!strict
 -- The match loop: Intermission -> RoleSelection -> InGame -> PostGame, then again.
 -- Workspace attributes "RoundState", "RoundEndsAt" (server time the state ends; nil while waiting for players),
--- "RoundMap", "RoundResult" and "RoundSummary" (JSON, from RoundStats) replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
+-- "RoundMap", "RoundResult", "RoundSummary" (JSON, from RoundStats) and "RoundReveal" (JSON: where the thieves still
+-- blended in were hiding) replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
 -- who have the player attribute "Spectating" until the round ends.
 
 local HttpService = game:GetService("HttpService")
@@ -48,6 +49,8 @@ local COINS = { -- what a round pays each player who took part (doubled with the
 	PerCatch = 25, -- a guard's catch
 }
 local CLOSE_CALL_RANGE = 15 -- studs from a guard that count as a close call for a blended thief
+local REVEAL_SPOTS = 3 -- hiding places shown when a round ends
+local REVEAL_SECONDS = 3 -- on each
 
 local Guards, Thieves = Teams.Guards, Teams.Thieves
 
@@ -192,6 +195,9 @@ end
 function RoundManager.Eliminate(thief: Player, guard: Player?)
 	local character = thief.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if workspace:GetAttribute("RoundState") ~= "InGame" then
+		return -- the round is decided: a thief still hiding stays for the reveal
+	end
 	if thief.Team ~= Thieves or not (character and humanoid) or humanoid.Health <= 0 then
 		return
 	end
@@ -267,6 +273,27 @@ local function trackCloseCalls(seconds: number)
 	end
 end
 
+-- Where the thieves still blended in are, for the clients' end-of-round reveal.
+local function getHidingSpots()
+	local spots = {}
+	for _, thief in Thieves:GetPlayers() do
+		local root = getRoot(thief)
+		local mode = thief:GetAttribute("BlendMode")
+		if root and mode and #spots < REVEAL_SPOTS then
+			local position, look = root.Position, root.CFrame.LookVector
+			table.insert(spots, {
+				name = thief.DisplayName,
+				userId = thief.UserId,
+				mode = mode,
+				pose = (root.Parent :: Instance):GetAttribute("Pose"),
+				position = { position.X, position.Y, position.Z },
+				look = { look.X, look.Y, look.Z },
+			})
+		end
+	end
+	return spots
+end
+
 local function runRound()
 	local map = runIntermission()
 	local players = Players:GetPlayers()
@@ -275,6 +302,7 @@ local function runRound()
 	end
 	RoundStats.Reset()
 	workspace:SetAttribute("RoundSummary", nil)
+	workspace:SetAttribute("RoundReveal", nil)
 	for _, player in players do
 		player:SetAttribute("RoundCoins", nil)
 	end
@@ -315,6 +343,10 @@ local function runRound()
 	endsAt = setState("PostGame")
 	local reason = result or getTimeUpResult()
 	workspace:SetAttribute("RoundResult", reason)
+	local spots = getHidingSpots()
+	if #spots > 0 then -- set before the summary, so the results card waits for it
+		workspace:SetAttribute("RoundReveal", HttpService:JSONEncode({ seconds = REVEAL_SECONDS, spots = spots }))
+	end
 	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(RoundStats.GetSummary(thievesWon == true, reason)))
 	if #guards > 0 then -- a solo round has nobody to play against, so it pays nothing (it could be farmed)
 		awardCoins()
@@ -323,6 +355,14 @@ local function runRound()
 	stopPings()
 	MotionSensors.Clear()
 	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
+	if #spots > 0 then -- the thieves stay where they hid while the clients look, with a second to spare for lag
+		for _, spot in spots do
+			for _, player in Players:GetPlayers() do
+				task.spawn(player.RequestStreamAroundAsync, player, Vector3.new(table.unpack(spot.position)))
+			end
+		end
+		task.wait(#spots * REVEAL_SECONDS + 1)
+	end
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then
 			task.spawn(returnToLobby, player)
