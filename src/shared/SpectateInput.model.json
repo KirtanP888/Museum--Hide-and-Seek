@@ -63,6 +63,26 @@
           }
         }
       ]
+    },
+    {
+      "Name": "Mischief",
+      "ClassName": "InputAction",
+      "Children": [
+        {
+          "Name": "Keyboard",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "G"
+          }
+        },
+        {
+          "Name": "Gamepad",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "ButtonY"
+          }
+        }
+      ]
     }
   ]
 }

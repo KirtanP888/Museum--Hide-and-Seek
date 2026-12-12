@@ -1,293 +1,1470 @@
-# Graph Report - Museum--Hide-and-Seek  (2026-12-11)
+# Graph Report - objective-shamir-c3cc7d  (2026-12-11)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 295 files · ~295,535 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 58 file(s) not represented in the graph (top: .glb 48, (none) 6, .toml 2)
 
 ## Summary
-- 1071 nodes · 2890 edges · 60 communities (45 shown, 15 thin omitted)
-- Extraction: 70% EXTRACTED · 30% INFERRED · 0% AMBIGUOUS · INFERRED: 870 edges (avg confidence: 0.85)
+- 3417 nodes · 5241 edges · 297 communities (280 shown, 17 thin omitted)
+- Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 903 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0a9e3145`
+- Built from commit: `4c8a92f5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Community 0
-- Community 1
-- Community 2
-- Community 3
-- Community 4
-- Community 5
-- Community 6
-- Community 7
-- Community 8
-- Community 9
-- Community 10
-- Community 11
-- Community 12
-- Community 13
-- Community 14
-- Community 15
-- Community 16
-- Community 17
-- Community 18
-- Community 19
-- Community 20
-- Community 21
-- Community 22
-- Community 23
-- Community 24
-- Community 25
-- Community 26
-- Community 27
-- Community 28
-- Community 29
-- Community 30
-- Community 31
-- Community 32
-- Community 33
-- Community 34
-- Community 35
-- Community 36
-- Community 37
-- Community 38
-- Community 39
-- Community 40
-- Community 41
-- Community 42
-- Community 43
-- Community 44
-- Community 45
-- Community 46
+- Builder
+- Shell.luau
+- RoundManager.luau
+- paintings.py
+- Kit
+- .use
+- ThiefController.luau
+- polar
+- math
+- Roblox Data Persistence Reference
+- statues.py
+- MCP Studio Integration Reference
+- rooms.py
+- hallways.py
+- CameraController.client.luau
+- finish
+- brush.py
+- blender-threejs-export.js
+- polyhaven-hdri-showcase.js
+- polyhaven-material-swap.js
+- blender-product-polish.js
+- Roblox Monetization Systems Reference
+- CameraSabotage.luau
+- 3. Core Systems (Luau Code)
+- polyhaven-scene-builder.js
+- polyhaven-studio-setup.js
+- polyhaven-texture-apply.js
+- Code Review Workflow
+- Roblox Skills
+- steps
+- barrel_vault
+- volcano
+- HudController.client.luau
+- ArtifactService.luau
+- replicatedstorage_waitforchild
+- RoundClient.client.luau
+- IntroCutscene.client.luau
+- Minimap.client.luau
+- build_lobby.luau
+- Roblox Security Hardening Reference
+- Ui.create
+- atrium_dome
+- Monetization Audit Workflow
+- Workflow: New Game Creation
+- TASKS.md
+- SpectateClient.client.luau
+- Roblox Inventory Systems Reference
+- 7. Launch Checklist
+- Tycoon Genre Template
+- Horror Genre Template
+- Obby Genre Template
+- Iterative Debugging Workflow
+- Roblox Game Skill — Design Document
+- 7. Launch Checklist
+- Security Audit Workflow
+- Manual Setup Instructions
+- Roblox Skills for Claude Code — 40 AI Skills for Roblox Game Development
+- Tasks
+- blender-toolkit
+- Roblox Triage
+- Roblox UI
+- Roblox UI
+- Roblox performance
+- Implementation Plan: Roblox Game Claude Code Skill
+- Roblox performance
+- Connecting MCP clients to Roblox Studio
+- Roblox → Issues (Vertical Slices)
+- Roblox → PRD
+- Connecting MCP clients to Roblox Studio
+- blender-skills/README.md
+- Performance Audit Workflow
+- getResult
+- BreachService.luau
+- image-to-3d/SKILL.md
+- multi-image-to-3d/SKILL.md
+- turntable/SKILL.md
+- roblox-game — Claude Code Skill
+- Roblox Debugging Bugfix
+- Publish Checklist
+- FlashlightService.luau
+- slow-zoom/SKILL.md
+- Core Quick Reference
+- Roblox Asset Pipeline
+- Roblox Studio Workflow
+- Common Effect Recipes
+- 10. Anti-Patterns
+- 3. Service Hierarchy
+- Roblox Tooling Ecosystem Reference
+- roblox-skills/README.md
+- Roblox Creator Store Security Audit
+- Roblox Game Development Lifecycle
+- Roblox Luau Architecture
+- Roblox Security Economy
+- Roblox UI Implementation
+- Roblox World Level Design
+- Writing Skills
+- Handoff notes
+- dynamic-full-loop/SKILL.md
+- perfect-loop/SKILL.md
+- Post-Processing Effects
+- 9. Best Practices
+- 12. Anti-Patterns
+- Contributing to Roblox Skills for Claude Code
+- Roblox Code Maintenance Refactor
+- Roblox Combat Systems
+- Roblox Community Ops
+- Roblox DataStore Persistence
+- Roblox Game Ideas
+- Roblox Game UX
+- Roblox Growth Marketing
+- Roblox Live Ops Roadmap
+- Roblox Performance Optimization
+- Roblox Quest Progression Systems
+- Roblox Release Operations
+- Roblox Retention And Monetization
+- Roblox Social Systems
+- chess_piece
+- dolly-rotate/SKILL.md
+- Blender Product Polish
+- Blender Skills for Claude Code
+- Sharp Edges
+- Type System
+- 6. TeleportService
+- Roblox Performance Optimization Reference
+- Handoff
+- Roblox Admin Tools Observability
+- Roblox Analytics Instrumentation
+- Roblox Animation Audio Feedback
+- Roblox Economy Balancing
+- Roblox Localization Accessibility
+- Roblox Mobile Playtest
+- Roblox Monetization Optimization
+- Roblox Playtest QA
+- Roblox Policy Compliance
+- Roblox Publishing Discovery
+- LobbyService.luau
+- Blender Three.js Export
+- Animation & VFX Reference
+- Roblox Game Architecture Reference
+- Combat Systems Reference
+- 12. Anti-Patterns
+- 4. Genre Theory
+- 7. Social Systems
+- Roblox GUI/UI Systems Reference
+- 10. Anti-Patterns
+- 3. Core UI Elements
+- Luau Language Reference
+- Anti-Patterns
+- Core Concepts
+- Roblox Multiplayer & Networking Reference
+- 10. Best Practices
+- 11. Anti-Patterns
+- 8. Mobile-Specific Optimization
+- 11. Best Practices
+- 3. Wally — Package Manager
+- MuseumSetup.luau
+- PolyHaven Studio Setup
+- _index.md
+- Character Animation
+- Sound Design
+- 5. Client-Server Communication
+- 10. Anti-Patterns
+- 3. Retention Mechanics
+- 5. First-Time User Experience (FTUE)
+- 9. Best Practices
+- 4. Layout Systems
+- 9. Best Practices
+- Roblox-Specific Patterns
+- 2. Player Management
+- 10. Best Practices
+- 11. Anti-Patterns
+- 4. Script Optimization
+- 5. Memory Management
+- 6. Network Optimization
+- Roblox Testing Patterns Reference
+- 12. Anti-Patterns
+- 2. TestEZ Framework
+- 2. Rojo
+- 4. Selene — Luau Linter
+- 5. StyLua — Luau Formatter
+- 9. Lune Runtime
+- PolyHaven Material Swap
+- PolyHaven Scene Builder
+- PolyHaven Texture Apply
+- Task 002: Write SKILL.md Router
+- Task 003: Write luau-mastery.md
+- Task 004: Write architecture-patterns.md
+- Task 005: Write mcp-orchestration.md
+- Task 006: Write security-hardening.md
+- Task 007: Write datastore-persistence.md
+- Task 008: Write gui-systems.md
+- Task 009: Write performance-optimization.md
+- Task 010: Write monetization-systems.md
+- Task 011: Write combat-systems.md
+- Task 012: Write inventory-systems.md
+- Task 013: Write game-design-roblox.md
+- Task 014: Write tooling-ecosystem.md
+- Task 015: Write animation-vfx.md
+- Task 016: Write multiplayer-networking.md
+- Task 017: Write testing-patterns.md
+- Task 018: Write sharp-edges.md
+- Task 019: Write game-scaffold.md
+- Task 020: Write genre-simulator.md
+- Task 021: Write genre-tycoon.md
+- Task 022: Write genre-obby.md
+- Task 023: Write genre-rpg.md
+- Task 024: Write genre-horror.md
+- Task 025: Write genre-battle-royale.md
+- Task 026: Write new-game.md Workflow
+- Task 027: Write debug-loop.md Workflow
+- Task 028: Write performance-audit.md Workflow
+- Task 029: Write security-audit.md Workflow
+- Task 030: Write publish-checklist.md Workflow
+- Task 031: Write monetization-audit.md Workflow
+- Task 032: Write code-review.md Workflow
+- Anti-Patterns
+- Beam and Trail
+- Best Practices
+- Camera Effects
+- TweenService for VFX
+- 6. Module Script Architecture
+- 11. Best Practices
+- 3. Hitbox Detection
+- 6. Melee Combat
+- 7. Ranged Combat
+- 2. Core Loop Design
+- 6. Difficulty Design
+- 8. Update Strategy
+- 2. GUI Hierarchy
+- 5. Responsive Design
+- 6. Animation with TweenService
+- 8. Common UI Patterns
+- Common Idioms
+- 3. Team Systems
+- 7. MessagingService
+- 9. Instance Management
+- 3. Part Count Optimization
+- 7. Rendering Optimization
+- SE-1 | Critical | DataStore Data Loss from Session Handling
+- SE-11 | Medium | Infinite Yield Warning
+- SE-12 | Low | String Patterns vs Regex
+- SE-2 | Critical | Client-Side Currency Manipulation
+- SE-3 | Critical | ProcessReceipt Mishandling
+- SE-4 | High | Memory Leaks from Undisconnected Events
+- SE-5 | High | RemoteEvent Flooding
+- SE-6 | High | BindToClose Timeout
+- SE-7 | Medium | Part Count on Mobile
+- SE-8 | Medium | Yielding in Module Require
+- SE-9 | Medium | Table Length with Nil Gaps
+- SE-10 | Low | Deprecated wait()/spawn()/delay
+- 4. Dependency Injection for Testability
+- 5. Mocking Roblox Services
+- 7. VS Code Setup
+- Tasks archive
+- Core Workflows
+- Key Features
+- How to Run
+- 4. Script Types
+- 7. Framework Patterns
+- 8. Folder Organization
+- 2. Combat Architecture
+- 4. State Machines
+- 5. Damage Calculation
+- 8. WCS (Weapon Combat System) Framework
+- Roblox Game Design Reference
+- Best Practices
+- OOP Patterns
+- 5. Round-Based Games
+- 8. Matchmaking
+- Roblox Sharp Edges (Gotchas) Reference
+- 10. CI/CD Integration
+- 3. Unit Testing ModuleScripts
+- 7. MCP-Powered Testing
+- 9. Test Organization
+- 6. Git Workflows
+- DEBUG
+- AGENTS.md
+- 9. Cooldown Systems
+- 6. Integration Testing
+- 8. Manual Testing Workflows
+- Full Example: CurrencyManager with Tests
+- .claude/CLAUDE.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `Builder` - 111 edges
-2. `Kit` - 110 edges
+1. `Kit` - 111 edges
+2. `Builder` - 111 edges
 3. `polar()` - 63 edges
 4. `piece()` - 45 edges
 5. `finish()` - 30 edges
-6. `figure()` - 23 edges
-7. `longship()` - 23 edges
+6. `longship()` - 23 edges
+7. `figure()` - 23 edges
 8. `lunar()` - 21 edges
 9. `biplane()` - 21 edges
-10. `room()` - 20 edges
+10. `tyrant_king()` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Build.Museum()` --calls--> `MuseumPlan.GetCenter()`  [INFERRED]
-  studio/museum/Build.luau → src/shared/MuseumPlan.luau
-- `anchored()` --calls--> `Ui.create()`  [INFERRED]
-  src/gui/ThiefHud/HudController.client.luau → src/shared/Ui.luau
-- `label()` --calls--> `Ui.create()`  [INFERRED]
-  src/gui/BlendScore/BlendScore.client.luau → src/shared/Ui.luau
-- `text()` --calls--> `Ui.create()`  [INFERRED]
-  src/client/SpectateClient.client.luau → src/shared/Ui.luau
-- `build()` --indirect_call--> `athlete()`  [INFERRED]
-  blender/exhibits.py → blender/rooms.py
+- `T13. Security camera sabotage` --references--> `carry()`  [INFERRED]
+  docs/TASKS_ARCHIVE.md → src/server/ArtifactService.luau
+- `T10. More thief perks and guard loadouts` --references--> `grantTools()`  [INFERRED]
+  docs/tasks/T10.md → src/server/RoundManager.luau
+- `5. The museum` --references--> `Kit`  [INFERRED]
+  docs/HANDOFF.md → blender/grand/kit.py
+- `T12. Everything is loot: value, weight, and a money quota to escape` --references--> `setLoose()`  [INFERRED]
+  docs/tasks/T12.md → src/server/ArtifactService.luau
+- `T18. Standard thief look ("mecha chameleon") so every thief can blend in` --references--> `getExposedThieves()`  [INFERRED]
+  docs/tasks/T18.md → src/server/FlashlightService.luau
 
 ## Import Cycles
 - None detected.
 
-## Communities (60 total, 15 thin omitted)
+## Communities (297 total, 17 thin omitted)
 
-### Community 0 - "Community 0"
+### Community 0 - "Builder"
+Cohesion: 0.08
+Nodes (69): amphora(), anubis(), astronaut(), automaton(), barrels(), biplane(), bonsai(), box_legs() (+61 more)
+
+### Community 1 - "Shell.luau"
 Cohesion: 0.06
-Nodes (82): amphora(), anubis(), astronaut(), automaton(), barrels(), biplane(), bishop(), bonsai() (+74 more)
+Nodes (50): flicker(), inGame(), insideMuseum(), lightPosition(), onMischief(), onPing(), assemble(), Assets.LoadExhibit() (+42 more)
 
-### Community 1 - "Community 1"
+### Community 2 - "RoundManager.luau"
+Cohesion: 0.09
+Nodes (15): T2. More than one guard when there are more players, T11. Give caught thieves something useful to do, addPlayer(), assignRoles(), countGuards(), enterMuseum(), getTimeUpResult(), giveTool() (+7 more)
+
+### Community 3 - "paintings.py"
+Cohesion: 0.08
+Nodes (56): catalogue(), clear(), main(), record(), render(), setup_render(), to_roblox(), split() (+48 more)
+
+### Community 4 - "Kit"
 Cohesion: 0.06
-Nodes (47): inGame(), insideMuseum(), onPing(), assemble(), Assets.LoadExhibit(), Assets.LoadKit(), collide(), getManifest() (+39 more)
+Nodes (41): arc_profile(), arch_head(), build(), arch_trim(), build(), atrium_balcony(), atrium_drum(), atrium_entablature() (+33 more)
 
-### Community 2 - "Community 2"
-Cohesion: 0.05
-Nodes (40): helicopterScene(), addSign(), BreachService.Play(), BreachService.Prepare(), buildDoor(), buildHole(), buildRopes(), canSee() (+32 more)
-
-### Community 3 - "Community 3"
+### Community 5 - ".use"
 Cohesion: 0.11
-Nodes (48): paint(), alpine(), land(), camera(), canyon(), land(), eruption(), land() (+40 more)
+Nodes (29): atrium_oculus(), atrium_platform(), beam_truss(), coffer(), column_iron(), column_timber(), north_ceiling(), panel_frame() (+21 more)
 
-### Community 4 - "Community 4"
-Cohesion: 0.08
-Nodes (24): arc_profile(), atrium_balcony(), atrium_drum(), atrium_entablature(), atrium_floor(), atrium_landing(), atrium_rail(), atrium_rail_gap() (+16 more)
+### Community 6 - "ThiefController.luau"
+Cohesion: 0.06
+Nodes (44): T18. Standard thief look ("mecha chameleon") so every thief can blend in, T21. Mecha chameleon: blend into any wall, and take over a statue by matching its pose, getCards(), getKey(), getPoseKey(), key(), toggle(), markThieves() (+36 more)
 
-### Community 5 - "Community 5"
-Cohesion: 0.17
-Nodes (17): coffer(), column_iron(), column_timber(), build(), engine(), clockwork(), lunar(), pharaoh() (+9 more)
+### Community 7 - "polar"
+Cohesion: 0.07
+Nodes (28): astronaut(), automaton(), bone(), field_crate(), geode(), shell(), jackal(), moon_height() (+20 more)
 
-### Community 6 - "Community 6"
-Cohesion: 0.08
-Nodes (28): getCards(), getKey(), getPoseKey(), key(), toggle(), markThieves(), onTrigger(), clear() (+20 more)
+### Community 8 - "math"
+Cohesion: 0.05
+Nodes (48): gear(), armour(), armour_halberd(), armour_sword(), banner(), bed(), bench_gallery(), bench_gilt() (+40 more)
 
-### Community 7 - "Community 7"
-Cohesion: 0.10
-Nodes (20): north_ceiling(), ring_slab(), ring_walk(), stage(), airfoil(), barrel(), coral(), diving_suit() (+12 more)
+### Community 9 - "Roblox Data Persistence Reference"
+Cohesion: 0.04
+Nodes (48): 10. Best Practices, 11. Anti-Patterns, 12. Sharp Edges, 1. Overview, 2. DataStoreService Basics, 3. Leaderstats Pattern, 4. ProfileService, 5. Session Locking Explained (+40 more)
 
-### Community 8 - "Community 8"
-Cohesion: 0.09
-Nodes (25): armour(), armour_halberd(), armour_sword(), bench_gallery(), bench_gilt(), cafe_table(), chair(), chandelier() (+17 more)
+### Community 10 - "statues.py"
+Cohesion: 0.21
+Nodes (12): athlete(), base(), body(), limb(), muse(), orator(), robe(), sash() (+4 more)
 
-### Community 9 - "Community 9"
-Cohesion: 0.09
-Nodes (18): arch_head(), build(), arch_trim(), build(), baseboard(), column_doric(), cornice(), glass_vault() (+10 more)
+### Community 11 - "MCP Studio Integration Reference"
+Cohesion: 0.05
+Nodes (40): Anti-Patterns, Assets (Creator Store), Assuming Tool Availability, Autonomous Build, Batch Related Operations, Best Practices, Blind Script Overwrites, Building (+32 more)
 
-### Community 10 - "Community 10"
+### Community 12 - "rooms.py"
 Cohesion: 0.12
-Nodes (15): lerp_list(), split(), tri_count(), athlete(), base(), body(), limb(), muse() (+7 more)
+Nodes (18): build(), fuse(), athlete(), base_slab(), bust(), classical(), drape(), maritime() (+10 more)
 
-### Community 11 - "Community 11"
-Cohesion: 0.12
-Nodes (14): clear(), export(), main(), export(), fresh_scene(), main(), catalogue(), clear() (+6 more)
+### Community 13 - "hallways.py"
+Cohesion: 0.11
+Nodes (23): doorway(), walls(), export(), fresh_scene(), main(), arch_cutter(), box_cutter(), cell_block() (+15 more)
 
-### Community 12 - "Community 12"
-Cohesion: 0.14
-Nodes (15): add(), build(), finish(), fuse(), classical(), mammoth(), maritime(), paleontology() (+7 more)
-
-### Community 13 - "Community 13"
-Cohesion: 0.16
-Nodes (16): box_cutter(), cell_block(), close(), corner(), cornice(), edge_frames(), hallway(), marble_floor() (+8 more)
-
-### Community 14 - "Community 14"
-Cohesion: 0.16
+### Community 14 - "CameraController.client.luau"
+Cohesion: 0.15
 Nodes (24): action(), addPage(), button(), clearPlan(), drawPlan(), drawThumbnail(), feedTag(), fillAroundWindow() (+16 more)
 
-### Community 15 - "Community 15"
-Cohesion: 0.14
-Nodes (13): build(), colliders(), doorway(), floors(), main(), railing_runs(), railings(), roof() (+5 more)
+### Community 15 - "finish"
+Cohesion: 0.07
+Nodes (25): build(), colliders(), add(), floors(), main(), railing_runs(), railings(), roof() (+17 more)
 
-### Community 16 - "Community 16"
-Cohesion: 0.16
-Nodes (9): antique_map(), main(), noise(), strokes(), varnish(), bookcase(), case_table(), fig() (+1 more)
+### Community 16 - "brush.py"
+Cohesion: 0.33
+Nodes (5): antique_map(), main(), noise(), strokes(), varnish()
 
-### Community 17 - "Community 17"
+### Community 17 - "blender-threejs-export.js"
 Cohesion: 0.12
 Nodes (16): absOutput, args, bgColor, embed, fs, generateHTML(), glbPath, htmlPath (+8 more)
 
-### Community 18 - "Community 18"
+### Community 18 - "polyhaven-hdri-showcase.js"
 Cohesion: 0.12
 Nodes (15): args, defaultHdris, fs, hdriPresets, net, output, path, port (+7 more)
 
-### Community 19 - "Community 19"
+### Community 19 - "polyhaven-material-swap.js"
 Cohesion: 0.12
 Nodes (15): args, fs, net, objectName, output, path, port, presetName (+7 more)
 
-### Community 20 - "Community 20"
+### Community 20 - "blender-product-polish.js"
 Cohesion: 0.12
 Nodes (13): absPath, args, coatWeight, filePath, net, noClean, path, port (+5 more)
 
-### Community 21 - "Community 21"
-Cohesion: 0.12
-Nodes (10): astronaut(), automaton(), bone(), field_crate(), gear(), jackal(), moon_height(), papyrus_column() (+2 more)
+### Community 21 - "Roblox Monetization Systems Reference"
+Cohesion: 0.05
+Nodes (40): 10. Anti-Patterns, 1. Overview, 2. GamePasses, 3. Developer Products, 4. Premium Payouts, 5. Rewarded Video Ads (2026), 6. Pricing Strategy, 7. DevEx Math (+32 more)
 
-### Community 22 - "Community 22"
+### Community 22 - "CameraSabotage.luau"
 Cohesion: 0.21
 Nodes (11): getNearestFeed(), addBox(), CameraSabotage.Start(), countDark(), cut(), isDark(), resetAll(), restore() (+3 more)
 
-### Community 23 - "Community 23"
-Cohesion: 0.18
-Nodes (7): create_materials(), _evaluated(), generate_textures(), _material(), _op_art(), _read_image(), _save_image()
+### Community 23 - "3. Core Systems (Luau Code)"
+Cohesion: 0.05
+Nodes (40): 1. Genre Overview, 2. Architecture Blueprint, 3.1 Data Schema, 3.2 Collection Mechanic, 3.3 Pet / Companion System, 3.4 Zone System, 3.5 Upgrade System, 3.6 Prestige / Rebirth System (+32 more)
 
-### Community 24 - "Community 24"
+### Community 24 - "polyhaven-scene-builder.js"
 Cohesion: 0.14
 Nodes (12): args, ground, hdri, net, pedestalTexture, port, presetName, presets (+4 more)
 
-### Community 25 - "Community 25"
+### Community 25 - "polyhaven-studio-setup.js"
 Cohesion: 0.15
 Nodes (11): args, ground, groundSize, hdri, net, port, resolution, rotation (+3 more)
 
-### Community 26 - "Community 26"
+### Community 26 - "polyhaven-texture-apply.js"
 Cohesion: 0.15
 Nodes (10): args, net, objectName, port, resolution, run(), scale, search (+2 more)
 
-### Community 27 - "Community 27"
-Cohesion: 0.17
-Nodes (3): atrium_oculus(), atrium_platform(), pilaster()
+### Community 27 - "Code Review Workflow"
+Cohesion: 0.05
+Nodes (39): Anti-Patterns, Architectural Changes (half-day to multi-day), Categories, Circular Requires, Client-Trusted Logic, Code Review Workflow, Dependency Direction, Deprecated APIs (+31 more)
 
-### Community 28 - "Community 28"
-Cohesion: 0.15
-Nodes (9): banner(), bed(), broad_leaf(), globe(), modern_hoops(), modern_knot(), modern_mobile(), modern_stack() (+1 more)
+### Community 28 - "Roblox Skills"
+Cohesion: 0.05
+Nodes (33): Always suggest the next skill, Golden rule: build in vertical slices, Lifecycle map, Project config, Roblox Skills, Skill catalog — purpose · use when · triggers, Where the code lives, Layout (+25 more)
 
-### Community 29 - "Community 29"
+### Community 29 - "steps"
 Cohesion: 0.15
 Nodes (12): runs-on, steps, jobs, check, name, on, pull_request, push (+4 more)
 
-### Community 30 - "Community 30"
+### Community 30 - "barrel_vault"
 Cohesion: 0.21
 Nodes (10): add2(), barrel_vault(), point(), shell(), ellipse(), build(), outline(), kit_mid() (+2 more)
 
-### Community 31 - "Community 31"
-Cohesion: 0.22
-Nodes (6): geode(), shell(), volcano(), profile(), skin(), surface()
+### Community 31 - "volcano"
+Cohesion: 0.16
+Nodes (4): volcano(), profile(), skin(), surface()
 
-### Community 32 - "Community 32"
+### Community 32 - "HudController.client.luau"
 Cohesion: 0.24
 Nodes (7): addCharacter(), anchored(), updateLift(), updatePose(), updateStamina(), watchTools(), Ui.setArc()
 
-### Community 33 - "Community 33"
-Cohesion: 0.40
-Nodes (9): addExit(), addPrompt(), addStand(), ArtifactService.Drop(), ArtifactService.Start(), carry(), forEachTagged(), release() (+1 more)
+### Community 33 - "ArtifactService.luau"
+Cohesion: 0.35
+Nodes (11): addExit(), addPrompt(), addStand(), ArtifactService.Drop(), ArtifactService.Start(), carry(), forEachTagged(), getWeight() (+3 more)
 
-### Community 35 - "Community 35"
+### Community 34 - "replicatedstorage_waitforchild"
+Cohesion: 0.21
+Nodes (4): addBay(), getExhibit(), getShown(), writeSigns()
+
+### Community 35 - "RoundClient.client.luau"
 Cohesion: 0.28
 Nodes (4): setZoomRange(), update(), addCharacter(), addPlayer()
 
-### Community 36 - "Community 36"
-Cohesion: 0.36
-Nodes (7): between(), makePart(), onBreach(), play(), shake(), smooth(), wallBlastScene()
+### Community 36 - "IntroCutscene.client.luau"
+Cohesion: 0.24
+Nodes (9): T3. Cutscene on loading in, and one random breach point for entering and escaping, between(), makePart(), onBreach(), play(), shake(), smooth(), wallBlastScene() (+1 more)
 
-### Community 37 - "Community 37"
+### Community 37 - "Minimap.client.luau"
 Cohesion: 0.31
 Nodes (4): createMarker(), isHome(), refresh(), wanted()
 
-### Community 38 - "Community 38"
+### Community 38 - "build_lobby.luau"
 Cohesion: 0.44
 Nodes (7): merchandise(), part(), station(), surface(), text(), torch(), voteCard()
 
-### Community 39 - "Community 39"
-Cohesion: 0.29
-Nodes (4): case(), fill(), frame(), relic()
+### Community 39 - "Roblox Security Hardening Reference"
+Cohesion: 0.05
+Nodes (37): 10. Anti-Patterns, 1. Overview, 2. The Golden Rule: Never Trust the Client, 3. RemoteEvent Validation Patterns, 4. Server-Authoritative Design, 5. Common Exploit Vectors and Defenses, 6. Data Exposure Prevention, 7. Rate Limiting Patterns (+29 more)
 
-### Community 40 - "Community 40"
-Cohesion: 0.52
-Nodes (6): pointedPanel(), fraction(), Ui.create(), Ui.fit(), Ui.line(), Ui.path()
+### Community 40 - "Ui.create"
+Cohesion: 0.31
+Nodes (9): label(), update(), updateSilhouette(), pointedPanel(), fraction(), Ui.create(), Ui.fit(), Ui.line() (+1 more)
 
-### Community 41 - "Community 41"
+### Community 41 - "atrium_dome"
 Cohesion: 0.47
 Nodes (4): atrium_dome(), frame(), patch(), dome_point()
 
-### Community 42 - "Community 42"
-Cohesion: 0.53
-Nodes (4): addBay(), getExhibit(), getShown(), writeSigns()
+### Community 42 - "Monetization Audit Workflow"
+Cohesion: 0.05
+Nodes (37): Analysis Steps, Battle Royale, Checklist, Common Issues, Compelling Design, Considerations, Discoverability, Ethical Guidelines (+29 more)
 
-### Community 43 - "Community 43"
-Cohesion: 0.50
-Nodes (4): atrium_stair(), build(), at(), turn()
+### Community 43 - "Workflow: New Game Creation"
+Cohesion: 0.05
+Nodes (37): Always Load, Ask for Approval, Close with Routing, Code Quality Requirements, Example Architecture Output, Generation Order, Genre-Specific Load, If Detected (+29 more)
 
-### Community 44 - "Community 44"
-Cohesion: 0.40
-Nodes (3): fern(), frond(), palm()
+### Community 44 - "TASKS.md"
+Cohesion: 0.06
+Nodes (21): 1. Think Before Coding, 2. Simplicity First, 3. Surgical Changes, 4. Goal-Driven Execution, graphify, On-Demand Context Policy, T10. More thief perks and guard loadouts, T15. Tutorial and first-time help (+13 more)
 
-### Community 45 - "Community 45"
+### Community 45 - "SpectateClient.client.luau"
 Cohesion: 0.60
 Nodes (4): switch(), switchBack(), switchForward(), text()
 
+### Community 46 - "Roblox Inventory Systems Reference"
+Cohesion: 0.06
+Nodes (35): 10. Anti-Patterns, 11. Complete InventoryManager Module, 1. Overview, 2. Item Data Architecture, 3. Inventory Storage, 4. Equipment System, 5. Loot / Drop Systems, 6. Trading System (+27 more)
+
+### Community 60 - "7. Launch Checklist"
+Cohesion: 0.06
+Nodes (33): 1. Genre Overview, 2. Architecture Blueprint, 3.1 Match Lifecycle State Machine, 3.2 Shrinking Zone / Storm System, 3.3 Loot Spawning, 3.4 Elimination Tracking, 3.5 Spectator System, 3.6 Drop / Spawn System (+25 more)
+
+### Community 61 - "Tycoon Genre Template"
+Cohesion: 0.06
+Nodes (33): 1. Genre Overview, 2. Architecture Blueprint, 3.1 Shared Configuration, 3.2 Plot Assignment System, 3.3 Button Pad Purchase System, 3.4 Dropper / Collector System, 3.5 Income Manager, 3.6 Server Bootstrapper (+25 more)
+
+### Community 62 - "Horror Genre Template"
+Cohesion: 0.06
+Nodes (31): 1. Genre Overview, 2. Architecture Blueprint, 3.1 Atmosphere System, 3.2 Monster/Enemy AI State Machine, 3.3 Event Sequencer, 3.4 Jumpscare System, 3.5 Flashlight System, 3.6 Door/Key System (+23 more)
+
+### Community 63 - "Obby Genre Template"
+Cohesion: 0.06
+Nodes (30): 1. Genre Overview, 2. Architecture Blueprint, 3.1 Stage and Checkpoint System, 3.2 Obstacle Types, 3.3 Timer / Speedrun System, 3.4 Leaderboard (Fastest Times), 3. Core Systems, 4. Progression Design (+22 more)
+
+### Community 64 - "Iterative Debugging Workflow"
+Cohesion: 0.06
+Nodes (30): After documenting, Error is gone, Error persists or a new error appears, Fix guidelines, Iteration cap, Iterative Debugging Workflow, Logic Error, MCP Full (+22 more)
+
+### Community 65 - "Roblox Game Skill — Design Document"
+Cohesion: 0.07
+Nodes (28): 1. `workflows/new-game.md`, 2. `workflows/debug-loop.md`, 3. `workflows/performance-audit.md`, 4. `workflows/security-audit.md`, 5. `workflows/publish-checklist.md`, 6. `workflows/monetization-audit.md`, 7. `workflows/code-review.md`, Architecture (+20 more)
+
+### Community 66 - "7. Launch Checklist"
+Cohesion: 0.07
+Nodes (28): 1. Genre Overview, 2. Architecture Blueprint, 3.1 Character Stat System and Leveling, 3.2 Quest System, 3.3 NPC System, 3.4 Dialog System, 3.5 Zone / Map System, 3. Core Systems (+20 more)
+
+### Community 67 - "Security Audit Workflow"
+Cohesion: 0.08
+Nodes (25): 2a. Type Checking, 2b. Range Validation, 2c. Cooldowns, 2d. Authorization, Additional Checks, Correct Pattern, Final Output, Fix Categories (+17 more)
+
+### Community 68 - "Manual Setup Instructions"
+Cohesion: 0.08
+Nodes (23): ClientController (`StarterPlayer/StarterPlayerScripts/ClientController.client.luau`), Constants (`ReplicatedStorage/Shared/Constants.luau`), Core Modules, DataManager (`ServerScriptService/DataManager.server.luau`), Extension Points, Folder Structure, GameManager (`ServerScriptService/GameManager.server.luau`), ItemDefinitions (`ServerStorage/Modules/ItemDefinitions.luau`) (+15 more)
+
+### Community 69 - "Roblox Skills for Claude Code — 40 AI Skills for Roblox Game Development"
+Cohesion: 0.09
+Nodes (23): 🏗️ Architecture & Code, Contributing, 🧩 Cross-cutting Utilities, 💰 Economy & Monetization, ⚔️ Gameplay Systems, 📈 Growth, Publishing & Live Ops, How the skills fit together, Installation (+15 more)
+
+### Community 70 - "Tasks"
+Cohesion: 0.09
+Nodes (22): HARD RULE: claim a task before you start it, Notes and follow-ups, Priority order, T10. More thief perks and guard loadouts, T11. Give caught thieves something useful to do, T12. Everything is loot: value, weight, and a money quota to escape, T15. Tutorial and first-time help, T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves (+14 more)
+
+### Community 71 - "blender-toolkit"
+Cohesion: 0.11
+Nodes (19): Architecture, Best Practices, "Blender is not running", blender-toolkit, Common Operations, Important Guidelines, Mixamo Download Process, Notes (+11 more)
+
+### Community 72 - "Roblox Triage"
+Cohesion: 0.11
+Nodes (17): Behavioral, not procedural, Complete, playtestable acceptance criteria, Durable, not path-bound, Good example (bug), Principles, Server authority is explicit, Template, Writing Build Briefs (+9 more)
+
+### Community 73 - "Roblox UI"
+Cohesion: 0.11
+Nodes (16): Fusion (0.3 style), React (jsdotlua/react), StyleSheet selectors, Tokens, theme, and rules in code, UI styling and declarative frameworks, Animation and feel, Cross-platform input in UI, Foundations (+8 more)
+
+### Community 74 - "Roblox UI"
+Cohesion: 0.11
+Nodes (16): Fusion (0.3 style), React (jsdotlua/react), StyleSheet selectors, Tokens, theme, and rules in code, UI styling and declarative frameworks, Animation and feel, Cross-platform input in UI, Foundations (+8 more)
+
+### Community 75 - "Roblox performance"
+Cohesion: 0.12
+Nodes (15): 1. Classify the problem, 2. MicroProfiler, 3. Script Profiler, 4. Memory leaks, 5. Verify, Profiling walkthrough, Luau hot paths, Most common problems → fixes (+7 more)
+
+### Community 76 - "Implementation Plan: Roblox Game Claude Code Skill"
+Cohesion: 0.12
+Nodes (17): Constraints, Dependency Graph, Execution Plan, Goal, Implementation Plan: Roblox Game Claude Code Skill, Parallelization Strategy, Phase 1: Foundation, Phase 1: Foundation (Tasks 001-002) (+9 more)
+
+### Community 77 - "Roblox performance"
+Cohesion: 0.12
+Nodes (15): 1. Classify the problem, 2. MicroProfiler, 3. Script Profiler, 4. Memory leaks, 5. Verify, Profiling walkthrough, Luau hot paths, Most common problems → fixes (+7 more)
+
+### Community 78 - "Connecting MCP clients to Roblox Studio"
+Cohesion: 0.12
+Nodes (14): Claude Code, Claude Desktop / Cursor / VS Code (mcp.json-style), Connecting MCP clients to Roblox Studio, Gemini CLI (`~/.gemini/settings.json`), OpenAI Codex CLI (`~/.codex/config.toml`), OpenCode (`opencode.json`), Troubleshooting, Related skills (+6 more)
+
+### Community 79 - "Roblox → Issues (Vertical Slices)"
+Cohesion: 0.12
+Nodes (15): 1. Gather context, 2. Draft the slices, 3. Quiz the user, 4. Publish, Blocked by, Layers touched, Next, Playtest check (acceptance) (+7 more)
+
+### Community 80 - "Roblox → PRD"
+Cohesion: 0.12
+Nodes (15): Core Loop, Economy & Monetization, First Session, Mobile & Performance Targets, Next, Out Of Scope, Persistence, Player Promise (+7 more)
+
+### Community 81 - "Connecting MCP clients to Roblox Studio"
+Cohesion: 0.12
+Nodes (14): Claude Code, Claude Desktop / Cursor / VS Code (mcp.json-style), Connecting MCP clients to Roblox Studio, Gemini CLI (`~/.gemini/settings.json`), OpenAI Codex CLI (`~/.codex/config.toml`), OpenCode (`opencode.json`), Troubleshooting, Related skills (+6 more)
+
+### Community 82 - "blender-skills/README.md"
+Cohesion: 0.13
+Nodes (12): 1. If Blender Not Detected (`blenderExecutable: null`), 2. If Multiple Versions Detected (`detectedBlenderVersions` array), 3. If Addon Not Installed (`addonInstalled: false`), 4. If Everything is Ready (`addonInstalled: true`), ⚠️ Installation Check (READ THIS FIRST), Crane Shot Camera Animation, Flow, Parameters (+4 more)
+
+### Community 83 - "Performance Audit Workflow"
+Cohesion: 0.14
+Nodes (13): Format, MCP Full (Rojo/Argon project on disk), MCP Standard (partial access), Offline (no MCP / in-Studio only), Performance Audit Workflow, Step 1: Project Scan, Step 2: Part Audit, Step 3: Script Audit (+5 more)
+
+### Community 84 - "getResult"
+Cohesion: 0.14
+Nodes (11): T12. Everything is loot: value, weight, and a money quota to escape, T14. Round summary screen, updateBag(), getResult(), Loot.money(), Agents, Blocked, Next up (in the order I will take them) (+3 more)
+
+### Community 85 - "BreachService.luau"
+Cohesion: 0.24
+Nodes (11): helicopterScene(), addSign(), BreachService.Play(), BreachService.Prepare(), buildDoor(), buildHole(), buildRopes(), canSee() (+3 more)
+
+### Community 86 - "image-to-3d/SKILL.md"
+Cohesion: 0.15
+Nodes (12): Configuration Options, Error Handling, Flow, Image to 3D Blender Skill, Output, Prerequisites, Step 1: Prepare the Image, Step 2: Create Image-to-3D Task (+4 more)
+
+### Community 87 - "multi-image-to-3d/SKILL.md"
+Cohesion: 0.15
+Nodes (12): Configuration Options, Error Handling, Flow, Multi-Image to 3D Blender Skill, Prerequisites, Step 1: Prepare the Images, Step 2: Create Multi-Image-to-3D Task, Step 3: Poll for Completion (+4 more)
+
+### Community 88 - "turntable/SKILL.md"
+Cohesion: 0.15
+Nodes (12): Blender 5.1 Notes, Flow, Parameters, Prerequisites, Step 1: Detect Front Face, Step 2: Set Up Camera Rig, Step 3: Animate 360 Rotation, Step 4: Set Up Lighting (+4 more)
+
+### Community 89 - "roblox-game — Claude Code Skill"
+Cohesion: 0.15
+Nodes (12): Architecture, Deep References, Design Documents, Features, Genre Templates, Guided Workflows, Installation, MCP Studio Integration (3 Modes) (+4 more)
+
+### Community 90 - "Roblox Debugging Bugfix"
+Cohesion: 0.15
+Nodes (12): Common Bug Classes, Debug Loop (mechanics), Fix Rules, Goal, Next, Output, Phase 1 — Build a repro loop first (this is the skill), Phase 2 — Reproduce (+4 more)
+
+### Community 91 - "Publish Checklist"
+Cohesion: 0.17
+Nodes (11): Analytics, Data and Persistence, Final Verification, Gameplay, Metadata, Mobile, Monetization, Performance (+3 more)
+
+### Community 92 - "FlashlightService.luau"
+Cohesion: 0.26
+Nodes (9): T1. Statue imitation and camouflage must work well in a real match, aimBeam(), FlashlightService.Give(), FlashlightService.Start(), getExposedThieves(), isLit(), placeCone(), scan() (+1 more)
+
+### Community 93 - "slow-zoom/SKILL.md"
+Cohesion: 0.18
+Nodes (10): Flow, Parameters, Prerequisites, Slow Zoom Camera Animation, Step 1: Identify Focus Point, Step 2: Set Up Camera, Step 3: Animate Push-In, Step 4: Lighting + Render (+2 more)
+
+### Community 94 - "Core Quick Reference"
+Cohesion: 0.18
+Nodes (10): Core Quick Reference, DataStore Basics, Golden Rule, MCP Detection Logic, RemoteEvent Basics, Roblox Game Development Skill, Routing Table, Script Types (+2 more)
+
+### Community 95 - "Roblox Asset Pipeline"
+Cohesion: 0.18
+Nodes (10): Art Direction, Cross-Owner Caution, Goal, MCP Workflow, Next, Output, Performance Budgets, Roblox Asset Pipeline (+2 more)
+
+### Community 96 - "Roblox Studio Workflow"
+Cohesion: 0.18
+Nodes (10): Assets, Code Change Rule, Instance And World Changes, Next, Playtesting, Purpose, Roadmap Discipline, Roblox Studio Workflow (+2 more)
+
+### Community 97 - "Common Effect Recipes"
+Cohesion: 0.20
+Nodes (10): Common Effect Recipes, Fire, Magic Aura (orbiting particles), NumberSequence and ColorSequence, Particle Effects, ParticleEmitter Core Properties, Rain, Smoke (+2 more)
+
+### Community 98 - "10. Anti-Patterns"
+Cohesion: 0.20
+Nodes (10): 10. Anti-Patterns, Circular Requires, God Scripts, Ignoring `task` Library, Not Using ModuleScripts, Overusing RemoteFunctions, Polling Instead of Events, Scripts in Workspace (+2 more)
+
+### Community 99 - "3. Service Hierarchy"
+Cohesion: 0.20
+Nodes (10): 3. Service Hierarchy, ReplicatedFirst, ReplicatedStorage, ServerScriptService, ServerStorage, StarterGui, StarterPack, StarterPlayer / StarterCharacterScripts (+2 more)
+
+### Community 100 - "Roblox Tooling Ecosystem Reference"
+Cohesion: 0.20
+Nodes (9): 10. Rojo Project Templates, 1. Overview, 8. CI/CD — GitHub Actions, CI Commands Summary, Complete Workflow — `.github/workflows/ci.yml`, .luaurc for Path Aliases, Roblox Tooling Ecosystem Reference, Solo Developer — Minimal Structure (+1 more)
+
+### Community 101 - "roblox-skills/README.md"
+Cohesion: 0.20
+Nodes (7): Genre Lenses, Goal, Next, Output, Pattern Checklist, Roblox Genre Patterns, Next
+
+### Community 102 - "Roblox Creator Store Security Audit"
+Cohesion: 0.20
+Nodes (9): Goal, Import Rule, MCP Audit Workflow, Next, Output, Red Flags, Roblox Creator Store Security Audit, Source Baseline (+1 more)
+
+### Community 103 - "Roblox Game Development Lifecycle"
+Cohesion: 0.20
+Nodes (9): Default Output, Exit Criteria, Goal, Lifecycle Phases, Next, Phase Routing, Roadmap Discipline, Roblox Game Development Lifecycle (+1 more)
+
+### Community 104 - "Roblox Luau Architecture"
+Cohesion: 0.20
+Nodes (9): Goal, MCP Workflow, Module Pattern, Next, Placement Rules, Prefer Deep Modules, Refactor Output, Remote Boundaries (+1 more)
+
+### Community 105 - "Roblox Security Economy"
+Cohesion: 0.20
+Nodes (9): DataStore And Receipt Patterns, Goal, High-Risk Surfaces, MCP Review Workflow, Next, Output, Roblox Security Economy, Server Authority Rules (+1 more)
+
+### Community 106 - "Roblox UI Implementation"
+Cohesion: 0.20
+Nodes (9): Architecture, Common Surfaces, Design Gate (read before building), Goal, Layout Rules, MCP Build Workflow, Next, Roblox UI Implementation (+1 more)
+
+### Community 107 - "Roblox World Level Design"
+Cohesion: 0.20
+Nodes (9): Gameplay Placement, Goal, Landmarks And Readability, MCP Workflow, Next, Output, Performance-Aware Layout, Roblox World Level Design (+1 more)
+
+### Community 108 - "Writing Skills"
+Cohesion: 0.20
+Nodes (9): Description Requirements, Next, Process, Review Checklist, SKILL.md Template, Skill Structure, When to Add Scripts, When to Split Files (+1 more)
+
+### Community 109 - "Handoff notes"
+Cohesion: 0.20
+Nodes (10): 1. Where the game really lives, 2. Uploaded asset IDs (do not re-upload for the original place), 3. Models are generated, not hand-made, 4. Testing a match, 5. The museum, 6. Conventions, Changing it, Handoff notes (+2 more)
+
+### Community 110 - "dynamic-full-loop/SKILL.md"
+Cohesion: 0.22
+Nodes (8): Dynamic Full Loop Camera Animation, Flow, Notes, Parameters, Step 1: Set Up Camera Rig, Step 2: Animate with Speed Ramping, Step 3: Render + Encode, When to Use
+
+### Community 111 - "perfect-loop/SKILL.md"
+Cohesion: 0.22
+Nodes (8): Critical Notes, Flow, Parameters, Perfect Loop Camera Animation, Step 1: Set Up Camera Rig, Step 2: Animate Seamless Loop, Step 3: Render + Encode, When to Use
+
+### Community 112 - "Post-Processing Effects"
+Cohesion: 0.22
+Nodes (9): Atmosphere, Bloom, ColorCorrection, DepthOfField, Dynamic Lights, Lighting Effects, Post-Processing Effects, Setting Mood with Global Lighting (+1 more)
+
+### Community 113 - "9. Best Practices"
+Cohesion: 0.22
+Nodes (9): 9. Best Practices, Centralize Remote Definitions, Minimal Coupling, Separation of Concerns, Server Owns State, Single Responsibility, Use ModuleScripts Everywhere, Use Types and Constants (+1 more)
+
+### Community 114 - "12. Anti-Patterns"
+Cohesion: 0.22
+Nodes (9): 12. Anti-Patterns, Committing Build Artifacts, Committing Packages/ to Git, Ignoring Wally Lock Files, Manual Formatting, Monolithic Scripts, No Linting, Not Using Type Annotations (+1 more)
+
+### Community 115 - "Contributing to Roblox Skills for Claude Code"
+Cohesion: 0.22
+Nodes (8): Code of conduct, Contributing to Roblox Skills for Claude Code, Frontmatter rules, License, Pull request process, Skill structure, Style guidelines, Ways to contribute
+
+### Community 116 - "Roblox Code Maintenance Refactor"
+Cohesion: 0.22
+Nodes (8): Finding Deepening Opportunities, Goal, MCP Workflow, Next, Output, Refactor Rules, Roblox Code Maintenance Refactor, Targets
+
+### Community 117 - "Roblox Combat Systems"
+Cohesion: 0.22
+Nodes (8): Authority, Combat Loop, Goal, Implementation Areas, MCP Workflow, Next, Output, Roblox Combat Systems
+
+### Community 118 - "Roblox Community Ops"
+Cohesion: 0.22
+Nodes (8): Communication, Feedback Sources, Goal, Next, Output, Roadmap Conversion, Roblox Community Ops, Triage
+
+### Community 119 - "Roblox DataStore Persistence"
+Cohesion: 0.22
+Nodes (8): Goal, MCP Review Workflow, Next, Output, Roblox DataStore Persistence, Save Strategy, Schema Rules, Valuable State
+
+### Community 120 - "Roblox Game Ideas"
+Cohesion: 0.22
+Nodes (8): Anti-Patterns, Goal, Grilling Mode (stress-test a chosen concept), Idea Format, Next, Roblox Game Ideas, Scoring, Winner Checklist
+
+### Community 121 - "Roblox Game UX"
+Cohesion: 0.22
+Nodes (8): Design The UI Before It Is Built, HUD And Menus, Mobile-First Controls, Next, Onboarding Flow, Roblox Game UX, UX Principles, UX Review Output
+
+### Community 122 - "Roblox Growth Marketing"
+Cohesion: 0.22
+Nodes (8): Creative Strategy, Goal, Growth Channels, Launch Plan, Metrics, Next, Output, Roblox Growth Marketing
+
+### Community 123 - "Roblox Live Ops Roadmap"
+Cohesion: 0.22
+Nodes (8): First Week Design, Goal, Next, Output Format, Roadmap Discipline, Roblox Live Ops Roadmap, Task Sequencing, Update Cadence
+
+### Community 124 - "Roblox Performance Optimization"
+Cohesion: 0.22
+Nodes (8): Goal, MCP Workflow, Mobile Budget Habits, Next, Optimization Targets, Report Format, Roblox Performance Optimization, Use The Scene Analysis Skill
+
+### Community 125 - "Roblox Quest Progression Systems"
+Cohesion: 0.22
+Nodes (8): Goal, Implementation Rules, MCP Workflow, Next, Output, Progression Layers, Quest Design, Roblox Quest Progression Systems
+
+### Community 126 - "Roblox Release Operations"
+Cohesion: 0.22
+Nodes (8): Goal, Next, Output, Post-Release Watch, Pre-Release Gate, Release Notes, Roblox Release Operations, Rollback Thinking
+
+### Community 127 - "Roblox Retention And Monetization"
+Cohesion: 0.22
+Nodes (8): Economy Safety, Monetization, Next, Output Format, Progression, Retention Targets, Roblox Retention And Monetization, Social Retention
+
+### Community 128 - "Roblox Social Systems"
+Cohesion: 0.22
+Nodes (8): First-Session Social Hooks, Goal, MCP Workflow, Next, Output, Roblox Social Systems, Safety, System Patterns
+
+### Community 129 - "chess_piece"
+Cohesion: 0.32
+Nodes (6): bishop(), chess_piece(), knight_piece(), pawn(), rook(), head()
+
+### Community 130 - "dolly-rotate/SKILL.md"
+Cohesion: 0.25
+Nodes (7): Dolly + Rotate Camera Animation, Flow, Parameters, Step 1: Set Up Camera Rig, Step 2: Animate Dolly + Rotation, Step 3: Render + Encode, When to Use
+
+### Community 131 - "Blender Product Polish"
+Cohesion: 0.25
+Nodes (7): Blender Product Polish, How to Run, Lighting Presets, Notes, Options, Prerequisites, What It Does
+
+### Community 132 - "Blender Skills for Claude Code"
+Cohesion: 0.25
+Nodes (8): 3D Model Generation, Blender Automation, Blender Skills for Claude Code, Camera Animations, Output, Prerequisites, Setup, Skills
+
+### Community 133 - "Sharp Edges"
+Cohesion: 0.25
+Nodes (8): 1-Based Indexing, Equality and Type Coercion, Metatables: Powerful but Error-Prone, Nil in Tables, Scope and Closures, Sharp Edges, Table Reference Semantics, The `#` Operator and Nil Gaps
+
+### Community 134 - "Type System"
+Cohesion: 0.25
+Nodes (8): Basic Type Annotations, Common Roblox Types, Generics, Table Types, Type Exports, Type Narrowing and Guards, Type System, Union and Intersection Types
+
+### Community 135 - "6. TeleportService"
+Cohesion: 0.25
+Nodes (8): 6. TeleportService, Multi-Place Architecture, Reading Teleport Data on Arrival, ReservedServer for Private Matches, Teleport Error Handling, TeleportAsync, TeleportInitFailed (Client-Side), TeleportOptions and Data Passing
+
+### Community 136 - "Roblox Performance Optimization Reference"
+Cohesion: 0.25
+Nodes (7): 1. Overview, 2. Performance Targets, 9. Profiling Tools, F9 Developer Console, MicroProfiler (Ctrl+F6 in Studio), Roblox Performance Optimization Reference, Stats Service (Programmatic)
+
+### Community 137 - "Handoff"
+Cohesion: 0.25
+Nodes (7): Anti-patterns, Content, Handoff, Next, Patterns, Process, When to use
+
+### Community 138 - "Roblox Admin Tools Observability"
+Cohesion: 0.25
+Nodes (7): Admin Tools, Goal, Next, Observability, Output, Roblox Admin Tools Observability, Safety Rules
+
+### Community 139 - "Roblox Analytics Instrumentation"
+Cohesion: 0.25
+Nodes (7): Core Events, Event Design, Funnel Checks, Goal, Next, Output, Roblox Analytics Instrumentation
+
+### Community 140 - "Roblox Animation Audio Feedback"
+Cohesion: 0.25
+Nodes (7): Feedback Stack, Goal, MCP Workflow, Next, Output, Roblox Animation Audio Feedback, Rules
+
+### Community 141 - "Roblox Economy Balancing"
+Cohesion: 0.25
+Nodes (7): Balance Rules, Curves, Economy Map, Goal, Next, Output, Roblox Economy Balancing
+
+### Community 142 - "Roblox Localization Accessibility"
+Cohesion: 0.25
+Nodes (7): Accessibility, Goal, Next, Readability, Review Output, Roblox Localization Accessibility, Text
+
+### Community 143 - "Roblox Mobile Playtest"
+Cohesion: 0.25
+Nodes (7): Goal, MCP Workflow, Mobile Checks, Next, Report Format, Roblox Mobile Playtest, Use Device Simulator
+
+### Community 144 - "Roblox Monetization Optimization"
+Cohesion: 0.25
+Nodes (7): Goal, Next, Offer Types, Output, Pricing, Roblox Monetization Optimization, Store UX
+
+### Community 145 - "Roblox Playtest QA"
+Cohesion: 0.25
+Nodes (7): MCP Tools To Use, Next, Purpose, Report Format, Roblox Playtest QA, Setup, Test Checklist
+
+### Community 146 - "Roblox Policy Compliance"
+Cohesion: 0.25
+Nodes (7): Compliance Review Workflow, Goal, High-Risk Areas, Next, Output, Roblox Policy Compliance, Source Rule
+
+### Community 147 - "Roblox Publishing Discovery"
+Cohesion: 0.25
+Nodes (7): Discovery Surface, Goal, Launch Checklist, Next, Output, Positioning, Roblox Publishing Discovery
+
+### Community 148 - "LobbyService.luau"
+Cohesion: 0.54
+Nodes (7): addPrompt(), countVotes(), LobbyService.CloseVoting(), LobbyService.OpenVoting(), LobbyService.Start(), setVotingEnabled(), showVotes()
+
+### Community 149 - "Blender Three.js Export"
+Cohesion: 0.29
+Nodes (6): Blender Three.js Export, How to Run, Options, Output, Prerequisites, Viewer Features
+
+### Community 150 - "Animation & VFX Reference"
+Cohesion: 0.29
+Nodes (6): Animation & VFX Reference, AnimationController, Attaching to Models, Complete Hit Effect System, Custom Rigs, Overview
+
+### Community 151 - "Roblox Game Architecture Reference"
+Cohesion: 0.29
+Nodes (6): 1. Overview, 2. Core Concepts, Client vs. Server Execution, Replication Model, Roblox Game Architecture Reference, The Data Model
+
+### Community 152 - "Combat Systems Reference"
+Cohesion: 0.29
+Nodes (6): 10. Complete Melee Combat System, 1. Overview, Client-Side Input Handler, Combat Systems Reference, Quick Reference: Module Locations, Quick Reference: Required RemoteEvents
+
+### Community 153 - "12. Anti-Patterns"
+Cohesion: 0.29
+Nodes (7): 12. Anti-Patterns, Client-Side Damage Calculation, Floating Point Stat Stacking, Instant Unavoidable Attacks, No Cooldown Enforcement, No State Validation, Trusting Client Hitbox Results
+
+### Community 154 - "4. Genre Theory"
+Cohesion: 0.29
+Nodes (7): 4. Genre Theory, Battle Royale, Horror, Obbys, RPGs, Simulators, Tycoons
+
+### Community 155 - "7. Social Systems"
+Cohesion: 0.29
+Nodes (7): 7. Social Systems, Cooperative Mechanics, Guilds/Groups, Leaderboards, Multiplayer Interaction Design, Trading as Social Glue, Why Social Matters
+
+### Community 156 - "Roblox GUI/UI Systems Reference"
+Cohesion: 0.29
+Nodes (6): 1. Overview, 7. Input Handling, ContextActionService, Roblox GUI/UI Systems Reference, UserInputService, When to Use Each
+
+### Community 157 - "10. Anti-Patterns"
+Cohesion: 0.29
+Nodes (7): 10. Anti-Patterns, Blocking the UI thread with yields, Creating new GUIs every frame, Hardcoded pixel positions, Ignoring mobile and gamepad, Not cleaning up event connections, Trusting client UI for game logic
+
+### Community 158 - "3. Core UI Elements"
+Cohesion: 0.29
+Nodes (7): 3. Core UI Elements, Frame, ImageLabel / ImageButton, Layout Modifiers, ScrollingFrame, TextLabel / TextButton, ViewportFrame
+
+### Community 159 - "Luau Language Reference"
+Cohesion: 0.29
+Nodes (6): Async Patterns, Coroutines, Luau Language Reference, Overview, pcall and xpcall for Error Handling, Promise Pattern (roblox-lua-promise)
+
+### Community 160 - "Anti-Patterns"
+Cohesion: 0.29
+Nodes (7): Anti-Patterns, Deprecated Global Functions, Global Variables, Missing pcall on Fallible Calls, Polling Instead of Events, String Concatenation in Loops, Trusting Client Input
+
+### Community 161 - "Core Concepts"
+Cohesion: 0.29
+Nodes (7): Control Flow, Core Concepts, Functions, Math Operations, String Manipulation, Tables, Variables
+
+### Community 162 - "Roblox Multiplayer & Networking Reference"
+Cohesion: 0.29
+Nodes (6): 1. Overview, 4. Lobby System, Client-Side Ready-Up GUI, Quick Reference: Service Summary, Roblox Multiplayer & Networking Reference, Server-Side Lobby Manager
+
+### Community 163 - "10. Best Practices"
+Cohesion: 0.29
+Nodes (7): 10. Best Practices, Anti-AFK System, Auto-Save During Rounds, BindToClose for Server Shutdowns, Handle Disconnects Gracefully, Handle Mid-Round Joins, Validate Player Counts
+
+### Community 164 - "11. Anti-Patterns"
+Cohesion: 0.29
+Nodes (7): 11. Anti-Patterns, Losing Data During Server Hop, No Reconnection / Rejoin Support, Not Cleaning Up State on Player Leave, Not Handling Teleport Failures, Trusting Client for Match-Critical Logic, Unbalanced Teams
+
+### Community 165 - "8. Mobile-Specific Optimization"
+Cohesion: 0.29
+Nodes (7): 8. Mobile-Specific Optimization, Memory-Efficient Assets, Part Counts, Reduced Draw Distance, Simplified Particle Effects, Test on Low-End Devices, Touch-Optimized UI
+
+### Community 166 - "11. Best Practices"
+Cohesion: 0.29
+Nodes (7): 11. Best Practices, Automate Quality Checks, Lock Tool Versions, Structure Code by Domain, Use External Tooling for Any Serious Project, Version Control Everything, Write Tests
+
+### Community 167 - "3. Wally — Package Manager"
+Cohesion: 0.29
+Nodes (7): 3. Wally — Package Manager, Common Commands, Popular Packages, Publishing Your Own Packages, Realms, Wally Package Sourcemap, wally.toml — Complete Example
+
+### Community 168 - "MuseumSetup.luau"
+Cohesion: 0.52
+Nodes (5): getSpots(), makeModel(), MuseumSetup.Prepare(), pickSpots(), placeLoot()
+
+### Community 169 - "PolyHaven Studio Setup"
+Cohesion: 0.33
+Nodes (5): How to Run, Options, PolyHaven Studio Setup, Popular Studio HDRIs, Prerequisites
+
+### Community 170 - "_index.md"
+Cohesion: 0.33
+Nodes (4): Description, Task 001: Create Skill Directory Structure, Verification, What To Do
+
+### Community 171 - "Character Animation"
+Cohesion: 0.33
+Nodes (6): Animation Priorities, Animator Service on Humanoid, Blending Between Animations, Character Animation, Loading and Playing Animations, MarkerReachedSignal
+
+### Community 172 - "Sound Design"
+Cohesion: 0.33
+Nodes (6): Positional Audio, Sound Design, Sound Objects, SoundGroup for Volume Control, SoundService for Global/Ambient Audio, Triggering Sounds with Animation Events
+
+### Community 173 - "5. Client-Server Communication"
+Cohesion: 0.33
+Nodes (6): 5. Client-Server Communication, BindableEvent (Same-Side Communication), Communication Summary Table, RemoteEvent (Async, One-Way), RemoteFunction (Sync, Two-Way / Request-Response), UnreliableRemoteEvent (High-Frequency, Loss-Tolerant)
+
+### Community 174 - "10. Anti-Patterns"
+Cohesion: 0.33
+Nodes (6): 10. Anti-Patterns, Copying Without Understanding, Infinite Grind with No Variety, Neglecting Mobile, No Social Features, Pay-to-Win
+
+### Community 175 - "3. Retention Mechanics"
+Cohesion: 0.33
+Nodes (6): 3. Retention Mechanics, Collection Completion, Daily Login Rewards, Limited-Time Events, Social Features That Drive Return Visits, Streak Systems
+
+### Community 176 - "5. First-Time User Experience (FTUE)"
+Cohesion: 0.33
+Nodes (6): 5. First-Time User Experience (FTUE), Clear First Objective, Immediate Reward, Minimal Tutorial, Progressive Disclosure, The First 30 Seconds
+
+### Community 177 - "9. Best Practices"
+Cohesion: 0.33
+Nodes (6): 9. Best Practices, Balance Depth and Accessibility, Iterate on Analytics Data, Make the First Minute Amazing, Respect Players' Time, Test with Real Players Early
+
+### Community 178 - "4. Layout Systems"
+Cohesion: 0.33
+Nodes (6): 4. Layout Systems, Absolute vs Layout-Driven, UIGridLayout, UIListLayout, UIPageLayout, When to Use Each
+
+### Community 179 - "9. Best Practices"
+Cohesion: 0.33
+Nodes (6): 9. Best Practices, Accessibility, General, Performance: GUI Pooling, Positioning and Sizing, Style and Theme Consistency
+
+### Community 180 - "Roblox-Specific Patterns"
+Cohesion: 0.33
+Nodes (6): Event Connections, Instance Creation and Manipulation, RemoteEvents and RemoteFunctions, Roblox-Specific Patterns, Service Access, Task Library
+
+### Community 181 - "2. Player Management"
+Cohesion: 0.33
+Nodes (6): 2. Player Management, CharacterAdded / CharacterRemoving, LoadCharacter (Manual Respawning), Player Instance Lifecycle, PlayerAdded / PlayerRemoving, Players Service
+
+### Community 182 - "10. Best Practices"
+Cohesion: 0.33
+Nodes (6): 10. Best Practices, Lazy-Load Distant Content, Object Pooling, Optimize Hot Paths First, Profile Before Optimizing, Spatial Queries Over Brute Force
+
+### Community 183 - "11. Anti-Patterns"
+Cohesion: 0.33
+Nodes (6): 11. Anti-Patterns, Creating/Destroying Instances in Heartbeat, Ignoring Memory Leaks, Large Uncompressed Data Over Remotes, Not Testing on Mobile, Premature Optimization
+
+### Community 184 - "4. Script Optimization"
+Cohesion: 0.33
+Nodes (6): 4. Script Optimization, Avoid FindFirstChild in Tight Loops, Cache GetService Calls, Consolidated Heartbeat, String Concatenation, Table Pre-allocation
+
+### Community 185 - "5. Memory Management"
+Cohesion: 0.33
+Nodes (6): 5. Memory Management, Avoid Reference Cycles, Debris Service, Destroy Instances Properly, Disconnect Events, Instance.Destroying
+
+### Community 186 - "6. Network Optimization"
+Cohesion: 0.33
+Nodes (6): 6. Network Optimization, Batch Related Remotes, Compress Large Data, Minimize RemoteEvent Data Size, Reduce Replication, UnreliableRemoteEvent
+
+### Community 187 - "Roblox Testing Patterns Reference"
+Cohesion: 0.33
+Nodes (5): 11. Best Practices, 1. Overview, General Guidelines, Roblox Testing Patterns Reference, Test Critical Paths First
+
+### Community 188 - "12. Anti-Patterns"
+Cohesion: 0.33
+Nodes (6): 12. Anti-Patterns, Ignoring Flaky Tests, No Tests for Monetization Code, Testing Only Manually in Studio, Tests That Depend on Execution Order, Untestable Tightly-Coupled Modules
+
+### Community 189 - "2. TestEZ Framework"
+Cohesion: 0.33
+Nodes (6): 2. TestEZ Framework, Assertion API Highlights, Core Syntax, Installation via Wally, Running Tests Inside Studio, Test File Conventions
+
+### Community 190 - "2. Rojo"
+Cohesion: 0.33
+Nodes (6): 2. Rojo, Common Commands, File Naming Conventions, Installation, project.json — Complete Example, Two-Way Sync
+
+### Community 191 - "4. Selene — Luau Linter"
+Cohesion: 0.33
+Nodes (6): 4. Selene — Luau Linter, Common Commands, Inline Suppression, Installation, selene.toml — Complete Example, Standard Library
+
+### Community 192 - "5. StyLua — Luau Formatter"
+Cohesion: 0.33
+Nodes (6): 5. StyLua — Luau Formatter, Common Commands, Ignoring Sections, Installation, stylua.toml — Complete Example, VS Code Format-on-Save
+
+### Community 193 - "9. Lune Runtime"
+Cohesion: 0.33
+Nodes (6): 9. Lune Runtime, Basic Usage, Built-in Libraries, Installation, Lune for Build Scripts, Test Runner Example
+
+### Community 194 - "PolyHaven Material Swap"
+Cohesion: 0.40
+Nodes (4): How to Run, Options, PolyHaven Material Swap, Presets
+
+### Community 195 - "PolyHaven Scene Builder"
+Cohesion: 0.40
+Nodes (4): How to Run, Options, PolyHaven Scene Builder, Presets
+
+### Community 196 - "PolyHaven Texture Apply"
+Cohesion: 0.40
+Nodes (4): How to Run, Options, PolyHaven Texture Apply, Popular Textures
+
+### Community 197 - "Task 002: Write SKILL.md Router"
+Cohesion: 0.40
+Nodes (4): Description, Task 002: Write SKILL.md Router, Verification, What To Do
+
+### Community 198 - "Task 003: Write luau-mastery.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 003: Write luau-mastery.md, Verification, What To Do
+
+### Community 199 - "Task 004: Write architecture-patterns.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 004: Write architecture-patterns.md, Verification, What To Do
+
+### Community 200 - "Task 005: Write mcp-orchestration.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 005: Write mcp-orchestration.md, Verification, What To Do
+
+### Community 201 - "Task 006: Write security-hardening.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 006: Write security-hardening.md, Verification, What To Do
+
+### Community 202 - "Task 007: Write datastore-persistence.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 007: Write datastore-persistence.md, Verification, What To Do
+
+### Community 203 - "Task 008: Write gui-systems.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 008: Write gui-systems.md, Verification, What To Do
+
+### Community 204 - "Task 009: Write performance-optimization.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 009: Write performance-optimization.md, Verification, What To Do
+
+### Community 205 - "Task 010: Write monetization-systems.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 010: Write monetization-systems.md, Verification, What To Do
+
+### Community 206 - "Task 011: Write combat-systems.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 011: Write combat-systems.md, Verification, What To Do
+
+### Community 207 - "Task 012: Write inventory-systems.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 012: Write inventory-systems.md, Verification, What To Do
+
+### Community 208 - "Task 013: Write game-design-roblox.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 013: Write game-design-roblox.md, Verification, What To Do
+
+### Community 209 - "Task 014: Write tooling-ecosystem.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 014: Write tooling-ecosystem.md, Verification, What To Do
+
+### Community 210 - "Task 015: Write animation-vfx.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 015: Write animation-vfx.md, Verification, What To Do
+
+### Community 211 - "Task 016: Write multiplayer-networking.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 016: Write multiplayer-networking.md, Verification, What To Do
+
+### Community 212 - "Task 017: Write testing-patterns.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 017: Write testing-patterns.md, Verification, What To Do
+
+### Community 213 - "Task 018: Write sharp-edges.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 018: Write sharp-edges.md, Verification, What To Do
+
+### Community 214 - "Task 019: Write game-scaffold.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 019: Write game-scaffold.md, Verification, What To Do
+
+### Community 215 - "Task 020: Write genre-simulator.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 020: Write genre-simulator.md, Verification, What To Do
+
+### Community 216 - "Task 021: Write genre-tycoon.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 021: Write genre-tycoon.md, Verification, What To Do
+
+### Community 217 - "Task 022: Write genre-obby.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 022: Write genre-obby.md, Verification, What To Do
+
+### Community 218 - "Task 023: Write genre-rpg.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 023: Write genre-rpg.md, Verification, What To Do
+
+### Community 219 - "Task 024: Write genre-horror.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 024: Write genre-horror.md, Verification, What To Do
+
+### Community 220 - "Task 025: Write genre-battle-royale.md"
+Cohesion: 0.40
+Nodes (4): Description, Task 025: Write genre-battle-royale.md, Verification, What To Do
+
+### Community 221 - "Task 026: Write new-game.md Workflow"
+Cohesion: 0.40
+Nodes (4): Description, Task 026: Write new-game.md Workflow, Verification, What To Do
+
+### Community 222 - "Task 027: Write debug-loop.md Workflow"
+Cohesion: 0.40
+Nodes (4): Description, Task 027: Write debug-loop.md Workflow, Verification, What To Do
+
+### Community 223 - "Task 028: Write performance-audit.md Workflow"
+Cohesion: 0.40
+Nodes (4): Description, Task 028: Write performance-audit.md Workflow, Verification, What To Do
+
+### Community 224 - "Task 029: Write security-audit.md Workflow"
+Cohesion: 0.40
+Nodes (4): Description, Task 029: Write security-audit.md Workflow, Verification, What To Do
+
+### Community 225 - "Task 030: Write publish-checklist.md Workflow"
+Cohesion: 0.40
+Nodes (4): Description, Task 030: Write publish-checklist.md Workflow, Verification, What To Do
+
+### Community 226 - "Task 031: Write monetization-audit.md Workflow"
+Cohesion: 0.40
+Nodes (4): Description, Task 031: Write monetization-audit.md Workflow, Verification, What To Do
+
+### Community 227 - "Task 032: Write code-review.md Workflow"
+Cohesion: 0.40
+Nodes (4): Description, Task 032: Write code-review.md Workflow, Verification, What To Do
+
+### Community 228 - "Anti-Patterns"
+Cohesion: 0.40
+Nodes (5): Anti-Patterns, Other Anti-Patterns to Avoid, Synchronous Animation Loading Blocking Gameplay, Unlimited Particles, Unoptimized Particle Textures
+
+### Community 229 - "Beam and Trail"
+Cohesion: 0.40
+Nodes (5): Beam, Beam and Trail, Common Uses, Key Beam Properties, Trail
+
+### Community 230 - "Best Practices"
+Cohesion: 0.40
+Nodes (5): Best Practices, Disable Effects on Low-End Devices, Performance Budgets, Pool VFX Objects, Sync Sound with Visuals
+
+### Community 231 - "Camera Effects"
+Cohesion: 0.40
+Nodes (5): Camera Effects, Camera Shake, Cutscene Waypoint System, Focus / CFrame Lerp, Zoom Effect
+
+### Community 232 - "TweenService for VFX"
+Cohesion: 0.40
+Nodes (5): Chaining Tweens, Common Easing Styles, TweenInfo, Tweening Part Properties, TweenService for VFX
+
+### Community 233 - "6. Module Script Architecture"
+Cohesion: 0.40
+Nodes (5): 6. Module Script Architecture, Avoiding Circular Dependencies, Basic Module Pattern, OOP Module Pattern (Class-based), The `require()` Pattern
+
+### Community 234 - "11. Best Practices"
+Cohesion: 0.40
+Nodes (5): 11. Best Practices, Fair PvP, Hit Registration Integrity, Performance, Server Authority
+
+### Community 235 - "3. Hitbox Detection"
+Cohesion: 0.40
+Nodes (5): 3. Hitbox Detection, Alternative: `GetPartsInPart`, Area Detection (Melee / AoE), Hitbox Sizing Guidelines, Raycast Detection (Ranged / Hitscan)
+
+### Community 236 - "6. Melee Combat"
+Cohesion: 0.40
+Nodes (5): 6. Melee Combat, Combo System, Knockback, Parry / Block, Swing Detection
+
+### Community 237 - "7. Ranged Combat"
+Cohesion: 0.40
+Nodes (5): 7. Ranged Combat, Bullet Drop, Hitscan (Instant Raycast), Projectile System, Spread / Bloom Patterns
+
+### Community 238 - "2. Core Loop Design"
+Cohesion: 0.40
+Nodes (5): 2. Core Loop Design, How the Loops Interconnect, Meta-Progression (cross-session, days to months), Primary Action Loop (moment-to-moment, 5-30 seconds), Progression Engine (session-scale, 10-30 minutes)
+
+### Community 239 - "6. Difficulty Design"
+Cohesion: 0.40
+Nodes (5): 6. Difficulty Design, Avoiding Frustration, Difficulty Curves, Rewarding Mastery, Skill-Based vs. Time-Based Progression
+
+### Community 240 - "8. Update Strategy"
+Cohesion: 0.40
+Nodes (5): 8. Update Strategy, Community Feedback Loops, Content Cadence, Feature Prioritization, Seasonal Events
+
+### Community 241 - "2. GUI Hierarchy"
+Cohesion: 0.40
+Nodes (5): 2. GUI Hierarchy, BillboardGui (Floating in 3D), Display Order Hierarchy, ScreenGui (2D Overlay), SurfaceGui (On Part Surfaces)
+
+### Community 242 - "5. Responsive Design"
+Cohesion: 0.40
+Nodes (5): 5. Responsive Design, Adapting to Screen Size, Scale vs Offset, UIAspectRatioConstraint, UISizeConstraint
+
+### Community 243 - "6. Animation with TweenService"
+Cohesion: 0.40
+Nodes (5): 6. Animation with TweenService, Chaining Tweens, Common UI Animation Recipes, TweenInfo, Tweening UI Properties
+
+### Community 244 - "8. Common UI Patterns"
+Cohesion: 0.40
+Nodes (5): 8. Common UI Patterns, Dialog / Popup System, Health Bar, Notification Toast, Shop Interface
+
+### Community 245 - "Common Idioms"
+Cohesion: 0.40
+Nodes (5): Common Idioms, Instance Tree Traversal, Math Helpers, String Patterns, Table Operations
+
+### Community 246 - "3. Team Systems"
+Cohesion: 0.40
+Nodes (5): 3. Team Systems, Assigning Players to Teams, Auto-Balancing Teams, Team-Based Logic, Teams Service
+
+### Community 247 - "7. MessagingService"
+Cohesion: 0.40
+Nodes (5): 7. MessagingService, Basic Pub/Sub, Rate Limits, Use Case: Cross-Server Global Events, Use Case: Global Server List
+
+### Community 248 - "9. Instance Management"
+Cohesion: 0.40
+Nodes (5): 9. Instance Management, Detecting Server Type, Reserved Servers, Server Capacity, Server Types
+
+### Community 249 - "3. Part Count Optimization"
+Cohesion: 0.40
+Nodes (5): 3. Part Count Optimization, Anchoring, Limits, MeshParts Over Unions, StreamingEnabled
+
+### Community 250 - "7. Rendering Optimization"
+Cohesion: 0.40
+Nodes (5): 7. Rendering Optimization, Draw Distance Limits, Level of Detail (LOD), Particle Count Budgets, Texture Resolution
+
+### Community 251 - "SE-1 | Critical | DataStore Data Loss from Session Handling"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-1 | Critical | DataStore Data Loss from Session Handling, Solution, Symptoms
+
+### Community 252 - "SE-11 | Medium | Infinite Yield Warning"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-11 | Medium | Infinite Yield Warning, Solution, Symptoms
+
+### Community 253 - "SE-12 | Low | String Patterns vs Regex"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-12 | Low | String Patterns vs Regex, Solution, Symptoms
+
+### Community 254 - "SE-2 | Critical | Client-Side Currency Manipulation"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-2 | Critical | Client-Side Currency Manipulation, Solution, Symptoms
+
+### Community 255 - "SE-3 | Critical | ProcessReceipt Mishandling"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-3 | Critical | ProcessReceipt Mishandling, Solution, Symptoms
+
+### Community 256 - "SE-4 | High | Memory Leaks from Undisconnected Events"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-4 | High | Memory Leaks from Undisconnected Events, Solution, Symptoms
+
+### Community 257 - "SE-5 | High | RemoteEvent Flooding"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-5 | High | RemoteEvent Flooding, Solution, Symptoms
+
+### Community 258 - "SE-6 | High | BindToClose Timeout"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-6 | High | BindToClose Timeout, Solution, Symptoms
+
+### Community 259 - "SE-7 | Medium | Part Count on Mobile"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-7 | Medium | Part Count on Mobile, Solution, Symptoms
+
+### Community 260 - "SE-8 | Medium | Yielding in Module Require"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-8 | Medium | Yielding in Module Require, Solution, Symptoms
+
+### Community 261 - "SE-9 | Medium | Table Length with Nil Gaps"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-9 | Medium | Table Length with Nil Gaps, Solution, Symptoms
+
+### Community 262 - "SE-10 | Low | Deprecated wait()/spawn()/delay"
+Cohesion: 0.40
+Nodes (5): Code Example, Description, SE-10 | Low | Deprecated wait()/spawn()/delay(), Solution, Symptoms
+
+### Community 263 - "4. Dependency Injection for Testability"
+Cohesion: 0.40
+Nodes (5): 4. Dependency Injection for Testability, Alternative: Module-Level Injection via `.init()`, Pattern: Constructor Injection, Production Wiring, Test Wiring (inject mocks)
+
+### Community 264 - "5. Mocking Roblox Services"
+Cohesion: 0.40
+Nodes (5): 5. Mocking Roblox Services, Mock DataStoreService (In-Memory), Mock MarketplaceService, Mock Players Service, Mock Signal (for RBXScriptSignal-like behavior)
+
+### Community 265 - "7. VS Code Setup"
+Cohesion: 0.40
+Nodes (5): 7. VS Code Setup, Debugging Tips, Recommended Extensions, .vscode/extensions.json, .vscode/settings.json
+
+### Community 266 - "Tasks archive"
+Cohesion: 0.40
+Nodes (4): T13. Security camera sabotage, T4. Darker museum and a night sky, T5. Pick the exhibits in the lobby, and keep them for the whole round, Tasks archive
+
+### Community 268 - "Core Workflows"
+Cohesion: 0.50
+Nodes (4): 1. Geometry Creation Workflow, 2. Material Assignment Workflow, 3. Animation Retargeting Workflow ⭐, Core Workflows
+
+### Community 269 - "Key Features"
+Cohesion: 0.50
+Nodes (4): Auto Bone Mapping with UI Review 🌟, Key Features, Multi-Project Support, Three Bone Mapping Modes
+
+### Community 270 - "How to Run"
+Cohesion: 0.50
+Nodes (3): How to Run, Options, PolyHaven HDRI Showcase
+
+### Community 271 - "4. Script Types"
+Cohesion: 0.50
+Nodes (4): 4. Script Types, LocalScript (Client Script), ModuleScript, Script (Server Script)
+
+### Community 272 - "7. Framework Patterns"
+Cohesion: 0.50
+Nodes (4): 7. Framework Patterns, Comparison, Knit Framework, Single Script Architecture (SSA)
+
+### Community 273 - "8. Folder Organization"
+Cohesion: 0.50
+Nodes (4): 8. Folder Organization, Large Game (Framework-Based with Rojo), Medium Game (Modular), Small Game (Simple / Flat)
+
+### Community 274 - "2. Combat Architecture"
+Cohesion: 0.50
+Nodes (4): 2. Combat Architecture, Latency Compensation, The Golden Rule, Why Not Client-Authoritative?
+
+### Community 275 - "4. State Machines"
+Cohesion: 0.50
+Nodes (4): 4. State Machines, Complete State Machine Implementation, State Diagram, Tuning Constants
+
+### Community 276 - "5. Damage Calculation"
+Cohesion: 0.50
+Nodes (4): 5. Damage Calculation, Damage Numbers Display (Client), Formula, Implementation
+
+### Community 277 - "8. WCS (Weapon Combat System) Framework"
+Cohesion: 0.50
+Nodes (4): 8. WCS (Weapon Combat System) Framework, Basic WCS Skill Definition, What It Is, When to Use WCS
+
+### Community 278 - "Roblox Game Design Reference"
+Cohesion: 0.50
+Nodes (3): 1. Overview, Quick Reference: Design Checklist, Roblox Game Design Reference
+
+### Community 279 - "Best Practices"
+Cohesion: 0.50
+Nodes (4): Best Practices, General Guidelines, Module Structure, Naming Conventions
+
+### Community 280 - "OOP Patterns"
+Cohesion: 0.50
+Nodes (4): Inheritance via Metatable Chaining, Metatable-Based Classes, Module-Based Service Pattern, OOP Patterns
+
+### Community 281 - "5. Round-Based Games"
+Cohesion: 0.50
+Nodes (4): 5. Round-Based Games, Client-Side Round HUD, Complete Round Manager Implementation, Round Lifecycle State Machine
+
+### Community 282 - "8. Matchmaking"
+Cohesion: 0.50
+Nodes (4): 8. Matchmaking, Concepts, ELO/MMR Tracking, Queue System with Reserved Servers
+
+### Community 283 - "Roblox Sharp Edges (Gotchas) Reference"
+Cohesion: 0.50
+Nodes (3): Quick Reference: Severity at a Glance, Roblox Sharp Edges (Gotchas) Reference, Table of Contents
+
+### Community 284 - "10. CI/CD Integration"
+Cohesion: 0.50
+Nodes (4): 10. CI/CD Integration, Aftman Tool Versions (`aftman.toml`), GitHub Actions Workflow, Running Tests Headlessly with Lune
+
+### Community 285 - "3. Unit Testing ModuleScripts"
+Cohesion: 0.50
+Nodes (4): 3. Unit Testing ModuleScripts, Good Candidates for Unit Testing, Keep Modules Testable, Pattern: Test a Pure Module
+
+### Community 286 - "7. MCP-Powered Testing"
+Cohesion: 0.50
+Nodes (4): 7. MCP-Powered Testing, Automated Smoke Test Workflow, Checking for Specific Errors, Iterative Debugging Loop with MCP
+
+### Community 287 - "9. Test Organization"
+Cohesion: 0.50
+Nodes (4): 9. Test Organization, Naming Conventions, Rojo Project Structure (Recommended), Studio-Only Structure
+
+### Community 288 - "6. Git Workflows"
+Cohesion: 0.50
+Nodes (4): 6. Git Workflows, Branching Strategy, .gitignore — Complete Template, Team Create + Git Coexistence
+
+### Community 289 - "DEBUG"
+Cohesion: 0.50
+Nodes (3): 2026-12-11: Dog-Ball scripts were synced into the museum place, 2026-12-11: place synced to `main` (a4d8355), DEBUG
+
+### Community 291 - "9. Cooldown Systems"
+Cohesion: 0.67
+Nodes (3): 9. Cooldown Systems, Client-Side Cooldown Display, Server-Side Cooldown Tracking
+
+### Community 292 - "6. Integration Testing"
+Cohesion: 0.67
+Nodes (3): 6. Integration Testing, Pattern: DataManager + InventoryManager, Testing RemoteEvent Flows
+
+### Community 293 - "8. Manual Testing Workflows"
+Cohesion: 0.67
+Nodes (3): 8. Manual Testing Workflows, Pre-Release Checklist, Studio Test Server (Multi-Player)
+
+### Community 294 - "Full Example: CurrencyManager with Tests"
+Cohesion: 0.67
+Nodes (3): Full Example: CurrencyManager with Tests, Module (`CurrencyManager.luau`), Test (`CurrencyManager.spec.luau`)
+
 ## Knowledge Gaps
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Kit` connect `Community 9` to `Community 3`, `Community 4`, `Community 5`, `Community 7`, `Community 8`, `Community 41`, `Community 10`, `Community 43`, `Community 11`, `Community 21`, `Community 27`, `Community 30`, `Community 31`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
-- **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.06486486486486487 - nodes in this community are weakly interconnected._
-- **Why does `polar()` connect `Community 7` to `Community 4`, `Community 5`, `Community 39`, `Community 8`, `Community 41`, `Community 9`, `Community 43`, `Community 44`, `Community 10`, `Community 46`, `Community 16`, `Community 21`, `Community 27`, `Community 28`, `Community 31`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
-- **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.06286748077792854 - nodes in this community are weakly interconnected._
-- **Why does `Builder` connect `Community 0` to `Community 23`, `Community 12`, `Community 13`, `Community 15`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.051923076923076926 - nodes in this community are weakly interconnected._
-- **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.10999471179270227 - nodes in this community are weakly interconnected._
+- **Why does `Kit` connect `Kit` to `paintings.py`, `.use`, `polar`, `math`, `atrium_dome`, `statues.py`, `Handoff notes`, `barrel_vault`, `volcano`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Should `Builder` be split into smaller, more focused modules?**
+  _Cohesion score 0.07816349384098545 - nodes in this community are weakly interconnected._
+- **Why does `Handoff notes` connect `Handoff notes` to `TASKS.md`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Should `Shell.luau` be split into smaller, more focused modules?**
+  _Cohesion score 0.060455486542443065 - nodes in this community are weakly interconnected._
+- **Why does `5. The museum` connect `Handoff notes` to `Kit`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Should `RoundManager.luau` be split into smaller, more focused modules?**
+  _Cohesion score 0.09195402298850575 - nodes in this community are weakly interconnected._
+- **Should `paintings.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.08070175438596491 - nodes in this community are weakly interconnected._

@@ -17,6 +17,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local input = ReplicatedStorage:WaitForChild("SpectateInput") :: InputContext
 local pingRemote = ReplicatedStorage:WaitForChild("GhostPing") :: RemoteEvent
+local mischiefRemote = ReplicatedStorage:WaitForChild("GhostMischief") :: RemoteEvent
 
 local gui = Ui.create("ScreenGui", {
 	Name = "SpectateHud",
@@ -25,7 +26,7 @@ local gui = Ui.create("ScreenGui", {
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	Parent = player:WaitForChild("PlayerGui"),
 })
-local panel = Ui.box(gui, 0, 0, 440, 64, PANEL, 8)
+local panel = Ui.box(gui, 0, 0, 600, 64, PANEL, 8)
 panel.AnchorPoint = Vector2.new(0.5, 1)
 panel.Position = UDim2.new(0.5, 0, 1, -24)
 Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = panel })
@@ -44,8 +45,8 @@ local function text(className: string, x: number, width: number, content: string
 	})
 end
 local previousButton = text("TextButton", 0, 70, "< Q")
-local label = text("TextLabel", 70, 300, "")
-local nextButton = text("TextButton", 370, 70, "E >")
+local label = text("TextLabel", 70, 460, "")
+local nextButton = text("TextButton", 530, 70, "E >")
 Ui.fit(gui, panel, Vector2.new(1408, 710))
 
 local target: Player?
@@ -85,6 +86,19 @@ nextButton.Activated:Connect(switchForward);
 	end
 end)
 
+local mischiefAction = input:WaitForChild("Mischief") :: InputAction
+mischiefAction.Pressed:Connect(function()
+	if workspace:GetServerTimeNow() < (player:GetAttribute("GhostMischiefReadyAt") or 0) then
+		return
+	end
+	local viewport = camera.ViewportSize
+	local ray = camera:ViewportPointToRay(viewport.X / 2, viewport.Y / 2)
+	local hit = workspace:Raycast(ray.Origin, ray.Direction * 400)
+	if hit then
+		mischiefRemote:FireServer(hit.Position)
+	end
+end)
+
 RunService.Heartbeat:Connect(function()
 	local spectating = player:GetAttribute("Spectating") == true
 	gui.Enabled = spectating
@@ -100,8 +114,10 @@ RunService.Heartbeat:Connect(function()
 		return
 	end
 	local cooldown = math.ceil((player:GetAttribute("GhostPingReadyAt") or 0) - workspace:GetServerTimeNow())
+	local mischief = math.ceil((player:GetAttribute("GhostMischiefReadyAt") or 0) - workspace:GetServerTimeNow())
 	label.Text = `{target.DisplayName} ({ROLES[target.Team.Name]})`
-		.. if cooldown > 0 then `  [F in {cooldown}s]` else "  [F: ping]"
+		.. (if cooldown > 0 then `  [F in {cooldown}s]` else "  [F: ping]")
+		.. (if mischief > 0 then `  [G in {mischief}s]` else "  [G: spook]")
 	local humanoid = target.Character and target.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid and camera.CameraSubject ~= humanoid then -- a new target, or they respawned
 		camera.CameraSubject = humanoid

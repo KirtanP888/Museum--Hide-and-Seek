@@ -24,6 +24,9 @@ local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range t
 }
 local SIGHT_GROUP = "Sight" -- collision group of the sight rays
 local SEE_THROUGH_GROUP = "SeeThrough" -- solid to players but not to sight, like the atrium railings
+local CONE_SEGMENTS = 5 -- stacked cylinders that approximate the visible beam cone
+local CONE_TRANSPARENCY = 0.88
+local CONE_COLOR = Color3.fromRGB(255, 237, 199)
 
 type Sample = { cframe: CFrame, pose: string? }
 
@@ -34,6 +37,7 @@ FlashlightService.Detected = detected.Event -- (guard: Player, thief: Player)
 
 local samples: { [Player]: Sample } = {}
 local litSince: { [Player]: number } = {} -- thieves in a beam now, and when it reached them
+local cones: { [Player]: { welds: { Weld }, folder: Folder } } = {} -- the visible beam of each guard holding a flashlight
 
 -- Thieves without plaster on, plaster ones that blend in badly, and ones that moved, turned or changed pose since the last tick.
 local function getExposedThieves(): { [Player]: boolean }
@@ -115,6 +119,63 @@ local function scan()
 	litSince = lit
 end
 
+local hideCone
+
+-- Offset of each cone segment from the guard's root, following the beam's current aim.
+local function placeCone(player: Player, beam: Attachment)
+	local cone = cones[player]
+	if not cone then
+		return
+	end
+	local length = (beam:FindFirstChildOfClass("SpotLight") :: SpotLight).Range / CONE_SEGMENTS
+	for i, weld in cone.welds do
+		weld.C0 = beam.CFrame * CFrame.new(0, 0, -(i - 0.5) * length) * CFrame.Angles(0, math.pi / 2, 0)
+	end
+end
+
+-- A faint cone along the beam, so thieves round a corner see the light sweep the floor before the guard arrives.
+-- Purely visual: it can't be touched, collided with or hit by a ray (the sight rays must not stop on it).
+local function showCone(player: Player, root: BasePart, beam: Attachment)
+	hideCone(player)
+	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
+	local length = light.Range / CONE_SEGMENTS
+	local tan = math.tan(math.rad(light.Angle / 2))
+	local folder = Instance.new("Folder")
+	folder.Name = "BeamCone"
+	local welds = {}
+	for i = 1, CONE_SEGMENTS do
+		local radius = (i - 0.5) * length * tan
+		local segment = Instance.new("Part")
+		segment.Shape = Enum.PartType.Cylinder
+		segment.Size = Vector3.new(length, 2 * radius, 2 * radius)
+		segment.Material = Enum.Material.Neon
+		segment.Color = CONE_COLOR
+		segment.Transparency = CONE_TRANSPARENCY
+		segment.CastShadow = false
+		segment.CanCollide = false
+		segment.CanQuery = false
+		segment.CanTouch = false
+		segment.Massless = true
+		local weld = Instance.new("Weld")
+		weld.Part0 = root
+		weld.Part1 = segment
+		weld.Parent = segment
+		segment.Parent = folder
+		welds[i] = weld
+	end
+	cones[player] = { welds = welds, folder = folder }
+	placeCone(player, beam)
+	folder.Parent = root.Parent
+end
+
+hideCone = function(player: Player)
+	local cone = cones[player]
+	if cone then
+		cones[player] = nil
+		cone.folder:Destroy()
+	end
+end
+
 -- While held, the beam sits on the guard's root: arm animations differ per avatar and would throw off the aim.
 function FlashlightService.Give(player: Player)
 	local flashlight = ServerStorage.Flashlight:Clone()
@@ -123,10 +184,16 @@ function FlashlightService.Give(player: Player)
 	beam.Light.Angle = loadout.Angle
 	beam.Light.Range = loadout.Range
 	flashlight.Equipped:Connect(function()
-		beam.Parent = flashlight.Parent.HumanoidRootPart
+		local root = flashlight.Parent.HumanoidRootPart
+		beam.Parent = root
+		showCone(player, root, beam)
 	end)
 	flashlight.Unequipped:Connect(function()
 		beam.Parent = flashlight.Handle
+		hideCone(player)
+	end)
+	flashlight.Destroying:Connect(function()
+		hideCone(player)
 	end)
 	flashlight.Parent = player:WaitForChild("Backpack")
 end
@@ -137,6 +204,7 @@ local function aimBeam(player: Player, pitch: unknown)
 	local beam = root and root:FindFirstChild("Beam") :: Attachment?
 	if beam and typeof(pitch) == "number" and pitch == pitch then
 		beam.CFrame = CFrame.new(beam.Position) * CFrame.Angles(math.clamp(pitch, -MAX_PITCH, MAX_PITCH), 0, 0)
+		placeCone(player, beam)
 	end
 end
 
@@ -151,6 +219,7 @@ function FlashlightService.Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		samples[player] = nil
+		hideCone(player)
 	end)
 
 	task.spawn(function()

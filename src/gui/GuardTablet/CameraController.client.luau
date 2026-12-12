@@ -157,6 +157,105 @@ local function signalLost(parent: Instance, size: number): Frame
 end
 local windowLost = signalLost(window, 28)
 
+-- CRT feedback when the feed changes: a brief burst of static over the window and a pulsing red LIVE tag. All sizes
+-- are scale-based, the tag has size constraints, and nothing here takes input, so touches pass through to the feed.
+local STATIC_TIME = 0.15 -- seconds of static
+local LIVE_TIME = 1.6 -- seconds the LIVE tag stays up
+local STATIC_BANDS = 14
+local staticBands: { Frame } = {}
+local staticOverlay = Ui.create("Frame", {
+	Name = "Static",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(120, 124, 132),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Active = false,
+	Visible = false,
+	ZIndex = 4,
+	Parent = window,
+})
+Ui.create("UICorner", { CornerRadius = UDim.new(0, 6), Parent = staticOverlay })
+for i = 1, STATIC_BANDS do
+	staticBands[i] = Ui.create("Frame", {
+		Position = UDim2.fromScale(0, (i - 1) / STATIC_BANDS),
+		Size = UDim2.fromScale(1, 1 / STATIC_BANDS),
+		BackgroundColor3 = WHITE,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = staticOverlay,
+	})
+end
+
+local liveTag = Ui.create("Frame", {
+	Name = "Live",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.fromScale(0.98, 0.03),
+	Size = UDim2.fromScale(0.16, 0.08),
+	BackgroundColor3 = Color3.fromRGB(16, 18, 22),
+	BackgroundTransparency = 0.35,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 5,
+	Parent = window,
+})
+Ui.create("UICorner", { CornerRadius = UDim.new(0, 5), Parent = liveTag })
+Ui.create("UISizeConstraint", { MinSize = Vector2.new(56, 22), MaxSize = Vector2.new(120, 40), Parent = liveTag })
+local liveDot = Ui.create("Frame", {
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.fromScale(0.1, 0.5),
+	Size = UDim2.fromScale(0.2, 0.5),
+	SizeConstraint = Enum.SizeConstraint.RelativeYY,
+	BackgroundColor3 = NOISE_RED,
+	BorderSizePixel = 0,
+	ZIndex = 5,
+	Parent = liveTag,
+})
+Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = liveDot })
+local liveText = label(liveTag, "LIVE", 14, {
+	Position = UDim2.fromScale(0.38, 0),
+	Size = UDim2.fromScale(0.58, 1),
+	TextScaled = true,
+	TextColor3 = NOISE_RED,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 5,
+})
+Ui.create("UITextSizeConstraint", { MinTextSize = 10, MaxTextSize = 20, Parent = liveText })
+
+local switchEffect = 0 -- bumped on each switch so an older effect doesn't end a newer one
+local function playSwitchEffect()
+	switchEffect += 1
+	local mine = switchEffect
+	staticOverlay.Visible = true
+	liveTag.Visible = true
+	liveDot.BackgroundTransparency = 0
+	TweenService:Create(
+		liveDot,
+		TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 3, true),
+		{ BackgroundTransparency = 0.8 }
+	):Play()
+	local started = os.clock()
+	local connection: RBXScriptConnection
+	connection = RunService.Heartbeat:Connect(function()
+		if switchEffect ~= mine or os.clock() - started >= STATIC_TIME then
+			connection:Disconnect()
+			if switchEffect == mine then
+				staticOverlay.Visible = false
+			end
+			return
+		end
+		staticOverlay.BackgroundTransparency = 0.55 + math.random() * 0.25
+		for _, band in staticBands do
+			band.BackgroundTransparency = 0.6 + math.random() * 0.4
+		end
+	end)
+	task.delay(LIVE_TIME, function()
+		if switchEffect == mine then
+			liveTag.Visible = false
+		end
+	end)
+end
+
 -- Status bar
 local statusBar = Ui.box(tablet, 0, 0, SCREEN.Width, 36, WHITE, 10)
 Ui.create("UIGradient", {
@@ -602,6 +701,9 @@ local function showPage(name: string)
 end
 
 local function showFeed(index: number)
+	if index ~= selected then
+		playSwitchEffect()
+	end
 	selected = index
 	showPage("CAM NETWORK")
 	for i, room in roomButtons do

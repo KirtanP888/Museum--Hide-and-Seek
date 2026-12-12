@@ -12,6 +12,7 @@ local GOLD = Color3.fromRGB(150, 116, 82)
 local EMPTY = Color3.fromRGB(36, 44, 60)
 local BAD, GOOD = Color3.fromRGB(205, 62, 48), Color3.fromRGB(104, 190, 120)
 local BAR_WIDTH = 392
+local CAMOUFLAGED_AT = 70 -- blend score from which the thief gets their own silhouette as feedback
 local BUSY_WALL = 60 -- a wall whose BlendCap is under this gets a warning
 local UNDER_TEXT = { -- what to do when not lined up, by BlendMode
 	Prop = "Turn to face the same way as the exhibit",
@@ -44,7 +45,44 @@ local fill = Ui.box(track, 0, 0, BAR_WIDTH, 18, GOOD, 5)
 
 Ui.fit(gui, panel, Vector2.new(1408, 710))
 
+-- A faint outline of the thief's own character, only on their own screen: Highlights are local to the client that
+-- creates them. Present only while posed and well blended in during a round.
+local silhouette: Highlight? = nil
+
+local function updateSilhouette()
+	local score = player:GetAttribute("BlendScore")
+	local character = player.Character
+	local wanted = character ~= nil
+		and workspace:GetAttribute("RoundState") == "InGame"
+		and typeof(score) == "number"
+		and score >= CAMOUFLAGED_AT
+		and player:GetAttribute("BlendAligned") == true
+	if not wanted then
+		if silhouette then
+			silhouette:Destroy()
+			silhouette = nil
+		end
+		return
+	end
+	if silhouette and silhouette.Parent ~= character then
+		silhouette:Destroy()
+		silhouette = nil
+	end
+	if not silhouette then
+		silhouette = Ui.create("Highlight", {
+			Name = "BlendSilhouette",
+			FillTransparency = 1,
+			OutlineTransparency = 0.75,
+			OutlineColor = GOOD,
+			DepthMode = Enum.HighlightDepthMode.Occluded,
+			Adornee = character,
+			Parent = character,
+		})
+	end
+end
+
 local function update()
+	updateSilhouette()
 	local score = player:GetAttribute("BlendScore")
 	local message = player:GetAttribute("BlendMessage")
 	gui.Enabled = score ~= nil or message ~= nil
@@ -74,4 +112,11 @@ end
 for _, attribute in { "BlendScore", "BlendAligned", "BlendPoseMatch", "BlendMessage" } do
 	player:GetAttributeChangedSignal(attribute):Connect(update)
 end
+workspace:GetAttributeChangedSignal("RoundState"):Connect(updateSilhouette)
+player.CharacterRemoving:Connect(function()
+	if silhouette then
+		silhouette:Destroy()
+		silhouette = nil
+	end
+end)
 update()
