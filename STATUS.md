@@ -21,7 +21,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | (free) | | |
+| Roblox Studio (shared place) | Kirtan's Claude | 2026-12-11 | T12/T21 tests (scripts synced from branch at runtime, not saved) |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
