@@ -1,10 +1,19 @@
 --!strict
--- Lightweight per-round stats, and the awards handed out for them when the round ends. RoundManager resets it at the start
--- of every round; ArtifactService and RoundManager add to it. Stats are keyed by player, and players who left are ignored.
+-- Lightweight per-round stats, the awards handed out for them, and the summary card's contents when the round ends.
+-- RoundManager resets it at the start of every round; ArtifactService and RoundManager add to it. Stats are keyed by player.
+-- Awards skip players who left; the summary keeps everyone who started the round, by the name they had then.
 
 local Players = game:GetService("Players")
 
 export type Award = { title: string, name: string, detail: string }
+export type Summary = {
+	thievesWon: boolean,
+	reason: string,
+	seconds: number, -- from the moment the museum opened to the end of the round
+	thieves: { { name: string, artifacts: number, caughtAt: number?, caughtBy: string? } },
+	guards: { { name: string, catches: number } },
+	awards: { Award },
+}
 
 local MAX_AWARDS = 3
 
@@ -36,11 +45,34 @@ local ORDER = {
 }
 
 local stats: { [string]: { [Player]: number } } = {}
+local startedAt = 0
+local thieves: { { player: Player, name: string } } = {}
+local guards: { { player: Player, name: string } } = {}
+local caught: { [Player]: { at: number, by: string? } } = {}
 
 local RoundStats = {}
 
 function RoundStats.Reset()
 	stats = {}
+	thieves, guards, caught = {}, {}, {}
+	startedAt = 0
+end
+
+-- Called when the museum opens, with the roles everyone has.
+function RoundStats.Begin(thiefPlayers: { Player }, guardPlayers: { Player })
+	startedAt = workspace:GetServerTimeNow()
+	for _, player in thiefPlayers do
+		table.insert(thieves, { player = player, name = player.DisplayName })
+	end
+	for _, player in guardPlayers do
+		table.insert(guards, { player = player, name = player.DisplayName })
+	end
+end
+
+function RoundStats.Caught(thief: Player, guard: Player?)
+	if not caught[thief] then
+		caught[thief] = { at = workspace:GetServerTimeNow() - startedAt, by = if guard then guard.DisplayName else nil }
+	end
 end
 
 function RoundStats.Add(player: Player, stat: string, amount: number)
@@ -72,6 +104,31 @@ function RoundStats.GetAwards(): { Award }
 		end
 	end
 	return awards
+end
+
+function RoundStats.GetSummary(thievesWon: boolean, reason: string): Summary
+	local thiefRows = {}
+	for _, entry in thieves do
+		local catch = caught[entry.player]
+		table.insert(thiefRows, {
+			name = entry.name,
+			artifacts = RoundStats.Get(entry.player, "ArtifactsExtracted"),
+			caughtAt = if catch then catch.at else nil,
+			caughtBy = if catch then catch.by else nil,
+		})
+	end
+	local guardRows = {}
+	for _, entry in guards do
+		table.insert(guardRows, { name = entry.name, catches = RoundStats.Get(entry.player, "ThievesCaught") })
+	end
+	return {
+		thievesWon = thievesWon,
+		reason = reason,
+		seconds = math.max(0, workspace:GetServerTimeNow() - startedAt),
+		thieves = thiefRows,
+		guards = guardRows,
+		awards = RoundStats.GetAwards(),
+	}
 end
 
 return RoundStats
