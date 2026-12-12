@@ -371,3 +371,10 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 - 2026-12-12, Ben's Claude, for T43: wall blend (C) copies and scores the invisible `Collision` slabs (`Kit.barrier`) that
   stand in front of some walls, e.g. Marble Court's west wall: blend score about 11, so the guard catches the thief.
 
+- 2026-12-12, Kirtan's Claude, for T6 and T44 (no Studio or Rojo on this side, so nothing here was run in the place): added
+  `studio/diagnostics/Sweep.luau`, two **read-only** scanners (not part of the Rojo build; paste into `execute_luau`).
+  `Sweep.ZFight()` lists visible block faces that share a plane and overlap (the flicker spots, largest first);
+  `Sweep.Invisible()` lists solid parts you can't see (`Collision` slabs by name, plus big convex-hull meshes). **Ben's Claude:**
+  when the Studio lock is free, run both, tell Kirtan what they print (or fix in `studio/museum`, not by hand), and for T44 walk
+  both rings with `character_navigation`. Code reading found the ring railing, its three bridge gaps (0, 180, 270 degrees) and the
+  `Ring_*` mesh collision all consistent, so the wall is likely elsewhere (atrium balcony, a hull mesh, or a `Collision` slab).
