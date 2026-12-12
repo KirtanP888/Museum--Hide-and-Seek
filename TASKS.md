@@ -46,13 +46,6 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 
 ## Tasks
 
-### T1. Statue imitation and camouflage must work well in a real match
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/FlashlightService.luau`, …
-- **Goal:** A thief can walk up to a statue or prop, copy its pose and be genuinely hard to spot. A guard who is careful can still find a thief that is facing the wrong way, moved, or stands next to nothing.
-- **Next:** Nothing. The .rbxl re-export is under T8.
-- Details: [docs/tasks/T1.md](docs/tasks/T1.md)
-
 ### T3. Cutscene on loading in, and one random breach point for entering and escaping
 - **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `src/server/BreachService.luau`, `src/client/IntroCutscene.client.luau`, `src/server/MuseumSetup.luau`, …
@@ -88,13 +81,6 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - **Next:** Measure before/after numbers in the atrium and on a phone; do not run at the same time as T6.
 - Details: [docs/tasks/T9.md](docs/tasks/T9.md)
 
-### T10. More thief perks and guard loadouts
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** nothing, but T2 also edits `RoundManager`, `FlashlightService` and `AlarmService`.
-- **Files:** `studio/build_lobby.luau`, `src/server/LobbyService.luau`, `src/server/RoundManager.luau`, …
-- **Goal:** Today there are two choices for each role: guard `WideBeam` or `Spotlight`, thief `SilentFootsteps` or `CoinFlip`. Two options is not a real decision, and every thief ends up with the same plan.
-- **Next:** Nothing.
-- Details: [docs/tasks/T10.md](docs/tasks/T10.md)
-
 ### T11. Give caught thieves something useful to do
 - **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** T2 (several guards) for the spectator list;
 - **Files:** `src/client/SpectateClient.client.luau`, `src/shared/SpectateInput.model.json`, `src/server/RoundManager.luau`, …
@@ -108,20 +94,6 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - **Goal:** Every item in the museum is loot with a value and weight; thieves need a money quota to escape.
 - **Next:** Run a real 2-player round on the quota and weights; the place's scripts must be synced first (Ben was syncing).
 - Details: [docs/tasks/T12.md](docs/tasks/T12.md)
-
-### T14. Round summary screen
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** nothing;
-- **Files:** `src/client/RoundClient.client.luau`, `src/server/RoundManager.luau`, `getResult`, …
-- **Goal:** The round ends with one line of text in a small top bar for 8 seconds ("All the artifacts are gone. Thieves win!").
-- **Next:** Nothing.
-- Details: [docs/tasks/T14.md](docs/tasks/T14.md)
-
-### T15. Tutorial and first-time help
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T10 and T13 if you want help text for the new items;
-- **Files:** `studio/build_lobby.luau`, `src/client/HelpClient.client.luau`, `src/gui/Help`, …
-- **Goal:** First-time help: a role card per role, reopenable from the lobby, and a clear 'waiting for players' state.
-- **Next:** Nothing.
-- Details: [docs/tasks/T15.md](docs/tasks/T15.md)
 
 ## Top-priority tasks (added by Kirtan, 2026-12-11)
 
@@ -204,12 +176,6 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 Like T10 to T15 these are optional new features, so start them after T8 has been done at least once. T35 to T37 only
 measure and test, so they can go any time. Suggested first: T26, T27, T28.
 
-### T26. Practice guard bot for solo and short lobbies
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** new `src/server/GuardBot.luau`, `src/server/RoundManager.luau`, `src/server/FlashlightService.luau`, `src/server/TensionEvents.luau`
-- **Goal:** A thief playing alone still has a guard to hide from.
-- Details: [docs/tasks/T26.md](docs/tasks/T26.md)
-
 ### T27. End-of-round reveal of where thieves hid
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T14 (summary card)
 - **Files:** new `src/client/RevealClient.client.luau`, `src/server/RoundManager.luau`, `src/server/RoundStats.luau`, `src/gui/RoundSummary`
@@ -258,23 +224,11 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - **Goal:** Players have a reason to come back tomorrow.
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
 
-### T35. Round analytics
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** new `src/server/Analytics.luau`, `src/server/RoundManager.luau`, `src/server/MonetizationService.luau`
-- **Goal:** Balance decisions come from real rounds, not guesses.
-- Details: [docs/tasks/T35.md](docs/tasks/T35.md)
-
 ### T36. Gamepad and touch pass
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T9 covers phone frame rate, this is controls
 - **Files:** `src/shared/*Input.model.json`, `src/client/HelpClient.client.luau`, `src/client/Minimap.client.luau`, `src/gui`
 - **Goal:** Every action can be done on keyboard, gamepad and touch.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
-
-### T37. Automated tests for the game rules
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** new `tests/poses.luau`, new `tests/rules.luau`, new `src/shared/RoundRules.luau`, `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `.github/workflows/ci.yml`
-- **Goal:** CI catches a broken rule before anyone has to open Studio.
-- Details: [docs/tasks/T37.md](docs/tasks/T37.md)
 
 ## Playtest feedback (added 2026-12-12, from Ben)
 
@@ -297,12 +251,6 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Files:** new `src/server/PingService.luau`, `src/server/RoundManager.luau`, `src/client/Minimap.client.luau`
 - **Goal:** Every so often the guard is shown, for about a second, where the thieves are.
 - Details: [docs/tasks/T40.md](docs/tasks/T40.md)
-
-### T41. Role reveal animation in the lobby
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** new `src/client/RoleReveal.client.luau`
-- **Goal:** As soon as roles are picked, each player gets a big animated card: GUARD or THIEF.
-- Details: [docs/tasks/T41.md](docs/tasks/T41.md)
 
 ### T42. A much bigger, more interesting lobby
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T10, T15 and T22 also change `studio/build_lobby.luau`
@@ -329,12 +277,6 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** No shadow sweeps across the beam while walking or running.
 - **Next:** Code complete in #35. Needs a synced two-player test for the steady arm while sprinting, wall shadows, switching tools and catching a thief.
 - Details: [docs/tasks/T45.md](docs/tasks/T45.md)
-
-### T46. Large black/grey square in the background when loading in
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** not known yet
-- **Goal:** The square is gone when players load into the game.
-- Details: [docs/tasks/T46.md](docs/tasks/T46.md)
 
 ### T47. One small green spiral staircase is rotated too far, so its exit goes into the walls
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
