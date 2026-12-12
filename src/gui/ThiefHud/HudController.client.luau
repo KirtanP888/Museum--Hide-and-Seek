@@ -1,12 +1,13 @@
 --!strict
 -- The thief's HUD, shown while the player is on the Thieves team. It only displays state owned elsewhere:
--- "Stamina" on the player, "Pose" on the character, and "ArtifactsStolen", "ArtifactsTotal" and "TimeRemaining"
--- (seconds) on Workspace, which read "--" until something sets them.
+-- "Stamina", "CarryValue" and "CarryWeight" on the player, "Pose" on the character, and "MoneyEscaped", "MoneyNeeded"
+-- and "TimeRemaining" (seconds) on Workspace, which read "--" until something sets them.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 
+local Loot = require(ReplicatedStorage:WaitForChild("Loot"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local MAX_STAMINA = 100
@@ -91,6 +92,17 @@ Ui.box(bag, 19, 20, 28, 27, SACK, 12)
 Ui.box(bag, 26, 12, 14, 12, SACK, 3)
 Ui.box(bag, 22, 8, 22, 6, SACK, 3)
 Ui.box(bag, 26, 17, 14, 3, GOLD)
+local bagText = Ui.create("TextLabel", { -- what the thief carries: its value, and its weight against the limit
+	Position = UDim2.fromOffset(98, 72),
+	Size = UDim2.fromOffset(250, 54),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = 21,
+	TextColor3 = TEXT,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	RichText = true,
+	Parent = topLeft,
+})
 
 local topRight = anchored(1, 0, Vector2.new(400, 140))
 local health = pointedPanel(topRight, 56, 12, 320, 50, "Left")
@@ -231,11 +243,17 @@ local function updatePose()
 end
 
 local function updateObjectives()
-	local stolen, total = workspace:GetAttribute("ArtifactsStolen"), workspace:GetAttribute("ArtifactsTotal")
-	artifacts.Text = `ARTIFACTS: {stolen or "--"}/{total or "--"}`
+	local escaped, needed = workspace:GetAttribute("MoneyEscaped"), workspace:GetAttribute("MoneyNeeded")
+	artifacts.Text = `{if escaped then Loot.money(escaped) else "--"} / {if needed then Loot.money(needed) else "--"}`
 	local seconds = workspace:GetAttribute("TimeRemaining")
 	local clock = if seconds then string.format("%02d:%02d", seconds // 60, seconds % 60) else "--:--"
 	timeRemaining.Text = `TIME REMAINING: {clock}`
+end
+
+local function updateBag()
+	local value, weight = player:GetAttribute("CarryValue") or 0, player:GetAttribute("CarryWeight") or 0
+	local heavy = if Loot.canSprint(weight) then "" else "  (no running)"
+	bagText.Text = `{Loot.money(value)}  <font color="{ACCENT}">{weight}/{Loot.MAX_CARRY}</font>{heavy}`
 end
 
 -- Roblox's tool hotbar takes the bottom centre of the screen while the thief has a tool.
@@ -272,9 +290,12 @@ local function addCharacter(character: Model)
 end
 
 player:GetAttributeChangedSignal("Stamina"):Connect(updateStamina)
-for _, attribute in { "ArtifactsStolen", "ArtifactsTotal", "TimeRemaining" } do
+for _, attribute in { "MoneyEscaped", "MoneyNeeded", "TimeRemaining" } do
 	workspace:GetAttributeChangedSignal(attribute):Connect(updateObjectives)
 end
+player:GetAttributeChangedSignal("CarryValue"):Connect(updateBag)
+player:GetAttributeChangedSignal("CarryWeight"):Connect(updateBag)
+updateBag()
 player:GetPropertyChangedSignal("Team"):Connect(updateRole)
 updateStamina()
 updatePose()

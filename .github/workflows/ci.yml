@@ -15,7 +15,9 @@ jobs:
           echo "$HOME/.rokit/bin" >> $GITHUB_PATH
           "$HOME/.rokit/bin/rokit" install
       - name: Check formatting (StyLua)
-        run: stylua --check src/ studio/
+        run: stylua --check src/ studio/ tests/
+      - name: Loot quota test (Lune)
+        run: lune run tests/loot
       - name: Lint Luau (Selene)
         run: selene src/
       - name: Verify Rojo build

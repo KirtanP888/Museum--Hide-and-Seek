@@ -473,6 +473,26 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - **Done when:** Different rounds place different loot, the quota is always reachable (add a check or a test that places loot
   many times and asserts it), carrying a heavy item visibly slows and exposes the thief, the HUD and result use money, and
   a thief caught with loot drops it and has their speed reset. Test winning two different ways and losing.
+- **Notes (Kirtan's Claude, 2026-12-11):** Code is on branch `claude/gifted-mendeleev-c1956b` (not yet on `main`); stays IN PROGRESS until a real round is played with it.
+  - **Loot table:** new `src/shared/Loot.luau` (all numbers at the top). 10 items from Blue Diamond ($1,500, weight 1) and Ancient
+    Scroll ($500, 1) up to Golden Idol ($2,500, 6) and Dinosaur Bone ($600, 5); the 3 old artifacts are 3 of them (`Template`), the
+    rest are built from parts in code. A thief carries **several pieces at once, up to weight 10**.
+  - **Placement:** `MuseumSetup.Prepare(thieves)` puts one piece on each of `6 + 2 x thieves` Artifact spots (as many as the 70-stud
+    spacing allows: the museum gives 8 to 10 always, 12 to 17 for big rounds). `ARTIFACT_COUNT` and `ARTIFACTS_TO_WIN` are gone.
+  - **Quota (always reachable):** `Loot.plan` asks `2,000 + 2,500 x thieves` (a lone thief 4,500, two 7,000), swaps the cheapest
+    pieces for dearer ones until 65% of the placed money covers that, then takes the smallest of: the asked amount, 65% of the money
+    placed, and what the thieves can carry out in 2 full loads each (greedy packing). **Test:** `lune run tests/loot` places loot
+    21,600 times (1 to 6 thieves, 3 to 14 spots) and asserts the quota never exceeds the money placed or what can be carried; 0
+    failures. It runs in CI now (`.github/workflows/ci.yml`).
+  - **Weight:** walk speed x(1 - 0.035 x weight) (a full load walks at 65%), no sprint above weight 6, blend score capped at
+    100 - 5 x weight, and the flashlight beam reaches 1.5 degrees further around the thief per unit of weight. Read from player
+    attribute `CarryWeight`, which `ArtifactService` clears on drop, catch (character removed), escape and leaving.
+  - **HUD and result:** top-left panel shows `$ escaped / $ quota`, the bag shows carried value and `weight/10`. Workspace attributes
+    `MoneyNeeded`, `MoneyEscaped`; result "The thieves got away with $ X. Thieves win!" or "Time's up: $ X of $ Y got out. Guards
+    win!". Minimap waypoint caption says LOOT. Help cards updated.
+  - **Not tested:** any of it in a Studio round. Ben was syncing into the shared place, so I did not sync my scripts over his
+    (Rojo refused anyway). Only the quota maths (Lune) and the spot count (read-only in the place) were checked. No voluntary drop
+    (a thief who is too heavy for a piece just can't take it; the prompt shows value and weight).
 
 ### T13. Security camera sabotage
 - **Status:** DONE
@@ -830,6 +850,26 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** In a 2-player test a thief can hide on a plain wall and on a statue, a good match survives a guard walking
   past while a bad match is caught, and the statue is always back after un-taking, catching, and a disconnect.
   Say exactly what you ran.
+- **Notes (Kirtan's Claude, 2026-12-11):** Code is on branch `claude/gifted-mendeleev-c1956b` (not yet on `main`); stays IN PROGRESS until a 2-player round is played with it.
+  Edited Ben's Claude's T1 files (`ThiefController`, `FlashlightService.getExposedThieves`) as the task says.
+  - **Wall blend:** new `Camouflage` action in `MovementInput` (**C**, gamepad R3). The server casts 8 rays for a wall within 3.5
+    studs, then samples it at 9 points (3 across x legs/body/head). The body takes the wall's main material and colour (same
+    `plaster` fade). `BlendCap` = 95 minus 60 x the share of samples that miss, 20 per extra material and 160 x colour spread:
+    measured in the museum, plain walls give 94-95, panelled ones 55-72, exhibit models 0-42. No wall: "No wall close enough".
+    The thief should turn their back to it (A/D), like lining up with a prop.
+  - **Statue takeover:** every statue (`Statue` attribute, 156 in the place) gets a second prompt **V** (gamepad X) "Take over /
+    step out". The statue's parts go invisible, non-colliding and non-queryable (so the beam reaches the thief) with the attribute
+    `TakenOver`; the thief stands at its base, keeps the way they faced, starts in Standing and must pick the statue's pose (Q)
+    and face its way. Wrong pose caps the score at 25. Leaving puts the thief back where they stood and restores every property
+    exactly; this runs in `stopPosing`, which every exit reaches (toggle, stamina, death, `character.Destroying` for a catch,
+    `PlayerRemoving`, `Release`, and a per-tick check that the posed body still exists).
+  - **Fairness:** `FlashlightService` now also counts a plastered thief with `BlendScore` under 30 as exposed, so a bad match
+    (wrong pose, wrong facing, busy wall, too much loot) is caught by the usual hold/close rules and a good one is not.
+    This also applies to T1 prop poses: facing the wrong way now gets you caught after a few seconds, as T1 intended.
+  - `BlendScore` GUI explains each mode (wrong pose, back to the wall, busy wall, loot gives you away) and shows `BlendMessage`.
+  - **Not tested in Studio** (Ben was syncing into the shared place; I did not sync over him). Checked only: wall scores at 40 real
+    wall spots (read-only), StyLua, Selene and a Rojo build. **Still to run:** a 2-player round: hide on a plain wall, take over a
+    statue with the right and wrong pose, and confirm the statue is back after step-out, a catch and a disconnect.
 
 ## Notes and follow-ups
 

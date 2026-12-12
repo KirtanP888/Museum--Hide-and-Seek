@@ -1,18 +1,21 @@
 --!strict
--- Gets Workspace.Museum (built in Studio by studio/museum/Build.luau) ready for a round: puts artifacts on stands and
--- picks the thieves' breach (BreachService) from Museum.Spots, where the builder marked everywhere they can go.
+-- Gets Workspace.Museum (built in Studio by studio/museum/Build.luau) ready for a round: puts loot on stands (Loot picks
+-- what, and the money quota) and picks the thieves' breach (BreachService) from Museum.Spots, where the builder marked
+-- everywhere they can go. Workspace attributes "MoneyNeeded" (the quota) and "MoneyEscaped" (carried out so far).
 
 local CollectionService = game:GetService("CollectionService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Loot = require(ReplicatedStorage.Loot)
 local BreachService = require(ServerScriptService.BreachService)
 
 -- What the round added, where the guard can start, and how the thieves get in (they start at its Spawns).
 export type Round = { Folder: Folder, Spawns: { CFrame }, Breach: BreachService.Breach }
 
-local ARTIFACT_COUNT = 3
-local ARTIFACT_SPACING = 70 -- studs between artifacts, so one guard can't stand by two
+local MIN_LOOT_SPOTS = 3
+local ARTIFACT_SPACING = 70 -- studs between loot stands, so one guard can't stand by two
 local STAND_SIZE = Vector3.new(2.4, 3.2, 2.4)
 local GUARD_DISTANCE = 50 -- studs the guard starts from the breach, at least
 
@@ -30,7 +33,7 @@ local function getSpots(museum: Instance, kind: string): { CFrame }
 	return spots
 end
 
--- Random spots of a kind, each at least `spacing` from the others.
+-- Up to `count` random spots of a kind, each at least `spacing` from the others.
 local function pickSpots(museum: Instance, kind: string, count: number, spacing: number): { CFrame }
 	local spots = getSpots(museum, kind)
 	rng:Shuffle(spots)
@@ -44,14 +47,38 @@ local function pickSpots(museum: Instance, kind: string, count: number, spacing:
 			table.insert(picked, spot)
 		end
 	end
-	assert(#picked == count, `Too few {kind} spots far enough apart`)
+	assert(#picked >= math.min(count, MIN_LOOT_SPOTS), `Too few {kind} spots far enough apart`)
 	return picked
 end
 
-local function placeArtifacts(museum: Instance, folder: Folder)
-	local templates = ServerStorage.Artifacts:GetChildren()
-	rng:Shuffle(templates)
-	for i, spot in pickSpots(museum, "Artifact", ARTIFACT_COUNT, ARTIFACT_SPACING) do
+-- A loot model with its pivot in its middle, which is how ArtifactService straps it on.
+local function makeModel(item: Loot.Item): Model
+	if item.Template then
+		return (ServerStorage.Artifacts :: Folder):FindFirstChild(item.Template):Clone() :: Model
+	end
+	local model = Instance.new("Model")
+	model.Name = item.Name
+	for _, spec in item.Parts :: { Loot.PartSpec } do
+		local piece = Instance.new("Part")
+		piece.Name = spec.Name
+		piece.Shape = spec.Shape or Enum.PartType.Block
+		piece.Size = spec.Size
+		piece.CFrame = CFrame.new(spec.Offset)
+		piece.Color = spec.Color
+		piece.Material = spec.Material
+		piece.Anchored = true
+		piece.TopSurface, piece.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		piece.Parent = model
+	end
+	model.WorldPivot = CFrame.new()
+	return model
+end
+
+local function placeLoot(museum: Instance, folder: Folder, thieves: number)
+	local spots = pickSpots(museum, "Artifact", Loot.LOOT_BASE + Loot.LOOT_PER_THIEF * thieves, ARTIFACT_SPACING)
+	local plan = Loot.plan(#spots, thieves, rng)
+	for i, spot in spots do
+		local item = plan.Items[i]
 		local stand = Instance.new("Part")
 		stand.Name = "ArtifactStand"
 		stand.Size = STAND_SIZE
@@ -60,18 +87,22 @@ local function placeArtifacts(museum: Instance, folder: Folder)
 		stand.Color = Color3.fromRGB(52, 48, 54)
 		stand.CFrame = spot * CFrame.new(0, STAND_SIZE.Y / 2, 0)
 
-		local artifact = templates[i]:Clone() :: Model
+		stand:SetAttribute("Value", item.Value)
+		stand:SetAttribute("Weight", item.Weight)
+
+		local artifact = makeModel(item)
+		artifact.Name = item.Name
 		artifact:PivotTo(stand.CFrame * CFrame.new(0, (STAND_SIZE.Y + artifact:GetExtentsSize().Y) / 2, 0))
 		artifact.Parent = stand
 		CollectionService:AddTag(stand, "ArtifactStand")
 		stand.Parent = folder
 	end
-	workspace:SetAttribute("ArtifactsTotal", ARTIFACT_COUNT)
-	workspace:SetAttribute("ArtifactsStolen", 0)
+	workspace:SetAttribute("MoneyNeeded", plan.Quota)
+	workspace:SetAttribute("MoneyEscaped", 0)
 end
 
--- Clears away the last round and sets out a new one.
-function MuseumSetup.Prepare(): Round
+-- Clears away the last round and sets out a new one, with loot and a quota for `thieves` thieves.
+function MuseumSetup.Prepare(thieves: number): Round
 	local museum = workspace:FindFirstChild("Museum")
 	assert(museum, "Workspace.Museum is missing: run studio/museum/Build in Studio first")
 	local old = museum:FindFirstChild("Round")
@@ -81,7 +112,7 @@ function MuseumSetup.Prepare(): Round
 	local folder = Instance.new("Folder")
 	folder.Name = "Round"
 	folder.Parent = museum
-	placeArtifacts(museum, folder)
+	placeLoot(museum, folder, thieves)
 	local breach = BreachService.Prepare(getSpots(museum, "Exit"))
 	local spawns = {}
 	for _, spawn in getSpots(museum, "Spawn") do

@@ -1,5 +1,6 @@
 --!strict
--- Blend Mode meter. Shows the player attributes "BlendScore" and "BlendAligned", which the server owns.
+-- Blend Mode meter. Shows the player attributes "BlendScore", "BlendAligned", "BlendMode", "BlendCap",
+-- "BlendPoseMatch" and "BlendMessage", which the server owns (see ThiefController).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +12,12 @@ local GOLD = Color3.fromRGB(150, 116, 82)
 local EMPTY = Color3.fromRGB(36, 44, 60)
 local BAD, GOOD = Color3.fromRGB(205, 62, 48), Color3.fromRGB(104, 190, 120)
 local BAR_WIDTH = 392
+local BUSY_WALL = 60 -- a wall whose BlendCap is under this gets a warning
+local UNDER_TEXT = { -- what to do when not lined up, by BlendMode
+	Prop = "Turn to face the same way as the exhibit",
+	Wall = "Turn your back to the wall",
+	Takeover = "Turn to face the way the statue faced",
+}
 
 local gui = script.Parent :: ScreenGui
 local player = Players.LocalPlayer
@@ -39,17 +46,32 @@ Ui.fit(gui, panel, Vector2.new(1408, 710))
 
 local function update()
 	local score = player:GetAttribute("BlendScore")
-	gui.Enabled = score ~= nil
-	if score then
-		title.Text = `BLEND SCORE: {math.ceil(score)}%`
-		fill.Size = UDim2.fromScale(score / 100, 1)
-		fill.BackgroundColor3 = BAD:Lerp(GOOD, score / 100)
-		hint.Text = if player:GetAttribute("BlendAligned")
-			then "Aligned. Keep your mouse still"
-			else "Turn to face the same way as the exhibit"
+	local message = player:GetAttribute("BlendMessage")
+	gui.Enabled = score ~= nil or message ~= nil
+	track.Visible = score ~= nil
+	if not score then
+		title.Text = message or ""
+		hint.Text = ""
+		return
+	end
+	title.Text = `BLEND SCORE: {math.ceil(score)}%`
+	fill.Size = UDim2.fromScale(score / 100, 1)
+	fill.BackgroundColor3 = BAD:Lerp(GOOD, score / 100)
+	local mode = player:GetAttribute("BlendMode") or "Prop"
+	if mode == "Takeover" and player:GetAttribute("BlendPoseMatch") == false then
+		hint.Text = "Not this statue's pose: change pose until it fits"
+	elseif not player:GetAttribute("BlendAligned") then
+		hint.Text = UNDER_TEXT[mode] or UNDER_TEXT.Prop
+	elseif mode == "Wall" and (player:GetAttribute("BlendCap") or 100) < BUSY_WALL then
+		hint.Text = "Busy wall: you can only blend in so well here"
+	elseif player:GetAttribute("CarryWeight") then
+		hint.Text = "Aligned. The loot on your back gives you away a little"
+	else
+		hint.Text = "Aligned. Keep your mouse still"
 	end
 end
 
-player:GetAttributeChangedSignal("BlendScore"):Connect(update)
-player:GetAttributeChangedSignal("BlendAligned"):Connect(update)
+for _, attribute in { "BlendScore", "BlendAligned", "BlendPoseMatch", "BlendMessage" } do
+	player:GetAttributeChangedSignal(attribute):Connect(update)
+end
 update()

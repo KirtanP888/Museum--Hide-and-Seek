@@ -20,6 +20,26 @@
           }
         }
       ]
+    },
+    {
+      "Name": "Camouflage",
+      "ClassName": "InputAction",
+      "Children": [
+        {
+          "Name": "Keyboard",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "C"
+          }
+        },
+        {
+          "Name": "Gamepad",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "ButtonR3"
+          }
+        }
+      ]
     }
   ]
 }

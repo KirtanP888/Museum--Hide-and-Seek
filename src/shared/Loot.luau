@@ -1,0 +1,272 @@
+--!strict
+-- Everything thieves can steal, what carrying it costs them, and how a round's money quota is picked.
+-- Pure data and maths (no instances), so the server can place loot with it and a test can run `Loot.plan` many times.
+-- Small things can be worth more than big ones: light and valuable but few, or heavy and plentiful.
+
+-- A part of a loot model, built in code. Offset is from the model's middle.
+export type PartSpec = {
+	Name: string,
+	Size: Vector3,
+	Offset: Vector3,
+	Color: Color3,
+	Material: Enum.Material,
+	Shape: Enum.PartType?,
+}
+-- Template names a model in ServerStorage.Artifacts; otherwise the model is built from Parts.
+export type Item = { Name: string, Value: number, Weight: number, Template: string?, Parts: { PartSpec }? }
+export type Plan = { Items: { Item }, Quota: number, Placed: number, Carryable: number }
+
+local GOLD = Color3.fromRGB(212, 160, 52)
+local BONE = Color3.fromRGB(226, 216, 190)
+local BRONZE = Color3.fromRGB(150, 98, 52)
+
+local function part(
+	name: string,
+	size: Vector3,
+	offset: Vector3,
+	color: Color3,
+	material: Enum.Material,
+	shape: Enum.PartType?
+)
+	return { Name = name, Size = size, Offset = offset, Color = color, Material = material, Shape = shape }
+end
+
+local Loot = {}
+
+-- Carrying ----------------------------------------------------------------------
+Loot.MAX_CARRY = 10 -- total weight one thief can carry
+Loot.SPRINT_LIMIT = 6 -- no sprinting above this weight
+Loot.SLOW_PER_WEIGHT = 0.035 -- walk speed lost per unit of weight (a full load walks at 65%)
+Loot.BULK_PER_WEIGHT = 5 -- blend score a posed thief can reach is 100 minus this per unit of weight
+Loot.BEAM_WIDEN_PER_WEIGHT = 1.5 -- degrees a flashlight beam reaches further around a loaded thief, per unit of weight
+
+-- Quota -------------------------------------------------------------------------
+Loot.LOOT_BASE, Loot.LOOT_PER_THIEF = 6, 2 -- pieces placed per round (as many as there are spaced spots for)
+Loot.QUOTA_BASE, Loot.QUOTA_PER_THIEF = 2000, 2500 -- money wanted: a lone thief 4,500, two 7,000, four 12,000
+Loot.QUOTA_OF_PLACED = 0.65 -- the quota is never more than this share of the money placed
+Loot.TRIPS_PER_THIEF = 2 -- full loads each thief is expected to manage in a round; the quota fits in them
+Loot.ROUND_TO = 50
+
+Loot.Items = {
+	{
+		Name = "Blue Diamond",
+		Value = 1500,
+		Weight = 1,
+		Parts = {
+			part(
+				"Stone",
+				Vector3.new(0.7, 0.7, 0.7),
+				Vector3.new(0, 0.1, 0),
+				Color3.fromRGB(110, 180, 255),
+				Enum.Material.Glass
+			),
+			part("Setting", Vector3.new(0.9, 0.2, 0.9), Vector3.new(0, -0.35, 0), GOLD, Enum.Material.Metal),
+		},
+	},
+	{
+		Name = "Ancient Scroll",
+		Value = 500,
+		Weight = 1,
+		Parts = {
+			part(
+				"Roll",
+				Vector3.new(1.4, 0.4, 0.4),
+				Vector3.zero,
+				Color3.fromRGB(222, 200, 150),
+				Enum.Material.Fabric,
+				Enum.PartType.Cylinder
+			),
+			part(
+				"Tie",
+				Vector3.new(0.12, 0.45, 0.45),
+				Vector3.zero,
+				Color3.fromRGB(150, 40, 40),
+				Enum.Material.Fabric,
+				Enum.PartType.Cylinder
+			),
+		},
+	},
+	{
+		Name = "Painted Mask",
+		Value = 1000,
+		Weight = 2,
+		Parts = {
+			part("Face", Vector3.new(1, 1.3, 0.25), Vector3.zero, Color3.fromRGB(40, 120, 130), Enum.Material.Wood),
+			part("Brow", Vector3.new(1.1, 0.2, 0.3), Vector3.new(0, 0.3, 0), GOLD, Enum.Material.Metal),
+		},
+	},
+	{
+		Name = "Gold Coin Hoard",
+		Value = 900,
+		Weight = 2,
+		Parts = {
+			part("Pile", Vector3.new(0.5, 1.2, 1.2), Vector3.zero, GOLD, Enum.Material.Metal, Enum.PartType.Cylinder),
+			part(
+				"Top",
+				Vector3.new(0.4, 0.8, 0.8),
+				Vector3.new(0, 0.4, 0),
+				GOLD,
+				Enum.Material.Metal,
+				Enum.PartType.Cylinder
+			),
+		},
+	},
+	{ Name = "Ruby Crown", Value = 1800, Weight = 3, Template = "Ruby Crown" },
+	{
+		Name = "Statue's Gold Hand",
+		Value = 1200,
+		Weight = 3,
+		Parts = {
+			part("Palm", Vector3.new(0.7, 0.9, 0.3), Vector3.zero, GOLD, Enum.Material.Metal),
+			part("Fingers", Vector3.new(0.7, 0.6, 0.25), Vector3.new(0, 0.7, 0), GOLD, Enum.Material.Metal),
+			part("Thumb", Vector3.new(0.2, 0.45, 0.25), Vector3.new(0.45, 0.15, 0), GOLD, Enum.Material.Metal),
+		},
+	},
+	{
+		Name = "Bronze Helmet",
+		Value = 800,
+		Weight = 4,
+		Parts = {
+			part(
+				"Dome",
+				Vector3.new(1.3, 1.3, 1.3),
+				Vector3.new(0, 0.1, 0),
+				BRONZE,
+				Enum.Material.Metal,
+				Enum.PartType.Ball
+			),
+			part(
+				"Rim",
+				Vector3.new(0.15, 1.5, 1.5),
+				Vector3.new(0, -0.35, 0),
+				BRONZE,
+				Enum.Material.Metal,
+				Enum.PartType.Cylinder
+			),
+		},
+	},
+	{ Name = "Jade Vase", Value = 1400, Weight = 5, Template = "Jade Vase" },
+	{
+		Name = "Dinosaur Bone",
+		Value = 600,
+		Weight = 5,
+		Parts = {
+			part(
+				"Shaft",
+				Vector3.new(2.2, 0.45, 0.45),
+				Vector3.zero,
+				BONE,
+				Enum.Material.Limestone,
+				Enum.PartType.Cylinder
+			),
+			part(
+				"KnobL",
+				Vector3.new(0.75, 0.75, 0.75),
+				Vector3.new(-1.1, 0, 0),
+				BONE,
+				Enum.Material.Limestone,
+				Enum.PartType.Ball
+			),
+			part(
+				"KnobR",
+				Vector3.new(0.75, 0.75, 0.75),
+				Vector3.new(1.1, 0, 0),
+				BONE,
+				Enum.Material.Limestone,
+				Enum.PartType.Ball
+			),
+		},
+	},
+	{ Name = "Golden Idol", Value = 2500, Weight = 6, Template = "Golden Idol" },
+} :: { Item }
+
+-- Most money that `thieves` thieves can carry out in their trips, packing the most valuable per unit of weight first.
+-- A greedy packing, so a real round can always do at least this well.
+function Loot.carryable(items: { Item }, thieves: number): number
+	local sorted = table.clone(items)
+	table.sort(sorted, function(a, b)
+		return a.Value / a.Weight > b.Value / b.Weight
+	end)
+	local loads = {}
+	for i = 1, math.max(thieves, 1) * Loot.TRIPS_PER_THIEF do
+		loads[i] = 0
+	end
+	local total = 0
+	for _, item in sorted do
+		for i, load in loads do
+			if load + item.Weight <= Loot.MAX_CARRY then
+				loads[i] = load + item.Weight
+				total += item.Value
+				break
+			end
+		end
+	end
+	return total
+end
+
+local function sum(items: { Item }): number
+	local total = 0
+	for _, item in items do
+		total += item.Value
+	end
+	return total
+end
+
+-- Picks `spotCount` pieces of loot and the quota for a round with `thieves` thieves. The quota is the smaller of what the
+-- player count asks for, a share of the money placed, and what the thieves can carry out, so it can always be reached.
+-- If the placed loot is worth too little for the player count, the cheapest pieces are swapped for dearer ones first.
+function Loot.plan(spotCount: number, thieves: number, rng: Random): Plan
+	local items = {}
+	for i = 1, spotCount do
+		items[i] = Loot.Items[rng:NextInteger(1, #Loot.Items)]
+	end
+	local wanted = Loot.QUOTA_BASE + Loot.QUOTA_PER_THIEF * math.max(thieves, 1)
+	local best = Loot.Items[1]
+	for _, item in Loot.Items do
+		if item.Value > best.Value then
+			best = item
+		end
+	end
+	while sum(items) * Loot.QUOTA_OF_PLACED < wanted do
+		local cheapest = 1
+		for i, item in items do
+			if item.Value < items[cheapest].Value then
+				cheapest = i
+			end
+		end
+		if items[cheapest] == best then
+			break -- every piece is already the best there is
+		end
+		local dearer = {}
+		for _, item in Loot.Items do
+			if item.Value > items[cheapest].Value then
+				table.insert(dearer, item)
+			end
+		end
+		items[cheapest] = dearer[rng:NextInteger(1, #dearer)]
+	end
+	local placed, carryable = sum(items), Loot.carryable(items, thieves)
+	local quota = math.min(wanted, placed * Loot.QUOTA_OF_PLACED, carryable)
+	quota = math.max(Loot.ROUND_TO, quota // Loot.ROUND_TO * Loot.ROUND_TO)
+	return { Items = items, Quota = quota, Placed = placed, Carryable = carryable }
+end
+
+-- What weight does to a thief: walk speed factor, whether they may sprint, and the best blend score they can reach.
+function Loot.speedFactor(weight: number): number
+	return 1 - Loot.SLOW_PER_WEIGHT * weight
+end
+function Loot.canSprint(weight: number): boolean
+	return weight <= Loot.SPRINT_LIMIT
+end
+function Loot.blendCap(weight: number): number
+	return 100 - Loot.BULK_PER_WEIGHT * weight
+end
+
+-- "$ 12,500"
+function Loot.money(amount: number): string
+	local digits = tostring(math.floor(amount))
+	local formatted = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return "$ " .. formatted:gsub("^,", "")
+end
+
+return Loot

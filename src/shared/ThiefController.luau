@@ -1,9 +1,16 @@
 --!strict
--- Blend Mode (thieves posing beside a prop) and sprinting, which share one stamina pool.
+-- Blend Mode and sprinting, which share one stamina pool. A thief blends in three ways ("BlendMode"):
+--   Prop: posing beside a statue or prop (the G prompt), facing the way it faces.
+--   Wall: against any wall (the Camouflage key). The body takes on the wall's look; a plain wall hides well, a busy or
+--     mixed one badly ("BlendCap" is the best score it allows), and with no wall close by nothing happens.
+--   Takeover: in a statue's place (the V prompt). The statue is hidden until the thief leaves it, and the thief has to
+--     pick the statue's pose and face its way: a wrong pose caps the score low enough for a flashlight to catch them.
 -- The server owns all state; clients send input and draw the pose. What replicates:
---   player "Stamina" (0-100), "BlendScore" (0-100) and "BlendAligned" (both nil when not blending)
+--   player "Stamina" (0-100), "BlendScore" (0-100), "BlendAligned", "BlendMode", "BlendCap" and "BlendPoseMatch"
+--   (all nil when not blending), and "BlendMessage" (why blending in failed, for a moment)
 --   character "Pose" (pose name, nil when mobile) and "Plastered" (true while it wears the stone look, which outlasts the pose)
--- It reads workspace "ThiefDrainMultiplier" and player "SpeedMultiplier", both 1 if unset.
+--   statue "TakenOver" (true while a thief stands in its place)
+-- It reads workspace "ThiefDrainMultiplier", player "SpeedMultiplier" (both 1 if unset) and "CarryWeight" (see Loot).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -13,10 +20,11 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local Loot = require(ReplicatedStorage.Loot)
 local Poses = require(ReplicatedStorage.Poses)
 
 local TEAM_NAME = "Thieves"
-local THIEF_PROMPTS = { PosePrompt = true, StealPrompt = true, EscapePrompt = true }
+local THIEF_PROMPTS = { PosePrompt = true, TakeoverPrompt = true, StealPrompt = true, EscapePrompt = true }
 local TICK = 0.1
 local MAX_STAMINA = 100
 local MIN_STAMINA_TO_POSE = 10
@@ -35,6 +43,16 @@ local CHAMELEON_FADE = 0.6 -- seconds for the body to take on the statue's colou
 
 local PLINTH_RADIUS = 2 -- studs between the middle of a plinth and of the statue on it, at most
 
+local WALL_REACH = 3.5 -- studs from the thief's middle to a wall they can blend into
+local WALL_SAMPLES_ACROSS = { -1.5, 0, 1.5 } -- studs either side of the thief where the wall is sampled
+local WALL_SAMPLES_UP = { -2, -0.5, 1 } -- studs above the thief's middle (legs, body, head)
+local WALL_BEST = 95 -- the best score a perfectly plain wall allows
+local WALL_GAP_PENALTY = 60 -- score lost if none of the samples hit the wall (open space beside the thief)
+local WALL_MATERIAL_PENALTY = 20 -- score lost per extra material in the samples
+local WALL_COLOR_PENALTY = 160 -- score lost per unit of colour spread (average RGB distance from the mean, 0 to 1)
+local WRONG_POSE_CAP = 25 -- best score in a taken-over statue's place without its pose (under FlashlightService's line)
+local MESSAGE_TIME = 2 -- seconds "BlendMessage" stays set
+
 local START_SCORE = 50
 local ALIGN_TOLERANCE = 12 -- degrees off the prop's facing that still count as aligned
 local ALIGNED_GAIN = 12 -- score per second
@@ -44,7 +62,19 @@ local MOTION_LOSS = 0.1 -- score per pixel of mouse movement
 local MAX_MOTION = 500 -- pixels accepted per message
 local CAMERA_PIXELS = 5 -- pixels one degree of camera movement counts for (sticks, touch, locked mouse)
 
-type ActivePose = { prop: BasePart, character: Model, root: BasePart, index: number, score: number, motion: number }
+type Mode = "Prop" | "Wall" | "Takeover"
+type ActivePose = {
+	mode: Mode,
+	prop: BasePart?, -- the prop or the taken-over statue
+	facing: Vector3, -- the way the thief should face
+	cap: number, -- best score this spot allows (before weight)
+	character: Model,
+	root: BasePart,
+	index: number,
+	score: number,
+	motion: number,
+	undoTakeover: (() -> ())?,
+}
 
 local ThiefController = {}
 
@@ -156,8 +186,12 @@ local function stopPosing(player: Player)
 	end
 	active[player] = nil
 	pose.character:SetAttribute("Pose", nil)
-	player:SetAttribute("BlendScore", nil)
-	player:SetAttribute("BlendAligned", nil)
+	for _, attribute in { "BlendScore", "BlendAligned", "BlendMode", "BlendCap", "BlendPoseMatch" } do
+		player:SetAttribute(attribute, nil)
+	end
+	if pose.undoTakeover then
+		pose.undoTakeover() -- before unanchoring, so the thief steps off the plinth where they got on
+	end
 	pose.root.Anchored = false
 
 	local remove = removePlaster[player]
@@ -207,8 +241,17 @@ local function getStartingPose(statue: BasePart?): number
 	return 1
 end
 
--- Blends in where the thief stands, facing whichever way they face: lining up with the prop is up to them.
-local function startPosing(player: Player, prop: BasePart)
+local function tell(player: Player, message: string)
+	player:SetAttribute("BlendMessage", message)
+	task.delay(MESSAGE_TIME, function()
+		if player:GetAttribute("BlendMessage") == message then
+			player:SetAttribute("BlendMessage", nil)
+		end
+	end)
+end
+
+-- The character, humanoid and root of a thief who is able to start blending in, or nil.
+local function getReadyBody(player: Player): (Model?, Humanoid?, BasePart?)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = humanoid and humanoid.RootPart
@@ -216,39 +259,248 @@ local function startPosing(player: Player, prop: BasePart)
 		not (character and humanoid and root)
 		or humanoid.Health <= 0
 		or humanoid.FloorMaterial == Enum.Material.Air
-		or player:GetAttribute("Stamina") < MIN_STAMINA_TO_POSE
+		or not (player.Team and player.Team.Name == TEAM_NAME)
 	then
-		return
+		return nil, nil, nil
 	end
+	if player:GetAttribute("Stamina") < MIN_STAMINA_TO_POSE then
+		tell(player, "Too tired to hold still")
+		return nil, nil, nil
+	end
+	return character, humanoid, root
+end
+
+-- Freezes the thief, gives them the look and starts scoring how well they blend in.
+local function begin(
+	player: Player,
+	character: Model,
+	root: BasePart,
+	mode: Mode,
+	prop: BasePart?,
+	facing: Vector3,
+	cap: number,
+	look: { material: Enum.Material, color: Color3 },
+	index: number
+): ActivePose
 	if removePlaster[player] then -- still fading from the last pose
 		removePlaster[player](true)
 	end
-
 	root.Anchored = true
-	local statue = findStatue(prop)
-	plaster(
-		player,
-		character,
-		if statue then statue.Material else STATUE_MATERIAL,
-		if statue then statue.Color else STATUE_COLOR
-	)
-	local index = getStartingPose(statue)
-	active[player] = { prop = prop, character = character, root = root, index = index, score = START_SCORE, motion = 0 }
-	player:SetAttribute("BlendScore", START_SCORE)
+	plaster(player, character, look.material, look.color)
+	local score = math.min(START_SCORE, cap)
+	local pose = {
+		mode = mode,
+		prop = prop,
+		facing = facing,
+		cap = cap,
+		character = character,
+		root = root,
+		index = index,
+		score = score,
+		motion = 0,
+		undoTakeover = nil,
+	}
+	active[player] = pose
+	player:SetAttribute("BlendMode", mode)
+	player:SetAttribute("BlendCap", cap)
+	player:SetAttribute("BlendScore", score)
 	character:SetAttribute("Pose", Poses[index].Name)
+	return pose
 end
 
--- Degrees between the way the thief faces and the way the prop does.
+-- The way a prop faces (its Facing attribute is measured from the part).
+local function getFacing(prop: BasePart): Vector3
+	return (prop.CFrame * CFrame.Angles(0, math.rad(prop:GetAttribute("Facing") or 0), 0)).LookVector
+end
+
+-- Blends in where the thief stands, facing whichever way they face: lining up with the prop is up to them.
+local function startPosing(player: Player, prop: BasePart)
+	local character, _, root = getReadyBody(player)
+	if not (character and root) then
+		return
+	end
+	local statue = findStatue(prop)
+	local look = if statue
+		then { material = statue.Material, color = statue.Color }
+		else { material = STATUE_MATERIAL, color = STATUE_COLOR }
+	begin(player, character, root, "Prop", prop, getFacing(prop), 100, look, getStartingPose(statue))
+end
+
+-- Looks at the wall behind or beside the thief: the way out of it, the look to take on, and the best score it allows.
+-- Nil when no wall is close enough.
+local function readWall(
+	character: Model,
+	root: BasePart
+): (Vector3?, { material: Enum.Material, color: Color3 }?, number)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+
+	local nearest: RaycastResult? = nil
+	for i = 0, 7 do
+		local direction = (root.CFrame * CFrame.Angles(0, i * math.pi / 4, 0)).LookVector * WALL_REACH
+		local hit = workspace:Raycast(root.Position, direction, params)
+		if hit and math.abs(hit.Normal.Y) < 0.3 and (not nearest or hit.Distance < nearest.Distance) then
+			nearest = hit
+		end
+	end
+	if not nearest then
+		return nil, nil, 0
+	end
+
+	local normal = (nearest.Normal * Vector3.new(1, 0, 1)).Unit
+	local across = normal:Cross(Vector3.yAxis)
+	local materials: { [Enum.Material]: { Color3 } } = {}
+	local colors: { Color3 } = {}
+	local misses, samples = 0, 0
+	for _, side in WALL_SAMPLES_ACROSS do
+		for _, up in WALL_SAMPLES_UP do
+			samples += 1
+			local origin = root.Position + across * side + Vector3.yAxis * up
+			local hit = workspace:Raycast(origin, -normal * (WALL_REACH + 1), params)
+			if hit and hit.Instance:IsA("BasePart") and math.abs(hit.Normal.Y) < 0.3 then
+				local part = hit.Instance :: BasePart
+				local material = hit.Material
+				materials[material] = materials[material] or {}
+				table.insert(materials[material], part.Color)
+				table.insert(colors, part.Color)
+			else
+				misses += 1
+			end
+		end
+	end
+	if #colors == 0 then
+		return nil, nil, 0
+	end
+
+	local mean = Vector3.zero
+	for _, color in colors do
+		mean += Vector3.new(color.R, color.G, color.B)
+	end
+	mean /= #colors
+	local spread = 0
+	for _, color in colors do
+		spread += (Vector3.new(color.R, color.G, color.B) - mean).Magnitude
+	end
+	spread /= #colors
+
+	local kinds, main, mainCount = 0, nearest.Material, 0
+	for material, list in materials do
+		kinds += 1
+		if #list > mainCount then
+			main, mainCount = material, #list
+		end
+	end
+	local mainColor = Vector3.zero
+	for _, color in materials[main] do
+		mainColor += Vector3.new(color.R, color.G, color.B)
+	end
+	mainColor /= mainCount
+
+	local cap = WALL_BEST
+		- WALL_GAP_PENALTY * misses / samples
+		- WALL_MATERIAL_PENALTY * (kinds - 1)
+		- WALL_COLOR_PENALTY * spread
+	return normal,
+		{ material = main, color = Color3.new(mainColor.X, mainColor.Y, mainColor.Z) },
+		math.clamp(cap, 0, WALL_BEST)
+end
+
+-- Blends into the wall behind or beside the thief. They should turn their back to it.
+local function startWallBlend(player: Player)
+	local character, _, root = getReadyBody(player)
+	if not (character and root) then
+		return
+	end
+	local normal, look, cap = readWall(character, root)
+	if not (normal and look) then
+		tell(player, "No wall close enough to blend into")
+		return
+	end
+	begin(player, character, root, "Wall", nil, normal, cap, look, 1)
+end
+
+-- Steps into a statue's place: the statue is hidden (kept, not destroyed) and put back exactly as it was when the thief
+-- leaves, however that happens. The thief keeps the way they face and starts standing: the pose is up to them.
+local function startTakeover(player: Player, statue: BasePart)
+	if statue:GetAttribute("TakenOver") then
+		return
+	end
+	local character, humanoid, root = getReadyBody(player)
+	if not (character and humanoid and root) then
+		return
+	end
+
+	local hidden: { [Instance]: { [string]: any } } = {}
+	local function hide(instance: Instance, properties: { [string]: any })
+		local old = {}
+		for property, value in properties do
+			old[property] = (instance :: any)[property];
+			(instance :: any)[property] = value
+		end
+		hidden[instance] = old
+	end
+	local function hidePart(part: BasePart)
+		hide(part, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+	end
+	hidePart(statue)
+	for _, item in statue:GetDescendants() do
+		if item:IsA("BasePart") then
+			hidePart(item)
+		elseif item:IsA("Decal") then
+			hide(item, { Transparency = 1 })
+		end
+	end
+	statue:SetAttribute("TakenOver", true)
+
+	local returnTo = root.CFrame
+	local bottom = statue.Position - Vector3.yAxis * statue.Size.Y / 2
+	local standAt = bottom + Vector3.yAxis * (humanoid.HipHeight + root.Size.Y / 2)
+	local pose = begin(
+		player,
+		character,
+		root,
+		"Takeover",
+		statue,
+		getFacing(statue),
+		100,
+		{ material = statue.Material, color = statue.Color },
+		1
+	)
+	root.CFrame = root.CFrame.Rotation + standAt
+
+	pose.undoTakeover = function()
+		if character.Parent and root.Parent then
+			root.CFrame = returnTo
+		end
+		for instance, old in hidden do
+			for property, value in old do
+				(instance :: any)[property] = value
+			end
+		end
+		statue:SetAttribute("TakenOver", nil)
+	end
+end
+
+-- Degrees between the way the thief faces and the way they should.
 local function getMisalignment(pose: ActivePose): number
-	local facing = pose.prop.CFrame * CFrame.Angles(0, math.rad(pose.prop:GetAttribute("Facing") or 0), 0)
-	return math.deg(facing.LookVector:Angle(pose.root.CFrame.LookVector))
+	return math.deg(pose.facing:Angle(pose.root.CFrame.LookVector))
 end
 
 local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
 	local misalignment = getMisalignment(pose)
 	local aligned = misalignment <= ALIGN_TOLERANCE
 	local rate = if aligned then ALIGNED_GAIN else -MISALIGNED_LOSS - MISALIGNED_LOSS_FACTOR * misalignment / 180
-	pose.score = math.clamp(pose.score + rate * deltaTime - pose.motion * MOTION_LOSS, 0, 100)
+	local cap = pose.cap
+	if pose.mode == "Takeover" and pose.prop then
+		local match = Poses[pose.index].Statue == pose.prop:GetAttribute("Statue")
+		player:SetAttribute("BlendPoseMatch", match)
+		if not match then
+			cap = math.min(cap, WRONG_POSE_CAP)
+		end
+	end
+	cap = math.min(cap, Loot.blendCap(player:GetAttribute("CarryWeight") or 0)) -- loot on the back is a tell
+	pose.score = math.clamp(pose.score + rate * deltaTime - pose.motion * MOTION_LOSS, 0, cap)
 	pose.motion = 0
 	player:SetAttribute("BlendScore", pose.score)
 	player:SetAttribute("BlendAligned", aligned)
@@ -272,7 +524,19 @@ local function onAction(player: Player, action: unknown)
 	end
 	local pose = active[player]
 	local now = os.clock()
-	if not pose or now - (lastAction[player] or 0) < ACTION_COOLDOWN then
+	if now - (lastAction[player] or 0) < ACTION_COOLDOWN then
+		return
+	end
+	if action == "Camouflage" then
+		lastAction[player] = now
+		if pose then
+			stopPosing(player)
+		else
+			startWallBlend(player)
+		end
+		return
+	end
+	if not pose then
 		return
 	end
 	lastAction[player] = now
@@ -290,13 +554,36 @@ end
 -- Breaks off anyone blending in beside a prop that is about to be taken away.
 function ThiefController.Release(container: Instance)
 	for player, pose in active do
-		if pose.prop:IsDescendantOf(container) then
+		if pose.prop and pose.prop:IsDescendantOf(container) then
 			stopPosing(player)
 		end
 	end
 end
 
+-- Statues also get a prompt to take their place.
+local function addTakeoverPrompt(statue: BasePart)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "TakeoverPrompt"
+	prompt.ActionText = "Take over / step out"
+	prompt.KeyboardKeyCode = Enum.KeyCode.V
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	prompt.UIOffset = Vector2.new(0, 70) -- below the pose prompt
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = statue
+	prompt.Triggered:Connect(function(player)
+		local pose = active[player]
+		if pose then
+			stopPosing(player)
+		elseif player.Team and player.Team.Name == TEAM_NAME then
+			startTakeover(player, statue)
+		end
+	end)
+end
+
 local function addPrompt(prop: Instance)
+	if prop:IsA("BasePart") and prop:GetAttribute("Statue") then
+		addTakeoverPrompt(prop)
+	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "PosePrompt"
 	prompt.ActionText = "Blend in / break off"
@@ -320,6 +607,9 @@ local function addPlayer(player: Player)
 		humanoid.Died:Connect(function()
 			stopPosing(player)
 		end)
+		character.Destroying:Connect(function() -- a caught thief's character is destroyed, not killed
+			stopPosing(player)
+		end)
 	end
 	player.CharacterAdded:Connect(addCharacter)
 	player.CharacterRemoving:Connect(function()
@@ -337,11 +627,17 @@ local function updatePlayer(player: Player, deltaTime: number)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = humanoid and humanoid.RootPart
 	local velocity = if root then root.AssemblyLinearVelocity * Vector3.new(1, 0, 1) else Vector3.zero
+	local weight = player:GetAttribute("CarryWeight") or 0
+	local sprint = sprinting[player] and Loot.canSprint(weight)
+	if pose and (pose.character ~= character or not pose.character.Parent) then
+		stopPosing(player) -- the body it was on is gone
+		pose = nil
+	end
 
 	local rate = REGEN_PER_SECOND
 	if pose then
 		rate = -DRAIN_PER_SECOND * Poses[pose.index].Complexity
-	elseif sprinting[player] and velocity.Magnitude > 1 then
+	elseif sprint and velocity.Magnitude > 1 then
 		rate = -SPRINT_DRAIN_PER_SECOND
 	end
 	if rate < 0 and player.Team and player.Team.Name == TEAM_NAME then
@@ -360,7 +656,8 @@ local function updatePlayer(player: Player, deltaTime: number)
 	if humanoid then
 		humanoid.WalkSpeed = WALK_SPEED
 			* (player:GetAttribute("SpeedMultiplier") or 1)
-			* (if sprinting[player] then SPRINT_FACTOR else 1)
+			* Loot.speedFactor(weight)
+			* (if sprint then SPRINT_FACTOR else 1)
 	end
 end
 
@@ -449,6 +746,13 @@ function ThiefController.StartClient()
 	end)
 	sprint.Released:Connect(function()
 		remote:FireServer("SprintStop")
+	end)
+	local camouflage = ReplicatedStorage:WaitForChild("MovementInput"):WaitForChild("Camouflage") :: InputAction
+	camouflage.Pressed:Connect(function()
+		local team = Players.LocalPlayer.Team
+		if team and team.Name == TEAM_NAME then
+			remote:FireServer("Camouflage")
+		end
 	end)
 
 	RunService.PreSimulation:Connect(function()

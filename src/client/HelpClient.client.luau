@@ -45,23 +45,25 @@ local function getCards(): { [string]: { string } }
 		getKey("ThiefInput", "TurnRight"),
 		getKey("ThiefInput", "NextPose")
 	local sprint = getKey("MovementInput", "Sprint")
+	local camouflage = getKey("MovementInput", "Camouflage")
 	local feed, zoom, map =
 		getKey("TabletInput", "SwitchFeed"), getKey("TabletInput", "Zoom"), getKey("TabletInput", "Map")
 	local alerts, alarm = getKey("TabletInput", "Alerts"), getKey("TabletInput", "Alarm")
 	return {
 		Thieves = {
-			"Steal artifacts: hold the prompt on a stand, then carry it out through an exit. Markers show where the exits are.",
+			"Steal loot (hold the prompt on a stand) and carry it out an exit until the team reaches the money quota. You can carry several pieces; heavy loot slows you and is easier to spot.",
 			`Hide: stand by a statue or prop and press {key(pose)}. Face the way it faces: {key(left)} and {key(right)} turn, {key(
 				nextPose
 			)} changes pose.`,
+			`Or press {key(camouflage)} with your back to a wall (plain walls hide best), or take a statue's place with its prompt and copy its pose.`,
 			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
 			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
 			"Surprise: moving your camera while posed wears the disguise down. Stay still.",
 		},
 		Guards = {
-			"Catch every thief before time runs out. If enough artifacts get out, the thieves win.",
+			"Catch every thief before time runs out. If the thieves carry out enough money in loot, they win.",
 			"Flashlight: aim with your camera. A thief is caught when the beam stays on them, or at once when you are close.",
-			"Statues can be thieves. Look for one that turned, moved or doesn't belong in its room.",
+			"Statues and walls can be thieves. Look for a statue that turned, changed or went missing, and for a shape on a wall.",
 			`Tablet (pick it from your toolbar): {key(feed)} next feed, {key(zoom)} zoom, {key(map)} map, {key(alerts)} alerts.`,
 			`Surprise: the alarm ({key(alarm)} on the tablet) marks every thief who isn't posed, so they have to freeze.`,
 		},

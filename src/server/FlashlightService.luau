@@ -1,6 +1,7 @@
 --!strict
--- The guard's flashlight. Its beam catches any thief who isn't disguised, and disguised ones who move, once it has been on
--- them for a moment or the guard is close. A passing flash catches nobody.
+-- The guard's flashlight. Its beam catches any thief who isn't disguised, and disguised ones who move or blend in badly
+-- (a blend score under EXPOSED_BELOW), once it has been on them for a moment or the guard is close. A passing flash
+-- catches nobody. Loot on a thief's back makes them a bigger target: the beam reaches a little further around them.
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -8,11 +9,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 
+local Loot = require(ReplicatedStorage.Loot)
+
 local TICK = 0.1
 local MOVE_TOLERANCE = 0.05 -- studs per tick
 local TURN_TOLERANCE = math.rad(1)
 local HOLD_TIME = 0.5 -- seconds the beam must stay on a thief before it can catch them
 local CLOSE_RANGE = 10 -- studs within which it catches them at once
+local EXPOSED_BELOW = 30 -- blend score under which a still, disguised thief can be caught (see ThiefController)
 local MAX_PITCH = math.rad(80)
 local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range the engine allows
 	WideBeam = { Angle = 80, Range = 35 },
@@ -31,7 +35,7 @@ FlashlightService.Detected = detected.Event -- (guard: Player, thief: Player)
 local samples: { [Player]: Sample } = {}
 local litSince: { [Player]: number } = {} -- thieves in a beam now, and when it reached them
 
--- Thieves without plaster on, and plaster ones that moved, turned or changed pose since the last tick.
+-- Thieves without plaster on, plaster ones that blend in badly, and ones that moved, turned or changed pose since the last tick.
 local function getExposedThieves(): { [Player]: boolean }
 	local exposed = {}
 	for _, player in Players:GetPlayers() do
@@ -48,6 +52,10 @@ local function getExposedThieves(): { [Player]: boolean }
 					exposed[player] = true
 				end
 			end
+			local score = player:GetAttribute("BlendScore")
+			if typeof(score) == "number" and score < EXPOSED_BELOW then
+				exposed[player] = true
+			end
 		else
 			samples[player] = nil
 			if root and player.Team and player.Team.Name == "Thieves" then
@@ -60,16 +68,16 @@ end
 
 -- True if the thief's head or torso is inside the beam with nothing in the way. Only targets inside the beam cost a ray,
 -- so a ray is never longer than the light's range however far the room stretches.
-local function isLit(beam: Attachment, thief: Model, params: RaycastParams): boolean
+local function isLit(beam: Attachment, thief: Model, params: RaycastParams, widen: number): boolean
 	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
 	local origin = (beam.Parent :: BasePart).Position -- the guard's body, as the beam itself can poke through a wall
+	local halfAngle = math.rad(light.Angle / 2 + widen)
 
 	for _, name in { "Head", "HumanoidRootPart" } do
 		local target = thief:FindFirstChild(name) :: BasePart?
 		if target then
 			local offset = target.Position - beam.WorldPosition
-			local inBeam = offset.Magnitude <= light.Range
-				and beam.WorldCFrame.LookVector:Angle(offset) <= math.rad(light.Angle / 2)
+			local inBeam = offset.Magnitude <= light.Range and beam.WorldCFrame.LookVector:Angle(offset) <= halfAngle
 			local hit = inBeam and workspace:Raycast(origin, target.Position - origin, params)
 			if hit and hit.Instance:IsDescendantOf(thief) then
 				return true
@@ -93,7 +101,8 @@ local function scan()
 			params.FilterDescendantsInstances = { character }
 			for _, thief in Teams.Thieves:GetPlayers() do
 				local target = thief.Character
-				if target and isLit(beam, target, params) then
+				local widen = Loot.BEAM_WIDEN_PER_WEIGHT * (thief:GetAttribute("CarryWeight") or 0)
+				if target and isLit(beam, target, params, widen) then
 					lit[thief] = litSince[thief] or now
 					local distance = (target:GetPivot().Position - character:GetPivot().Position).Magnitude
 					if exposed[thief] and (now - lit[thief] >= HOLD_TIME or distance <= CLOSE_RANGE) then

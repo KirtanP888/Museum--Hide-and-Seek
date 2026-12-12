@@ -12,6 +12,7 @@ local Teams = game:GetService("Teams")
 local TextChatService = game:GetService("TextChatService")
 
 local BreachLayout = require(ReplicatedStorage.BreachLayout)
+local Loot = require(ReplicatedStorage.Loot)
 local BreachService = require(ServerScriptService.BreachService)
 local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
@@ -30,7 +31,6 @@ local DURATION: { [State]: number } = {
 	InGame = 300,
 	PostGame = 8,
 }
-local ARTIFACTS_TO_WIN = 3
 local CHECK_INTERVAL = 0.25
 
 local Guards, Thieves = Teams.Guards, Teams.Thieves
@@ -66,8 +66,12 @@ local function runIntermission(): string
 	return LobbyService.CloseVoting()
 end
 
+local function countGuards(playerCount: number, spawnCount: number): number
+	return math.min(math.ceil(playerCount / PLAYERS_PER_GUARD), playerCount - 1, spawnCount)
+end
+
 local function assignRoles(players: { Player }, spawnCount: number): { Player }
-	local guardCount = math.min(math.ceil(#players / PLAYERS_PER_GUARD), #players - 1, spawnCount)
+	local guardCount = countGuards(#players, spawnCount)
 	local guards = {}
 	for i = 1, guardCount do
 		local pick = math.random(i, #players)
@@ -178,10 +182,15 @@ local function getResult(hadGuards: boolean): string?
 		return "The guards left. Thieves win!"
 	elseif #Thieves:GetPlayers() == 0 then
 		return "No thieves left. Guards win!"
-	elseif (workspace:GetAttribute("ArtifactsStolen") or 0) >= ARTIFACTS_TO_WIN then
-		return "All the artifacts are gone. Thieves win!"
+	elseif (workspace:GetAttribute("MoneyEscaped") or 0) >= (workspace:GetAttribute("MoneyNeeded") or math.huge) then
+		return `The thieves got away with {Loot.money(workspace:GetAttribute("MoneyEscaped"))}. Thieves win!`
 	end
 	return nil
+end
+
+local function getTimeUpResult(): string
+	local escaped, needed = workspace:GetAttribute("MoneyEscaped") or 0, workspace:GetAttribute("MoneyNeeded") or 0
+	return `Time's up: {Loot.money(escaped)} of {Loot.money(needed)} got out. Guards win!`
 end
 
 local function runRound()
@@ -191,7 +200,8 @@ local function runRound()
 		return
 	end
 
-	local round = MuseumSetup.Prepare()
+	-- Loot and the quota scale with the thieves. Guard spawns are not known yet, so this assumes there are enough.
+	local round = MuseumSetup.Prepare(#players - countGuards(#players, math.huge))
 	assert(#round.Spawns > 0 and #round.Breach.Spawns > 0, "Missing guard or breach spawn spots")
 	local endsAt = setState("RoleSelection")
 	workspace:SetAttribute("RoundMap", map)
@@ -217,7 +227,7 @@ local function runRound()
 	workspace:SetAttribute("TimeRemaining", nil)
 
 	endsAt = setState("PostGame")
-	workspace:SetAttribute("RoundResult", result or "Time's up. Guards win!")
+	workspace:SetAttribute("RoundResult", result or getTimeUpResult())
 	stopEvents()
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then

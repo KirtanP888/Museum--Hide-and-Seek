@@ -300,7 +300,7 @@ RunService.RenderStepped:Connect(function()
 		local look = camera.CFrame.LookVector
 		local relative = math.atan2(offset.X, -offset.Z) - math.atan2(look.X, -look.Z)
 		local arrow = ARROWS[math.round(relative / (math.pi / 4)) % 8 + 1]
-		caption.Text = `{arrow} {if nearest.kind == "Exit" then "EXIT" else "ARTIFACT"} {math.round(nearestDistance)}`
+		caption.Text = `{arrow} {if nearest.kind == "Exit" then "EXIT" else "LOOT"} {math.round(nearestDistance)}`
 	end
 end)
 
