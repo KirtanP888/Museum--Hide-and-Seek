@@ -38,3 +38,5 @@ jobs:
         run: selene src/
       - name: Verify Rojo build
         run: rojo build studio.project.json -o build.rbxlx
+      - name: Check guard gear and arm poses in the build (Lune)
+        run: lune run tests/guardGear
