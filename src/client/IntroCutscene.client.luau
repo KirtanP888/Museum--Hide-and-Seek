@@ -1,7 +1,8 @@
 --!strict
 -- The short cutscene that opens a round, played on every client when BreachService announces the breach (workspace
 -- attributes "BreachType", "BreachCFrame", "BreachStartsAt"). The camera follows a script, gameplay input is off, and
--- Space (or the button) skips it. Everything drawn here is local to this client and removed when it ends; the server
+-- Space (or the button) votes to skip it, and it ends for everyone once a majority of players have voted (BreachService
+-- counts them). Everything drawn here is local to this client and removed when it ends; the server
 -- builds the real ropes or hole at the same moment.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -345,10 +346,33 @@ end
 local function play(kind: string, entry: CFrame)
 	local scene = if kind == "Helicopter" then helicopterScene(entry) else wallBlastScene(entry)
 	local cleanup: { Instance } = {}
-	local skipped = false
+	local skipped = workspace:GetAttribute("IntroSkipped") == true -- set by the server once a majority has voted
+	local voted = false
 	local fovTween: Tween? = nil
 
 	-- The key sink below stops the keys; this also stops touch and gamepad movement when the default controls exist.
+	local voteRemote = ReplicatedStorage:WaitForChild("IntroSkipVote") :: RemoteEvent
+	local function refreshButton()
+		local needed = workspace:GetAttribute("IntroSkipNeeded") or 1
+		local count = if needed > 1 then ` {workspace:GetAttribute("IntroSkipVotes") or 0}/{needed}` else ""
+		skipButton.Text = (if voted then "Voted to skip" else "[Space / Tap to Skip]") .. count
+	end
+	local function vote()
+		if not voted then
+			voted = true
+			voteRemote:FireServer()
+			refreshButton()
+		end
+	end
+	refreshButton()
+	local watching = {
+		workspace:GetAttributeChangedSignal("IntroSkipped"):Connect(function()
+			skipped = workspace:GetAttribute("IntroSkipped") == true
+		end),
+		workspace:GetAttributeChangedSignal("IntroSkipVotes"):Connect(refreshButton),
+		workspace:GetAttributeChangedSignal("IntroSkipNeeded"):Connect(refreshButton),
+	}
+
 	local module = player:WaitForChild("PlayerScripts"):FindFirstChild("PlayerModule")
 	local controls = if module then (require(module :: ModuleScript) :: any):GetControls() else nil
 	if controls then
@@ -359,13 +383,16 @@ local function play(kind: string, entry: CFrame)
 			state == Enum.UserInputState.Begin
 			and (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA)
 		then
-			skipped = true
+			vote()
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.ContextActionPriority.High.Value, Enum.UserInputType.Keyboard, Enum.UserInputType.Gamepad1)
-	local skipConnection = skipButton.Activated:Connect(function()
-		skipped = true
-	end)
+	table.insert(
+		watching,
+		skipButton.Activated:Connect(function()
+			vote()
+		end)
+	)
 
 	-- Only exists while the cutscene does: `endScene` destroys it, so it never runs in a round, skipped or not.
 	local blur = Instance.new("DepthOfFieldEffect")
@@ -378,7 +405,9 @@ local function play(kind: string, entry: CFrame)
 
 	-- Everything the scene drew or changed, undone. The one cleanup for the end and for a skip.
 	local function endScene()
-		skipConnection:Disconnect()
+		for _, connection in watching do
+			connection:Disconnect()
+		end
 		if fovTween then
 			fovTween:Cancel()
 		end

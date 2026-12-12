@@ -9,6 +9,7 @@
 -- Everything it builds is neither solid nor in the way of sight rays, so it is never a gap and never blocks the flashlight.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BreachLayout = require(ReplicatedStorage.BreachLayout)
@@ -104,7 +105,9 @@ end
 
 -- Picks how thieves get in this round. exits are the museum's exit spots, +X into the room.
 function BreachService.Prepare(exits: { CFrame }): Breach
-	for _, name in { "BreachType", "BreachCFrame", "BreachStartsAt" } do
+	for _, name in
+		{ "BreachType", "BreachCFrame", "BreachStartsAt", "IntroSkipVotes", "IntroSkipNeeded", "IntroSkipped" }
+	do
 		workspace:SetAttribute(name, nil)
 	end
 
@@ -171,12 +174,47 @@ local function buildHole(breach: Breach, folder: Folder): Part
 	return hole
 end
 
+-- The cutscene is skipped for everyone once a majority of the players in the server have voted for it (the remote
+-- IntroSkipVote). Clients read the attributes "IntroSkipVotes", "IntroSkipNeeded" and "IntroSkipped". The round's own
+-- timing is unchanged: skipping only ends the cutscene early on every client.
+local function collectSkipVotes(): () -> ()
+	local voted: { [Player]: boolean } = {}
+	local function recount()
+		local votes = 0
+		for player in voted do
+			if player.Parent == Players then
+				votes += 1
+			end
+		end
+		local needed = #Players:GetPlayers() // 2 + 1
+		workspace:SetAttribute("IntroSkipVotes", votes)
+		workspace:SetAttribute("IntroSkipNeeded", needed)
+		if votes >= needed then
+			workspace:SetAttribute("IntroSkipped", true)
+		end
+	end
+	recount()
+	local leaving = Players.PlayerRemoving:Connect(function()
+		task.defer(recount)
+	end)
+	local voting = ReplicatedStorage.IntroSkipVote.OnServerEvent:Connect(function(player: Player)
+		voted[player] = true
+		recount()
+	end)
+	return function()
+		leaving:Disconnect()
+		voting:Disconnect()
+	end
+end
+
 -- Announces the breach, gives the clients its cutscene, then builds it. Takes BreachLayout.INTRO_TIME.
 function BreachService.Play(breach: Breach, folder: Folder)
+	local stopVotes = collectSkipVotes()
 	workspace:SetAttribute("BreachType", breach.Type)
 	workspace:SetAttribute("BreachCFrame", breach.CFrame)
 	workspace:SetAttribute("BreachStartsAt", workspace:GetServerTimeNow()) -- last: clients start on this
 	task.wait(BreachLayout.INTRO_TIME)
+	stopVotes()
 
 	local exit = if breach.Type == "Helicopter" then buildRopes(breach, folder) else buildHole(breach, folder)
 	CollectionService:AddTag(exit, "ThiefExit")
