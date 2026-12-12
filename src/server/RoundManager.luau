@@ -13,6 +13,8 @@ local TextChatService = game:GetService("TextChatService")
 
 local BreachLayout = require(ReplicatedStorage.BreachLayout)
 local Loot = require(ReplicatedStorage.Loot)
+local SoundBank = require(ReplicatedStorage.SoundBank)
+local AmbientAudio = require(ServerScriptService.AmbientAudio)
 local BreachService = require(ServerScriptService.BreachService)
 local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
@@ -213,6 +215,7 @@ local function runRound()
 
 	endsAt = setState("InGame")
 	local stopEvents = TensionEvents.Start(guards, map == "Thunderstorm", endsAt)
+	AmbientAudio.Start() -- clears whatever sounds the last round left, then sets this round's beds
 	for _, player in Players:GetPlayers() do
 		if player.Team then
 			enterMuseum(player)
@@ -229,6 +232,7 @@ local function runRound()
 	endsAt = setState("PostGame")
 	workspace:SetAttribute("RoundResult", result or getTimeUpResult())
 	stopEvents()
+	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then
 			task.spawn(returnToLobby, player)
