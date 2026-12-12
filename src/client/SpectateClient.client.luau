@@ -26,7 +26,7 @@ local gui = Ui.create("ScreenGui", {
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	Parent = player:WaitForChild("PlayerGui"),
 })
-local panel = Ui.box(gui, 0, 0, 440, 64, PANEL, 8)
+local panel = Ui.box(gui, 0, 0, 600, 64, PANEL, 8)
 panel.AnchorPoint = Vector2.new(0.5, 1)
 panel.Position = UDim2.new(0.5, 0, 1, -24)
 Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = panel })
@@ -45,8 +45,8 @@ local function text(className: string, x: number, width: number, content: string
 	})
 end
 local previousButton = text("TextButton", 0, 70, "< Q")
-local label = text("TextLabel", 70, 300, "")
-local nextButton = text("TextButton", 370, 70, "E >")
+local label = text("TextLabel", 70, 460, "")
+local nextButton = text("TextButton", 530, 70, "E >")
 Ui.fit(gui, panel, Vector2.new(1408, 710))
 
 local target: Player?
