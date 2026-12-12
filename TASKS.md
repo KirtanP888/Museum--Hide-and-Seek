@@ -317,6 +317,24 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Next:** a 2-player test (nothing here has been run in Studio). The museum builder change (`Piece` attribute) only takes effect at the next museum rebuild.
 - Details: [docs/tasks/T43.md](docs/tasks/T43.md)
 
+### T44. Invisible wall on the circular skywalk (second floor)
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`
+- **Goal:** Players can walk all the way round the circular skywalk; no invisible wall blocks the way.
+- Details: [docs/tasks/T44.md](docs/tasks/T44.md)
+
+### T45. Flashlight goes dark in patches when the guard walks or runs
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** `src/storage/Flashlight.model.json`, `src/server/FlashlightService.luau`
+- **Goal:** No shadow sweeps across the beam while walking or running.
+- Details: [docs/tasks/T45.md](docs/tasks/T45.md)
+
+### T46. Large black/grey square in the background when loading in
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** not known yet
+- **Goal:** The square is gone when players load into the game.
+- Details: [docs/tasks/T46.md](docs/tasks/T46.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
