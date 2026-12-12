@@ -1,0 +1,29 @@
+{
+  "skills": {
+    "roblox-performance": {
+      "commit": "726361be30971bc58076b9fc0d3b71b089c1e54c",
+      "computedHash": "0ed4c451b8dca152dc0d133f1a689cab6e1ce44a3d5294cf08059f48ddb57b44",
+      "installMode": "copy",
+      "skillPath": "skills/roblox-performance/SKILL.md",
+      "source": "EL4CTEO/roblox-skills",
+      "sourceType": "github"
+    },
+    "roblox-studio-mcp": {
+      "commit": "726361be30971bc58076b9fc0d3b71b089c1e54c",
+      "computedHash": "54961d0eca27a917dc3727c30ad99465b1632c64837beca3a8662fe3337b7548",
+      "installMode": "copy",
+      "skillPath": "skills/roblox-studio-mcp/SKILL.md",
+      "source": "EL4CTEO/roblox-skills",
+      "sourceType": "github"
+    },
+    "roblox-ui": {
+      "commit": "726361be30971bc58076b9fc0d3b71b089c1e54c",
+      "computedHash": "a4daa88a48290abf3000898c7c9693401082665aff7f48b490c2162b0a65f494",
+      "installMode": "copy",
+      "skillPath": "skills/roblox-ui/SKILL.md",
+      "source": "EL4CTEO/roblox-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
