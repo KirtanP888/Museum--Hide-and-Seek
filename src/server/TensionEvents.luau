@@ -28,10 +28,19 @@ local CLOSENESS_STEP = 0.02 -- publish only changes this large, so the attribute
 
 local TensionEvents = {}
 
-local function publishCloseness(guards: { Player })
+-- A guard is a player, or the practice guard's model. Nil once they are gone from the game.
+local function guardBody(guard: Instance): Instance?
+	if not guard.Parent then
+		return nil
+	end
+	return if guard:IsA("Player") then guard.Character else guard
+end
+
+local function publishCloseness(guards: { Instance })
 	local positions = {}
 	for _, guard in guards do
-		local root = guard.Parent == Players and guard.Character and guard.Character:FindFirstChild("HumanoidRootPart")
+		local body = guardBody(guard)
+		local root = body and body:FindFirstChild("HumanoidRootPart")
 		if root then
 			table.insert(positions, (root :: BasePart).Position)
 		end
@@ -54,7 +63,7 @@ local function publishCloseness(guards: { Player })
 end
 
 -- Runs a round's events until the returned function is called, which also puts everything back.
-function TensionEvents.Start(guards: { Player }, isStorm: boolean, endsAt: number): () -> ()
+function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: number): () -> ()
 	local originalClockTime = Lighting.ClockTime
 	if isStorm then
 		Lighting.ClockTime = STORM_CLOCK_TIME
@@ -78,7 +87,7 @@ function TensionEvents.Start(guards: { Player }, isStorm: boolean, endsAt: numbe
 			if not sweeping then
 				sweeping = true
 				for _, guard in guards do
-					if guard.Parent == Players then
+					if guard.Parent then
 						guard:SetAttribute("SpeedMultiplier", SWEEP_GUARD_SPEED)
 					end
 				end
@@ -114,7 +123,7 @@ function TensionEvents.Start(guards: { Player }, isStorm: boolean, endsAt: numbe
 		workspace:SetAttribute("SweepPulse", nil)
 		workspace:SetAttribute("FlashPulse", nil)
 		for _, guard in guards do
-			if guard.Parent == Players then
+			if guard.Parent then
 				guard:SetAttribute("SpeedMultiplier", nil)
 			end
 		end

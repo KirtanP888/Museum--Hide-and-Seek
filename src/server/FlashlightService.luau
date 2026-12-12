@@ -2,6 +2,7 @@
 -- The guard's flashlight. Its beam catches any thief who isn't disguised, and disguised ones who move or blend in badly
 -- (a blend score under EXPOSED_BELOW), once it has been on them for a moment or the guard is close. A passing flash
 -- catches nobody. Loot on a thief's back makes them a bigger target: the beam reaches a little further around them.
+-- A practice guard (GuardBot) carries the same beam and catches by the same rules.
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -37,11 +38,12 @@ type Sample = { cframe: CFrame, pose: string? }
 local FlashlightService = {}
 
 local detected = Instance.new("BindableEvent")
-FlashlightService.Detected = detected.Event -- (guard: Player, thief: Player)
+FlashlightService.Detected = detected.Event -- (guard: Player?, thief: Player); no guard for a practice guard
 
 local samples: { [Player]: Sample } = {}
 local litSince: { [Player]: number } = {} -- thieves in a beam now, and when it reached them
 local cones: { [Player]: { welds: { Weld }, folder: Folder } } = {} -- the visible beam of each guard holding a flashlight
+local bots: { [Model]: (thief: Player) -> () } = {} -- practice guards, and what to tell each when its beam gives a thief away
 
 -- Thieves without plaster on, plaster ones that blend in badly, and ones that moved, turned or changed pose since the last tick.
 local function getExposedThieves(): { [Player]: boolean }
@@ -101,8 +103,14 @@ local function scan()
 	local lit = {}
 	local params = RaycastParams.new()
 	params.CollisionGroup = SIGHT_GROUP
-	for _, guard in Players:GetPlayers() do
-		local character = guard.Character
+	local guards: { [Instance]: Model? } = {} -- each player or practice guard, and the body that holds the beam
+	for _, player in Players:GetPlayers() do
+		guards[player] = player.Character
+	end
+	for bot in bots do
+		guards[bot] = bot
+	end
+	for guard, character in guards do
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local beam = root and root:FindFirstChild("Beam") :: Attachment?
 		if character and beam then
@@ -113,8 +121,12 @@ local function scan()
 				if target and isLit(beam, target, params, widen) then
 					lit[thief] = litSince[thief] or now
 					local distance = (target:GetPivot().Position - character:GetPivot().Position).Magnitude
+					local onSpotted = bots[guard :: any]
+					if onSpotted and exposed[thief] then
+						onSpotted(thief)
+					end
 					if exposed[thief] and (now - lit[thief] >= HOLD_TIME or distance <= CLOSE_RANGE) then
-						detected:Fire(guard, thief)
+						detected:Fire(if guard:IsA("Player") then guard else nil, thief)
 					end
 				end
 			end
@@ -211,6 +223,28 @@ function FlashlightService.Give(player: Player)
 		hideCone(player)
 	end)
 	flashlight.Parent = player:WaitForChild("Backpack")
+end
+
+-- Puts a torch in a practice guard's hand and a beam on its root, and watches that beam until the model is destroyed.
+-- Returns the beam, for the guard to tilt.
+function FlashlightService.AddBot(
+	model: Model,
+	angle: number,
+	range: number,
+	onSpotted: (thief: Player) -> ()
+): Attachment
+	local flashlight = ServerStorage.Flashlight:Clone()
+	local beam = flashlight.Handle.Beam :: Attachment
+	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
+	light.Angle = angle
+	light.Range = range
+	beam.Parent = model:FindFirstChild("HumanoidRootPart")
+	flashlight.Parent = model -- a Humanoid holds a Tool put inside it
+	bots[model] = onSpotted
+	model.Destroying:Connect(function()
+		bots[model] = nil
+	end)
+	return beam
 end
 
 -- A character only turns left and right, so the guard's client reports how far up or down it is looking.

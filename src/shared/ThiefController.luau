@@ -201,8 +201,12 @@ local function stopPosing(player: Player)
 	end)
 end
 
+local noise = Instance.new("BindableEvent")
+ThiefController.Noise = noise.Event -- (position: Vector3); the server's practice guard listens for it
+
 -- Shows every guard where a noise came from, or where the alarm spotted a thief.
 function ThiefController.PingGuards(position: Vector3, isThief: boolean?)
+	noise:Fire(position)
 	for _, player in Players:GetPlayers() do
 		if player.Team and player.Team.Name == "Guards" then
 			ReplicatedStorage.NoisePing:FireClient(player, position, isThief)
