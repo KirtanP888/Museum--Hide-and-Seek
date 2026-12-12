@@ -342,7 +342,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T47.md](docs/tasks/T47.md)
 
 ### T48. Models for the guard's held items, so the inventory slots look better
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none; T45 also changes `src/storage/Flashlight.model.json`
+- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none; T45 also changes `src/storage/Flashlight.model.json`
 - **Files:** `src/storage/Flashlight.model.json`, `src/storage/Tablet.model.json`, `src/storage/MotionSensor/`
 - **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
 - Details: [docs/tasks/T48.md](docs/tasks/T48.md)
