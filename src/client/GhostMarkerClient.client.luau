@@ -77,7 +77,7 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- Cold air where a ghost caused mischief (see GhostService): a brief pale mist. Harmless and local to each screen.
-ReplicatedStorage:WaitForChild("GhostMischief").OnClientEvent:Connect(function(position: Vector3)
+ReplicatedStorage:WaitForChild("GhostMischief").OnClientEvent:Connect(function(position: Vector3, tint: Color3)
 	if workspace:GetAttribute("RoundState") ~= "InGame" or typeof(position) ~= "Vector3" then
 		return
 	end
@@ -86,7 +86,7 @@ ReplicatedStorage:WaitForChild("GhostMischief").OnClientEvent:Connect(function(p
 	spot.Parent = workspace.Terrain
 	local mist = Instance.new("ParticleEmitter")
 	mist.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	mist.Color = ColorSequence.new(Color3.fromRGB(190, 225, 245))
+	mist.Color = ColorSequence.new(if typeof(tint) == "Color3" then tint else Color3.fromRGB(190, 225, 245))
 	mist.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
 		NumberSequenceKeypoint.new(0.2, 0.7),

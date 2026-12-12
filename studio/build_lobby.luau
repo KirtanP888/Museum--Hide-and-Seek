@@ -232,6 +232,12 @@ local SOUTH = DEPTH / 2
 local signBoard = part(decor, "ShopSign", Vector3.new(26, 3, 0.3), 0, 12, SOUTH - 0.15, BLACK)
 text(surface(signBoard, Enum.NormalId.Front), "Title", "MUSEUM GIFT SHOP", 0.15, 0.7, GOLD)
 
+-- Cosmetic shop kiosk: a prompt on it opens the shop (MonetizationService adds the prompt when the game starts)
+local kiosk = part(decor, "CosmeticKiosk", Vector3.new(4, 4, 2), 12.5, 2, SOUTH - 6, BLACK)
+local kioskTop = part(decor, "KioskSign", Vector3.new(4.4, 1.2, 2.4), 12.5, 4.6, SOUTH - 6, GOLD, Enum.Material.Metal)
+text(surface(kioskTop, Enum.NormalId.Front), "Title", "COSMETIC SHOP", 0.1, 0.8, BLACK)
+text(surface(kiosk, Enum.NormalId.Front), "Title", "Outfits, torches & more", 0.3, 0.3, CREAM, Enum.Font.Gotham)
+
 -- New players: where the loadout stations are and what they do. The how-to-play cards are in HelpClient.
 local helpBoard = part(decor, "HelpSign", Vector3.new(15, 5, 0.3), -21, 9.5, SOUTH - 0.15, BLACK)
 local helpGui = surface(helpBoard, Enum.NormalId.Front)

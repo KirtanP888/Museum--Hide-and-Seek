@@ -1,0 +1,278 @@
+--!strict
+-- A player's saved shop data: Coins, the cosmetics they own, what they have equipped, and the Robux receipts already
+-- handled. One DataStore entry per player ("User_<UserId>" in "PlayerData_v1"), loaded once when they join and kept in
+-- server memory. If the load fails the player gets no data at all (DataReady = false) and nothing of theirs is ever saved,
+-- so a bad load cannot wipe their real progress. Saves go through UpdateAsync: on purchases, every SAVE_INTERVAL seconds,
+-- when the player leaves and when the server shuts down.
+-- Player attributes (for the shop and the other services): "DataReady", "Coins", "OwnedCosmetics" (JSON list of ids) and
+-- "EquippedOutfit", "EquippedFlashlight", "EquippedFlair". The server owns them; nothing on a client can change them.
+
+local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
+
+local STORE_NAME = "PlayerData_v1"
+local SAVE_INTERVAL = 180 -- seconds between saves of changed data
+local LOAD_ATTEMPTS = 4
+local SHUTDOWN_WAIT = 25 -- seconds BindToClose waits for the saves
+local MAX_RECEIPTS = 200 -- the newest receipt ids kept for the idempotency check
+
+export type Equipped = { Outfit: string, Flashlight: string, Flair: string }
+export type Data = {
+	Coins: number,
+	OwnedCosmetics: { [string]: boolean },
+	Equipped: Equipped,
+	ProcessedReceipts: { string },
+}
+
+local PlayerDataService = {}
+
+local store = DataStoreService:GetDataStore(STORE_NAME)
+local profiles: { [Player]: Data } = {}
+local failed: { [Player]: boolean } = {} -- the load failed: never save for these players
+local dirty: { [Player]: boolean } = {}
+
+local function newData(): Data
+	return {
+		Coins = 0,
+		OwnedCosmetics = {},
+		Equipped = table.clone(CosmeticCatalogue.Defaults) :: any,
+		ProcessedReceipts = {},
+	}
+end
+
+local function isOwned(data: Data, id: string): boolean
+	local item = CosmeticCatalogue.Get(id)
+	return item ~= nil and (item.Default == true or data.OwnedCosmetics[id] == true)
+end
+
+-- Rebuilds saved data into a safe shape, dropping anything unknown, so a bad or old entry can't break the shop.
+local function sanitize(raw: any): Data
+	local data = newData()
+	if typeof(raw) ~= "table" then
+		return data
+	end
+	if typeof(raw.Coins) == "number" and raw.Coins == raw.Coins then
+		data.Coins = math.max(0, math.floor(raw.Coins))
+	end
+	if typeof(raw.OwnedCosmetics) == "table" then
+		for id, owned in raw.OwnedCosmetics do
+			if owned == true and CosmeticCatalogue.Get(id) then
+				data.OwnedCosmetics[id] = true
+			end
+		end
+	end
+	if typeof(raw.ProcessedReceipts) == "table" then
+		for _, id in raw.ProcessedReceipts do
+			if typeof(id) == "string" then
+				table.insert(data.ProcessedReceipts, id)
+			end
+		end
+	end
+	local equipped = if typeof(raw.Equipped) == "table" then raw.Equipped else {}
+	for _, category in CosmeticCatalogue.Categories do
+		local item = CosmeticCatalogue.Resolve(equipped[category], category)
+		if isOwned(data, item.Id) then
+			(data.Equipped :: any)[category] = item.Id
+		end
+	end
+	return data
+end
+
+local function publish(player: Player)
+	local data = profiles[player]
+	if not data then
+		return
+	end
+	local owned = {}
+	for id in data.OwnedCosmetics do
+		table.insert(owned, id)
+	end
+	player:SetAttribute("Coins", data.Coins)
+	player:SetAttribute("OwnedCosmetics", HttpService:JSONEncode(owned))
+	player:SetAttribute("EquippedOutfit", data.Equipped.Outfit)
+	player:SetAttribute("EquippedFlashlight", data.Equipped.Flashlight)
+	player:SetAttribute("EquippedFlair", data.Equipped.Flair)
+	player:SetAttribute("DataReady", true)
+end
+
+local function keyOf(player: Player): string
+	return "User_" .. player.UserId
+end
+
+local function load(player: Player)
+	local raw: any, found = nil, false
+	for attempt = 1, LOAD_ATTEMPTS do
+		local ok, result = pcall(function()
+			return store:GetAsync(keyOf(player))
+		end)
+		if ok then
+			raw, found = result, true
+			break
+		end
+		warn(`PlayerDataService: loading {player.Name} failed (attempt {attempt}): {result}`)
+		task.wait(2 ^ attempt)
+		if player.Parent ~= Players then
+			return
+		end
+	end
+	if player.Parent ~= Players then
+		return
+	end
+	if not found then
+		failed[player] = true -- no data and no saving: whatever they have saved stays untouched
+		player:SetAttribute("DataReady", false)
+		return
+	end
+	profiles[player] = sanitize(raw)
+	publish(player)
+end
+
+-- Writes a player's data. Returns true when it was saved (or there was nothing that needed saving).
+function PlayerDataService.Save(player: Player): boolean
+	local data = profiles[player]
+	if not data or failed[player] then
+		return true
+	end
+	dirty[player] = nil
+	local ok, result = pcall(function()
+		return store:UpdateAsync(keyOf(player), function(old: any)
+			local receipts = table.clone(data.ProcessedReceipts)
+			if typeof(old) == "table" and typeof(old.ProcessedReceipts) == "table" then
+				for _, id in old.ProcessedReceipts do -- keep receipts another server saved
+					if typeof(id) == "string" and not table.find(receipts, id) then
+						table.insert(receipts, id)
+					end
+				end
+			end
+			return {
+				Coins = data.Coins,
+				OwnedCosmetics = data.OwnedCosmetics,
+				Equipped = data.Equipped,
+				ProcessedReceipts = table.move(receipts, math.max(1, #receipts - MAX_RECEIPTS + 1), #receipts, 1, {}),
+			}
+		end)
+	end)
+	if not ok then
+		dirty[player] = true
+		warn(`PlayerDataService: saving {player.Name} failed: {result}`)
+	end
+	return ok
+end
+
+function PlayerDataService.IsReady(player: Player): boolean
+	return profiles[player] ~= nil
+end
+
+function PlayerDataService.GetCoins(player: Player): number
+	local data = profiles[player]
+	return if data then data.Coins else 0
+end
+
+function PlayerDataService.Owns(player: Player, id: string): boolean
+	local data = profiles[player]
+	return data ~= nil and isOwned(data, id)
+end
+
+function PlayerDataService.GetEquipped(player: Player): Equipped?
+	local data = profiles[player]
+	return if data then data.Equipped else nil
+end
+
+function PlayerDataService.AddCoins(player: Player, amount: number)
+	local data = profiles[player]
+	if data and amount > 0 then
+		data.Coins += math.floor(amount)
+		dirty[player] = true
+		publish(player)
+	end
+end
+
+-- Takes `amount` Coins if the player has them.
+function PlayerDataService.SpendCoins(player: Player, amount: number): boolean
+	local data = profiles[player]
+	if not data or amount < 0 or data.Coins < amount then
+		return false
+	end
+	data.Coins -= amount
+	dirty[player] = true
+	publish(player)
+	return true
+end
+
+function PlayerDataService.Grant(player: Player, id: string)
+	local data = profiles[player]
+	if data and CosmeticCatalogue.Get(id) then
+		data.OwnedCosmetics[id] = true
+		dirty[player] = true
+		publish(player)
+	end
+end
+
+function PlayerDataService.Equip(player: Player, item: CosmeticCatalogue.Item): boolean
+	local data = profiles[player]
+	if not data or not isOwned(data, item.Id) then
+		return false
+	end
+	(data.Equipped :: any)[item.Category] = item.Id
+	dirty[player] = true
+	publish(player)
+	return true
+end
+
+function PlayerDataService.HasReceipt(player: Player, receiptId: string): boolean
+	local data = profiles[player]
+	return data ~= nil and table.find(data.ProcessedReceipts, receiptId) ~= nil
+end
+
+function PlayerDataService.AddReceipt(player: Player, receiptId: string)
+	local data = profiles[player]
+	if data then
+		table.insert(data.ProcessedReceipts, receiptId)
+		dirty[player] = true
+	end
+end
+
+function PlayerDataService.Start()
+	local function add(player: Player)
+		task.spawn(load, player)
+	end
+	Players.PlayerAdded:Connect(add)
+	for _, player in Players:GetPlayers() do
+		add(player)
+	end
+
+	Players.PlayerRemoving:Connect(function(player)
+		PlayerDataService.Save(player)
+		profiles[player], failed[player], dirty[player] = nil, nil, nil
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(SAVE_INTERVAL)
+			for player in dirty do
+				task.spawn(PlayerDataService.Save, player)
+			end
+		end
+	end)
+
+	game:BindToClose(function()
+		local pending = 0
+		for _, player in Players:GetPlayers() do
+			pending += 1
+			task.spawn(function()
+				PlayerDataService.Save(player)
+				pending -= 1
+			end)
+		end
+		local started = os.clock()
+		while pending > 0 and os.clock() - started < SHUTDOWN_WAIT do
+			task.wait(0.2)
+		end
+	end)
+end
+
+return PlayerDataService

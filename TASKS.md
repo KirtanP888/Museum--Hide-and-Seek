@@ -170,6 +170,13 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Next:** Run a 2-player round: hide on a wall, take over a statue with right and wrong poses, confirm the statue returns after step-out, catch and disconnect.
 - Details: [docs/tasks/T21.md](docs/tasks/T21.md)
 
+### T22. Lobby cosmetic shop: Coins, passes, Coin Packs and saved data
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Files:** `src/shared/CosmeticCatalogue.luau`, `src/server/PlayerDataService.luau`, `src/server/MonetizationService.luau`, `src/gui/LobbyShop/`, `src/server/{RoundManager,ThiefOutfit,FlashlightService,GhostService}.luau`, `studio/build_lobby.luau`
+- **Goal:** Players earn Coins in rounds and spend them in a lobby-only shop on cosmetics (outfit colours, flashlight skins, ghost flair); Robux buys two passes (VIP, 2x Coins) and Coin Packs. Strictly cosmetic. Everything is saved in a DataStore.
+- **Next:** Paste the real ids into `CosmeticCatalogue`, enable API Services, rebuild the lobby (kiosk), then play a 2-player round and a buy/equip/rejoin test.
+- Details: [docs/tasks/T22.md](docs/tasks/T22.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.

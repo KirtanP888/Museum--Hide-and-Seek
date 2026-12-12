@@ -4,13 +4,14 @@
 -- sent it, and it arrives GHOST_DELAY seconds late so pinging the guard they are following is a hint, not a live tracker.
 -- Player attribute "GhostPingReadyAt" (server time) tells the spectator's client when it can ping again.
 -- A ghost can also cause mischief: the exhibit lights near the spot they look at flicker briefly and everyone sees a puff
--- of cold air there. It changes nothing in the round. Its own cooldown is the attribute "GhostMischiefReadyAt".
+-- of cold air there, tinted by the flair the ghost equipped in the lobby shop. It changes nothing in the round. Its own cooldown is the attribute "GhostMischiefReadyAt".
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Teams = game:GetService("Teams")
 
+local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
 
 local COOLDOWN = 30 -- seconds between one spectator's pings
@@ -111,7 +112,10 @@ local function onMischief(player: Player, position: unknown)
 			flicker(light :: SpotLight)
 		end
 	end
-	mischiefRemote:FireAllClients(position)
+	mischiefRemote:FireAllClients(
+		position,
+		CosmeticCatalogue.Resolve(player:GetAttribute("EquippedFlair"), "Flair").Color
+	)
 end
 
 function GhostService.Start()

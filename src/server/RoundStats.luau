@@ -52,6 +52,11 @@ function RoundStats.Add(player: Player, stat: string, amount: number)
 	column[player] = (column[player] or 0) + amount
 end
 
+function RoundStats.Get(player: Player, stat: string): number
+	local column = stats[stat]
+	return if column then column[player] or 0 else 0
+end
+
 -- The best player of each stat that anyone scored in, up to three awards.
 function RoundStats.GetAwards(): { Award }
 	local awards = {}

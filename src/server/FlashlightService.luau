@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 
+local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local Loot = require(ReplicatedStorage.Loot)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 
@@ -27,7 +28,6 @@ local SIGHT_GROUP = "Sight" -- collision group of the sight rays
 local SEE_THROUGH_GROUP = "SeeThrough" -- solid to players but not to sight, like the atrium railings
 local CONE_SEGMENTS = 5 -- stacked cylinders that approximate the visible beam cone
 local CONE_TRANSPARENCY = 0.88
-local CONE_COLOR = Color3.fromRGB(255, 237, 199)
 
 type Sample = { cframe: CFrame, pose: string? }
 
@@ -136,7 +136,7 @@ end
 
 -- A faint cone along the beam, so thieves round a corner see the light sweep the floor before the guard arrives.
 -- Purely visual: it can't be touched, collided with or hit by a ray (the sight rays must not stop on it).
-local function showCone(player: Player, root: BasePart, beam: Attachment)
+local function showCone(player: Player, root: BasePart, beam: Attachment, color: Color3)
 	hideCone(player)
 	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
 	local length = light.Range / CONE_SEGMENTS
@@ -150,7 +150,7 @@ local function showCone(player: Player, root: BasePart, beam: Attachment)
 		segment.Shape = Enum.PartType.Cylinder
 		segment.Size = Vector3.new(length, 2 * radius, 2 * radius)
 		segment.Material = Enum.Material.Neon
-		segment.Color = CONE_COLOR
+		segment.Color = color
 		segment.Transparency = CONE_TRANSPARENCY
 		segment.CastShadow = false
 		segment.CanCollide = false
@@ -184,10 +184,16 @@ function FlashlightService.Give(player: Player)
 	local loadout = BEAMS[player:GetAttribute("GuardLoadout")]
 	beam.Light.Angle = loadout.Angle
 	beam.Light.Range = loadout.Range
+	-- The skin the guard equipped in the lobby shop: colours only, never the beam's range, angle or brightness
+	local skin = CosmeticCatalogue.Resolve(player:GetAttribute("EquippedFlashlight"), "Flashlight")
+	beam.Light.Color = skin.Color
+	if skin.Handle then
+		flashlight.Handle.Color = skin.Handle
+	end
 	flashlight.Equipped:Connect(function()
 		local root = flashlight.Parent.HumanoidRootPart
 		beam.Parent = root
-		showCone(player, root, beam)
+		showCone(player, root, beam, skin.Color)
 		SoundBank.PlayOnce("FlashlightClick", root)
 	end)
 	flashlight.Unequipped:Connect(function()

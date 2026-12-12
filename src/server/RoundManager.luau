@@ -20,6 +20,7 @@ local BreachService = require(ServerScriptService.BreachService)
 local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
+local MonetizationService = require(ServerScriptService.MonetizationService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local RoundStats = require(ServerScriptService.RoundStats)
 local TensionEvents = require(ServerScriptService.TensionEvents)
@@ -37,6 +38,12 @@ local DURATION: { [State]: number } = {
 	PostGame = 8,
 }
 local CHECK_INTERVAL = 0.25
+local COINS = { -- what a round pays each player who took part (doubled with the 2x Coins pass)
+	Played = 10,
+	ThiefSurvived = 20, -- still free at the end
+	PerArtifact = 15, -- smuggled out
+	PerCatch = 25, -- a guard's catch
+}
 local CLOSE_CALL_RANGE = 15 -- studs from a guard that count as a close call for a blended thief
 
 local Guards, Thieves = Teams.Guards, Teams.Thieves
@@ -186,6 +193,22 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 	thief:WaitForChild("Backpack"):ClearAllChildren()
 end
 
+-- Pays Coins for the round that just ended. Must run before `returnToLobby`, which clears teams and the spectating flag.
+local function awardCoins()
+	for _, player in Players:GetPlayers() do
+		local isThief = player.Team == Thieves or player:GetAttribute("Spectating") == true
+		if player.Team == Guards or isThief then
+			local coins = COINS.Played
+			coins += RoundStats.Get(player, "ArtifactsExtracted") * COINS.PerArtifact
+			coins += RoundStats.Get(player, "ThievesCaught") * COINS.PerCatch
+			if player.Team == Thieves then
+				coins += COINS.ThiefSurvived
+			end
+			player:SetAttribute("RoundCoins", MonetizationService.GrantRoundCoins(player, coins))
+		end
+	end
+end
+
 local function getResult(hadGuards: boolean): string?
 	if hadGuards and #Guards:GetPlayers() == 0 then
 		return "The guards left. Thieves win!"
@@ -237,6 +260,9 @@ local function runRound()
 	end
 	RoundStats.Reset()
 	workspace:SetAttribute("RoundAwards", nil)
+	for _, player in players do
+		player:SetAttribute("RoundCoins", nil)
+	end
 
 	-- Loot and the quota scale with the thieves. Guard spawns are not known yet, so this assumes there are enough.
 	local round = MuseumSetup.Prepare(#players - countGuards(#players, math.huge))
@@ -272,6 +298,7 @@ local function runRound()
 	endsAt = setState("PostGame")
 	workspace:SetAttribute("RoundResult", result or getTimeUpResult())
 	workspace:SetAttribute("RoundAwards", HttpService:JSONEncode(RoundStats.GetAwards()))
+	awardCoins()
 	stopEvents()
 	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
 	for _, player in Players:GetPlayers() do
