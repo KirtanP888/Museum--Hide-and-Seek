@@ -1,9 +1,10 @@
 --!strict
 -- The match loop: Intermission -> RoleSelection -> InGame -> PostGame, then again.
 -- Workspace attributes "RoundState", "RoundEndsAt" (server time the state ends; nil while waiting for players),
--- "RoundMap" and "RoundResult" replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
+-- "RoundMap", "RoundResult" and "RoundAwards" (JSON, from RoundStats) replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
 -- who have the player attribute "Spectating" until the round ends.
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -18,6 +19,7 @@ local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
+local RoundStats = require(ServerScriptService.RoundStats)
 local TensionEvents = require(ServerScriptService.TensionEvents)
 local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
 
@@ -33,6 +35,7 @@ local DURATION: { [State]: number } = {
 	PostGame = 8,
 }
 local CHECK_INTERVAL = 0.25
+local CLOSE_CALL_RANGE = 15 -- studs from a guard that count as a close call for a blended thief
 
 local Guards, Thieves = Teams.Guards, Teams.Thieves
 
@@ -164,11 +167,14 @@ local function returnToLobby(player: Player)
 end
 
 -- Takes a caught thief out of the round. With no character or role there is nothing left for them to play with.
-function RoundManager.Eliminate(thief: Player)
+function RoundManager.Eliminate(thief: Player, guard: Player?)
 	local character = thief.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if thief.Team ~= Thieves or not (character and humanoid) or humanoid.Health <= 0 then
 		return
+	end
+	if guard then
+		RoundStats.Add(guard, "ThievesCaught", 1)
 	end
 	thief.ReplicationFocus = thief.RespawnLocation -- keeps the museum and its players loaded for them
 	thief:SetAttribute("Spectating", true)
@@ -194,12 +200,41 @@ local function getTimeUpResult(): string
 	return `Time's up: {Loot.money(escaped)} of {Loot.money(needed)} got out. Guards win!`
 end
 
+local function getRoot(player: Player): BasePart?
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- Time a blended-in thief spends close to a guard counts towards their close-call stat.
+local function trackCloseCalls(seconds: number)
+	local guardRoots = {}
+	for _, guard in Guards:GetPlayers() do
+		local root = getRoot(guard)
+		if root then
+			table.insert(guardRoots, root)
+		end
+	end
+	for _, thief in Thieves:GetPlayers() do
+		local root = getRoot(thief)
+		if root and thief:GetAttribute("BlendMode") then
+			for _, guardRoot in guardRoots do
+				if (guardRoot.Position - root.Position).Magnitude <= CLOSE_CALL_RANGE then
+					RoundStats.Add(thief, "ClosestCallSeconds", seconds)
+					break
+				end
+			end
+		end
+	end
+end
+
 local function runRound()
 	local map = runIntermission()
 	local players = Players:GetPlayers()
 	if #players < MIN_PLAYERS then
 		return
 	end
+	RoundStats.Reset()
+	workspace:SetAttribute("RoundAwards", nil)
 
 	-- Loot and the quota scale with the thieves. Guard spawns are not known yet, so this assumes there are enough.
 	local round = MuseumSetup.Prepare(#players - countGuards(#players, math.huge))
@@ -226,12 +261,14 @@ local function runRound()
 	repeat
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
+		trackCloseCalls(CHECK_INTERVAL)
 		result = getResult(#guards > 0)
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
 
 	endsAt = setState("PostGame")
 	workspace:SetAttribute("RoundResult", result or getTimeUpResult())
+	workspace:SetAttribute("RoundAwards", HttpService:JSONEncode(RoundStats.GetAwards()))
 	stopEvents()
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then

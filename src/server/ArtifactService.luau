@@ -7,8 +7,10 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Loot = require(ReplicatedStorage.Loot)
+local RoundStats = require(ServerScriptService.RoundStats)
 
 local TEAM_NAME = "Thieves"
 local STEAL_TIME, ESCAPE_TIME = 1.5, 1
@@ -134,10 +136,14 @@ end
 
 local function addExit(exit: Instance)
 	addPrompt(exit, "EscapePrompt", "Smuggle out", "Exit", ESCAPE_TIME).Triggered:Connect(function(player)
-		local value = 0
+		local value, count = 0, 0
 		for _, artifact in release(player) do
 			artifact.model:Destroy()
 			value += artifact.value
+			count += 1
+		end
+		if count > 0 then
+			RoundStats.Add(player, "ArtifactsExtracted", count)
 		end
 		if value > 0 then
 			workspace:SetAttribute("MoneyEscaped", (workspace:GetAttribute("MoneyEscaped") or 0) + value)

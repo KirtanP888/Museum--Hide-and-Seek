@@ -1,6 +1,7 @@
 --!strict
 -- Round timer, role and loadout text at the top of the screen, and the Silent Footsteps perk.
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -54,6 +55,65 @@ local title = createLabel(4, 12, Enum.Font.GothamMedium)
 local clock = createLabel(16, 23, Enum.Font.GothamBold)
 local detail = createLabel(39, 13, Enum.Font.Gotham)
 gui.Parent = localPlayer:WaitForChild("PlayerGui")
+
+-- The round's awards, under the panel while the round-over screen is up. The server sends them as JSON in "RoundAwards".
+local awardsPanel = Instance.new("Frame")
+awardsPanel.AnchorPoint = Vector2.new(0.5, 0)
+awardsPanel.Position = UDim2.new(0.5, 0, 0, 64)
+awardsPanel.Size = UDim2.fromScale(0.8, 0)
+awardsPanel.AutomaticSize = Enum.AutomaticSize.Y
+awardsPanel.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+awardsPanel.BackgroundTransparency = 0.25
+awardsPanel.Visible = false
+awardsPanel.Parent = gui
+Instance.new("UICorner", awardsPanel).CornerRadius = UDim.new(0, 10)
+local awardsLimit = Instance.new("UISizeConstraint")
+awardsLimit.MaxSize = Vector2.new(340, math.huge)
+awardsLimit.Parent = awardsPanel
+local awardsPadding = Instance.new("UIPadding")
+awardsPadding.PaddingTop, awardsPadding.PaddingBottom = UDim.new(0, 8), UDim.new(0, 8)
+awardsPadding.PaddingLeft, awardsPadding.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
+awardsPadding.Parent = awardsPanel
+local awardsList = Instance.new("UIListLayout")
+awardsList.Padding = UDim.new(0, 4)
+awardsList.SortOrder = Enum.SortOrder.LayoutOrder
+awardsList.Parent = awardsPanel
+
+-- Display names are typed by players, so their markup characters are escaped.
+local function escape(text: string): string
+	return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+local function showAwards()
+	for _, child in awardsPanel:GetChildren() do
+		if child:IsA("TextLabel") then
+			child:Destroy()
+		end
+	end
+	local json = workspace:GetAttribute("RoundAwards")
+	local ok, awards = pcall(HttpService.JSONDecode, HttpService, json or "[]")
+	if not ok or type(awards) ~= "table" then
+		awards = {}
+	end
+	for i, award in awards do
+		local label = Instance.new("TextLabel")
+		label.LayoutOrder = i
+		label.Size = UDim2.fromScale(1, 0)
+		label.AutomaticSize = Enum.AutomaticSize.Y
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.Gotham
+		label.TextSize = 15
+		label.TextColor3 = WHITE
+		label.TextWrapped = true
+		label.RichText = true
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Text = `<font color="#e0a36a"><b>{award.title}</b></font>  {escape(award.name)}: {award.detail}`
+		label.Parent = awardsPanel
+	end
+	awardsPanel.Visible = #awards > 0 and workspace:GetAttribute("RoundState") == "PostGame"
+end
+workspace:GetAttributeChangedSignal("RoundAwards"):Connect(showAwards)
+workspace:GetAttributeChangedSignal("RoundState"):Connect(showAwards)
 
 local function getDetail(state: string): string
 	if state == "PostGame" then

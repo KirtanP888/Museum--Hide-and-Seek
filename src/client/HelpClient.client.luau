@@ -7,8 +7,14 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local SHOW_TIME = 30 -- seconds before a card hides itself
+local OBJECTIVE_TIME = 6 -- seconds before the role objective banner fades out
+local OBJECTIVES = {
+	Thieves = "Steal loot and carry it out an exit before time runs out, and blend in whenever a guard is near.",
+	Guards = "Find and catch every thief before time runs out: statues, props and walls can be thieves.",
+}
 local PANEL = Color3.fromRGB(18, 20, 26)
 local WHITE = Color3.fromRGB(240, 240, 245)
 local GOLD = Color3.fromRGB(224, 163, 106)
@@ -142,6 +148,39 @@ end
 local switchButton = createButton(7, "")
 local closeButton = createButton(8, "Got it")
 
+-- The objective banner: a small card at the top that says what to do this round, then fades away or closes on a tap.
+local banner = Instance.new("CanvasGroup")
+banner.AnchorPoint = Vector2.new(0.5, 0)
+banner.Position = UDim2.new(0.5, 0, 0, 66) -- under the round clock
+banner.Size = UDim2.fromScale(0.85, 0)
+banner.AutomaticSize = Enum.AutomaticSize.Y
+banner.BackgroundColor3 = PANEL
+banner.BackgroundTransparency = 0.12
+banner.Visible = false
+banner.Parent = gui
+Instance.new("UICorner", banner).CornerRadius = UDim.new(0, 10)
+local bannerLimit = Instance.new("UISizeConstraint")
+bannerLimit.MaxSize = Vector2.new(420, math.huge)
+bannerLimit.Parent = banner
+local bannerPadding = Instance.new("UIPadding")
+bannerPadding.PaddingTop, bannerPadding.PaddingBottom = UDim.new(0, 8), UDim.new(0, 8)
+bannerPadding.PaddingLeft, bannerPadding.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+bannerPadding.Parent = banner
+local bannerList = Instance.new("UIListLayout")
+bannerList.Padding = UDim.new(0, 2)
+bannerList.SortOrder = Enum.SortOrder.LayoutOrder
+bannerList.Parent = banner
+local bannerTitle = createLabel(1, 15, Enum.Font.GothamBold, GOLD)
+bannerTitle.Parent = banner
+local bannerText = createLabel(2, 14, Enum.Font.Gotham, WHITE)
+bannerText.Parent = banner
+local bannerTap = Instance.new("TextButton") -- a tap anywhere on the banner closes it
+bannerTap.Size = UDim2.fromScale(1, 1)
+bannerTap.BackgroundTransparency = 1
+bannerTap.Text = ""
+bannerTap.ZIndex = 2
+bannerTap.Parent = banner
+
 -- A button in the lobby, so a player on a phone can open the cards too.
 local openButton = Instance.new("TextButton")
 openButton.AnchorPoint = Vector2.new(0, 0.5)
@@ -182,6 +221,51 @@ local function show(role: string)
 	openButton.Visible = false
 end
 
+local bannerId = 0 -- each banner shown or closed invalidates the earlier one's fade timer
+
+local function hideBanner(seconds: number)
+	bannerId += 1
+	local id = bannerId
+	local fade = TweenService:Create(banner, TweenInfo.new(seconds, Enum.EasingStyle.Sine), { GroupTransparency = 1 })
+	fade.Completed:Connect(function()
+		if id == bannerId then
+			banner.Visible = false
+		end
+	end)
+	fade:Play()
+end
+
+-- Says what the local player's role is for, once the cutscene (or its skip) has let go of the camera.
+local function showBanner()
+	local team = localPlayer.Team
+	if not team or workspace:GetAttribute("RoundState") ~= "InGame" then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local waited = os.clock()
+	while camera and camera.CameraType == Enum.CameraType.Scriptable and os.clock() - waited < 4 do
+		RunService.RenderStepped:Wait()
+	end
+	if localPlayer.Team ~= team or workspace:GetAttribute("RoundState") ~= "InGame" then
+		return
+	end
+	bannerTitle.Text = if team.Name == "Thieves" then "YOUR GOAL: STEAL" else "YOUR GOAL: CATCH"
+	bannerText.Text = OBJECTIVES[team.Name]
+	bannerId += 1
+	local id = bannerId
+	banner.GroupTransparency = 0
+	banner.Visible = true
+	task.delay(OBJECTIVE_TIME, function()
+		if id == bannerId then
+			hideBanner(0.6)
+		end
+	end)
+end
+
+bannerTap.Activated:Connect(function()
+	hideBanner(0.2)
+end)
+
 -- The card for this role opens by itself once, when a round starts with the player in it.
 local function showFirstTime()
 	local team = localPlayer.Team
@@ -214,8 +298,14 @@ end);
 openButton.Text = `How to play  {key(getKey("HelpInput", "Help"))}`
 
 workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
-	if workspace:GetAttribute("RoundState") ~= "InGame" and localPlayer.Team then
-		hide() -- an in-round card isn't wanted in the next lobby
+	if workspace:GetAttribute("RoundState") ~= "InGame" then
+		banner.Visible = false
+		bannerId += 1
+		if localPlayer.Team then
+			hide() -- an in-round card isn't wanted in the next lobby
+		end
+	else
+		task.spawn(showBanner)
 	end
 	showFirstTime()
 end)
