@@ -244,6 +244,13 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   floors, undersides and footprints are unchanged, and a 0.08 step is far below the stair step height, so nothing blocks. The
   T20 crate fix and T19 statues are in the builder too, so the **one rebuild** will cover T6, T19 and T20; whoever runs it
   takes the builder lock in STATUS.md first.
+  **Rebuilt (Kirtan's Claude, 2026-12-11):** `Build.Museum()` + `Build.Lighting()` run in the shared place and saved as **place version 66**
+  (no Rojo sync: the six changed builder modules in `ServerStorage.StudioBuild` were patched in place and length-checked against main,
+  `Figures` added; `Build.Kit()` was rerun because `MuseumKit` was empty). Checks after the build: 0 blocked doorways (the Cabinet one
+  is open), 0 floor holes, 156 statues carry the `Statue` attribute, none within 3 studs of another, 61 spots. A screenshot of the
+  Garden floor above the Library shows no flicker. **Still to do for T6:** walk the museum by eye for flicker elsewhere (distance and
+  from the upper floor looking down). **Heads-up:** the game scripts in the saved place (`RoundManager`, `ThiefController`,
+  `RoleLighting`, `Minimap`, ...) are still the older versions; a Rojo sync from main is needed before a play test.
 
 ### T7. Give thieves a second escape route to prevent exit camping
 - **Status:** IN PROGRESS
