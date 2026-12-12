@@ -7,13 +7,17 @@
 -- Tap or click the map (or press the MapInput key, the only way for a guard, whose mouse is locked) for a large one. On
 -- the large map a tap drops your own pin, which takes over the waypoint until you tap it again or the round ends. The pin
 -- is only on your screen.
--- It never draws another player. Exits and artifacts are read from the CollectionService tags the server places.
+-- The only other players it ever draws are the thieves on a guard's map, for the moment a ping lasts (see PingService).
+-- Exits and artifacts are read from the CollectionService tags the server places.
 -- Everything you might want to change is in CONFIG.
 
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
@@ -44,6 +48,8 @@ local CONFIG = {
 	ArtifactColor = Color3.fromRGB(255, 205, 70),
 	ExitColor = Color3.fromRGB(70, 220, 120),
 	WaypointColor = Color3.fromRGB(255, 130, 50),
+	PingColor = Color3.fromRGB(255, 55, 55),
+	PingSize = 16, -- pixels
 	Font = Enum.Font.GothamBold,
 
 	RefreshTime = 0.25, -- seconds between looking for new stands and exits
@@ -357,6 +363,63 @@ toggleAction.Pressed:Connect(function()
 		setLarge(not large)
 	end
 end)
+
+-- Thief pings -------------------------------------------------------------------
+
+local pingSound = Instance.new("Sound")
+pingSound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+pingSound.Parent = SoundService
+
+local notice = Instance.new("TextLabel")
+notice.AnchorPoint = Vector2.new(0.5, 0)
+notice.Position = UDim2.new(0.5, 0, 0, 70)
+notice.Size = UDim2.fromOffset(280, 30)
+notice.BackgroundColor3 = CONFIG.BackColor
+notice.BackgroundTransparency = 0.25
+notice.Font = CONFIG.Font
+notice.TextSize = 18
+notice.TextColor3 = CONFIG.PingColor
+notice.Visible = false
+notice.Parent = gui
+local noticeCorner = Instance.new("UICorner")
+noticeCorner.CornerRadius = UDim.new(0, 8)
+noticeCorner.Parent = notice
+
+local pings = 0
+
+-- `positions` is nil for a thief, who is only warned.
+local function showPing(positions: { Vector3 }?, duration: number)
+	pings += 1
+	local this = pings
+	notice.Text = if positions then "THIEF PING: check the map" else "THE GUARD PINGED YOU"
+	notice.Visible = true
+	task.delay(duration + 0.5, function()
+		if this == pings then
+			notice.Visible = false
+		end
+	end)
+	pingSound:Play()
+	for _, position in positions or {} do
+		local dot = Instance.new("Frame")
+		dot.AnchorPoint = Vector2.new(0.5, 0.5)
+		dot.Position = toMap(position)
+		dot.Size = UDim2.fromOffset(CONFIG.PingSize, CONFIG.PingSize)
+		dot.BackgroundColor3 = CONFIG.PingColor
+		dot.BackgroundTransparency = if storeyOf(position) == shownStorey() then 0 else CONFIG.OtherFloorTransparency
+		dot.BorderSizePixel = 0
+		dot.ZIndex = 9
+		dot.Parent = map
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = dot
+		TweenService:Create(dot, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(CONFIG.PingSize * 2, CONFIG.PingSize * 2),
+		}):Play()
+		Debris:AddItem(dot, duration)
+	end
+end
+ReplicatedStorage:WaitForChild("ThiefPing").OnClientEvent:Connect(showPing)
 
 local lastRefresh = 0
 RunService.RenderStepped:Connect(function()

@@ -1,11 +1,13 @@
 --!strict
--- Gift shop lobby: the map vote board and the loadout stations in Workspace.Lobby (built by studio/build_lobby.luau).
+-- Gift shop lobby: the map vote board, the loadout stations and the statues to practise poses at in Workspace.Lobby
+-- (built by studio/build_lobby.luau).
 -- Player attributes "GuardLoadout" and "ThiefPerk" hold each player's choices.
 
 local Players = game:GetService("Players")
 
 local DEFAULT_MAP = "Standard"
 local DEFAULT_LOADOUT = { GuardLoadout = "WideBeam", ThiefPerk = "SilentFootsteps" }
+local LET_GO_DISTANCE = 1.5 -- studs walked before a practised pose lets go
 
 local LobbyService = {}
 
@@ -46,6 +48,28 @@ local function setVotingEnabled(enabled: boolean)
 	end
 end
 
+-- Holds a lobby player in a statue's pose (clients draw the "Pose" attribute) until they walk off or get a role.
+local function practisePose(player: Player, pose: string)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not (character and root) or player.Team then
+		return
+	end
+	character:SetAttribute("Pose", pose)
+	local start = root.Position
+	while
+		character:GetAttribute("Pose") == pose
+		and not player.Team
+		and root.Parent
+		and (root.Position - start).Magnitude < LET_GO_DISTANCE
+	do
+		task.wait(0.1)
+	end
+	if character:GetAttribute("Pose") == pose then
+		character:SetAttribute("Pose", nil)
+	end
+end
+
 function LobbyService.OpenVoting()
 	table.clear(votes)
 	showVotes()
@@ -80,6 +104,13 @@ function LobbyService.Start()
 		end)
 	end
 	setVotingEnabled(false)
+
+	local practice = lobby:FindFirstChild("PracticePoses") -- missing until the lobby is rebuilt
+	for _, part in if practice then practice:GetChildren() else {} do
+		addPrompt(part, "Copy pose").Triggered:Connect(function(player)
+			practisePose(player, part:GetAttribute("Pose") :: string)
+		end)
+	end
 
 	for _, part in lobby.Loadouts:GetChildren() do
 		addPrompt(part, "Choose").Triggered:Connect(function(player)

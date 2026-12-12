@@ -47,23 +47,24 @@ local LightingConfig = {
 		-- Lobby, before and after a round, and players who did not get a role.
 		Lobby = {} :: Look,
 
-		-- Guard: nearly black. The flashlight (Flashlight.model.json) is the main light.
+		-- Guard: dim, but rooms and figures can be made out without the flashlight (Flashlight.model.json), which is still
+		-- the brightest thing. Darker than the Thief look.
 		Guard = {
-			Ambient = Color3.fromRGB(8, 9, 13),
-			OutdoorAmbient = Color3.fromRGB(10, 12, 18),
-			Brightness = 0.4,
-			EnvironmentDiffuseScale = 0.04,
-			EnvironmentSpecularScale = 0.15,
-			ExposureCompensation = -0.5,
-			GradeBrightness = -0.05,
-			GradeContrast = 0.18,
-			GradeSaturation = -0.1,
-			GradeTint = Color3.fromRGB(225, 232, 250),
-			AtmosphereDensity = 0.3,
-			AtmosphereHaze = 1.2,
-			AtmosphereColor = Color3.fromRGB(70, 82, 112),
-			AtmosphereDecay = Color3.fromRGB(30, 36, 56),
-			RoomLightScale = 0.08,
+			Ambient = Color3.fromRGB(28, 32, 45),
+			OutdoorAmbient = Color3.fromRGB(36, 43, 62),
+			Brightness = 0.85,
+			EnvironmentDiffuseScale = 0.12,
+			EnvironmentSpecularScale = 0.25,
+			ExposureCompensation = -0.1,
+			GradeBrightness = 0,
+			GradeContrast = 0.1,
+			GradeSaturation = -0.08,
+			GradeTint = Color3.fromRGB(228, 235, 250),
+			AtmosphereDensity = 0.23,
+			AtmosphereHaze = 0.9,
+			AtmosphereColor = Color3.fromRGB(90, 106, 142),
+			AtmosphereDecay = Color3.fromRGB(44, 52, 80),
+			RoomLightScale = 0.35,
 			PulseStrength = 0.25,
 		} :: Look,
 
@@ -89,7 +90,7 @@ local LightingConfig = {
 		} :: Look,
 
 		-- A guard looking at the tablet: the camera feeds have night vision, a bright green picture of every room, so the
-		-- guard can read the feeds even though their own view is nearly black. Only while the tablet is open.
+		-- guard can read the feeds better than their own dim view. Only while the tablet is open.
 		NightVision = {
 			Ambient = Color3.fromRGB(70, 90, 74),
 			OutdoorAmbient = Color3.fromRGB(80, 100, 84),
