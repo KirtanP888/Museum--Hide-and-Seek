@@ -1,6 +1,7 @@
 --!strict
 -- Tilts the held flashlight's beam with the guard's view, here at once and on the server for everyone else.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -124,12 +125,16 @@ RunService.PreSimulation:Connect(function()
 		end
 	end
 	local active: Model? = nil
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
+	for _, visual in CollectionService:GetTagged("GuardLightVisual") do
+		local character = visual.Parent
+		-- Ignore the cone and any tool stowed in a Backpack.
+		if not visual:IsA("Tool") or not character or not character:IsA("Model") then
+			continue
+		end
+		local root = character:FindFirstChild("HumanoidRootPart")
 		local beam = root and root:FindFirstChild("Beam")
-		if character and beam and beam:IsA("Attachment") and character:FindFirstChild("Flashlight") then
-			if player == Players.LocalPlayer then
+		if beam and beam:IsA("Attachment") then
+			if character == Players.LocalPlayer.Character then
 				active = character
 				aimLocal(beam)
 			end
