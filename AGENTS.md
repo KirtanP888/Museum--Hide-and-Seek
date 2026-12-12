@@ -11,3 +11,10 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## On-Demand Context Policy
+
+- **Do NOT read `TASKS.md`, `docs/tasks/*`, `docs/TASKS_ARCHIVE.md`, or `docs/HANDOFF.md` at session start.**
+- **Task board (`TASKS.md`):** Open `TASKS.md` only when the user explicitly asks to view, claim, pick, or update a task. Once you claim `T<n>`, read only `docs/tasks/T<n>.md` (plus any file listed in its `Depends on`).
+- **Handoff & Studio procedures (`docs/HANDOFF.md`):** Open `docs/HANDOFF.md` only when running a Rojo sync, executing `Build.Museum()`, re-exporting `.rbxl`, or running a 2-player Studio test.
+- **Archive (`docs/TASKS_ARCHIVE.md`):** Never open unless explicitly asked about historical completed work.
