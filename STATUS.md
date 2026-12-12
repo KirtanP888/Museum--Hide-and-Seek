@@ -21,7 +21,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude | 2026-12-12 | Two-player test of T38 to T42 (Ben connected Rojo) |
+| Roblox Studio (shared place) | Ben's Claude | 2026-12-12 | DO NOT PUBLISH: an old Rojo server (port 34876) overwrote scripts with early code; re-sync from main on port 34877, then test |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
