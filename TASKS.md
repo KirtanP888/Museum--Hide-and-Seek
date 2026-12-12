@@ -205,7 +205,7 @@ Like T10 to T15 these are optional new features, so start them after T8 has been
 measure and test, so they can go any time. Suggested first: T26, T27, T28.
 
 ### T26. Practice guard bot for solo and short lobbies
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/server/GuardBot.luau`, `src/server/RoundManager.luau`, `src/server/FlashlightService.luau`, `src/server/TensionEvents.luau`
 - **Goal:** A thief playing alone still has a guard to hide from.
 - Details: [docs/tasks/T26.md](docs/tasks/T26.md)
@@ -299,7 +299,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T40.md](docs/tasks/T40.md)
 
 ### T41. Role reveal animation in the lobby
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/client/RoleReveal.client.luau`
 - **Goal:** As soon as roles are picked, each player gets a big animated card: GUARD or THIEF.
 - Details: [docs/tasks/T41.md](docs/tasks/T41.md)
