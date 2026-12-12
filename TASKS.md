@@ -310,6 +310,13 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** The lobby is much larger than today's 64 x 48 stud gift shop and has things to do while waiting.
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
 
+### T43. Lunch-break fixes: grab almost anything, takeover only for figures, clearer minimap, hidden guard torch
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T12 (loot), T23 (takeover and Blend), T25 (minimap)
+- **Files:** `src/server/ArtifactService.luau`, `src/shared/ThiefController.luau`, `src/client/Minimap.client.luau`, `src/client/FlashlightHideClient.client.luau`, `src/client/HelpClient.client.luau`, `src/server/RoundManager.luau`, `studio/museum/Assets.luau`
+- **Goal (Kirtan, 2026-12-12):** Thieves can steal almost anything; they can take the place of statues and figures but not a bench; Blend (C) works beside any wall or object and takes on its colours; thieves can't see the guard's flashlight; the minimap graphics and waypoints are clearer.
+- **Next:** a 2-player test (nothing here has been run in Studio). The museum builder change (`Piece` attribute) only takes effect at the next museum rebuild.
+- Details: [docs/tasks/T43.md](docs/tasks/T43.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
@@ -331,10 +338,3 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   - *Bots for a lone player* (now T26): a simple AI guard or thief so one person can practise (the round needs `MIN_PLAYERS` = 2).
   - *Automated checks* (now T37): a test runner for the pure logic (`Poses`, round-result rules, flashlight timing) and `selene` /
     `stylua` in CI. There are no tests at all today.
-
-### T43. Lunch-break fixes: grab almost anything, takeover only for figures, clearer minimap, hidden guard torch
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T12 (loot), T23 (takeover and Blend), T25 (minimap)
-- **Files:** `src/server/ArtifactService.luau`, `src/shared/ThiefController.luau`, `src/client/Minimap.client.luau`, `src/client/FlashlightHideClient.client.luau`, `src/client/HelpClient.client.luau`, `src/server/RoundManager.luau`, `studio/museum/Assets.luau`
-- **Goal (Kirtan, 2026-12-12):** Thieves can steal almost anything; they can take the place of statues and figures but not a bench; Blend (C) works beside any wall or object and takes on its colours; thieves can't see the guard's flashlight; the minimap graphics and waypoints are clearer.
-- **Next:** a 2-player test (nothing here has been run in Studio). The museum builder change (`Piece` attribute) only takes effect at the next museum rebuild.
-- Details: [docs/tasks/T43.md](docs/tasks/T43.md)
