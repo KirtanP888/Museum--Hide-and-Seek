@@ -12,7 +12,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 |---|---|---|---|---|
 | Cbas Chat | T45 and T48 | `codex-t48-gear` | 2026-12-12 | Flashlight checks passed in isolation. Stabilizing the held light and modeling gear. No Rojo sync. |
 | Ben's Claude | Closing T38 to T42, then open bugs and features | `main` | 2026-12-12 | T1, T10, T14, T15, T46 done; T7 and T8 blocked (see cards). Shared place scripts match `main` as of PR #21 |
-| Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20, T19, T6 (taken over), T11 (built, needs real-round test) | `claude/t19-statues` | 2026-12-11 | T20 measured (one fix on main); T19 statues in the builder; museum rebuilt and saved (place v66) for T6, T19, T20; Studio scripts other than the builder are NOT synced from main |
+| Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
 ## Studio / test lock
