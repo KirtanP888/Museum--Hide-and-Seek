@@ -335,6 +335,18 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** The square is gone when players load into the game.
 - Details: [docs/tasks/T46.md](docs/tasks/T46.md)
 
+### T47. One small green spiral staircase is rotated too far, so its exit goes into the walls
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** `studio/museum/Shell.luau`
+- **Goal:** Every small spiral staircase lets you off onto open floor, not into a wall.
+- Details: [docs/tasks/T47.md](docs/tasks/T47.md)
+
+### T48. Models for the guard's held items, so the inventory slots look better
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none; T45 also changes `src/storage/Flashlight.model.json`
+- **Files:** `src/storage/Flashlight.model.json`, `src/storage/Tablet.model.json`, `src/storage/MotionSensor/`
+- **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
+- Details: [docs/tasks/T48.md](docs/tasks/T48.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
