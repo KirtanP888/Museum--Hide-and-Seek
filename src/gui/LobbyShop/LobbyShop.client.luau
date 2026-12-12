@@ -29,6 +29,7 @@ local TABS = {
 	{ name = "Flashlights", category = "Flashlight" },
 	{ name = "Ghost Flair", category = "Flair" },
 	{ name = "Passes", category = nil },
+	{ name = "Daily", category = nil },
 }
 
 local gui = script.Parent :: ScreenGui
@@ -118,8 +119,8 @@ close.Size = UDim2.fromScale(0.07, 0.1)
 local tabButtons: { TextButton } = {}
 for i, entry in TABS do
 	local tabButton = button(panel, entry.name, GREY)
-	tabButton.Position = UDim2.fromScale(0.03 + (i - 1) * 0.235, 0.14)
-	tabButton.Size = UDim2.fromScale(0.225, 0.095)
+	tabButton.Position = UDim2.fromScale(0.03 + (i - 1) * 0.189, 0.14)
+	tabButton.Size = UDim2.fromScale(0.18, 0.095)
 	tabButtons[i] = tabButton
 end
 
@@ -299,6 +300,21 @@ local function passesTab()
 	end
 end
 
+local function dailyTab()
+	heading("Today's challenges (new ones at midnight UTC)")
+	local raw = player:GetAttribute("Challenges")
+	local ok, rows = pcall(HttpService.JSONDecode, HttpService, if typeof(raw) == "string" then raw else "[]")
+	for _, entry in if ok then rows else {} do
+		local _, action = row(entry.text, `Pays {entry.reward} Coins`, GOLD)
+		action.AutoButtonColor = false
+		if entry.done then
+			action.Text, action.BackgroundColor3 = "Done", GREEN
+		else
+			action.Text = `{entry.progress} / {entry.goal}`
+		end
+	end
+end
+
 local function render()
 	for _, child in list:GetChildren() do
 		if not child:IsA("UIListLayout") then
@@ -323,6 +339,8 @@ local function render()
 				cosmeticRow(item, owned)
 			end
 		end
+	elseif TABS[tab].name == "Daily" then
+		dailyTab()
 	else
 		passesTab()
 	end
@@ -378,6 +396,7 @@ for _, attribute in
 		"HasVIP",
 		"Has2xCoins",
 		"DataReady",
+		"Challenges",
 	}
 do
 	player:GetAttributeChangedSignal(attribute):Connect(refresh)

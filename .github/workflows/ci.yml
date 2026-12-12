@@ -22,6 +22,10 @@ jobs:
         run: lune run tests/loot
       - name: Guard rotation test (Lune)
         run: lune run tests/roles
+
+      - name: Daily challenge test (Lune)
+        run: lune run tests/challenges
+
       - name: Lint Luau (Selene)
         run: selene src/
       - name: Verify Rojo build
