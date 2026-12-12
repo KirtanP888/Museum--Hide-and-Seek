@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 
 local Loot = require(ReplicatedStorage.Loot)
+local SoundBank = require(ReplicatedStorage.SoundBank)
 
 local TICK = 0.1
 local MOVE_TOLERANCE = 0.05 -- studs per tick
@@ -187,8 +188,13 @@ function FlashlightService.Give(player: Player)
 		local root = flashlight.Parent.HumanoidRootPart
 		beam.Parent = root
 		showCone(player, root, beam)
+		SoundBank.PlayOnce("FlashlightClick", root)
 	end)
 	flashlight.Unequipped:Connect(function()
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			SoundBank.PlayOnce("FlashlightClick", root)
+		end
 		beam.Parent = flashlight.Handle
 		hideCone(player)
 	end)

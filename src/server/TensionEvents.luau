@@ -4,10 +4,13 @@
 -- Ambient light is no longer set here: each client lights the museum for its own role (`RoleLighting.client`), so this
 -- publishes the workspace attributes "StormActive", "SweepPulse" and "FlashPulse" (0 to 1) and the clock, and the colours
 -- and strengths live in `LightingConfig`.
+-- Each thief also gets the player attribute "GuardCloseness": 0 to 1 as a guard comes within HEARTBEAT_RANGE (1 is on top
+-- of them), nil when none is near. The thief's client turns it into a heartbeat (see ThiefAudio).
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Teams = game:GetService("Teams")
 
 local FLASH_INTERVAL = NumberRange.new(45, 60)
 local FLASH_HOLD = 0.4 -- seconds at full brightness
@@ -19,7 +22,36 @@ local SWEEP_PERIOD = 2
 local SWEEP_GUARD_SPEED = 1.1
 local SWEEP_THIEF_DRAIN = 1.15
 
+local HEARTBEAT_RANGE = 25 -- studs from a guard at which a thief starts to hear their own heart
+local PROXIMITY_TICK = 0.1 -- seconds between checks
+local CLOSENESS_STEP = 0.02 -- publish only changes this large, so the attribute doesn't spam replication
+
 local TensionEvents = {}
+
+local function publishCloseness(guards: { Player })
+	local positions = {}
+	for _, guard in guards do
+		local root = guard.Parent == Players and guard.Character and guard.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			table.insert(positions, (root :: BasePart).Position)
+		end
+	end
+	for _, thief in (Teams:FindFirstChild("Thieves") :: Team):GetPlayers() do
+		local root = thief.Character and thief.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local nearest = math.huge
+		if root then
+			for _, position in positions do
+				nearest = math.min(nearest, (root.Position - position).Magnitude)
+			end
+		end
+		local closeness = if nearest < HEARTBEAT_RANGE
+			then math.floor((1 - nearest / HEARTBEAT_RANGE) / CLOSENESS_STEP + 0.5) * CLOSENESS_STEP
+			else nil
+		if closeness ~= thief:GetAttribute("GuardCloseness") then
+			thief:SetAttribute("GuardCloseness", closeness)
+		end
+	end
+end
 
 -- Runs a round's events until the returned function is called, which also puts everything back.
 function TensionEvents.Start(guards: { Player }, isStorm: boolean, endsAt: number): () -> ()
@@ -35,6 +67,7 @@ function TensionEvents.Start(guards: { Player }, isStorm: boolean, endsAt: numbe
 	end
 	local flashAt = if isStorm then nextFlash() else math.huge
 	local sweeping = false
+	local checkedAt = 0
 
 	local connection = RunService.Heartbeat:Connect(function()
 		local now = workspace:GetServerTimeNow()
@@ -64,10 +97,18 @@ function TensionEvents.Start(guards: { Player }, isStorm: boolean, endsAt: numbe
 
 		workspace:SetAttribute("SweepPulse", sweep)
 		workspace:SetAttribute("FlashPulse", flash)
+
+		if now - checkedAt >= PROXIMITY_TICK then
+			checkedAt = now
+			publishCloseness(guards)
+		end
 	end)
 
 	return function()
 		connection:Disconnect()
+		for _, player in Players:GetPlayers() do
+			player:SetAttribute("GuardCloseness", nil)
+		end
 		Lighting.ClockTime = originalClockTime
 		workspace:SetAttribute("StormActive", nil)
 		workspace:SetAttribute("SweepPulse", nil)

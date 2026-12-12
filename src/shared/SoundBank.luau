@@ -1,0 +1,158 @@
+--!strict
+-- Every sound the game plays, in one place: asset ids, base volumes, pitch ranges and how far each one carries. Swap an
+-- id here and every layer follows. `Create`, `CreateAt` and `PlayOnce` make the Sounds; anything they make is tagged
+-- "RoundSound" so `ClearRound` (RoundManager) can remove what a round left behind and sounds never stack across rounds.
+
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+
+-- TODO: placeholder. An empty id plays nothing and costs nothing. Replace each one with a real `rbxassetid://` upload.
+local TODO = ""
+
+export type Def = {
+	Id: string,
+	Volume: number, -- base volume; the heartbeat's is its loudest and the code scales it
+	Pitch: NumberRange, -- PlaybackSpeed, picked at random for each new Sound
+	Looped: boolean?,
+	MinDistance: number?, -- studs inside which a 3D sound is at full volume
+	MaxDistance: number?, -- studs beyond which it is silent
+}
+
+local ROUND_TAG = "RoundSound"
+local DEFAULT_MIN, DEFAULT_MAX = 8, 60
+local CLEANUP_AFTER = 8 -- seconds before a one-shot is destroyed even if it never ends (an empty id never ends)
+
+local SoundBank = {
+	ROUND_TAG = ROUND_TAG,
+}
+
+SoundBank.Defs = {
+	-- Ambient beds, one per wing that holds the exhibit, and the atrium (see AmbientAudio)
+	AmbientClockwork = {
+		Id = TODO,
+		Volume = 0.25,
+		Pitch = NumberRange.new(1, 1),
+		Looped = true,
+		MinDistance = 10,
+		MaxDistance = 75,
+	},
+	AmbientSteam = {
+		Id = TODO,
+		Volume = 0.2,
+		Pitch = NumberRange.new(1, 1),
+		Looped = true,
+		MinDistance = 10,
+		MaxDistance = 75,
+	},
+	AmbientWater = {
+		Id = TODO,
+		Volume = 0.25,
+		Pitch = NumberRange.new(1, 1),
+		Looped = true,
+		MinDistance = 12,
+		MaxDistance = 85,
+	},
+	AmbientWind = {
+		Id = TODO,
+		Volume = 0.2,
+		Pitch = NumberRange.new(0.95, 1.05),
+		Looped = true,
+		MinDistance = 12,
+		MaxDistance = 85,
+	},
+	AmbientAtrium = {
+		Id = TODO,
+		Volume = 0.15,
+		Pitch = NumberRange.new(1, 1),
+		Looped = true,
+		MinDistance = 20,
+		MaxDistance = 130,
+	},
+
+	-- Heartbeat that a thief hears when a guard is close (ThiefAudio). Volume and speed are driven from these ranges.
+	Heartbeat = { Id = TODO, Volume = 0.9, Pitch = NumberRange.new(0.9, 1.7), Looped = true },
+
+	-- Foley
+	FlashlightClick = {
+		Id = "rbxasset://sounds/switch.mp3",
+		Volume = 0.5,
+		Pitch = NumberRange.new(0.95, 1.1),
+		MinDistance = 6,
+		MaxDistance = 40,
+	},
+	CameraStatic = { Id = TODO, Volume = 0.6, Pitch = NumberRange.new(0.9, 1.15), MinDistance = 8, MaxDistance = 55 },
+	PoseSettle = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.35, Pitch = NumberRange.new(0.7, 0.8) },
+
+	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
+	Siren = {
+		Id = "rbxassetid://131824351927349",
+		Volume = 1,
+		Pitch = NumberRange.new(1, 1),
+		Looped = true,
+		MinDistance = 30,
+		MaxDistance = 450,
+	},
+} :: { [string]: Def }
+
+-- The ambient bed for the exhibit standing in a bay, by exhibit id. Exhibits not listed here make no sound.
+SoundBank.ExhibitAmbience = {
+	GreatClockwork = "AmbientClockwork",
+	AgeOfSteam = "AmbientSteam",
+	GiantSquid = "AmbientWater",
+	ShogunGarden = "AmbientWind",
+} :: { [string]: string }
+
+local rng = Random.new()
+
+function SoundBank.Create(name: string, parent: Instance): Sound
+	local def = SoundBank.Defs[name]
+	assert(def, `SoundBank has no sound called {name}`)
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	sound.SoundId = def.Id
+	sound.Volume = def.Volume
+	sound.PlaybackSpeed = rng:NextNumber(def.Pitch.Min, def.Pitch.Max)
+	sound.Looped = def.Looped == true
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = def.MinDistance or DEFAULT_MIN
+	sound.RollOffMaxDistance = def.MaxDistance or DEFAULT_MAX
+	sound.Parent = parent
+	CollectionService:AddTag(sound, ROUND_TAG)
+	return sound
+end
+
+-- A sound that comes from a point in the world: an invisible anchored part holds it, and `ClearRound` removes both.
+function SoundBank.CreateAt(name: string, position: Vector3): Sound
+	local holder = Instance.new("Part")
+	holder.Name = `Sound_{name}`
+	holder.Size = Vector3.one
+	holder.Transparency = 1
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.CanTouch = false
+	holder.CastShadow = false
+	holder.Position = position
+	holder.Parent = workspace
+	CollectionService:AddTag(holder, ROUND_TAG)
+	return SoundBank.Create(name, holder)
+end
+
+-- Plays a sound once from `parent` (a part for a 3D sound, or a gui or the SoundService for a flat one) and cleans it up.
+function SoundBank.PlayOnce(name: string, parent: Instance)
+	local sound = SoundBank.Create(name, parent)
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	Debris:AddItem(sound, CLEANUP_AFTER)
+	sound:Play()
+end
+
+-- Removes every sound and sound holder a round made. Safe to call at any time, and when there is nothing to remove.
+function SoundBank.ClearRound()
+	for _, instance in CollectionService:GetTagged(ROUND_TAG) do
+		instance:Destroy()
+	end
+end
+
+return SoundBank

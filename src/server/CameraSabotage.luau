@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
+local SoundBank = require(ReplicatedStorage.SoundBank)
 
 local TEAM_NAME = "Thieves"
 local HOLD_TIME = 2.5 -- seconds the thief holds the prompt
@@ -76,6 +77,10 @@ local function cut(player: Player, camera: BasePart)
 	local backAt = now + DURATION
 	camera:SetAttribute("DisabledUntil", backAt)
 	setDark(camera, true)
+	local box = boxes[camera]
+	if box then
+		SoundBank.PlayOnce("CameraStatic", box.led)
+	end
 	task.delay(DURATION, function()
 		if camera:GetAttribute("DisabledUntil") == backAt then -- not already restored by a new round
 			restore(camera)
