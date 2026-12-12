@@ -21,8 +21,8 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Kirtan's Claude | 2026-12-12 | T9 museum rebuild and re-measure, T22 lobby rebuild |
-| Museum builder (`Build.Museum()`) | Kirtan's Claude | 2026-12-12 | T9 rebuild (shadows, small decor) |
+| Roblox Studio (shared place) | (free) | | |
+| Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
 
