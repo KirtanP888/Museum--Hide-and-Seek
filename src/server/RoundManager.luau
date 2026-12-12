@@ -312,7 +312,9 @@ local function runRound()
 	local reason = result or getTimeUpResult()
 	workspace:SetAttribute("RoundResult", reason)
 	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(RoundStats.GetSummary(thievesWon == true, reason)))
-	awardCoins()
+	if #guards > 0 then -- a solo round has nobody to play against, so it pays nothing (it could be farmed)
+		awardCoins()
+	end
 	stopEvents()
 	MotionSensors.Clear()
 	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
