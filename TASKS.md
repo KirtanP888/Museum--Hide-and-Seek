@@ -47,10 +47,10 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 ## Tasks
 
 ### T1. Statue imitation and camouflage must work well in a real match
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/FlashlightService.luau`, …
 - **Goal:** A thief can walk up to a statue or prop, copy its pose and be genuinely hard to spot. A guard who is careful can still find a thief that is facing the wrong way, moved, or stands next to nothing.
-- **Next:** Owner runs `Build.Museum()` so statues get the `Statue` attribute, then re-export the .rbxl and play a full 2-player match.
+- **Next:** Nothing. The .rbxl re-export is under T8.
 - Details: [docs/tasks/T1.md](docs/tasks/T1.md)
 
 ### T3. Cutscene on loading in, and one random breach point for entering and escaping
@@ -68,17 +68,17 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T6.md](docs/tasks/T6.md)
 
 ### T7. Give thieves a second escape route to prevent exit camping
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T3's breach and T2's guard scaling.
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T3's breach and T2's guard scaling.
 - **Files:** none
 - **Goal:** A guard can watch one exit, but a thief carrying an artifact has a viable route out elsewhere. Guards can still win by intercepting thieves on the way.
-- **Next:** Tune the second exit in a 2-player test; add a third exit only if a 4-player test shows camping still works.
+- **Next:** Needs a human: a four-player round with two guards, to see whether standing guard can shut every route.
 - Details: [docs/tasks/T7.md](docs/tasks/T7.md)
 
 ### T8. Full-match test pass on the combined build, then sync and re-export
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
 - **Files:** `studio/MuseumHeist.rbxl`
 - **Goal:** Play 6+ full 2-player rounds on the combined build, record pass/fail, then sync scripts and re-export the snapshot.
-- **Next:** Redo after T16 to T19 land; needs T1, T3 and T7 merged.
+- **Next:** Re-export studio/MuseumHeist.rbxl with File > Download a Copy (needs a human, or their OK to drive Studio).
 - Details: [docs/tasks/T8.md](docs/tasks/T8.md)
 
 ### T9. Frame rate and phone pass
@@ -89,10 +89,10 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T9.md](docs/tasks/T9.md)
 
 ### T10. More thief perks and guard loadouts
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** nothing, but T2 also edits `RoundManager`, `FlashlightService` and `AlarmService`.
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** nothing, but T2 also edits `RoundManager`, `FlashlightService` and `AlarmService`.
 - **Files:** `studio/build_lobby.luau`, `src/server/LobbyService.luau`, `src/server/RoundManager.luau`, …
 - **Goal:** Today there are two choices for each role: guard `WideBeam` or `Spotlight`, thief `SilentFootsteps` or `CoinFlip`. Two options is not a real decision, and every thief ends up with the same plan.
-- **Next:** Code for all four new options is on `claude/t14-t10`. Rebuild the lobby with `studio/build_lobby.luau` (with T22's kiosk), sync, then a 2-player test of each option.
+- **Next:** Nothing.
 - Details: [docs/tasks/T10.md](docs/tasks/T10.md)
 
 ### T11. Give caught thieves something useful to do
@@ -110,17 +110,17 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T12.md](docs/tasks/T12.md)
 
 ### T14. Round summary screen
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** nothing;
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** nothing;
 - **Files:** `src/client/RoundClient.client.luau`, `src/server/RoundManager.luau`, `getResult`, …
 - **Goal:** The round ends with one line of text in a small top bar for 8 seconds ("All the artifacts are gone. Thieves win!").
-- **Next:** Card is built (see the T14 notes). Check it in a real 2-player round: thieves win, guards win by catching, guards win by time.
+- **Next:** Nothing.
 - Details: [docs/tasks/T14.md](docs/tasks/T14.md)
 
 ### T15. Tutorial and first-time help
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T10 and T13 if you want help text for the new items;
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T10 and T13 if you want help text for the new items;
 - **Files:** `studio/build_lobby.luau`, `src/client/HelpClient.client.luau`, `src/gui/Help`, …
 - **Goal:** First-time help: a role card per role, reopenable from the lobby, and a clear 'waiting for players' state.
-- **Next:** Owner runs `studio/build_lobby.luau` to rebuild the lobby, then play-test the help cards.
+- **Next:** Nothing.
 - Details: [docs/tasks/T15.md](docs/tasks/T15.md)
 
 ## Top-priority tasks (added by Kirtan, 2026-12-11)
