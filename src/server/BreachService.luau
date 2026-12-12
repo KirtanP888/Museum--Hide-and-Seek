@@ -175,8 +175,7 @@ local function buildHole(breach: Breach, folder: Folder): Part
 end
 
 -- The cutscene is skipped for everyone once a majority of the players in the server have voted for it (the remote
--- IntroSkipVote). Clients read the attributes "IntroSkipVotes", "IntroSkipNeeded" and "IntroSkipped". The round's own
--- timing is unchanged: skipping only ends the cutscene early on every client.
+-- IntroSkipVote). Clients read the attributes "IntroSkipVotes", "IntroSkipNeeded" and "IntroSkipped".
 local function collectSkipVotes(): () -> ()
 	local voted: { [Player]: boolean } = {}
 	local function recount()
@@ -207,13 +206,20 @@ local function collectSkipVotes(): () -> ()
 	end
 end
 
--- Announces the breach, gives the clients its cutscene, then builds it. Takes BreachLayout.INTRO_TIME.
+-- Announces the breach, gives the clients its cutscene, then builds it. Takes BreachLayout.INTRO_TIME, or less when
+-- the players vote to skip it: the round carries straight on into the game then.
 function BreachService.Play(breach: Breach, folder: Folder)
 	local stopVotes = collectSkipVotes()
 	workspace:SetAttribute("BreachType", breach.Type)
 	workspace:SetAttribute("BreachCFrame", breach.CFrame)
 	workspace:SetAttribute("BreachStartsAt", workspace:GetServerTimeNow()) -- last: clients start on this
-	task.wait(BreachLayout.INTRO_TIME)
+	local startedAt = workspace:GetServerTimeNow()
+	while
+		workspace:GetServerTimeNow() - startedAt < BreachLayout.INTRO_TIME
+		and not workspace:GetAttribute("IntroSkipped")
+	do
+		task.wait(0.1)
+	end
 	stopVotes()
 
 	local exit = if breach.Type == "Helicopter" then buildRopes(breach, folder) else buildHole(breach, folder)

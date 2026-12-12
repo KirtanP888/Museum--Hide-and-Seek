@@ -315,15 +315,18 @@ end
 -- The final move: the camera arcs round to the side of the local character and settles behind it, where the default
 -- camera sits, while the bars slide away and the field of view returns to the game's.
 local function swoopBehindCharacter(seconds: number)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
+	-- The server moves everyone into the museum as the game starts, so the swoop waits for that and follows the character.
+	local waited = os.clock()
+	while workspace:GetAttribute("RoundState") ~= "InGame" and os.clock() - waited < 2 do
+		RunService.RenderStepped:Wait()
+	end
+	local function getRoot(): BasePart?
+		local character = player.Character
+		return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	end
+	if not getRoot() then
 		return
 	end
-	local focus = root.Position + Vector3.yAxis * 2
-	local behind = root.Position - root.CFrame.LookVector * 12 + Vector3.yAxis * 5
-	local side = root.Position + root.CFrame.RightVector * 14 + Vector3.yAxis * 10 -- the bend of the arc
-	local goal = CFrame.lookAt(behind, focus)
 	local start = camera.CFrame
 
 	tweenBars(0, seconds, Enum.EasingStyle.Sine)
@@ -334,6 +337,14 @@ local function swoopBehindCharacter(seconds: number)
 	while true do
 		local a = math.clamp((os.clock() - began) / seconds, 0, 1)
 		local eased = smooth(a)
+		local root = getRoot()
+		if not root then
+			break
+		end
+		local focus = root.Position + Vector3.yAxis * 2
+		local behind = root.Position - root.CFrame.LookVector * 12 + Vector3.yAxis * 5
+		local side = root.Position + root.CFrame.RightVector * 14 + Vector3.yAxis * 10 -- the bend of the arc
+		local goal = CFrame.lookAt(behind, focus)
 		local position = start.Position:Lerp(side, eased):Lerp(side:Lerp(behind, eased), eased) -- quadratic Bezier
 		camera.CFrame = CFrame.new(position) * start.Rotation:Lerp(goal.Rotation, eased)
 		if a >= 1 then

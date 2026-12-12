@@ -208,8 +208,9 @@ local function runRound()
 	local guards = assignRoles(players, #round.Spawns)
 	assignSpawns(round, guards)
 	waitUntil(endsAt - BreachLayout.INTRO_TIME)
-	BreachService.Play(round.Breach, round.Folder) -- the clients' cutscene, then the way in and out is built
-	waitUntil(endsAt)
+	-- The clients' cutscene, then the way in and out is built. It is extra time, before the round's own clock starts, and
+	-- it ends early (straight into the game) when the players vote to skip it.
+	BreachService.Play(round.Breach, round.Folder)
 
 	endsAt = setState("InGame")
 	local stopEvents = TensionEvents.Start(guards, map == "Thunderstorm", endsAt)
