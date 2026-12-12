@@ -271,7 +271,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 
 ### T37. Automated tests for the game rules
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `tests/poses.luau`, new `tests/rules.luau`, new `src/shared/RoundRules.luau`, `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `.github/workflows/ci.yml`
 - **Goal:** CI catches a broken rule before anyone has to open Studio.
 - Details: [docs/tasks/T37.md](docs/tasks/T37.md)

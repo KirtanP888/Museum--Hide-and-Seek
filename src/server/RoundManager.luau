@@ -15,6 +15,7 @@ local TextChatService = game:GetService("TextChatService")
 
 local BreachLayout = require(ReplicatedStorage.BreachLayout)
 local Loot = require(ReplicatedStorage.Loot)
+local RoundRules = require(ReplicatedStorage.RoundRules)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 local AmbientAudio = require(ServerScriptService.AmbientAudio)
@@ -38,7 +39,6 @@ local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
 export type State = "Intermission" | "RoleSelection" | "Cutscene" | "InGame" | "PostGame"
 
 local MIN_PLAYERS = 1
-local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
 local DURATION: { [State]: number } = {
 	Intermission = 30,
 	RoleSelection = 8,
@@ -94,14 +94,10 @@ local function runIntermission(): string
 	return LobbyService.CloseVoting()
 end
 
-local function countGuards(playerCount: number, spawnCount: number): number
-	return math.min(math.ceil(playerCount / PLAYERS_PER_GUARD), playerCount - 1, spawnCount)
-end
-
 local sinceGuard: { [Player]: number } = {} -- rounds since each player last guarded, on this server
 
 local function assignRoles(players: { Player }, spawnCount: number): { Player }
-	local guardCount = countGuards(#players, spawnCount)
+	local guardCount = RoundRules.CountGuards(#players, spawnCount)
 	local candidates = {}
 	for i, player in players do
 		candidates[i] = { waited = sinceGuard[player] or 0, preference = player:GetAttribute("RolePreference") }
@@ -257,21 +253,21 @@ local function awardCoins()
 	end
 end
 
--- The reason the round ended, and whether the thieves won, or nil while it goes on.
+-- The reason the round ended, and whether the thieves won, or nil while it goes on (rules in RoundRules).
 local function getResult(hadGuards: boolean, practice: boolean): (string?, boolean?)
-	if hadGuards and #Guards:GetPlayers() == 0 then
-		return "The guards left. Thieves win!", true
-	elseif #Thieves:GetPlayers() == 0 then
-		return if practice then "The practice guard caught you. Guards win!" else "No thieves left. Guards win!", false
-	elseif (workspace:GetAttribute("MoneyEscaped") or 0) >= (workspace:GetAttribute("MoneyNeeded") or math.huge) then
-		return `The thieves got away with {Loot.money(workspace:GetAttribute("MoneyEscaped"))}. Thieves win!`, true
-	end
-	return nil, nil
+	return RoundRules.Result({
+		HadGuards = hadGuards,
+		Practice = practice,
+		Guards = #Guards:GetPlayers(),
+		Thieves = #Thieves:GetPlayers(),
+		Escaped = workspace:GetAttribute("MoneyEscaped") or 0,
+		Needed = workspace:GetAttribute("MoneyNeeded") or math.huge,
+	}, Loot.money)
 end
 
 local function getTimeUpResult(): string
 	local escaped, needed = workspace:GetAttribute("MoneyEscaped") or 0, workspace:GetAttribute("MoneyNeeded") or 0
-	return `Time's up: {Loot.money(escaped)} of {Loot.money(needed)} got out. Guards win!`
+	return RoundRules.TimeUpResult(escaped, needed, Loot.money)
 end
 
 local function getRoot(player: Player): BasePart?
@@ -361,7 +357,7 @@ local function runRound()
 	end
 
 	-- Loot and the quota scale with the thieves. Guard spawns are not known yet, so this assumes there are enough.
-	local round = MuseumSetup.Prepare(#players - countGuards(#players, math.huge))
+	local round = MuseumSetup.Prepare(#players - RoundRules.CountGuards(#players, math.huge))
 	assert(#round.Spawns > 0 and #round.Breach.Spawns > 0, "Missing guard or breach spawn spots")
 	local endsAt = setState("RoleSelection")
 	workspace:SetAttribute("RoundMap", map)

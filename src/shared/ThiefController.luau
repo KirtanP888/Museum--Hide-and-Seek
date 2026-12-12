@@ -22,6 +22,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Loot = require(ReplicatedStorage.Loot)
+local RoundRules = require(ReplicatedStorage.RoundRules)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 local Poses = require(ReplicatedStorage.Poses)
 
@@ -222,17 +223,6 @@ end
 
 -- The statue the thief stands beside: the prop itself, or the statue standing on it when it is a plinth (the prop a thief
 -- beside a statue is usually closest to). Nil when the prop is no statue.
--- Whether the pose fits the figure: a statue with a known pose needs that pose, any other figure takes any.
-local function poseFits(figure: BasePart, index: number): boolean
-	local name = figure:GetAttribute("Statue")
-	for _, pose in Poses do
-		if pose.Statue == name then
-			return Poses[index].Statue == name
-		end
-	end
-	return true
-end
-
 local function tell(player: Player, message: string)
 	player:SetAttribute("BlendMessage", message)
 	task.delay(MESSAGE_TIME, function()
@@ -501,7 +491,7 @@ local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
 	local rate = if aligned then ALIGNED_GAIN else -MISALIGNED_LOSS - MISALIGNED_LOSS_FACTOR * misalignment / 180
 	local cap = pose.cap
 	if pose.mode == "Takeover" and pose.prop then
-		local match = poseFits(pose.prop, pose.index)
+		local match = RoundRules.PoseFits(Poses, pose.prop:GetAttribute("Statue") :: string?, pose.index)
 		player:SetAttribute("BlendPoseMatch", match)
 		if not match then
 			cap = math.min(cap, WRONG_POSE_CAP)
