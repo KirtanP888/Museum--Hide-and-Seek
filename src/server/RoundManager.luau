@@ -16,6 +16,7 @@ local TextChatService = game:GetService("TextChatService")
 local BreachLayout = require(ReplicatedStorage.BreachLayout)
 local Loot = require(ReplicatedStorage.Loot)
 local SoundBank = require(ReplicatedStorage.SoundBank)
+local ThiefController = require(ReplicatedStorage.ThiefController)
 local AmbientAudio = require(ServerScriptService.AmbientAudio)
 local ArtifactService = require(ServerScriptService.ArtifactService)
 local BreachService = require(ServerScriptService.BreachService)
@@ -49,7 +50,10 @@ local COINS = { -- what a round pays each player who took part (doubled with the
 	ThiefSurvived = 20, -- still free at the end
 	PerArtifact = 15, -- smuggled out
 	PerCatch = 25, -- a guard's catch
+	PerTaunt = 10, -- a taunt near a guard, survived
 }
+local PAID_TAUNTS = 3 -- a round, so it cannot be farmed
+local TAUNT_SURVIVE_SECONDS = 5
 local CLOSE_CALL_RANGE = 15 -- studs from a guard that count as a close call for a blended thief
 local REVEAL_SPOTS = 3 -- hiding places shown when a round ends
 local REVEAL_SECONDS = 3 -- on each
@@ -232,6 +236,7 @@ local function awardCoins()
 			local coins = COINS.Played
 			coins += RoundStats.Get(player, "ArtifactsExtracted") * COINS.PerArtifact
 			coins += RoundStats.Get(player, "ThievesCaught") * COINS.PerCatch
+			coins += RoundStats.Get(player, "PaidTaunts") * COINS.PerTaunt
 			if player.Team == Thieves then
 				coins += COINS.ThiefSurvived
 			end
@@ -303,6 +308,31 @@ local function getHidingSpots()
 		end
 	end
 	return spots
+end
+
+-- A taunt with a human guard close by pays, if the thief is still free a few seconds later.
+local function onTaunt(thief: Player)
+	local root = getRoot(thief)
+	local close = false
+	for _, guard in Guards:GetPlayers() do
+		local guardRoot = getRoot(guard)
+		if root and guardRoot and (guardRoot.Position - root.Position).Magnitude <= CLOSE_CALL_RANGE then
+			close = true
+		end
+	end
+	if not close then
+		return
+	end
+	task.delay(TAUNT_SURVIVE_SECONDS, function()
+		if
+			workspace:GetAttribute("RoundState") == "InGame"
+			and thief.Team == Thieves
+			and RoundStats.Get(thief, "PaidTaunts") < PAID_TAUNTS
+		then
+			RoundStats.Add(thief, "PaidTaunts", 1)
+			ThiefController.Tell(thief, `Nerve! +{COINS.PerTaunt} Coins when the round ends`)
+		end
+	end)
 end
 
 local function runRound()
@@ -413,6 +443,7 @@ end
 function RoundManager.Start()
 	workspace:SetAttribute("MinPlayers", MIN_PLAYERS) -- the lobby text says how many more are needed
 	task.spawn(muteSpectators)
+	ThiefController.Taunted:Connect(onTaunt)
 	Players.PlayerAdded:Connect(addPlayer)
 	Players.PlayerRemoving:Connect(function(player)
 		sinceGuard[player] = nil
