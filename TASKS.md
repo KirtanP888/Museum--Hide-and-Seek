@@ -439,35 +439,40 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   ignored, the thief client received the position 3.1 s later, and the marker draws. **Not tested:** a real caught thief in a 4-player round,
   gamepad, the round ending during the delay. The place's scripts are not synced from main yet, so this needs the Rojo sync first.
 
-### T12. Artifacts that differ: value, weight, and a real cost for carrying
+### T12. Everything is loot: value, weight, and a money quota to escape
 - **Status:** OPEN
 - **Owner:** (none)
 - **Suggested for:** whoever is free
-- **Depends on:** nothing. T3 and T7 already changed the exits, and artifacts count through any `ThiefExit`, so that part is
-  fine. If T5 moves where artifacts can stand (the exhibit set), re-check the `Artifact` spot count after it lands.
+- **Depends on:** nothing. T3 and T7 already changed the exits, and artifacts count through any `ThiefExit`. If T5 moves where
+  loot can stand (the exhibit set), re-check the loot spot count after it lands.
 - **Files:** `src/server/MuseumSetup.luau` (`ARTIFACT_COUNT`, `placeArtifacts`), `src/server/ArtifactService.luau`,
-  `src/server/RoundManager.luau` (`ARTIFACTS_TO_WIN`, `getResult`), `src/gui/ThiefHud/HudController.client.luau`
-  (`ArtifactsStolen`/`ArtifactsTotal`), `src/storage/Artifacts/*`, and maybe `blender/` for new models.
-- **Why:** Today all three artifacts (Jade Vase, Ruby Crown, Golden Idol) are equal, there are exactly three, and thieves must
-  steal **all** of them (`ARTIFACT_COUNT` and `ARTIFACTS_TO_WIN` are both 3, in two different files). There is no choice of
-  what to steal first, and carrying has no cost at all: `ThiefController` doesn't read `Carrying` anywhere. So the best
-  play is the same every round.
-- **Do:**
-  - Put the numbers in one place. Replace the two constants with one set (for example `STANDS = 5` and `VALUE_TO_WIN`),
-    and have `getResult` read the replicated `ArtifactsNeeded` instead of its own copy.
-  - Give each artifact template attributes `Value` (1 to 3 points) and `Weight` (light or heavy). Suggested: Jade Vase
-    1 point and light; Ruby Crown 2 points and medium; Golden Idol 3 points and heavy. If there are more stands than
-    templates, allow repeats, or add new models with Blender (see HANDOFF section 3).
-  - Make weight matter: while carrying, set the player attribute `SpeedMultiplier` (already read by `ThiefController`) to
-    something below 1 for heavy items and disable sprint for the heaviest. Always clear it on drop, catch, escape, or leave.
-    A carried item must still show on the thief's back and still not block the guard's rays (`setLoose` already does that).
-  - Place more stands than are needed (for example 5 stands for 6 points to win) so thieves choose a safe-looking route
-    rather than a fixed one. Keep the 70-stud spacing rule and make sure there are enough `Artifact` spots; the existing
-    `pickSpots` asserts if there are not.
-  - Update the HUD to show points (`3 / 6`) rather than a count, and the guard's tablet if it shows the count.
-- **Done when:** A round needs a points total, not all three items; carrying a heavy artifact visibly slows the thief; the
-  HUD and round result are right; a thief caught with an artifact puts it back (as today), and speed is reset. Test
-  winning with two different combinations of artifacts, and losing.
+  `src/server/RoundManager.luau` (`ARTIFACTS_TO_WIN`, `getResult`), `src/shared/ThiefController.luau` (speed and hiding),
+  `src/gui/ThiefHud/HudController.client.luau` (`ArtifactsStolen`/`ArtifactsTotal`), `src/storage/Artifacts/*`, maybe `blender/`.
+- **Why (Kirtan's design, 2026-12-11):** Today there are exactly three artifacts and thieves must take all of them, and carrying
+  costs nothing. Instead, **almost anything in the museum can be stolen** (a bone, a small gem, a vase, a statue's gold
+  hand), each with a money value and a weight, and thieves must reach a **money quota** before they may escape.
+- **Design:**
+  - **Loot table in one module** (e.g. `src/shared/Loot.luau`): per item `Value` (money), `Weight` (a number or small/medium/heavy),
+    and a model. Small items can be worth more than big ones (a gem beats a bone), so the choice is: light and valuable
+    but few, or heavy and plentiful.
+  - **Weight changes play:** while carrying, `SpeedMultiplier` goes down with total weight (and sprint is off past a limit),
+    and **hiding gets worse**: a loaded thief has a bigger "bulk" that cuts their blend score and widens what a flashlight
+    can see (they carry it on their back). Always clear on drop, catch, escape or leave. A carried item must still not
+    block the guard's rays (`setLoose` already does that).
+  - **Quota:** one `MoneyNeeded` number, shown on the HUD as money (`$ 4,200 / $ 10,000`), plus what the team has already
+    escaped with. Thieves win when the escaped total reaches it. Carried loot only counts after the exit.
+  - **Fair in every round (must hold):** after the loot is placed for a round, the server **checks that the quota is
+    reachable**: pick the quota as a fraction (say 60 to 70 percent) of the *total value that is actually placed and reachable*, and
+    also of what the thieves could carry given the weight limit and the number of thieves. If the placed loot cannot meet it,
+    add or upgrade loot until it can. Never use a fixed number that a bad random placement could make impossible, and
+    never let one thief need to carry more than they can.
+  - Scale with the player count: more thieves, a higher quota and more loot. A lone player (1 player starts a round now) gets a
+    smaller quota.
+- **Do:** Replace `ARTIFACT_COUNT` and `ARTIFACTS_TO_WIN` with the loot system; keep the 70-stud spacing rule; update the
+  guard's tablet if it shows a count; update `getResult`.
+- **Done when:** Different rounds place different loot, the quota is always reachable (add a check or a test that places loot
+  many times and asserts it), carrying a heavy item visibly slows and exposes the thief, the HUD and result use money, and
+  a thief caught with loot drops it and has their speed reset. Test winning two different ways and losing.
 
 ### T13. Security camera sabotage
 - **Status:** DONE
@@ -798,6 +803,33 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
   Every room now has 3 or more statues (4 or 6 in big ones); the Atrium is left alone. **Not done:** themed figures (astronaut,
   knight, pharaoh) need new meshes from `blender/grand/statues.py` and an upload, which needs the owner's Open Cloud key; open a new
   task for that. **Waits for:** T6 to merge and the builder lock, then one `Build.Museum()` run together with the T20 crate fix.
+
+### T21. Mecha chameleon: blend into any wall, and take over a statue by matching its pose
+- **Status:** OPEN
+- **Owner:** (none)
+- **Suggested for:** whoever is free (builds on T1 and T18; talk to their owners first)
+- **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/client/ThiefClient.client.luau`, `src/gui/BlendScore`,
+  `src/server/FlashlightService.luau` (`getExposedThieves`), `studio/museum/*` (more statues, with T19).
+- **Why (Kirtan's design, 2026-12-11):** Today a thief can only camouflage beside a statue or prop, and it always snaps them to
+  marble. Two upgrades:
+  1. **Wall blend:** a thief can blend into *any* surface. The server looks at what is behind and beside them (rays to the
+     nearest wall and floor, taking the colour and material of the parts hit) and fades the body into it over a short time
+     (reuse `CHAMELEON_FADE`). A flat plain wall hides them well; a busy or mixed background hides them badly; open space
+     gives no cover. They must stay still, and moving breaks it.
+  2. **Statue takeover:** next to a statue, a thief chooses **Take over**. The statue is hidden (kept, not destroyed) and the
+     thief stands in its place. The skill is the pose: the player picks and lines up the pose that best fits the statue
+     (choose among a few poses, then rotate and adjust to its facing). The closer the match, the higher the blend score;
+     a sloppy match is a tell a careful guard can catch. When the thief **un-takes** it (or is caught or leaves), the
+     statue is put back exactly as it was, with its original position and look.
+- **Do:**
+  - Server owns both modes; one prompt per mode; keep `Plastered` as the flag the flashlight reads.
+  - Takeover: hide the statue with an attribute and restore it in every exit path (un-pose, caught, left the game, round
+    end). A guard who remembers a statue and sees it missing can find the thief; keep this fair (no marker).
+  - More statues everywhere (T19 covers placement) so there is always one to take.
+  - Keep the guard unable to tell a posed thief from a statue except by careful looking.
+- **Done when:** In a 2-player test a thief can hide on a plain wall and on a statue, a good match survives a guard walking
+  past while a bad match is caught, and the statue is always back after un-taking, catching, and a disconnect.
+  Say exactly what you ran.
 
 ## Notes and follow-ups
 
