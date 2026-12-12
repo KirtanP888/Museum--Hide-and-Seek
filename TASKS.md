@@ -330,7 +330,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T45.md](docs/tasks/T45.md)
 
 ### T46. Large black/grey square in the background when loading in
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** not known yet
 - **Goal:** The square is gone when players load into the game.
 - Details: [docs/tasks/T46.md](docs/tasks/T46.md)
