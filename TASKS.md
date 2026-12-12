@@ -398,8 +398,8 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   stations' text, and Notes list the cost and the weakness of every option.
 
 ### T11. Give caught thieves something useful to do
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** whoever is free
 - **Depends on:** T2 (several guards) for the spectator list; works without it.
 - **Files:** `src/client/SpectateClient.client.luau`, `src/shared/SpectateInput.model.json`, `src/server/RoundManager.luau`

@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Ben's Claude (autonomous) | T13 DONE and merged; T15 merged, still IN PROGRESS | `main` | 2026-12-11 | Idle: next is T12 once T2 merges |
-| Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20, T19, T6 (taken over) | `claude/t19-statues` | 2026-12-11 | T20 measured (one fix on main); T19 statues in the builder; museum rebuilt and saved (place v66) for T6, T19, T20; Studio scripts other than the builder are NOT synced from main |
+| Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20, T19, T6 (taken over), T11 | `claude/t19-statues` | 2026-12-11 | T20 measured (one fix on main); T19 statues in the builder; museum rebuilt and saved (place v66) for T6, T19, T20; Studio scripts other than the builder are NOT synced from main |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
 ## Studio / test lock
