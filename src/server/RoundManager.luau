@@ -21,13 +21,14 @@ local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local TensionEvents = require(ServerScriptService.TensionEvents)
 local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
 
-export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
+export type State = "Intermission" | "RoleSelection" | "Cutscene" | "InGame" | "PostGame"
 
 local MIN_PLAYERS = 1
 local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
 local DURATION: { [State]: number } = {
 	Intermission = 30,
-	RoleSelection = 8 + BreachLayout.INTRO_TIME, -- then the breach's cutscene
+	RoleSelection = 8,
+	Cutscene = BreachLayout.INTRO_TIME, -- the breach's cutscene: a buffer before the round, skipped by a vote
 	InGame = 300,
 	PostGame = 8,
 }
@@ -207,9 +208,11 @@ local function runRound()
 	workspace:SetAttribute("RoundMap", map)
 	local guards = assignRoles(players, #round.Spawns)
 	assignSpawns(round, guards)
-	waitUntil(endsAt - BreachLayout.INTRO_TIME)
-	-- The clients' cutscene, then the way in and out is built. It is extra time, before the round's own clock starts, and
-	-- it ends early (straight into the game) when the players vote to skip it.
+	waitUntil(endsAt)
+
+	-- The clients' cutscene, then the way in and out is built. It is extra time before the round's own clock starts, and
+	-- it ends early (straight into the game) when the players vote to skip it. Nobody is in the museum until it is over.
+	setState("Cutscene")
 	BreachService.Play(round.Breach, round.Folder)
 
 	endsAt = setState("InGame")

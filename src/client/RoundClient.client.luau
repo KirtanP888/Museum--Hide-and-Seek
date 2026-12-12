@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local TITLES = {
 	Intermission = "INTERMISSION",
 	RoleSelection = "CHOOSING ROLES",
+	Cutscene = "THE BREACH",
 	InGame = "HEIST IN PROGRESS",
 	PostGame = "ROUND OVER",
 }
