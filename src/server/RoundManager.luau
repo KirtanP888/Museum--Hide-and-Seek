@@ -16,6 +16,7 @@ local BreachLayout = require(ReplicatedStorage.BreachLayout)
 local Loot = require(ReplicatedStorage.Loot)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 local AmbientAudio = require(ServerScriptService.AmbientAudio)
+local ArtifactService = require(ServerScriptService.ArtifactService)
 local BreachService = require(ServerScriptService.BreachService)
 local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
@@ -67,6 +68,7 @@ end
 local function runIntermission(): string
 	LobbyService.OpenVoting()
 	local endsAt = setState("Intermission")
+	ArtifactService.RestoreProps() -- the props the last round's thieves carried out go back
 	ExhibitService.PrepareRound()
 	while workspace:GetServerTimeNow() < endsAt do
 		if #Players:GetPlayers() < MIN_PLAYERS then

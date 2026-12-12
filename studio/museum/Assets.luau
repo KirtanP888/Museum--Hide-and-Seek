@@ -208,6 +208,9 @@ local function assemble(
 				end
 				props[entry.part] = mesh
 				mesh:SetAttribute("Facing", (entry.facing + 180) % 360) -- it is measured from the part
+				if not isExhibit then -- which kit piece this is: ThiefController tells figures from furniture by it
+					mesh:SetAttribute("Piece", piece)
+				end
 				if piece:find("^Statue_") then -- ThiefController gives a thief this statue's pose
 					mesh:SetAttribute("Statue", piece:sub(#"Statue_" + 1))
 				end

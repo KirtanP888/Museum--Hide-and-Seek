@@ -57,11 +57,11 @@ local function getCards(): { [string]: { string } }
 	local alerts, alarm = getKey("TabletInput", "Alerts"), getKey("TabletInput", "Alarm")
 	return {
 		Thieves = {
-			"Steal loot (hold the prompt on a stand) and carry it out an exit until the team reaches the money quota. You can carry several pieces; heavy loot slows you and is easier to spot.",
-			`Take the place of any statue or figure: walk up and press {key(pose)}. Face the way it faces: {key(left)} and {key(
-				right
-			)} turn, {key(nextPose)} changes pose (a statue needs its own pose).`,
-			`Blend in anywhere: press {key(camouflage)} with your back to a wall (plain walls hide best). It does nothing with no wall near you.`,
+			"Steal loot (hold the prompt on a stand) and carry it out an exit until the team reaches the money quota. Almost anything else can be grabbed for a little cash: vases, lanterns, even benches. You can carry several pieces; heavy loot slows you and is easier to spot.",
+			`Take the place of any statue or figure (not furniture): walk up and press {key(pose)}. Face the way it faces: {key(
+				left
+			)} and {key(right)} turn, {key(nextPose)} changes pose (a statue needs its own pose).`,
+			`Blend in anywhere: press {key(camouflage)} next to a wall or any object and you take on its colours (plain walls hide best). It does nothing with nothing near you.`,
 			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
 			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
 			"Surprise: moving your camera while posed wears the disguise down. Stay still.",

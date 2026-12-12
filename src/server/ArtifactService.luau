@@ -1,6 +1,9 @@
 --!strict
 -- The thieves' objective: steal loot from its stands and carry it out through an exit. A thief carries several pieces at
 -- once, up to Loot.MAX_CARRY in weight. MuseumSetup places and tags the stands (attributes "Value" and "Weight") and exits.
+-- Almost anything else in the museum can be grabbed too: every prop that is not a statue or a figure (a vase, a lantern, a
+-- bench, a plant) has a Grab prompt and is worth a little, by its size. Those props go back where they were when the next
+-- round begins (RestoreProps).
 -- Player attributes: "Carrying" (names of the pieces a thief has, nil when none), "CarryWeight" and "CarryValue".
 -- Workspace attribute "MoneyEscaped" adds up the value carried out.
 
@@ -10,18 +13,32 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Loot = require(ReplicatedStorage.Loot)
+local ThiefController = require(ReplicatedStorage.ThiefController)
 local RoundStats = require(ServerScriptService.RoundStats)
 
 local TEAM_NAME = "Thieves"
 local STEAL_TIME, ESCAPE_TIME = 1.5, 1
 local QUICK_HANDS_HOLD_FACTOR = 0.5 -- the Quick Hands perk steals and smuggles in half the time (QuickHands.client does the same on screen)
 local HOLD_SLACK = 0.3 -- seconds a hold may fall short of its time, for network delay
+local GRAB_TIME = 2 -- seconds to grab an ordinary prop
+local GRAB_MAX_SIZE = 7 -- studs; a prop longer than this is part of the building, not something to carry
+local GRAB_MIN_SIZE = 0.4
+local GRAB_WEIGHT_AT = { 1.5, 3, 5 } -- longest side up to each of these is weight 1, 2, 3; bigger is 4
+local GRAB_VALUE = { 60, 120, 200, 300 } -- the money a prop of weight 1, 2, 3, 4 is worth
 
-type Artifact = { model: Model, home: CFrame, prompt: ProximityPrompt, value: number, weight: number }
+type Artifact = {
+	model: Model,
+	home: CFrame,
+	prompt: ProximityPrompt,
+	value: number,
+	weight: number,
+	restore: (() -> ())?, -- puts an ordinary prop back where it stood; nil for the loot on a stand
+}
 
 local ArtifactService = {}
 
 local carried: { [Player]: { Artifact } } = {}
+local taken: { Artifact } = {} -- props carried out of the museum this round
 
 -- Keeps the player's attributes in step with what is on their back.
 local function publish(player: Player)
@@ -100,7 +117,9 @@ end
 -- Puts everything the player carries back on its stands.
 function ArtifactService.Drop(player: Player)
 	for _, artifact in release(player) do
-		if artifact.model.Parent then
+		if artifact.restore then
+			artifact.restore()
+		elseif artifact.model.Parent then
 			for _, weld in artifact.model:GetDescendants() do
 				if weld:IsA("WeldConstraint") then
 					weld:Destroy()
@@ -111,6 +130,16 @@ function ArtifactService.Drop(player: Player)
 			artifact.prompt.Enabled = true
 		end
 	end
+end
+
+-- Puts every prop that was carried out of the museum back, ready for the next round.
+function ArtifactService.RestoreProps()
+	for _, artifact in taken do
+		if artifact.restore then
+			artifact.restore()
+		end
+	end
+	table.clear(taken)
 end
 
 local holdBegan: { [ProximityPrompt]: { [Player]: number } } = {}
@@ -160,6 +189,87 @@ local function addStand(stand: Instance)
 	end)
 end
 
+-- An ordinary prop: grabbing it wraps it in a model so it can ride on the thief's back like loot.
+local function addProp(prop: Instance)
+	if not prop:IsA("BasePart") or ThiefController.IsFigure(prop) then
+		return
+	end
+	local longest = math.max(prop.Size.X, prop.Size.Y, prop.Size.Z)
+	if longest > GRAB_MAX_SIZE or longest < GRAB_MIN_SIZE or prop:FindFirstChild("GrabPrompt") then
+		return
+	end
+	local weight = 4
+	for index, limit in GRAB_WEIGHT_AT do
+		if longest <= limit then
+			weight = index
+			break
+		end
+	end
+	local value = GRAB_VALUE[weight]
+	local label = if prop.Name == "Main" then "Decoration" else prop.Name:gsub("%d+$", "")
+	local prompt = addPrompt(prop, "GrabPrompt", "Grab", `{label}  {Loot.money(value)}  weight {weight}`, GRAB_TIME)
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.MaxActivationDistance = 8
+	prompt.Triggered:Connect(function(player)
+		if not heldLongEnough(prompt, player) or not prompt.Enabled then
+			return
+		end
+		local parent = prop.Parent
+		if not parent or getWeight(player) + weight > Loot.MAX_CARRY then
+			return
+		end
+		local before = {
+			Anchored = prop.Anchored,
+			CanCollide = prop.CanCollide,
+			CanQuery = prop.CanQuery,
+			Massless = prop.Massless,
+		}
+		local home = prop.CFrame
+		local model = Instance.new("Model")
+		model.Name = label
+		model.Parent = parent
+		prop.Parent = model
+		local artifact: Artifact
+		artifact = {
+			model = model,
+			home = model:GetPivot(),
+			prompt = prompt,
+			value = value,
+			weight = weight,
+			restore = function()
+				if prop.Parent ~= model and prop.Parent ~= nil then
+					return
+				end
+				for _, weld in prop:GetChildren() do
+					if weld:IsA("WeldConstraint") then
+						weld:Destroy()
+					end
+				end
+				if not pcall(function()
+					prop.Parent = parent
+				end) then
+					prop:Destroy() -- the exhibit it stood in is gone
+					model:Destroy()
+					return
+				end
+				for name, old in before do
+					(prop :: any)[name] = old
+				end
+				prop.CFrame = home
+				model:Destroy()
+				prompt.Enabled = true
+			end,
+		}
+		local load = carried[player]
+		local had = if load then #load else 0
+		carry(player, artifact)
+		load = carried[player]
+		if not load or #load == had then -- the grab was refused (not a thief, posing, too heavy): leave it as it was
+			artifact.restore()
+		end
+	end)
+end
+
 local function addExit(exit: Instance)
 	local prompt = addPrompt(exit, "EscapePrompt", "Smuggle out", "Exit", ESCAPE_TIME)
 	prompt.Triggered:Connect(function(player)
@@ -168,7 +278,17 @@ local function addExit(exit: Instance)
 		end
 		local value, count = 0, 0
 		for _, artifact in release(player) do
-			artifact.model:Destroy()
+			if artifact.restore then -- an ordinary prop: out of the museum until the next round
+				for _, weld in artifact.model:GetDescendants() do
+					if weld:IsA("WeldConstraint") then
+						weld:Destroy()
+					end
+				end
+				artifact.model.Parent = nil
+				table.insert(taken, artifact)
+			else
+				artifact.model:Destroy()
+			end
 			value += artifact.value
 			count += 1
 		end
@@ -191,6 +311,7 @@ end
 function ArtifactService.Start()
 	forEachTagged("ArtifactStand", addStand)
 	forEachTagged("ThiefExit", addExit)
+	forEachTagged("BlendProp", addProp)
 	-- A new map takes the old artifacts with it, along with any still on a thief's back.
 	CollectionService:GetInstanceRemovedSignal("ArtifactStand"):Connect(function()
 		for player, load in carried do

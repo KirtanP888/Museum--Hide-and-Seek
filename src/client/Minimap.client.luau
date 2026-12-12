@@ -41,13 +41,17 @@ local CONFIG = {
 	OtherFloorTransparency = 0.65, -- markers on the floor you are not looking at
 
 	BackColor = Color3.fromRGB(10, 13, 20),
-	BackTransparency = 0.25,
-	RoomColor = Color3.fromRGB(54, 62, 82),
-	RoomLine = Color3.fromRGB(132, 142, 166),
+	BackTransparency = 0.15,
+	RoomColor = Color3.fromRGB(46, 56, 80),
+	RoomTallColor = Color3.fromRGB(70, 62, 96), -- the atrium and other rooms that rise through both floors
+	RoomHereColor = Color3.fromRGB(78, 98, 140), -- the room you are standing in
+	RoomLine = Color3.fromRGB(150, 162, 190),
+	RouteTransparency = 0.3, -- the line from you to the waypoint
+	LargeMarkerScale = 1.6, -- markers are this much bigger on the large map
 	SelfColor = Color3.fromRGB(255, 255, 255),
 	ArtifactColor = Color3.fromRGB(255, 205, 70),
 	ExitColor = Color3.fromRGB(70, 220, 120),
-	WaypointColor = Color3.fromRGB(255, 130, 50),
+	WaypointColor = Color3.fromRGB(255, 150, 40),
 	PingColor = Color3.fromRGB(255, 55, 55),
 	PingSize = 16, -- pixels
 	Font = Enum.Font.GothamBold,
@@ -89,20 +93,41 @@ map.AutoButtonColor = false
 map.ClipsDescendants = true
 map.Parent = panel
 
-type RoomFrame = { frame: Frame, storey: number, tall: boolean }
+type RoomFrame = { frame: Frame, label: TextLabel, storey: number, tall: boolean, room: any }
 local roomFrames: { RoomFrame } = {}
 for _, room in MuseumPlan.Rooms do
 	local frame = Instance.new("Frame")
 	frame.Position = UDim2.fromScale((room.X0 + half.X) / planWidth, (room.Z0 + half.Y) / planHeight)
 	frame.Size = UDim2.fromScale((room.X1 - room.X0) / planWidth, (room.Z1 - room.Z0) / planHeight)
-	frame.BackgroundColor3 = CONFIG.RoomColor
+	frame.BackgroundColor3 = if room.Tall then CONFIG.RoomTallColor else CONFIG.RoomColor
 	frame.BorderSizePixel = 0
 	frame.Parent = map
 	local line = Instance.new("UIStroke")
 	line.Color = CONFIG.RoomLine
 	line.Thickness = 1
+	line.Transparency = 0.2
 	line.Parent = frame
-	table.insert(roomFrames, { frame = frame, storey = room.Storey, tall = room.Tall == true })
+	-- The room's name, only on the large map where there is space for it.
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(0.9, 0.9)
+	label.Position = UDim2.fromScale(0.05, 0.05)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamMedium
+	label.Text = room.Title
+	label.TextScaled = true
+	label.TextWrapped = true
+	label.TextColor3 = Color3.fromRGB(205, 214, 235)
+	label.TextTransparency = 0.25
+	label.Visible = false
+	label.Parent = frame
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MinTextSize = 6
+	limit.MaxTextSize = 15
+	limit.Parent = label
+	table.insert(
+		roomFrames,
+		{ frame = frame, label = label, storey = room.Storey, tall = room.Tall == true, room = room }
+	)
 end
 
 local function createLabel(size: number, position: UDim2, anchor: Vector2): TextLabel
@@ -137,10 +162,29 @@ caption.Size = UDim2.new(1, -12, 0, 18)
 caption.AnchorPoint = Vector2.new(1, 1)
 caption.TextXAlignment = Enum.TextXAlignment.Right
 caption.TextColor3 = CONFIG.WaypointColor
+caption.TextSize = 16
+caption.Size = UDim2.new(1, -12, 0, 22)
+caption.TextStrokeTransparency = 0.2
 local toggleAction = ReplicatedStorage:WaitForChild("MapInput"):WaitForChild("Toggle") :: InputAction
 local keyHint = createLabel(12, UDim2.new(1, -6, 0, 4), Vector2.new(1, 0))
 keyHint.Size = UDim2.fromOffset(20, 16)
 keyHint.Text = `[{(toggleAction:WaitForChild("Keyboard") :: InputBinding).KeyCode.Name}]`
+
+local selfDisc = Instance.new("Frame") -- a pale disc under your arrow so it reads on any room colour
+selfDisc.AnchorPoint = Vector2.new(0.5, 0.5)
+selfDisc.Size = UDim2.fromOffset(22, 22)
+selfDisc.BackgroundColor3 = Color3.fromRGB(30, 36, 52)
+selfDisc.BackgroundTransparency = 0.2
+selfDisc.BorderSizePixel = 0
+selfDisc.ZIndex = 7
+selfDisc.Parent = map
+local selfDiscCorner = Instance.new("UICorner")
+selfDiscCorner.CornerRadius = UDim.new(1, 0)
+selfDiscCorner.Parent = selfDisc
+local selfDiscLine = Instance.new("UIStroke")
+selfDiscLine.Color = CONFIG.SelfColor
+selfDiscLine.Thickness = 1.5
+selfDiscLine.Parent = selfDisc
 
 local selfArrow = Instance.new("TextLabel")
 selfArrow.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -151,13 +195,23 @@ selfArrow.Font = CONFIG.Font
 selfArrow.TextSize = 16
 selfArrow.TextColor3 = CONFIG.SelfColor
 selfArrow.TextStrokeTransparency = 0.3
-selfArrow.ZIndex = 8
+selfArrow.ZIndex = 9
 selfArrow.Parent = map
+
+local route = Instance.new("Frame") -- the line from you to the waypoint
+route.AnchorPoint = Vector2.new(0.5, 0.5)
+route.BackgroundColor3 = CONFIG.WaypointColor
+route.BackgroundTransparency = CONFIG.RouteTransparency
+route.BorderSizePixel = 0
+route.ZIndex = 4
+route.Visible = false
+route.Parent = map
 
 local ring = Instance.new("Frame") -- around the waypoint
 ring.AnchorPoint = Vector2.new(0.5, 0.5)
 ring.Size = UDim2.fromOffset(20, 20)
-ring.BackgroundTransparency = 1
+ring.BackgroundColor3 = CONFIG.WaypointColor
+ring.BackgroundTransparency = 0.7
 ring.ZIndex = 7
 ring.Visible = false
 ring.Parent = map
@@ -166,8 +220,24 @@ ringCorner.CornerRadius = UDim.new(1, 0)
 ringCorner.Parent = ring
 local ringLine = Instance.new("UIStroke")
 ringLine.Color = CONFIG.WaypointColor
-ringLine.Thickness = 2
+ringLine.Thickness = 2.5
 ringLine.Parent = ring
+
+local tag = Instance.new("TextLabel") -- "LOOT 131" beside the waypoint, on the map itself
+tag.AnchorPoint = Vector2.new(0.5, 1)
+tag.Size = UDim2.fromOffset(86, 16)
+tag.BackgroundColor3 = CONFIG.BackColor
+tag.BackgroundTransparency = 0.25
+tag.BorderSizePixel = 0
+tag.Font = CONFIG.Font
+tag.TextSize = 12
+tag.TextColor3 = CONFIG.WaypointColor
+tag.ZIndex = 10
+tag.Visible = false
+tag.Parent = map
+local tagCorner = Instance.new("UICorner")
+tagCorner.CornerRadius = UDim.new(0, 4)
+tagCorner.Parent = tag
 
 -- Large map and pin -----------------------------------------------------------
 
@@ -195,7 +265,7 @@ pinHint.Visible = false
 
 local pinDot = Instance.new("Frame")
 pinDot.AnchorPoint = Vector2.new(0.5, 0.5)
-pinDot.Size = UDim2.fromOffset(10, 10)
+pinDot.Size = UDim2.fromOffset(12, 12)
 pinDot.BackgroundColor3 = CONFIG.WaypointColor
 pinDot.BorderSizePixel = 0
 pinDot.ZIndex = 6
@@ -225,6 +295,9 @@ local function layout()
 	gui.DisplayOrder = if large then CONFIG.LargeDisplayOrder else CONFIG.DisplayOrder
 	closeButton.Visible = large
 	pinHint.Visible = large
+	for _, room in roomFrames do
+		room.label.Visible = large
+	end
 	keyHint.Visible = not large and UserInputService.KeyboardEnabled
 end
 
@@ -258,13 +331,18 @@ local function createMarker(target: BasePart, kind: string): Marker
 	frame.BorderSizePixel = 0
 	frame.ZIndex = 5
 	if kind == "Artifact" then
-		frame.Size = UDim2.fromOffset(8, 8)
 		frame.Rotation = 45
 		frame.BackgroundColor3 = CONFIG.ArtifactColor
 	else
-		frame.Size = UDim2.fromOffset(10, 10)
 		frame.BackgroundColor3 = CONFIG.ExitColor
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 3)
+		corner.Parent = frame
 	end
+	local outline = Instance.new("UIStroke") -- a dark edge so a marker reads on any room colour
+	outline.Color = Color3.fromRGB(8, 10, 16)
+	outline.Thickness = 1.5
+	outline.Parent = frame
 	frame.Parent = map
 	return { frame = frame, target = target, kind = kind }
 end
@@ -444,21 +522,41 @@ RunService.RenderStepped:Connect(function()
 	local shown = shownStorey()
 	floorButton.Text =
 		`{if shown == 0 then "GROUND FLOOR" else "UPPER FLOOR"} {if floorOverride then "🔒" else "⇅"}`
+	local here = if root then root.Position else nil
 	for _, room in roomFrames do
 		room.frame.Visible = room.tall or room.storey == shown
+		local inside = here ~= nil
+			and storeyOf(here) == shown
+			and here.X >= room.room.X0
+			and here.X <= room.room.X1
+			and here.Z >= room.room.Z0
+			and here.Z <= room.room.Z1
+		room.frame.BackgroundColor3 = if inside
+			then CONFIG.RoomHereColor
+			elseif room.tall then CONFIG.RoomTallColor
+			else CONFIG.RoomColor
 	end
+	local scale = if large then CONFIG.LargeMarkerScale else 1
 
 	selfArrow.Visible = root ~= nil
+	selfDisc.Visible = root ~= nil
 	local nearest: Marker?, nearestDistance = nil, math.huge
 	local carrying = localPlayer:GetAttribute("Carrying") ~= nil
 	if root then
 		selfArrow.Position = toMap(root.Position)
+		selfDisc.Position = selfArrow.Position
+		selfDisc.BackgroundTransparency = if storeyOf(root.Position) == shown then 0.2 else 0.7
+		selfDisc.Size = UDim2.fromOffset(22 * scale, 22 * scale)
+		selfArrow.Size = UDim2.fromOffset(18 * scale, 18 * scale)
+		selfArrow.TextSize = 16 * scale
 		selfArrow.TextTransparency = if storeyOf(root.Position) == shown then 0 else CONFIG.OtherFloorTransparency
 		local look = camera.CFrame.LookVector
 		selfArrow.Rotation = math.deg(math.atan2(look.X, -look.Z))
 	end
 	for part, marker in markers do
 		marker.frame.Position = toMap(part.Position)
+		local base = if marker.kind == "Artifact" then 10 else 12
+		marker.frame.Size = UDim2.fromOffset(base * scale, base * scale)
 		marker.frame.BackgroundTransparency = if storeyOf(part.Position) == shown
 			then 0
 			else CONFIG.OtherFloorTransparency
@@ -485,17 +583,40 @@ RunService.RenderStepped:Connect(function()
 	end
 
 	ring.Visible = target ~= nil
+	tag.Visible = target ~= nil and root ~= nil
 	caption.Visible = CONFIG.ShowCaption and target ~= nil and root ~= nil
+	route.Visible = false
 	if target then
 		ring.Position = toMap(target)
-		ring.Size = UDim2.fromOffset(18 + 4 * math.sin(now * 6), 18 + 4 * math.sin(now * 6))
+		local pulse = (22 + 6 * math.sin(now * 6)) * scale
+		ring.Size = UDim2.fromOffset(pulse, pulse)
 	end
 	if target and root then
 		local offset = target - root.Position
 		local look = camera.CFrame.LookVector
 		local relative = math.atan2(offset.X, -offset.Z) - math.atan2(look.X, -look.Z)
 		local arrow = ARROWS[math.round(relative / (math.pi / 4)) % 8 + 1]
-		caption.Text = `{arrow} {targetName} {math.round(offset.Magnitude)}`
+		local distance = math.round(offset.Magnitude)
+		-- Another floor: say so, since the line on this floor's map would point at the wrong place.
+		local floorNote = if storeyOf(target) ~= storeyOf(root.Position)
+			then (if storeyOf(target) == 1 then " (UPSTAIRS)" else " (DOWNSTAIRS)")
+			else ""
+		caption.Text = `{arrow} {targetName} {distance}{floorNote}`
+		tag.Text = `{targetName} {distance}`
+		tag.Size = UDim2.fromOffset(86 * scale, 16 * scale)
+		tag.TextSize = 12 * scale
+		local mapSize = map.AbsoluteSize
+		local from = Vector2.new(selfArrow.Position.X.Scale * mapSize.X, selfArrow.Position.Y.Scale * mapSize.Y)
+		local goal = ring.Position
+		local to = Vector2.new(goal.X.Scale * mapSize.X, goal.Y.Scale * mapSize.Y)
+		tag.Position = UDim2.fromOffset(to.X, math.max(to.Y - 14 * scale, 18 * scale))
+		if storeyOf(target) == shown and storeyOf(root.Position) == shown then
+			local delta = to - from
+			route.Visible = delta.Magnitude > 6
+			route.Position = UDim2.fromOffset((from.X + to.X) / 2, (from.Y + to.Y) / 2)
+			route.Size = UDim2.fromOffset(delta.Magnitude, 3 * scale)
+			route.Rotation = math.deg(math.atan2(delta.Y, delta.X))
+		end
 	end
 end)
 

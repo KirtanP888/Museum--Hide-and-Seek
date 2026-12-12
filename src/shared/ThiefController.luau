@@ -42,6 +42,7 @@ local PLASTER_LINGER = 1.5 -- seconds the plaster look outlasts a pose, so a gua
 local CHAMELEON_FADE = 0.6 -- seconds for the body to take on the statue's colour when posing, and to lose it again
 
 local WALL_REACH = 3.5 -- studs from the thief's middle to a wall they can blend into
+local WALL_SLOPE = 0.6 -- how flat a surface may be and still count as a wall: furniture, cases and plinths count, floors do not
 local WALL_SAMPLES_ACROSS = { -1.5, 0, 1.5 } -- studs either side of the thief where the wall is sampled
 local WALL_SAMPLES_UP = { -2, -0.5, 1 } -- studs above the thief's middle (legs, body, head)
 local WALL_BEST = 95 -- the best score a perfectly plain wall allows
@@ -308,7 +309,7 @@ local function readWall(
 	for i = 0, 7 do
 		local direction = (root.CFrame * CFrame.Angles(0, i * math.pi / 4, 0)).LookVector * WALL_REACH
 		local hit = workspace:Raycast(root.Position, direction, params)
-		if hit and math.abs(hit.Normal.Y) < 0.3 and (not nearest or hit.Distance < nearest.Distance) then
+		if hit and math.abs(hit.Normal.Y) < WALL_SLOPE and (not nearest or hit.Distance < nearest.Distance) then
 			nearest = hit
 		end
 	end
@@ -326,7 +327,7 @@ local function readWall(
 			samples += 1
 			local origin = root.Position + across * side + Vector3.yAxis * up
 			local hit = workspace:Raycast(origin, -normal * (WALL_REACH + 1), params)
-			if hit and hit.Instance:IsA("BasePart") and math.abs(hit.Normal.Y) < 0.3 then
+			if hit and hit.Instance:IsA("BasePart") and math.abs(hit.Normal.Y) < WALL_SLOPE then
 				local part = hit.Instance :: BasePart
 				local material = hit.Material
 				materials[material] = materials[material] or {}
@@ -382,7 +383,7 @@ local function startWallBlend(player: Player)
 	end
 	local normal, look, cap = readWall(character, root)
 	if not (normal and look) then
-		tell(player, "Nothing near you to blend into. Get close to a wall")
+		tell(player, "Nothing near you to blend into. Get close to a wall or an object")
 		return
 	end
 	begin(player, character, root, "Wall", nil, normal, cap, look, 1)
@@ -547,9 +548,50 @@ function ThiefController.Release(container: Instance)
 	end
 end
 
--- Every blend prop (statues, figures, anything a thief could stand in for) gets a prompt to take its place.
+-- Props that are not figures, in the exhibits: a thief can blend in beside them (and steal them) but not take their place.
+local NOT_FIGURES = {
+	"Lantern",
+	"Barrel",
+	"Trunk",
+	"Chest",
+	"Luggage",
+	"Churns",
+	"Easel",
+	"Stela",
+	"Microscope",
+	"Molecule",
+	"Skull",
+	"Samples",
+	"Specimen",
+	"Crate",
+}
+
+-- Whether a prop is a statue or a figure (a samurai, an astronaut, a suit of armour): the things a thief can take the place
+-- of. Benches, plants, cases and the like are not. `Piece` (the kit piece, set by the museum builder) says it outright; for
+-- a museum built before that, a statue has the `Statue` attribute and an exhibit's figure has its own name.
+local function isFigure(prop: BasePart): boolean
+	if prop:GetAttribute("Statue") then
+		return true
+	end
+	local piece = prop:GetAttribute("Piece")
+	if typeof(piece) == "string" then
+		return piece:find("^Statue_") ~= nil or piece:find("^Armour") ~= nil
+	end
+	if prop.Name == "Main" then
+		return false -- a furniture or decor piece of a room
+	end
+	for _, word in NOT_FIGURES do
+		if prop.Name:find(word) then
+			return false
+		end
+	end
+	return true
+end
+ThiefController.IsFigure = isFigure
+
+-- Every statue and figure gets a prompt to take its place.
 local function addPrompt(prop: Instance)
-	if not prop:IsA("BasePart") then
+	if not prop:IsA("BasePart") or not isFigure(prop) then
 		return
 	end
 	local prompt = Instance.new("ProximityPrompt")
