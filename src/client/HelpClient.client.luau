@@ -84,7 +84,7 @@ local OTHER = { Thieves = "Guards", Guards = "Thieves" }
 local gui = Instance.new("ScreenGui")
 gui.Name = "Help"
 gui.ResetOnSpawn = false
-gui.DisplayOrder = 2
+gui.DisplayOrder = 4 -- above the lobby SHOP button (3), which would cover the card
 gui.Enabled = true
 gui.Parent = playerGui
 
