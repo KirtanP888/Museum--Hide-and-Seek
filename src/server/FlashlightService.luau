@@ -34,6 +34,7 @@ local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range t
 }
 local SIGHT_GROUP = "Sight" -- collision group of the sight rays
 local SEE_THROUGH_GROUP = "SeeThrough" -- solid to players but not to sight, like the atrium railings
+local LIGHT_VISUAL = "GuardLightVisual" -- replicated to the aim and visibility clients
 local CONE_SEGMENTS = 5 -- stacked cylinders that approximate the visible beam cone
 local CONE_TRANSPARENCY = 0.99 -- barely there: the light on the floor and walls is what shows where a guard looks
 
@@ -194,6 +195,7 @@ local function showCone(player: Player, root: BasePart, beam: Attachment, color:
 	end
 	cones[player] = { welds = welds, folder = folder }
 	placeCone(player, beam)
+	CollectionService:AddTag(folder, LIGHT_VISUAL)
 	folder.Parent = root.Parent
 end
 
@@ -205,9 +207,16 @@ hideCone = function(player: Player)
 	end
 end
 
+-- Discover equipped lights the same way on player characters and practice guards.
+local function newFlashlight()
+	local flashlight = ServerStorage.Flashlight:Clone()
+	CollectionService:AddTag(flashlight, LIGHT_VISUAL)
+	return flashlight
+end
+
 -- While held, the beam sits on the guard's root: arm animations differ per avatar and would throw off the aim.
 function FlashlightService.Give(player: Player)
-	local flashlight = ServerStorage.Flashlight:Clone()
+	local flashlight = newFlashlight()
 	local beam = flashlight.Handle.Beam
 	local loadout = BEAMS[player:GetAttribute("GuardLoadout")]
 	beam.Light.Angle = loadout.Angle
@@ -281,7 +290,7 @@ function FlashlightService.AddBot(
 	range: number,
 	onSpotted: (thief: Player) -> ()
 ): Attachment
-	local flashlight = ServerStorage.Flashlight:Clone()
+	local flashlight = newFlashlight()
 	local beam = flashlight.Handle.Beam :: Attachment
 	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
 	light.Angle = angle

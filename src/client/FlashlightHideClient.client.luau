@@ -1,40 +1,50 @@
 --!strict
--- Thieves can't see a guard's flashlight: the torch in the guard's hand and the cone of light along its beam are hidden on
--- a thief's screen (only here, the server still has them). The light the beam throws on the floor and walls is not hidden:
--- it is how a thief round a corner knows a guard is coming. Guards and spectators see everything.
-
+-- Hide the torch and cone from thieves, including in solo practice. The light on floors
+-- and walls is a warning around corners, so leave the SpotLight and the guard alone.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 
-local CHECK_TIME = 0.3 -- seconds between looks at the guards' torches
-
+local TAG = "GuardLightVisual"
 local localPlayer = Players.LocalPlayer
+local watched: { [Instance]: RBXScriptConnection } = {}
 
-local function setHidden(character: Model, hidden: boolean)
-	local modifier = if hidden then 1 else 0
-	for _, item in character:GetChildren() do
-		if item:IsA("Folder") and item.Name == "BeamCone" then
-			for _, part in item:GetChildren() do
-				if part:IsA("BasePart") then
-					part.LocalTransparencyModifier = modifier
-				end
-			end
-		elseif item:IsA("Tool") and item.Name == "Flashlight" then
-			for _, part in item:GetDescendants() do
-				if part:IsA("BasePart") then
-					part.LocalTransparencyModifier = modifier
-				end
-			end
-		end
+local function setPart(visual: Instance, part: Instance)
+	if part:IsA("BasePart") and visual.Parent ~= localPlayer.Character then
+		local team = localPlayer.Team
+		part.LocalTransparencyModifier = if team and team.Name == "Thieves" then 1 else 0
 	end
 end
 
-while true do
-	local team = localPlayer.Team
-	local hidden = team ~= nil and team.Name == "Thieves"
-	for _, other in Players:GetPlayers() do
-		if other ~= localPlayer and other.Character then
-			setHidden(other.Character, hidden)
-		end
+local function refresh(visual: Instance)
+	for _, part in visual:GetDescendants() do
+		setPart(visual, part)
 	end
-	task.wait(CHECK_TIME)
+end
+
+local function watch(visual: Instance)
+	if watched[visual] then
+		return
+	end
+	-- The lens and other details can replicate after the tool itself.
+	watched[visual] = visual.DescendantAdded:Connect(function(part)
+		setPart(visual, part)
+	end)
+	refresh(visual)
+end
+
+CollectionService:GetInstanceRemovedSignal(TAG):Connect(function(visual)
+	local connection = watched[visual]
+	if connection then
+		connection:Disconnect()
+		watched[visual] = nil
+	end
+end)
+CollectionService:GetInstanceAddedSignal(TAG):Connect(watch)
+localPlayer:GetPropertyChangedSignal("Team"):Connect(function()
+	for visual in watched do
+		refresh(visual)
+	end
+end)
+for _, visual in CollectionService:GetTagged(TAG) do
+	watch(visual)
 end
