@@ -192,10 +192,11 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - Details: [docs/tasks/T23.md](docs/tasks/T23.md)
 
 ### T25. Clickable minimap
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T17
-- **Files:** `src/client/Minimap.client.luau`
-- **Goal (Kirtan, 2026-12-12):** "You should be able to click on the minimap." Today a tap only switches the floor shown. Decide what a click should do (open a larger map, drop a waypoint, or both) and build it; keep floor switching and touch targets.
-- **Question for Kirtan:** what should clicking do: a bigger map, a waypoint you place, or something else?
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T17
+- **Files:** `src/client/Minimap.client.luau`, `src/shared/MapInput.model.json`
+- **Goal (Kirtan, 2026-12-12):** "You should be able to click on the minimap."
+- **Result:** a tap, click or the **B** key opens a large map; a tap on it drops your own pin (the waypoint and caption follow it), tapping the pin removes it. Floor switching moved to the floor label.
+- **Left over:** not checked in a real match, on a phone, or with a real mouse while locked in first person (guard).
 - Details: [docs/tasks/T23.md](docs/tasks/T23.md)
 
 ## Notes and follow-ups

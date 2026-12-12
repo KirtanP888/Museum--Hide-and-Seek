@@ -1,0 +1,12 @@
+{
+  "ClassName": "InputContext",
+  "Children": [
+    {
+      "Name": "Toggle",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "B" } }
+      ]
+    }
+  ]
+}

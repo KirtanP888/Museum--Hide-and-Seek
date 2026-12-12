@@ -1,9 +1,12 @@
 --!strict
 -- A minimap in the top right corner while a round is running (not in the lobby, the cutscene or when spectating).
--- North (-Z) is up. It shows the floor you are on (tap or click it to lock to the other floor; tap again to go back to
--- following you), you as an arrow that turns with the camera, and one waypoint:
+-- North (-Z) is up. It shows the floor you are on (tap or click the floor name to lock to the other floor; tap again to
+-- go back to following you), you as an arrow that turns with the camera, and one waypoint:
 --   Thief: the nearest artifact still on its stand, or the nearest exit while carrying one. Also all exits.
 --   Guard: the artifact stands they protect. Exits stay hidden from the guard (so does the breach, see ExitMarkerClient).
+-- Tap or click the map (or press the MapInput key, the only way for a guard, whose mouse is locked) for a large one. On
+-- the large map a tap drops your own pin, which takes over the waypoint until you tap it again or the round ends. The pin
+-- is only on your screen.
 -- It never draws another player. Exits and artifacts are read from the CollectionService tags the server places.
 -- Everything you might want to change is in CONFIG.
 
@@ -11,6 +14,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
 
@@ -21,6 +25,9 @@ local CONFIG = {
 	Margin = 12, -- pixels from the corner
 	TopOffset = 0.26, -- share of the screen height from the top: below the thief HUD's health and time panels
 	DisplayOrder = 5,
+	LargeDisplayOrder = 20, -- above the HUD while the large map is open
+	LargeFraction = 0.8, -- the large map's share of the screen height (and at most 90% of its width)
+	PinReach = 22, -- pixels; a tap this close to your pin removes it
 
 	ThiefSeesArtifacts = true,
 	ThiefSeesExits = true,
@@ -59,8 +66,6 @@ gui.DisplayOrder = CONFIG.DisplayOrder
 gui.Enabled = false
 
 local panel = Instance.new("Frame")
-panel.AnchorPoint = Vector2.new(1, 0)
-panel.Position = UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
 panel.BackgroundColor3 = CONFIG.BackColor
 panel.BackgroundTransparency = CONFIG.BackTransparency
 panel.BorderSizePixel = 0
@@ -70,7 +75,7 @@ panelCorner.CornerRadius = UDim.new(0, 8)
 panelCorner.Parent = panel
 
 -- The map fills the panel; the floor label and caption sit on top of it.
-local map = Instance.new("TextButton") -- a button so a tap or click can switch floors
+local map = Instance.new("TextButton") -- a button so it can be tapped or clicked
 map.Size = UDim2.fromScale(1, 1)
 map.BackgroundTransparency = 1
 map.Text = ""
@@ -108,13 +113,28 @@ local function createLabel(size: number, position: UDim2, anchor: Vector2): Text
 	label.Parent = panel
 	return label
 end
-local floorLabel = createLabel(12, UDim2.fromOffset(6, 4), Vector2.zero)
-floorLabel.TextXAlignment = Enum.TextXAlignment.Left
+local floorButton = Instance.new("TextButton")
+floorButton.Position = UDim2.fromOffset(4, 4)
+floorButton.BackgroundColor3 = CONFIG.BackColor
+floorButton.BackgroundTransparency = 0.3
+floorButton.BorderSizePixel = 0
+floorButton.Font = CONFIG.Font
+floorButton.TextSize = 12
+floorButton.TextColor3 = Color3.fromRGB(235, 238, 245)
+floorButton.ZIndex = 10
+floorButton.Parent = panel
+local floorCorner = Instance.new("UICorner")
+floorCorner.CornerRadius = UDim.new(0, 6)
+floorCorner.Parent = floorButton
 local caption = createLabel(14, UDim2.new(1, -6, 1, -4), Vector2.new(1, 1))
 caption.Size = UDim2.new(1, -12, 0, 18)
 caption.AnchorPoint = Vector2.new(1, 1)
 caption.TextXAlignment = Enum.TextXAlignment.Right
 caption.TextColor3 = CONFIG.WaypointColor
+local toggleAction = ReplicatedStorage:WaitForChild("MapInput"):WaitForChild("Toggle") :: InputAction
+local keyHint = createLabel(12, UDim2.new(1, -6, 0, 4), Vector2.new(1, 0))
+keyHint.Size = UDim2.fromOffset(20, 16)
+keyHint.Text = `[{(toggleAction:WaitForChild("Keyboard") :: InputBinding).KeyCode.Name}]`
 
 local selfArrow = Instance.new("TextLabel")
 selfArrow.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -143,11 +163,72 @@ ringLine.Color = CONFIG.WaypointColor
 ringLine.Thickness = 2
 ringLine.Parent = ring
 
+-- Large map and pin -----------------------------------------------------------
+
+-- Modal frees the mouse for a guard, who is locked in first person, while the large map is open.
+local closeButton = Instance.new("TextButton")
+closeButton.AnchorPoint = Vector2.new(1, 0)
+closeButton.Position = UDim2.new(1, -4, 0, 4)
+closeButton.Size = UDim2.fromOffset(44, 44)
+closeButton.BackgroundColor3 = CONFIG.BackColor
+closeButton.BorderSizePixel = 0
+closeButton.Font = CONFIG.Font
+closeButton.Text = "X"
+closeButton.TextSize = 22
+closeButton.TextColor3 = CONFIG.SelfColor
+closeButton.Modal = true
+closeButton.Visible = false
+closeButton.ZIndex = 11
+closeButton.Parent = panel
+
+local pinHint = createLabel(12, UDim2.new(0, 6, 1, -4), Vector2.new(0, 1))
+pinHint.Text = "Tap to drop or remove a pin"
+pinHint.Size = UDim2.fromOffset(180, 18)
+pinHint.TextXAlignment = Enum.TextXAlignment.Left
+pinHint.Visible = false
+
+local pinDot = Instance.new("Frame")
+pinDot.AnchorPoint = Vector2.new(0.5, 0.5)
+pinDot.Size = UDim2.fromOffset(10, 10)
+pinDot.BackgroundColor3 = CONFIG.WaypointColor
+pinDot.BorderSizePixel = 0
+pinDot.ZIndex = 6
+pinDot.Visible = false
+pinDot.Parent = map
+local pinCorner = Instance.new("UICorner")
+pinCorner.CornerRadius = UDim.new(1, 0)
+pinCorner.Parent = pinDot
+local pinLine = Instance.new("UIStroke")
+pinLine.Color = CONFIG.SelfColor
+pinLine.Thickness = 2
+pinLine.Parent = pinDot
+
+local large = false
+local pin: Vector3? = nil
+
 local function layout()
 	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
 	local height = math.clamp(viewport.Y * CONFIG.HeightFraction, CONFIG.MinHeight, CONFIG.MaxHeight)
+	if large then
+		height = math.min(viewport.Y * CONFIG.LargeFraction, viewport.X * 0.9 * planHeight / planWidth)
+	end
 	panel.Size = UDim2.fromOffset(height * planWidth / planHeight, height)
+	panel.AnchorPoint = if large then Vector2.new(0.5, 0.5) else Vector2.new(1, 0)
+	panel.Position = if large then UDim2.fromScale(0.5, 0.5) else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
+	floorButton.Size = UDim2.fromOffset(if large then 160 else 120, if large then 44 else 28)
+	gui.DisplayOrder = if large then CONFIG.LargeDisplayOrder else CONFIG.DisplayOrder
+	closeButton.Visible = large
+	pinHint.Visible = large
+	keyHint.Visible = not large and UserInputService.KeyboardEnabled
 end
+
+local function setLarge(value: boolean)
+	large = value
+	layout()
+end
+closeButton.Activated:Connect(function()
+	setLarge(false)
+end)
 layout()
 local camera = workspace.CurrentCamera :: Camera
 camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
@@ -235,12 +316,46 @@ end
 -- Per frame ---------------------------------------------------------------------
 
 local floorOverride: number? = nil -- nil follows the player
-map.Activated:Connect(function()
+
+local function shownStorey(): number
 	local character = localPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local current = floorOverride or (if root then storeyOf(root.Position) else 0)
+	return floorOverride or (if root then storeyOf(root.Position) else 0)
+end
+
+floorButton.Activated:Connect(function()
 	-- first tap locks the other floor, the next goes back to following
-	floorOverride = if floorOverride == nil then 1 - current else nil
+	floorOverride = if floorOverride == nil then 1 - shownStorey() else nil
+end)
+
+map.Activated:Connect(function(input: InputObject)
+	if not large then
+		setLarge(true)
+		return
+	end
+	local offset = Vector2.new(input.Position.X, input.Position.Y) - map.AbsolutePosition
+	local share = offset / map.AbsoluteSize
+	if share.X < 0 or share.X > 1 or share.Y < 0 or share.Y > 1 then
+		return -- activated without a pointer, e.g. with a gamepad
+	end
+	if pin then
+		local pinShare = Vector2.new((pin.X + half.X) / planWidth, (pin.Z + half.Y) / planHeight)
+		if (pinShare * map.AbsoluteSize - offset).Magnitude < CONFIG.PinReach then
+			pin = nil
+			return
+		end
+	end
+	pin = Vector3.new(
+		share.X * planWidth - half.X,
+		groundY + shownStorey() * MuseumPlan.Storey + 3,
+		share.Y * planHeight - half.Y
+	)
+end)
+
+toggleAction.Pressed:Connect(function()
+	if gui.Enabled then
+		setLarge(not large)
+	end
 end)
 
 local lastRefresh = 0
@@ -249,6 +364,10 @@ RunService.RenderStepped:Connect(function()
 	gui.Enabled = mode ~= nil
 	if not mode then
 		floorOverride = nil
+		pin = nil
+		if large then
+			setLarge(false)
+		end
 		return
 	end
 	local now = os.clock()
@@ -259,9 +378,9 @@ RunService.RenderStepped:Connect(function()
 
 	local character = localPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local shown = floorOverride or (if root then storeyOf(root.Position) else 0)
-	floorLabel.Text =
-		`{if shown == 0 then "GROUND FLOOR" else "UPPER FLOOR"}{if floorOverride then " (LOCKED)" else ""}`
+	local shown = shownStorey()
+	floorButton.Text =
+		`{if shown == 0 then "GROUND FLOOR" else "UPPER FLOOR"} {if floorOverride then "🔒" else "⇅"}`
 	for _, room in roomFrames do
 		room.frame.Visible = room.tall or room.storey == shown
 	end
@@ -280,7 +399,7 @@ RunService.RenderStepped:Connect(function()
 		marker.frame.BackgroundTransparency = if storeyOf(part.Position) == shown
 			then 0
 			else CONFIG.OtherFloorTransparency
-		-- Waypoint: thieves go for an exit while carrying, else the nearest artifact. Guards get none.
+		-- Waypoint: thieves go for an exit while carrying, else the nearest artifact. Guards get none without a pin.
 		local wantsKind = if carrying then "Exit" else "Artifact"
 		if mode == "Thieves" and root and marker.kind == wantsKind then
 			local distance = (part.Position - root.Position).Magnitude
@@ -290,17 +409,30 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 
-	ring.Visible = nearest ~= nil
-	caption.Visible = CONFIG.ShowCaption and nearest ~= nil
-	if nearest and root then
-		local target = nearest.target.Position
+	pinDot.Visible = pin ~= nil
+	local target: Vector3? = nil
+	local targetName = "PIN"
+	if pin then
+		pinDot.Position = toMap(pin)
+		pinDot.BackgroundTransparency = if storeyOf(pin) == shown then 0 else CONFIG.OtherFloorTransparency
+		target = pin
+	elseif nearest then
+		target = nearest.target.Position
+		targetName = if nearest.kind == "Exit" then "EXIT" else "LOOT"
+	end
+
+	ring.Visible = target ~= nil
+	caption.Visible = CONFIG.ShowCaption and target ~= nil and root ~= nil
+	if target then
 		ring.Position = toMap(target)
 		ring.Size = UDim2.fromOffset(18 + 4 * math.sin(now * 6), 18 + 4 * math.sin(now * 6))
+	end
+	if target and root then
 		local offset = target - root.Position
 		local look = camera.CFrame.LookVector
 		local relative = math.atan2(offset.X, -offset.Z) - math.atan2(look.X, -look.Z)
 		local arrow = ARROWS[math.round(relative / (math.pi / 4)) % 8 + 1]
-		caption.Text = `{arrow} {if nearest.kind == "Exit" then "EXIT" else "LOOT"} {math.round(nearestDistance)}`
+		caption.Text = `{arrow} {targetName} {math.round(offset.Magnitude)}`
 	end
 end)
 
