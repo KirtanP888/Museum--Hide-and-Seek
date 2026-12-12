@@ -21,6 +21,8 @@
         ],
         "Material": "Metal",
         "CanCollide": false,
+        "CastShadow": false,
+        "CanQuery": false,
         "Massless": true
       },
       "Children": [
