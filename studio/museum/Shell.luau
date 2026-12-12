@@ -476,7 +476,7 @@ local function buildLobby(parent: Instance, quarters: number, toDome: boolean)
 	end
 
 	local axis = v(64.5, 0, 64.5)
-	local function spiral(piece: string, y: number, rise: number, turns: number, start: number)
+	local function spiral(piece: string, y: number, rise: number, turns: number, start: number, lands: boolean)
 		local place = frame * CFrame.new(axis + Vector3.yAxis * y) * turn(start)
 		Kit.put(parent, piece, place)
 		local count = math.round(rise / 0.82)
@@ -485,10 +485,14 @@ local function buildLobby(parent: Instance, quarters: number, toDome: boolean)
 			local tread = place * turn(step * i) * CFrame.new(3.2, rise * (i + 1) / count - 0.15, 0)
 			Kit.barrier(parent, v(5.6, 0.3, math.max(1.6, 4.2 * math.rad(step) * 1.4)), tread)
 		end
+		if lands then -- where the stair stops, a landing carries you over the well to the floor
+			slab(hole, 64.5, hole, 64.5, y + rise, 1.9, "MarbleBlack")
+		end
 	end
-	spiral("Spiral_Lower", 0, STOREY, 1.25, 90)
+	-- A stair that stops at a floor must arrive heading for open floor, not the wall: hence the start angles.
+	spiral("Spiral_Lower", 0, STOREY, 1.25, if toDome then 90 else 0, not toDome)
 	if toDome then
-		spiral("Spiral_Upper", STOREY, 30, 1.75, 180)
+		spiral("Spiral_Upper", STOREY, 30, 1.75, 180, true)
 	end
 	-- Rails round the stairwell on the upper floors, open where the stair arrives.
 	for _, y in if toDome then { STOREY, 56 } else { STOREY } do
