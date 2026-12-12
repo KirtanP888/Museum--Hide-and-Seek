@@ -2,7 +2,8 @@
 -- The end-of-round card: whether you won, who won and why, how long it took, what each thief and guard did, and the
 -- round's awards.
 -- The server sends it once as JSON in the workspace attribute "RoundSummary" and clears it when the next round starts.
--- It shows during PostGame only, and the close button hides it until the next round ends.
+-- It shows during PostGame only, after the reveal of the hiding places if there is one (RevealClient sets the player
+-- attribute "Revealing"), and the close button hides it until the next round ends.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -208,7 +209,7 @@ local function update()
 	if summary and not dismissed then
 		fill(summary)
 	end
-	gui.Enabled = summary ~= nil and not dismissed
+	gui.Enabled = summary ~= nil and not dismissed and not localPlayer:GetAttribute("Revealing")
 end
 
 close.Activated:Connect(function()
@@ -225,4 +226,5 @@ workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 	update()
 end)
 workspace:GetAttributeChangedSignal("RoundSummary"):Connect(update)
+localPlayer:GetAttributeChangedSignal("Revealing"):Connect(update)
 update()
