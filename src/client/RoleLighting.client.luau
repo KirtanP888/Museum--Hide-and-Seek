@@ -45,6 +45,7 @@ local asBuilt: Look = {
 	AtmosphereDecay = atmosphere.Decay,
 	RoomLightScale = 1,
 	PulseStrength = 1,
+	FlashStrength = 1,
 }
 
 local function resolve(role: string): Look
@@ -152,7 +153,7 @@ RunService.RenderStepped:Connect(function()
 	local storm = if workspace:GetAttribute("StormActive") then LightingConfig.StormScale else 1
 	local strength = look.PulseStrength
 	local sweep = (workspace:GetAttribute("SweepPulse") or 0) * strength
-	local flash = (workspace:GetAttribute("FlashPulse") or 0) * strength
+	local flash = (workspace:GetAttribute("FlashPulse") or 0) * look.FlashStrength
 	local function pulse(color: Color3): Color3
 		return scale(color, storm):Lerp(LightingConfig.SweepColor, sweep):Lerp(LightingConfig.FlashColor, flash)
 	end

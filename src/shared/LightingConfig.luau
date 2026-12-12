@@ -28,6 +28,8 @@ export type Look = {
 	RoomLightScale: number?,
 	-- How much the Sweep's red pulse and the storm's lightning show for this role (1 = full ambient swing).
 	PulseStrength: number?,
+	-- How much a lightning flash (storm only) lights the scene for this role. The guards' advantage in a storm.
+	FlashStrength: number?,
 }
 
 local LightingConfig = {
@@ -38,6 +40,9 @@ local LightingConfig = {
 
 	-- Thunderstorm: ambient is multiplied by this (the server also sets the clock to midnight).
 	StormScale = 0.65,
+	-- Thunderstorm: the rain's noise leaves this share of a thief's footstep volume (0 = silent, 1 = as normal).
+	-- Guards' own steps are not changed.
+	StormFootstepVolume = 0.1,
 
 	-- Colours the ambient is pulled towards by the Sweep (last minute) and by lightning.
 	SweepColor = Color3.fromRGB(200, 20, 20),
@@ -66,6 +71,7 @@ local LightingConfig = {
 			AtmosphereDecay = Color3.fromRGB(44, 52, 80),
 			RoomLightScale = 0.35,
 			PulseStrength = 0.25,
+			FlashStrength = 1,
 		} :: Look,
 
 		-- Thief (and caught thieves watching): clearly brighter than the guard, a moonlit museum you can find your way and
@@ -87,6 +93,7 @@ local LightingConfig = {
 			AtmosphereDecay = Color3.fromRGB(60, 72, 108),
 			RoomLightScale = 0.6,
 			PulseStrength = 0.45,
+			FlashStrength = 0.15,
 		} :: Look,
 
 		-- A guard looking at the tablet: the camera feeds have night vision, a bright green picture of every room, so the
@@ -108,6 +115,7 @@ local LightingConfig = {
 			AtmosphereDecay = Color3.fromRGB(40, 70, 48),
 			RoomLightScale = 0.7,
 			PulseStrength = 0.2,
+			FlashStrength = 0.6,
 		} :: Look,
 	},
 }

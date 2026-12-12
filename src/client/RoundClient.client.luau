@@ -2,7 +2,10 @@
 -- Round timer, role and loadout text at the top of the screen, and the Silent Footsteps perk.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local LightingConfig = require(ReplicatedStorage:WaitForChild("LightingConfig"))
 
 local TITLES = {
 	Intermission = "INTERMISSION",
@@ -121,11 +124,21 @@ local function addCharacter(player: Player, character: Model)
 	local volume = running.Volume
 	local function update()
 		local team = player.Team
-		local silent = team and team.Name == "Thieves" and player:GetAttribute("ThiefPerk") == "SilentFootsteps"
-		running.Volume = if silent then 0 else volume
+		local isThief = team ~= nil and team.Name == "Thieves"
+		local silent = isThief and player:GetAttribute("ThiefPerk") == "SilentFootsteps"
+		local rain = if isThief and workspace:GetAttribute("StormActive") then LightingConfig.StormFootstepVolume else 1
+		running.Volume = if silent then 0 else volume * rain
 	end
 	update()
-	player:GetPropertyChangedSignal("Team"):Connect(update)
+	local connections = {
+		player:GetPropertyChangedSignal("Team"):Connect(update),
+		workspace:GetAttributeChangedSignal("StormActive"):Connect(update),
+	}
+	character.Destroying:Once(function()
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+	end)
 end
 
 local function addPlayer(player: Player)

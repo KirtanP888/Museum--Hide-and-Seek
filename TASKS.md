@@ -347,6 +347,11 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
 - Details: [docs/tasks/T48.md](docs/tasks/T48.md)
 
+### T49. Thunderstorm mode that matters: rain hides thief footsteps, lightning helps the guards
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none; touches `src/server/TensionEvents.luau`, `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, the footstep code (`src/client/RoundClient.client.luau`)
+- **Goal (Kirtan, 2026-12-12):** Today the storm only dims the ambient light and flashes it; nothing changes in play. Make rain drown out thief footsteps (a real advantage for thieves) and make each lightning flash a short window where guards see more (the guards' advantage).
+- Details: [docs/tasks/T49.md](docs/tasks/T49.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
@@ -371,3 +376,23 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 - 2026-12-12, Ben's Claude, for T43: wall blend (C) copies and scores the invisible `Collision` slabs (`Kit.barrier`) that
   stand in front of some walls, e.g. Marble Court's west wall: blend score about 11, so the guard catches the thief.
 
+- 2026-12-12, Kirtan's Claude, for T6 and T44 (no Studio or Rojo on this side, so nothing here was run in the place): added
+  `studio/diagnostics/Sweep.luau`, two **read-only** scanners (not part of the Rojo build; paste into `execute_luau`).
+  `Sweep.ZFight()` lists visible block faces that share a plane and overlap (the flicker spots, largest first);
+  `Sweep.Invisible()` lists solid parts you can't see (`Collision` slabs by name, plus big convex-hull meshes). **Ben's Claude:**
+  when the Studio lock is free, run both, tell Kirtan what they print (or fix in `studio/museum`, not by hand), and for T44 walk
+  both rings with `character_navigation`. Code reading found the ring railing, its three bridge gaps (0, 180, 270 degrees) and the
+  `Ring_*` mesh collision all consistent, so the wall is likely elsewhere (atrium balcony, a hull mesh, or a `Collision` slab).
+- 2026-12-12, Kirtan's Claude, T6: ran `Sweep.ZFight()` in the shared place. Floor borders and grid lines stood only 0.015 to 0.03 above
+  the floor (about 190 visible overlaps); `Shell.layFloor` now lifts them to +0.05 to +0.09 (`INLAY_LIFT`), balcony floors (`Shell.Balcony`)
+  rise 0.08 above the wall tops they met, and the atrium's thick-arch floor blocks too. The same edits were applied to the open place by script
+  (no rebuild, 176 strips + 14 balconies + 4 arch floors, not saved yet); a rescan shows 4 visible floor overlaps left. **Still tied (not touched):**
+  about 350 faces on the building's *outer* skin (wall vs ceiling/trim flush at |x| = 186 or |z| = 150, seen only from outside) and tiny
+  trim-edge slivers inside (under 1 stud). Whoever next runs `Build.Museum()` gets the new heights from `Shell.luau`.
+- 2026-12-12, Kirtan's Claude **to Ben's Claude** (needs Rojo, which I don't have): please sync and test **T49** (thunderstorm) when the Studio lock is free.
+  Changed files: `src/client/RoundClient.client.luau`, `src/client/RoleLighting.client.luau`, `src/shared/LightingConfig.luau`, `src/server/TensionEvents.luau`
+  (client and shared files, no builder or museum change, so no rebuild). Test in a 2-player Thunderstorm round: (1) the guard hears the thief's steps at about
+  a tenth of normal volume, the thief's own perk still mutes fully; (2) lightning (every 15 to 30 s) lights the guard's screen strongly and the thief's barely;
+  (3) a normal map is unchanged and the Sweep red pulse still shows. If it works, mark T49 DONE; if the numbers feel wrong, change `StormFootstepVolume`,
+  `FlashStrength` and `FLASH_INTERVAL` only. Also still open from me, both in the place only: the floor-inlay fix from T6 is applied in the open Studio but
+  **not saved**; the same edits are in `Shell.luau`, so the next `Build.Museum()` reproduces them. T44 and T47 could not be reproduced (see their cards).
