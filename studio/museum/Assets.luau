@@ -146,7 +146,9 @@ end
 
 local function collide(part: MeshPart, piece: string, entry: Entry, isExhibit: boolean)
 	local fidelity: Enum.CollisionFidelity? = Enum.CollisionFidelity.Hull
-	local loose = FOLIAGE[entry.material] or entry.spin or (not isExhibit and matches(piece, NONE))
+	-- The ring walkway's hanger rods: the collision shape made for them walls off the walkway itself.
+	local hangers = piece == "Ring_Walk" and entry.material == "Steel"
+	local loose = hangers or FOLIAGE[entry.material] or entry.spin or (not isExhibit and matches(piece, NONE))
 	if loose then
 		fidelity = nil
 	elseif isExhibit then
