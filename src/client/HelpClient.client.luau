@@ -29,15 +29,15 @@ local function getKey(contextName: string, actionName: string): string
 	return KEY_LABELS[binding.KeyCode.Name] or binding.KeyCode.Name
 end
 
--- The pose prompt is made by the server on every blend prop, with its own key.
+-- The take-over prompt is made by the server on every blend prop, with its own key.
 local function getPoseKey(): string
 	for _, prop in CollectionService:GetTagged("BlendProp") do
-		local prompt = prop:FindFirstChild("PosePrompt")
+		local prompt = prop:FindFirstChild("TakeoverPrompt")
 		if prompt and prompt:IsA("ProximityPrompt") then
 			return KEY_LABELS[prompt.KeyboardKeyCode.Name] or prompt.KeyboardKeyCode.Name
 		end
 	end
-	return "the prompt key" -- nothing to pose beside yet
+	return "the prompt key" -- no figure to take over yet
 end
 
 local function key(name: string): string
@@ -58,10 +58,10 @@ local function getCards(): { [string]: { string } }
 	return {
 		Thieves = {
 			"Steal loot (hold the prompt on a stand) and carry it out an exit until the team reaches the money quota. You can carry several pieces; heavy loot slows you and is easier to spot.",
-			`Hide: stand by a statue or prop and press {key(pose)}. Face the way it faces: {key(left)} and {key(right)} turn, {key(
-				nextPose
-			)} changes pose.`,
-			`Or press {key(camouflage)} with your back to a wall (plain walls hide best), or take a statue's place with its prompt and copy its pose.`,
+			`Take the place of any statue or figure: walk up and press {key(pose)}. Face the way it faces: {key(left)} and {key(
+				right
+			)} turn, {key(nextPose)} changes pose (a statue needs its own pose).`,
+			`Blend in anywhere: press {key(camouflage)} with your back to a wall (plain walls hide best). It does nothing with no wall near you.`,
 			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
 			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
 			"Surprise: moving your camera while posed wears the disguise down. Stay still.",

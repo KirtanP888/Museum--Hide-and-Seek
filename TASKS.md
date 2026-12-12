@@ -177,6 +177,27 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Next:** Paste the real ids into `CosmeticCatalogue`, enable API Services, rebuild the lobby (kiosk), then play a 2-player round and a buy/equip/rejoin test.
 - Details: [docs/tasks/T22.md](docs/tasks/T22.md)
 
+### T23. Take over any figure; one always-on Blend ability (replaces "blend in / break off")
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T21 (its takeover and wall blend)
+- **Files:** `src/shared/ThiefController.luau`, `src/client/HelpClient.client.luau`
+- **Goal (Kirtan, 2026-12-12):** A thief can take the place of any statue or figure (samurai, astronaut, anything), all handled the same way. The old "Blend in / break off" (G) prompt on props is gone. In its place the Blend ability (C) is always available and blends into the wall beside you; with nothing near, it does not work and says so.
+- **Next:** Rebuild/sync, then a 2-player round: take over a statue, a samurai and an astronaut, check the whole figure hides and comes back; press C in an open hall and see the message.
+- Details: [docs/tasks/T23.md](docs/tasks/T23.md)
+
+### T24. Brighter thieves, night-vision tablet cameras
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T16 (role lighting)
+- **Files:** `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, `src/gui/GuardTablet/CameraController.client.luau`
+- **Goal (Kirtan, 2026-12-12):** Thieves see a clearly brighter museum; guards keep their dark view; the guard's tablet feeds get night vision.
+- **Next:** Look at both roles in a 2-player round and tune `Thief` and `NightVision` in `LightingConfig`.
+- Details: [docs/tasks/T23.md](docs/tasks/T23.md)
+
+### T25. Clickable minimap
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T17
+- **Files:** `src/client/Minimap.client.luau`
+- **Goal (Kirtan, 2026-12-12):** "You should be able to click on the minimap." Today a tap only switches the floor shown. Decide what a click should do (open a larger map, drop a waypoint, or both) and build it; keep floor switching and touch targets.
+- **Question for Kirtan:** what should clicking do: a bigger map, a waypoint you place, or something else?
+- Details: [docs/tasks/T23.md](docs/tasks/T23.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.

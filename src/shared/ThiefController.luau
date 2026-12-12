@@ -1,10 +1,11 @@
 --!strict
--- Blend Mode and sprinting, which share one stamina pool. A thief blends in three ways ("BlendMode"):
---   Prop: posing beside a statue or prop (the G prompt), facing the way it faces.
---   Wall: against any wall (the Camouflage key). The body takes on the wall's look; a plain wall hides well, a busy or
---     mixed one badly ("BlendCap" is the best score it allows), and with no wall close by nothing happens.
---   Takeover: in a statue's place (the V prompt). The statue is hidden until the thief leaves it, and the thief has to
---     pick the statue's pose and face its way: a wrong pose caps the score low enough for a flashlight to catch them.
+-- Blend Mode and sprinting, which share one stamina pool. A thief blends in two ways ("BlendMode"):
+--   Wall: the Blend ability (the Camouflage key), always available. The body takes on the look of the wall beside it; a
+--     plain wall hides well, a busy or mixed one badly ("BlendCap" is the best score it allows). With nothing close
+--     enough to blend into it does not start, and "BlendMessage" says so.
+--   Takeover: in the place of any figure or statue (the V prompt on every blend prop). The figure is hidden, whole, until
+--     the thief leaves it, and the thief faces its way. A statue with a known pose (`Poses`) also needs that pose: a wrong
+--     one caps the score low enough for a flashlight to catch them. Any other figure (a samurai, an astronaut...) takes any pose.
 -- The server owns all state; clients send input and draw the pose. What replicates:
 --   player "Stamina" (0-100), "BlendScore" (0-100), "BlendAligned", "BlendMode", "BlendCap" and "BlendPoseMatch"
 --   (all nil when not blending), and "BlendMessage" (why blending in failed, for a moment)
@@ -24,7 +25,7 @@ local Loot = require(ReplicatedStorage.Loot)
 local Poses = require(ReplicatedStorage.Poses)
 
 local TEAM_NAME = "Thieves"
-local THIEF_PROMPTS = { PosePrompt = true, TakeoverPrompt = true, StealPrompt = true, EscapePrompt = true }
+local THIEF_PROMPTS = { TakeoverPrompt = true, StealPrompt = true, EscapePrompt = true }
 local TICK = 0.1
 local MAX_STAMINA = 100
 local MIN_STAMINA_TO_POSE = 10
@@ -37,11 +38,7 @@ local TURN_STEP = math.rad(8)
 local TURN_INTERVAL = 0.1 -- seconds between steps while a turn key is held
 local ACTION_COOLDOWN = 0.08 -- a little under TURN_INTERVAL, so network jitter doesn't drop steps
 local PLASTER_LINGER = 1.5 -- seconds the plaster look outlasts a pose, so a guard can catch a broken one
-local STATUE_MATERIAL = Enum.Material.Marble -- what the museum's statues are made of (Palette.Statue in studio/museum)
-local STATUE_COLOR = Color3.fromRGB(244, 241, 234)
 local CHAMELEON_FADE = 0.6 -- seconds for the body to take on the statue's colour when posing, and to lose it again
-
-local PLINTH_RADIUS = 2 -- studs between the middle of a plinth and of the statue on it, at most
 
 local WALL_REACH = 3.5 -- studs from the thief's middle to a wall they can blend into
 local WALL_SAMPLES_ACROSS = { -1.5, 0, 1.5 } -- studs either side of the thief where the wall is sampled
@@ -62,10 +59,10 @@ local MOTION_LOSS = 0.1 -- score per pixel of mouse movement
 local MAX_MOTION = 500 -- pixels accepted per message
 local CAMERA_PIXELS = 5 -- pixels one degree of camera movement counts for (sticks, touch, locked mouse)
 
-type Mode = "Prop" | "Wall" | "Takeover"
+type Mode = "Wall" | "Takeover"
 type ActivePose = {
 	mode: Mode,
-	prop: BasePart?, -- the prop or the taken-over statue
+	prop: BasePart?, -- the taken-over figure
 	facing: Vector3, -- the way the thief should face
 	cap: number, -- best score this spot allows (before weight)
 	character: Model,
@@ -213,32 +210,15 @@ end
 
 -- The statue the thief stands beside: the prop itself, or the statue standing on it when it is a plinth (the prop a thief
 -- beside a statue is usually closest to). Nil when the prop is no statue.
-local function findStatue(prop: BasePart): BasePart?
-	if prop:GetAttribute("Statue") then
-		return prop
-	end
-	local ground = Vector3.new(1, 0, 1)
-	for _, other in CollectionService:GetTagged("BlendProp") do
-		if
-			other:IsA("BasePart")
-			and other:GetAttribute("Statue")
-			and ((other.Position - prop.Position) * ground).Magnitude < PLINTH_RADIUS
-		then
-			return other
-		end
-	end
-	return nil
-end
-
--- The pose of the statue the thief stands beside, or the first pose when the prop isn't a statue.
-local function getStartingPose(statue: BasePart?): number
-	local name = statue and statue:GetAttribute("Statue")
-	for index, pose in Poses do
+-- Whether the pose fits the figure: a statue with a known pose needs that pose, any other figure takes any.
+local function poseFits(figure: BasePart, index: number): boolean
+	local name = figure:GetAttribute("Statue")
+	for _, pose in Poses do
 		if pose.Statue == name then
-			return index
+			return Poses[index].Statue == name
 		end
 	end
-	return 1
+	return true
 end
 
 local function tell(player: Player, message: string)
@@ -311,19 +291,6 @@ end
 -- The way a prop faces (its Facing attribute is measured from the part).
 local function getFacing(prop: BasePart): Vector3
 	return (prop.CFrame * CFrame.Angles(0, math.rad(prop:GetAttribute("Facing") or 0), 0)).LookVector
-end
-
--- Blends in where the thief stands, facing whichever way they face: lining up with the prop is up to them.
-local function startPosing(player: Player, prop: BasePart)
-	local character, _, root = getReadyBody(player)
-	if not (character and root) then
-		return
-	end
-	local statue = findStatue(prop)
-	local look = if statue
-		then { material = statue.Material, color = statue.Color }
-		else { material = STATUE_MATERIAL, color = STATUE_COLOR }
-	begin(player, character, root, "Prop", prop, getFacing(prop), 100, look, getStartingPose(statue))
 end
 
 -- Looks at the wall behind or beside the thief: the way out of it, the look to take on, and the best score it allows.
@@ -414,7 +381,7 @@ local function startWallBlend(player: Player)
 	end
 	local normal, look, cap = readWall(character, root)
 	if not (normal and look) then
-		tell(player, "No wall close enough to blend into")
+		tell(player, "Nothing near you to blend into. Get close to a wall")
 		return
 	end
 	begin(player, character, root, "Wall", nil, normal, cap, look, 1)
@@ -443,12 +410,26 @@ local function startTakeover(player: Player, statue: BasePart)
 	local function hidePart(part: BasePart)
 		hide(part, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
 	end
-	hidePart(statue)
-	for _, item in statue:GetDescendants() do
-		if item:IsA("BasePart") then
-			hidePart(item)
-		elseif item:IsA("Decal") then
-			hide(item, { Transparency = 1 })
+	-- The whole figure goes, not only the part that carries the prompt: a samurai or an astronaut is made of several parts.
+	-- Parts that sit below the figure's feet (its plinth) stay.
+	local feet = statue.Position.Y - statue.Size.Y / 2
+	local figure: { Instance } = { statue }
+	local piece = statue.Parent
+	if piece and piece:IsA("Model") then
+		for _, other in piece:GetChildren() do
+			if other ~= statue and other:IsA("BasePart") and other.Position.Y > feet then
+				table.insert(figure, other)
+			end
+		end
+	end
+	for _, part in figure do
+		hidePart(part :: BasePart)
+		for _, item in part:GetDescendants() do
+			if item:IsA("BasePart") then
+				hidePart(item)
+			elseif item:IsA("Decal") then
+				hide(item, { Transparency = 1 })
+			end
 		end
 	end
 	statue:SetAttribute("TakenOver", true)
@@ -493,7 +474,7 @@ local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
 	local rate = if aligned then ALIGNED_GAIN else -MISALIGNED_LOSS - MISALIGNED_LOSS_FACTOR * misalignment / 180
 	local cap = pose.cap
 	if pose.mode == "Takeover" and pose.prop then
-		local match = Poses[pose.index].Statue == pose.prop:GetAttribute("Statue")
+		local match = poseFits(pose.prop, pose.index)
 		player:SetAttribute("BlendPoseMatch", match)
 		if not match then
 			cap = math.min(cap, WRONG_POSE_CAP)
@@ -560,42 +541,24 @@ function ThiefController.Release(container: Instance)
 	end
 end
 
--- Statues also get a prompt to take their place.
-local function addTakeoverPrompt(statue: BasePart)
+-- Every blend prop (statues, figures, anything a thief could stand in for) gets a prompt to take its place.
+local function addPrompt(prop: Instance)
+	if not prop:IsA("BasePart") then
+		return
+	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TakeoverPrompt"
 	prompt.ActionText = "Take over / step out"
 	prompt.KeyboardKeyCode = Enum.KeyCode.V
 	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
-	prompt.UIOffset = Vector2.new(0, 70) -- below the pose prompt
 	prompt.RequiresLineOfSight = false
-	prompt.Parent = statue
+	prompt.Parent = prop
 	prompt.Triggered:Connect(function(player)
 		local pose = active[player]
 		if pose then
 			stopPosing(player)
 		elseif player.Team and player.Team.Name == TEAM_NAME then
-			startTakeover(player, statue)
-		end
-	end)
-end
-
-local function addPrompt(prop: Instance)
-	if prop:IsA("BasePart") and prop:GetAttribute("Statue") then
-		addTakeoverPrompt(prop)
-	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "PosePrompt"
-	prompt.ActionText = "Blend in / break off"
-	prompt.KeyboardKeyCode = Enum.KeyCode.G -- not E, which steals: artifact stands are often beside a prop
-	prompt.GamepadKeyCode = Enum.KeyCode.ButtonB
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = prop
-	prompt.Triggered:Connect(function(player)
-		if active[player] then
-			stopPosing(player)
-		elseif player.Team and player.Team.Name == TEAM_NAME then
-			startPosing(player, prop :: BasePart)
+			startTakeover(player, prop)
 		end
 	end)
 end

@@ -744,6 +744,7 @@ local function open()
 
 	gui.Enabled = true
 	input.Enabled = true
+	player:SetAttribute("TabletOpen", true) -- RoleLighting turns on night vision for the feeds
 	camera.CameraType = Enum.CameraType.Scriptable
 	setZoomed(false)
 	drawPlan()
@@ -761,6 +762,7 @@ local function close()
 	end
 	gui.Enabled = false
 	input.Enabled = false
+	player:SetAttribute("TabletOpen", nil)
 	for _, still in stills do
 		still:Destroy()
 	end

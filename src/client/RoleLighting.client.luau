@@ -1,6 +1,6 @@
 --!strict
 -- Lights the museum for this player's role: nearly black for guards (the flashlight does the work), a little brighter for
--- thieves, as built in the lobby. Everything is local to this client, so the two sides really see different brightness.
+-- thieves, as built in the lobby. A guard looking at the tablet (the local player attribute "TabletOpen", set by the tablet) sees the feeds in night vision. Everything is local to this client, so the two sides really see different brightness.
 -- Numbers: `LightingConfig`. The storm and the Sweep still show, as the workspace attributes "StormActive", "SweepPulse"
 -- and "FlashPulse" that `TensionEvents` sets; this script mixes them into the ambient light.
 
@@ -70,6 +70,9 @@ local function getRole(): string
 	end
 	local team = localPlayer.Team
 	if team then
+		if team.Name == "Guards" and localPlayer:GetAttribute("TabletOpen") then
+			return "NightVision"
+		end
 		return if team.Name == "Guards" then "Guard" elseif team.Name == "Thieves" then "Thief" else "Lobby"
 	end
 	return if localPlayer:GetAttribute("Spectating") then "Thief" else "Lobby"
@@ -130,16 +133,20 @@ end
 local role = getRole()
 local from, to = resolve(role), resolve(role)
 local fadeStart = -math.huge
+local fadeTime = LightingConfig.FadeTime
 
 RunService.RenderStepped:Connect(function()
 	local newRole = getRole()
 	if newRole ~= role then
-		from = mix(from, to, math.clamp((os.clock() - fadeStart) / LightingConfig.FadeTime, 0, 1))
+		from = mix(from, to, math.clamp((os.clock() - fadeStart) / fadeTime, 0, 1))
 		to = resolve(newRole)
+		fadeTime = if newRole == "NightVision" or role == "NightVision"
+			then LightingConfig.NightVisionFadeTime
+			else LightingConfig.FadeTime
 		role = newRole
 		fadeStart = os.clock()
 	end
-	local look = mix(from, to, math.clamp((os.clock() - fadeStart) / LightingConfig.FadeTime, 0, 1))
+	local look = mix(from, to, math.clamp((os.clock() - fadeStart) / fadeTime, 0, 1))
 
 	-- Storm, lightning and Sweep pulse on top of the role's ambient light.
 	local storm = if workspace:GetAttribute("StormActive") then LightingConfig.StormScale else 1
