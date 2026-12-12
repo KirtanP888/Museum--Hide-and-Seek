@@ -437,7 +437,7 @@ map.Activated:Connect(function(input: InputObject)
 end)
 
 toggleAction.Pressed:Connect(function()
-	if gui.Enabled then
+	if gui.Enabled and not localPlayer:GetAttribute("TabletOpen") then -- the tablet has its own map
 		setLarge(not large)
 	end
 end)
