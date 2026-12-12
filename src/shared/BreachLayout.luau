@@ -10,9 +10,15 @@ local ROPE_TOP_HEIGHT = 118 -- just under the oculus, the glass at the top of th
 local ROPE_TOP_SQUEEZE = 0.3 -- the ropes fan out from the oculus down to the floor
 
 local BreachLayout = {
-	INTRO_TIME = 7, -- seconds the cutscene lasts
+	INTRO_TIME = 7, -- seconds the wall blast cutscene lasts
+	HELICOPTER_INTRO_TIME = 14.5, -- the helicopter cutscene: the museum from outside, the fly-over, then the drop in
 	HELICOPTER_HEIGHT = 140, -- above the entry point's floor
 }
+
+-- How long the cutscene for a kind of breach ("Helicopter" | "WallBlast") lasts.
+function BreachLayout.IntroTime(kind: string): number
+	return if kind == "Helicopter" then BreachLayout.HELICOPTER_INTRO_TIME else BreachLayout.INTRO_TIME
+end
 
 -- The ropes of a helicopter breach. `entry` is the point on the atrium floor where thieves arrive.
 function BreachLayout.GetRopes(entry: CFrame, atriumCentre: CFrame): { Rope }

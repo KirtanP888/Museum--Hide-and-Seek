@@ -4,6 +4,8 @@
 -- Space (or the button) votes to skip it, and it ends for everyone once a majority of players have voted (BreachService
 -- counts them). Everything drawn here is local to this client and removed when it ends; the server
 -- builds the real ropes or hole at the same moment.
+-- The helicopter breach plays as three shots: the museum from outside at night, the helicopter flying in over it, then a
+-- white cut to the atrium floor as it drops in through the glass and the ropes unroll.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Debris = game:GetService("Debris")
@@ -23,6 +25,8 @@ local BARS_IN = 0.6 -- seconds the letterbox takes to slide in (it slides out du
 local GAME_FOV = 70 -- the field of view gameplay uses
 local FAR_BLUR = 0.35 -- depth of field behind the focal point, only while the cutscene plays
 local SWOOP, SWOOP_SKIPPED = 1.2, 0.6 -- seconds of the final move to behind the player's character
+local OUTSIDE = 7.5 -- seconds of the helicopter cutscene spent outside, before the drop in
+local DROP_HEIGHT = 120 -- studs above its hover that the helicopter starts the drop
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera :: Camera
@@ -110,6 +114,19 @@ flash.BorderSizePixel = 0
 flash.BackgroundTransparency = 1
 flash.Parent = gui
 
+local caption = Instance.new("TextLabel")
+caption.AnchorPoint = Vector2.new(0.5, 1)
+caption.Position = UDim2.fromScale(0.5, 1 - BARS - 0.05)
+caption.Size = UDim2.fromScale(0.8, 0.06)
+caption.BackgroundTransparency = 1
+caption.Font = Enum.Font.GothamMedium
+caption.Text = "M I D N I G H T"
+caption.TextScaled = true
+caption.TextColor3 = Color3.fromRGB(235, 238, 245)
+caption.TextTransparency = 1
+caption.Parent = gui
+Instance.new("UITextSizeConstraint", caption).MaxTextSize = 30
+
 local skipButton = Instance.new("TextButton")
 skipButton.AnchorPoint = Vector2.new(1, 1)
 skipButton.Position = UDim2.new(1, -16, 1 - BARS, -8)
@@ -130,7 +147,7 @@ local function helicopterScene(entry: CFrame): Scene
 	local oculus = MuseumPlan.Origin * CFrame.new(0, 124, 0) -- the glass
 	local ropes = BreachLayout.GetRopes(entry, MuseumPlan.Origin)
 	local height = BreachLayout.HELICOPTER_HEIGHT
-	local body: Part, tail: Part, fin: Part, rotor: Part, rotor2: Part
+	local body: Part, tail: Part, fin: Part, rotor: Part, rotor2: Part, beam: Part, spot: SpotLight
 	local ropeParts: { Part } = {}
 
 	local function setup(cleanup: { Instance })
@@ -141,6 +158,24 @@ local function helicopterScene(entry: CFrame): Scene
 		fin = makePart(Vector3.new(0.4, 4, 2), CFrame.identity, dark, metal, cleanup)
 		rotor = makePart(Vector3.new(30, 0.15, 1.4), CFrame.identity, Color3.fromRGB(20, 20, 20), metal, cleanup)
 		rotor2 = makePart(Vector3.new(1.4, 0.15, 30), CFrame.identity, Color3.fromRGB(20, 20, 20), metal, cleanup)
+		-- The searchlight: a faint cone of light under the helicopter, and a real light on whatever it shines on.
+		beam = makePart(
+			Vector3.new(270, 34, 34),
+			CFrame.identity,
+			Color3.fromRGB(255, 238, 190),
+			Enum.Material.Neon,
+			cleanup
+		)
+		beam.Shape = Enum.PartType.Cylinder
+		beam.Transparency = 1
+		spot = Instance.new("SpotLight")
+		spot.Face = Enum.NormalId.Bottom
+		spot.Angle = 40
+		spot.Range = 320
+		spot.Brightness = 6
+		spot.Color = Color3.fromRGB(255, 238, 190)
+		spot.Shadows = false
+		spot.Parent = body
 		for i = 1, #ropes do
 			ropeParts[i] = makePart(
 				Vector3.new(0.3, 0.3, 0.1),
@@ -187,15 +222,53 @@ local function helicopterScene(entry: CFrame): Scene
 	end
 
 	local liveCleanup: { Instance }
-	local function frame(t: number)
+
+	-- Shot 1 and 2, from outside: the museum at night, then the helicopter flying in over it. Ends over the glass, where
+	-- the drop in begins.
+	local from = Vector3.new(-340, 38, 335)
+	local to = Vector3.new(-300, 64, 322)
+	local domeLook = MuseumPlan.Origin.Position + Vector3.new(0, 92, 0)
+	local arrive = MuseumPlan.Origin.Position + Vector3.yAxis * (height + DROP_HEIGHT)
+	local depart = Vector3.new(-720, 330, -220) -- far off to the left, a speck with a light
+	local flyDirection = (arrive - depart).Unit
+
+	local function outside(t: number): Vector3
+		local flown = math.clamp(t / OUTSIDE, 0, 1)
+		local eased = 1 - (1 - flown) ^ 1.7 -- fast at first, then slowing down over the glass
+		local bob = Vector3.new(0, math.sin(t * 2.1) * 1.2, 0) * flown
+		local position = depart:Lerp(arrive, eased) + bob
+		local bank = CFrame.Angles(0, 0, -0.28 * (1 - flown) * (1 - flown))
+		place(CFrame.lookAt(position, position + flyDirection) * bank, t)
+		beam.Transparency = 0.9
+		beam.CFrame = body.CFrame * CFrame.new(0, -135, 0) * CFrame.Angles(0, 0, math.rad(90))
+		spot.Enabled = true
+
+		caption.TextTransparency = 1 - math.min(between(t, 0.5, 1.4), 1 - between(t, 3, 3.9))
+		flash.BackgroundTransparency = 1 - between(t, OUTSIDE - 0.45, OUTSIDE)
+		for _, part in ropeParts do
+			part.Size = Vector3.new(0.3, 0.3, 0.1)
+			part.CFrame = CFrame.new(0, -500, 0)
+		end
+
+		local camera_ = from:Lerp(to, between(t, 0, OUTSIDE))
+		local look = domeLook:Lerp(position, between(t, 2.4, 5.4))
+		camera.CFrame = shake(CFrame.lookAt(camera_, look), 0.04 + 0.12 * flown * flown)
+		return look
+	end
+
+	-- Shot 3, from the atrium floor: the helicopter drops through the glass and the ropes unroll.
+	local function inside(t: number, since: number): Vector3
 		local hover = MuseumPlan.Origin.Position + Vector3.yAxis * height -- over the oculus
 		local descent = between(t, 1.4, 3.4)
-		local at = CFrame.new(hover + Vector3.yAxis * 120 * (1 - descent)) * CFrame.Angles(0, t * 0.15, 0)
-		place(at, t)
+		local at = CFrame.new(hover + Vector3.yAxis * DROP_HEIGHT * (1 - descent)) * CFrame.Angles(0, since * 0.15, 0)
+		place(at, since)
+		beam.Transparency = 1 -- the cone would wash out the view up through the well
+		spot.Enabled = false
+		caption.TextTransparency = 1
 		if t >= 1.4 and not broke then
 			breakGlass(liveCleanup)
 		end
-		flash.BackgroundTransparency = if t < 1.4 then 1 else math.clamp((t - 1.4) / 0.5, 0, 1)
+		flash.BackgroundTransparency = if t < 1.4 then between(t, 0, 0.35) else math.clamp((t - 1.4) / 0.5, 0, 1)
 
 		local unroll = between(t, 3.4, 5.4)
 		for i, rope in ropes do
@@ -206,17 +279,32 @@ local function helicopterScene(entry: CFrame): Scene
 		end
 
 		-- From the floor looking up through the well, then down to where the ropes land.
-		local from = Vector3.new(0, 10, 40) + MuseumPlan.Origin.Position
+		local eye = Vector3.new(0, 10, 40) + MuseumPlan.Origin.Position
 		local lookUp = MuseumPlan.Origin.Position + Vector3.new(0, 105, 0)
 		local lookDown = entry.Position + Vector3.new(0, 6, 0)
 		local look = lookUp:Lerp(lookDown, between(t, 4.6, 6.4))
 		local rumble = if t > 1.2 and t < 3.6 then 0.5 else 0.05
-		camera.CFrame = shake(CFrame.lookAt(from, look), rumble)
+		camera.CFrame = shake(CFrame.lookAt(eye, look), rumble)
 		return look
 	end
 
+	local function frame(t: number)
+		if t < OUTSIDE then
+			return outside(t)
+		end
+		return inside(t - OUTSIDE, t)
+	end
+
 	return {
-		beats = { { at = 0, fov = 64 }, { at = 1.4, fov = 56 }, { at = 3.4, fov = 60 }, { at = 4.6, fov = 52 } },
+		beats = {
+			{ at = 0, fov = 56 },
+			{ at = 2.4, fov = 48 },
+			{ at = 4.4, fov = 38 }, -- a long lens on the helicopter
+			{ at = OUTSIDE, fov = 64 },
+			{ at = OUTSIDE + 1.4, fov = 56 },
+			{ at = OUTSIDE + 3.4, fov = 60 },
+			{ at = OUTSIDE + 4.6, fov = 52 },
+		},
 		setup = function(cleanup)
 			liveCleanup = cleanup
 			setup(cleanup)
@@ -440,7 +528,7 @@ local function play(kind: string, entry: CFrame)
 		local beat = 1
 		while not skipped do
 			local t = os.clock() - started
-			if t >= BreachLayout.INTRO_TIME then
+			if t >= BreachLayout.IntroTime(kind) then
 				break
 			end
 			-- Each waypoint eases the field of view towards its own until the next one.

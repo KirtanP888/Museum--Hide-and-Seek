@@ -35,7 +35,7 @@ local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and s
 local DURATION: { [State]: number } = {
 	Intermission = 30,
 	RoleSelection = 8,
-	Cutscene = BreachLayout.INTRO_TIME, -- the breach's cutscene: a buffer before the round, skipped by a vote
+	Cutscene = BreachLayout.HELICOPTER_INTRO_TIME, -- the breach's cutscene (the longer kind): a buffer before the round, skipped by a vote
 	InGame = 300,
 	PostGame = 15, -- long enough to read the summary card
 }

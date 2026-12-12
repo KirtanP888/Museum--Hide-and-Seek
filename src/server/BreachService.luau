@@ -206,7 +206,7 @@ local function collectSkipVotes(): () -> ()
 	end
 end
 
--- Announces the breach, gives the clients its cutscene, then builds it. Takes BreachLayout.INTRO_TIME, or less when
+-- Announces the breach, gives the clients its cutscene, then builds it. Takes BreachLayout.IntroTime(its type), or less when
 -- the players vote to skip it: the round carries straight on into the game then.
 function BreachService.Play(breach: Breach, folder: Folder)
 	local stopVotes = collectSkipVotes()
@@ -215,7 +215,7 @@ function BreachService.Play(breach: Breach, folder: Folder)
 	workspace:SetAttribute("BreachStartsAt", workspace:GetServerTimeNow()) -- last: clients start on this
 	local startedAt = workspace:GetServerTimeNow()
 	while
-		workspace:GetServerTimeNow() - startedAt < BreachLayout.INTRO_TIME
+		workspace:GetServerTimeNow() - startedAt < BreachLayout.IntroTime(breach.Type)
 		and not workspace:GetAttribute("IntroSkipped")
 	do
 		task.wait(0.1)
