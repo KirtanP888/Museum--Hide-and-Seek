@@ -75,7 +75,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T7.md](docs/tasks/T7.md)
 
 ### T8. Full-match test pass on the combined build, then sync and re-export
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
 - **Files:** `studio/MuseumHeist.rbxl`
 - **Goal:** Play 6+ full 2-player rounds on the combined build, record pass/fail, then sync scripts and re-export the snapshot.
 - **Next:** Redo after T16 to T19 land; needs T1, T3 and T7 merged.
