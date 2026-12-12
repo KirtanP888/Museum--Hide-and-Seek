@@ -12,6 +12,7 @@ local CLEAR = 24 -- floor to ceiling
 local SPRING = 10 -- where an arch starts to curve
 local ROOF = 50 -- underside of the first floor's ceilings
 local UPPER_FLOOR_FINISH = 0.08 -- keep the floor surface above ground-floor wall tops
+local INLAY_LIFT = 0.08 -- floor borders and grid lines stand this far above the floor: 0.03 flickered at a distance
 
 local Shell = {}
 
@@ -179,7 +180,7 @@ local function layFloor(parent: Instance, style: { [string]: any }, room: any, y
 	local surfaceY = if room.Storey > 0 then y + UPPER_FLOOR_FINISH else y
 	Kit.span(parent, style.Floor, v(room.X0, y - 1, room.Z0), v(room.X1, surfaceY, room.Z1), { Theme = theme })
 	if style.Border then
-		local inset, wide, top = 3, 1.6, surfaceY + 0.03
+		local inset, wide, top = 3, 1.6, surfaceY + INLAY_LIFT
 		local bottom = surfaceY - 0.1
 		local flat = { Theme = theme, CanCollide = false, CastShadow = false, CanQuery = false }
 		for _, strip in
@@ -201,10 +202,22 @@ local function layFloor(parent: Instance, style: { [string]: any }, room: any, y
 			end
 			local a, b = inset + wide, 0.2
 			lines(x0 + a, x1 - a, function(x)
-				Kit.span(parent, style.Border, v(x - b, bottom, z0 + a), v(x + b, surfaceY + 0.015, z1 - a), flat)
+				Kit.span(
+					parent,
+					style.Border,
+					v(x - b, bottom, z0 + a),
+					v(x + b, surfaceY + INLAY_LIFT - 0.03, z1 - a),
+					flat
+				)
 			end)
 			lines(z0 + a, z1 - a, function(z)
-				Kit.span(parent, style.Border, v(x0 + a, bottom, z - b), v(x1 - a, surfaceY + 0.02, z + b), flat)
+				Kit.span(
+					parent,
+					style.Border,
+					v(x0 + a, bottom, z - b),
+					v(x1 - a, surfaceY + INLAY_LIFT + 0.01, z + b),
+					flat
+				)
 			end)
 		end
 	end
@@ -299,7 +312,7 @@ end
 
 -- A balcony floor with a moulded edge. The rails are separate.
 function Shell.Balcony(parent: Instance, theme: any, floor: string, a: Vector3, b: Vector3)
-	Kit.span(parent, floor, a - Vector3.yAxis * 0.8, b, { Theme = theme })
+	Kit.span(parent, floor, a - Vector3.yAxis * 0.8, b + Vector3.yAxis * UPPER_FLOOR_FINISH, { Theme = theme }) -- above the wall tops it meets
 	Kit.span(parent, "Trim", a - Vector3.yAxis * 2, b - Vector3.yAxis * 0.8, { Theme = theme })
 end
 
@@ -571,7 +584,7 @@ function Shell.BuildAtrium(parent: Instance)
 				parent,
 				"MarbleCream",
 				v(6.2, 1.6, 22),
-				place * CFrame.new(APOTHEM + 3.1, STOREY - 0.81, 0),
+				place * CFrame.new(APOTHEM + 3.1, STOREY - 0.72, 0),
 				{ Theme = theme }
 			)
 		end

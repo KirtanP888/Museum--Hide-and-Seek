@@ -378,3 +378,9 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   when the Studio lock is free, run both, tell Kirtan what they print (or fix in `studio/museum`, not by hand), and for T44 walk
   both rings with `character_navigation`. Code reading found the ring railing, its three bridge gaps (0, 180, 270 degrees) and the
   `Ring_*` mesh collision all consistent, so the wall is likely elsewhere (atrium balcony, a hull mesh, or a `Collision` slab).
+- 2026-12-12, Kirtan's Claude, T6: ran `Sweep.ZFight()` in the shared place. Floor borders and grid lines stood only 0.015 to 0.03 above
+  the floor (about 190 visible overlaps); `Shell.layFloor` now lifts them to +0.05 to +0.09 (`INLAY_LIFT`), balcony floors (`Shell.Balcony`)
+  rise 0.08 above the wall tops they met, and the atrium's thick-arch floor blocks too. The same edits were applied to the open place by script
+  (no rebuild, 176 strips + 14 balconies + 4 arch floors, not saved yet); a rescan shows 4 visible floor overlaps left. **Still tied (not touched):**
+  about 350 faces on the building's *outer* skin (wall vs ceiling/trim flush at |x| = 186 or |z| = 150, seen only from outside) and tiny
+  trim-edge slivers inside (under 1 stud). Whoever next runs `Build.Museum()` gets the new heights from `Shell.luau`.
