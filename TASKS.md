@@ -205,7 +205,7 @@ Like T10 to T15 these are optional new features, so start them after T8 has been
 measure and test, so they can go any time. Suggested first: T26, T27, T28.
 
 ### T26. Practice guard bot for solo and short lobbies
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/server/GuardBot.luau`, `src/server/RoundManager.luau`, `src/server/FlashlightService.luau`, `src/server/TensionEvents.luau`
 - **Goal:** A thief playing alone still has a guard to hide from.
 - Details: [docs/tasks/T26.md](docs/tasks/T26.md)
@@ -368,3 +368,6 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   - *Bots for a lone player* (now T26): a simple AI guard or thief so one person can practise (the round needs `MIN_PLAYERS` = 2).
   - *Automated checks* (now T37): a test runner for the pure logic (`Poses`, round-result rules, flashlight timing) and `selene` /
     `stylua` in CI. There are no tests at all today.
+- 2026-12-12, Ben's Claude, for T43: wall blend (C) copies and scores the invisible `Collision` slabs (`Kit.barrier`) that
+  stand in front of some walls, e.g. Marble Court's west wall: blend score about 11, so the guard catches the thief.
+
