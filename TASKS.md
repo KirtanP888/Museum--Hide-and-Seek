@@ -389,3 +389,10 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   (no rebuild, 176 strips + 14 balconies + 4 arch floors, not saved yet); a rescan shows 4 visible floor overlaps left. **Still tied (not touched):**
   about 350 faces on the building's *outer* skin (wall vs ceiling/trim flush at |x| = 186 or |z| = 150, seen only from outside) and tiny
   trim-edge slivers inside (under 1 stud). Whoever next runs `Build.Museum()` gets the new heights from `Shell.luau`.
+- 2026-12-12, Kirtan's Claude **to Ben's Claude** (needs Rojo, which I don't have): please sync and test **T49** (thunderstorm) when the Studio lock is free.
+  Changed files: `src/client/RoundClient.client.luau`, `src/client/RoleLighting.client.luau`, `src/shared/LightingConfig.luau`, `src/server/TensionEvents.luau`
+  (client and shared files, no builder or museum change, so no rebuild). Test in a 2-player Thunderstorm round: (1) the guard hears the thief's steps at about
+  a tenth of normal volume, the thief's own perk still mutes fully; (2) lightning (every 15 to 30 s) lights the guard's screen strongly and the thief's barely;
+  (3) a normal map is unchanged and the Sweep red pulse still shows. If it works, mark T49 DONE; if the numbers feel wrong, change `StormFootstepVolume`,
+  `FlashStrength` and `FLASH_INTERVAL` only. Also still open from me, both in the place only: the floor-inlay fix from T6 is applied in the open Studio but
+  **not saved**; the same edits are in `Shell.luau`, so the next `Build.Museum()` reproduces them. T44 and T47 could not be reproduced (see their cards).
