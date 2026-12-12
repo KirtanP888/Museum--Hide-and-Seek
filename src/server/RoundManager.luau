@@ -21,6 +21,7 @@ local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MonetizationService = require(ServerScriptService.MonetizationService)
+local MotionSensors = require(ServerScriptService.MotionSensors)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local RoundStats = require(ServerScriptService.RoundStats)
 local TensionEvents = require(ServerScriptService.TensionEvents)
@@ -145,14 +146,23 @@ local function giveTool(player: Player, name: string)
 	end
 end
 
+-- The extra tool a lobby choice comes with (the others are changes to the flashlight, alarm, speed and so on)
+local GUARD_TOOLS = { MotionSensor = "MotionSensor" }
+local THIEF_TOOLS = { CoinFlip = "CoinFlip", SmokeBomb = "SmokeBomb" }
+
 local function grantTools(player: Player)
 	if player.Team == Guards then
 		FlashlightService.Give(player)
 		giveTool(player, "Tablet")
+		local extra = GUARD_TOOLS[player:GetAttribute("GuardLoadout")]
+		if extra then
+			giveTool(player, extra)
+		end
 	elseif player.Team == Thieves then
 		ThiefOutfit.ApplyLater(player) -- the same plain figure for every thief
-		if player:GetAttribute("ThiefPerk") == "CoinFlip" then
-			giveTool(player, "CoinFlip")
+		local extra = THIEF_TOOLS[player:GetAttribute("ThiefPerk")]
+		if extra then
+			giveTool(player, extra)
 		end
 	end
 end
@@ -304,6 +314,7 @@ local function runRound()
 	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(RoundStats.GetSummary(thievesWon == true, reason)))
 	awardCoins()
 	stopEvents()
+	MotionSensors.Clear()
 	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then

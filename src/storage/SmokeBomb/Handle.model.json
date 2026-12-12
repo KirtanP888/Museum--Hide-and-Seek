@@ -1,0 +1,13 @@
+{
+  "ClassName": "Part",
+  "Properties": {
+    "Size": [0.9, 0.9, 0.9],
+    "Color": [0.25, 0.26, 0.28],
+    "Material": "Metal",
+    "Shape": "Ball",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "Massless": true
+  }
+}

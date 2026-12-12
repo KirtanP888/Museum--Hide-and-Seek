@@ -17,6 +17,10 @@ local LOADOUT_NAMES = {
 	Spotlight = "Spotlight",
 	SilentFootsteps = "Silent Footsteps",
 	CoinFlip = "Coin Flip",
+	SmokeBomb = "Smoke Bomb",
+	QuickHands = "Quick Hands",
+	MotionSensor = "Motion Sensor",
+	FastAlarm = "Fast Alarm",
 }
 local SWEEP_TIME = 60
 local WHITE, RED = Color3.fromRGB(240, 240, 245), Color3.fromRGB(255, 70, 70)

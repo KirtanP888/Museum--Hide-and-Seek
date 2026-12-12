@@ -30,6 +30,7 @@ local MAX_STAMINA = 100
 local MIN_STAMINA_TO_POSE = 10
 local DRAIN_PER_SECOND = 4 -- at complexity 1
 local SPRINT_DRAIN_PER_SECOND = 15
+local QUICK_HANDS_SPRINT_FACTOR = 1.5 -- the Quick Hands perk's cost: sprinting tires them faster
 local REGEN_PER_SECOND = 8
 local WALK_SPEED = 16
 local SPRINT_FACTOR = 1.6
@@ -639,6 +640,7 @@ local function updatePlayer(player: Player, deltaTime: number)
 		rate = -DRAIN_PER_SECOND * Poses[pose.index].Complexity
 	elseif sprint and velocity.Magnitude > 1 then
 		rate = -SPRINT_DRAIN_PER_SECOND
+			* (if player:GetAttribute("ThiefPerk") == "QuickHands" then QUICK_HANDS_SPRINT_FACTOR else 1)
 	end
 	if rate < 0 and player.Team and player.Team.Name == TEAM_NAME then
 		rate *= workspace:GetAttribute("ThiefDrainMultiplier") or 1

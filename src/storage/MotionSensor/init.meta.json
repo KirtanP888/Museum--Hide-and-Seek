@@ -1,0 +1,7 @@
+{
+  "className": "Tool",
+  "properties": {
+    "CanBeDropped": false,
+    "ToolTip": "Motion Sensor: place up to two. A thief who walks near one, and isn't blended in, shows up on your tablet"
+  }
+}
