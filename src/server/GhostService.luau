@@ -74,7 +74,7 @@ local function lightPosition(light: SpotLight): Vector3?
 end
 
 local function flicker(light: SpotLight)
-	if flickering[light] then
+	if flickering[light] or light:GetAttribute("PowerCut") then
 		return
 	end
 	flickering[light] = true
@@ -87,7 +87,7 @@ local function flicker(light: SpotLight)
 			task.wait(wait)
 		end
 		if light.Parent then
-			light.Enabled = original
+			light.Enabled = original and not light:GetAttribute("PowerCut") -- a fuse box may have been tripped
 		end
 		flickering[light] = nil
 	end)
