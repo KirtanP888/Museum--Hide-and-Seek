@@ -20,6 +20,7 @@ local ArtifactService = require(ServerScriptService.ArtifactService)
 local BreachService = require(ServerScriptService.BreachService)
 local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
+local GuardBot = require(ServerScriptService.GuardBot)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MonetizationService = require(ServerScriptService.MonetizationService)
 local MotionSensors = require(ServerScriptService.MotionSensors)
@@ -224,11 +225,11 @@ local function awardCoins()
 end
 
 -- The reason the round ended, and whether the thieves won, or nil while it goes on.
-local function getResult(hadGuards: boolean): (string?, boolean?)
+local function getResult(hadGuards: boolean, practice: boolean): (string?, boolean?)
 	if hadGuards and #Guards:GetPlayers() == 0 then
 		return "The guards left. Thieves win!", true
 	elseif #Thieves:GetPlayers() == 0 then
-		return "No thieves left. Guards win!", false
+		return if practice then "The practice guard caught you. Guards win!" else "No thieves left. Guards win!", false
 	elseif (workspace:GetAttribute("MoneyEscaped") or 0) >= (workspace:GetAttribute("MoneyNeeded") or math.huge) then
 		return `The thieves got away with {Loot.money(workspace:GetAttribute("MoneyEscaped"))}. Thieves win!`, true
 	end
@@ -286,6 +287,8 @@ local function runRound()
 	workspace:SetAttribute("RoundMap", map)
 	local guards = assignRoles(players, #round.Spawns)
 	assignSpawns(round, guards)
+	-- A lone player gets a guard to hide from. `assignSpawns` left the spot farthest from the breach first.
+	local bot = if #guards == 0 then GuardBot.Create(round.Spawns[1]) else nil
 	waitUntil(endsAt)
 
 	-- The clients' cutscene, then the way in and out is built. It is extra time before the round's own clock starts, and
@@ -294,7 +297,8 @@ local function runRound()
 	BreachService.Play(round.Breach, round.Folder)
 
 	endsAt = setState("InGame")
-	local stopEvents = TensionEvents.Start(guards, map == "Thunderstorm", endsAt)
+	local stopBot = bot and GuardBot.Run(bot)
+	local stopEvents = TensionEvents.Start(if bot then { bot } else guards, map == "Thunderstorm", endsAt)
 	local stopPings = PingService.Start()
 	AmbientAudio.Start() -- clears whatever sounds the last round left, then sets this round's beds
 	for _, player in Players:GetPlayers() do
@@ -308,19 +312,26 @@ local function runRound()
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
 		trackCloseCalls(CHECK_INTERVAL)
-		result, thievesWon = getResult(#guards > 0)
+		result, thievesWon = getResult(#guards > 0, bot ~= nil)
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
 
 	endsAt = setState("PostGame")
 	local reason = result or getTimeUpResult()
 	workspace:SetAttribute("RoundResult", reason)
-	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(RoundStats.GetSummary(thievesWon == true, reason)))
-	if #guards > 0 then -- a solo round has nobody to play against, so it pays nothing (it could be farmed)
+	local summary = RoundStats.GetSummary(thievesWon == true, reason)
+	if bot then
+		table.insert(summary.guards, { name = "Practice Guard", catches = if #Thieves:GetPlayers() == 0 then 1 else 0 })
+	end
+	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(summary))
+	if #guards > 0 then -- a practice round has no human to play against, so it pays nothing (it could be farmed)
 		awardCoins()
 	end
 	stopEvents()
 	stopPings()
+	if stopBot then
+		stopBot()
+	end
 	MotionSensors.Clear()
 	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
 	for _, player in Players:GetPlayers() do
