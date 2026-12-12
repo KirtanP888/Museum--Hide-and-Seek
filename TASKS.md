@@ -324,7 +324,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T44.md](docs/tasks/T44.md)
 
 ### T45. Flashlight goes dark in patches when the guard walks or runs
-- **Status:** IN PROGRESS · **Owner:** Sebastian's Codex · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none
 - **Files:** `src/storage/Flashlight.model.json`, `src/server/FlashlightService.luau`
 - **Goal:** No shadow sweeps across the beam while walking or running.
 - Details: [docs/tasks/T45.md](docs/tasks/T45.md)
