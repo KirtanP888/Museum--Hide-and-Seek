@@ -117,3 +117,61 @@ Do not claim or edit tasks here; read this only to check past implementation not
     card (only the big window was seen); a cut during the Sweep. Needs a Rojo sync into the place before it is live.
   - **Idea:** guards see the "Cut the feed" prompt too, as `ArtifactService`'s prompts do; hiding it on the guard's client is
     a small follow-up if it bothers anyone.
+
+### T1. Statue imitation and camouflage must work well in a real match
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/FlashlightService.luau`, …
+- **Goal:** A thief can walk up to a statue or prop, copy its pose and be genuinely hard to spot. A guard who is careful can still find a thief that is facing the wrong way, moved, or stands next to nothing.
+- **Next:** Nothing. The .rbxl re-export is under T8.
+- Details: [docs/tasks/T1.md](tasks/T1.md)
+
+### T10. More thief perks and guard loadouts
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** nothing, but T2 also edits `RoundManager`, `FlashlightService` and `AlarmService`.
+- **Files:** `studio/build_lobby.luau`, `src/server/LobbyService.luau`, `src/server/RoundManager.luau`, …
+- **Goal:** Today there are two choices for each role: guard `WideBeam` or `Spotlight`, thief `SilentFootsteps` or `CoinFlip`. Two options is not a real decision, and every thief ends up with the same plan.
+- **Next:** Nothing.
+- Details: [docs/tasks/T10.md](tasks/T10.md)
+
+### T14. Round summary screen
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** nothing;
+- **Files:** `src/client/RoundClient.client.luau`, `src/server/RoundManager.luau`, `getResult`, …
+- **Goal:** The round ends with one line of text in a small top bar for 8 seconds ("All the artifacts are gone. Thieves win!").
+- **Next:** Nothing.
+- Details: [docs/tasks/T14.md](tasks/T14.md)
+
+### T15. Tutorial and first-time help
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T10 and T13 if you want help text for the new items;
+- **Files:** `studio/build_lobby.luau`, `src/client/HelpClient.client.luau`, `src/gui/Help`, …
+- **Goal:** First-time help: a role card per role, reopenable from the lobby, and a clear 'waiting for players' state.
+- **Next:** Nothing.
+- Details: [docs/tasks/T15.md](tasks/T15.md)
+
+### T26. Practice guard bot for solo and short lobbies
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** new `src/server/GuardBot.luau`, `src/server/RoundManager.luau`, `src/server/FlashlightService.luau`, `src/server/TensionEvents.luau`
+- **Goal:** A thief playing alone still has a guard to hide from.
+- Details: [docs/tasks/T26.md](tasks/T26.md)
+
+### T35. Round analytics
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** new `src/server/Analytics.luau`, `src/server/RoundManager.luau`, `src/server/MonetizationService.luau`
+- **Goal:** Balance decisions come from real rounds, not guesses.
+- Details: [docs/tasks/T35.md](tasks/T35.md)
+
+### T37. Automated tests for the game rules
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** new `tests/poses.luau`, new `tests/rules.luau`, new `src/shared/RoundRules.luau`, `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `.github/workflows/ci.yml`
+- **Goal:** CI catches a broken rule before anyone has to open Studio.
+- Details: [docs/tasks/T37.md](tasks/T37.md)
+
+### T41. Role reveal animation in the lobby
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** new `src/client/RoleReveal.client.luau`
+- **Goal:** As soon as roles are picked, each player gets a big animated card: GUARD or THIEF.
+- Details: [docs/tasks/T41.md](tasks/T41.md)
+
+### T46. Large black/grey square in the background when loading in
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** not known yet
+- **Goal:** The square is gone when players load into the game.
+- Details: [docs/tasks/T46.md](tasks/T46.md)
