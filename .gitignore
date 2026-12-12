@@ -1,3 +1,9 @@
 .DS_Store
 __pycache__/
 .claude/worktrees/
+
+# Graphify machine-local cache and state
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/cost.json
+graphify-out/needs_update
