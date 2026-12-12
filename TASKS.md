@@ -305,6 +305,13 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Next:** Code complete in #39. Lune regression tests passed. Needs a synced two-guard test of beam handoffs, catch credit and decoys.
 - Details: [docs/tasks/T50.md](docs/tasks/T50.md)
 
+### T51. Keep the practice guard's flashlight steady and hide its glowing model from thieves
+- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** T45 and T48
+- **Files:** `src/server/FlashlightService.luau`, `src/client/FlashlightAim.client.luau`, `src/client/FlashlightHideClient.client.luau`, `tests/guardGear.luau`
+- **Goal:** Apply the same steady hold and visibility rules to the practice guard. Keep the light on walls and floors, guard and spectator views, and catch rules intact.
+- **Notes (Cbas Chat):** Both clients look only at Players, so the new glowing lens gives away the NPC. This touches T43's visibility script to include the NPC and late-arriving parts. T43 stays with its owner.
+- Details: [docs/tasks/T51.md](docs/tasks/T51.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
