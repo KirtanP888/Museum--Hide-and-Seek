@@ -247,7 +247,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T32.md](docs/tasks/T32.md)
 
 ### T33. Getaway phase when the quota is within reach
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/TensionEvents.luau`, `src/server/ArtifactService.luau`, `src/client/ThiefAudio.client.luau`, `src/shared/LightingConfig.luau`, `src/shared/SoundBank.luau`
 - **Goal:** Once the thieves hold enough to win, the run for the exit feels different.
 - Details: [docs/tasks/T33.md](docs/tasks/T33.md)
