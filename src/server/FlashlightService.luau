@@ -66,7 +66,7 @@ local function getExposedThieves(): { [Player]: boolean }
 				end
 			end
 			local score = player:GetAttribute("BlendScore")
-			if typeof(score) == "number" and score < EXPOSED_BELOW then
+			if character:GetAttribute("Taunting") or (typeof(score) == "number" and score < EXPOSED_BELOW) then
 				exposed[player] = true
 			end
 		else

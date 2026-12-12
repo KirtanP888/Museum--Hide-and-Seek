@@ -1,0 +1,14 @@
+{
+  "ClassName": "InputContext",
+  "Properties": { "Enabled": false },
+  "Children": [
+    {
+      "Name": "Taunt",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "F" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonB" } }
+      ]
+    }
+  ]
+}

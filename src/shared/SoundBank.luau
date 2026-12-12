@@ -82,6 +82,13 @@ SoundBank.Defs = {
 	},
 	CameraStatic = { Id = TODO, Volume = 0.6, Pitch = NumberRange.new(0.9, 1.15), MinDistance = 8, MaxDistance = 55 },
 	PoseSettle = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.35, Pitch = NumberRange.new(0.7, 0.8) },
+	Taunt = { -- a posed thief's chirp: quiet, so only a guard nearby hears it
+		Id = "rbxasset://sounds/volume_slider.ogg",
+		Volume = 0.5,
+		Pitch = NumberRange.new(1.3, 1.5),
+		MinDistance = 6,
+		MaxDistance = 35,
+	},
 
 	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
 	Siren = {
