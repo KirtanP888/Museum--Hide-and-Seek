@@ -23,6 +23,9 @@ local MAX_PITCH = math.rad(80)
 local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range the engine allows
 	WideBeam = { Angle = 80, Range = 35 },
 	Spotlight = { Angle = 30, Range = 60 },
+	-- The Motion Sensor and Fast Alarm guards give up the extremes: a middling beam for the gadget they chose
+	MotionSensor = { Angle = 55, Range = 45 },
+	FastAlarm = { Angle = 55, Range = 45 },
 }
 local SIGHT_GROUP = "Sight" -- collision group of the sight rays
 local SEE_THROUGH_GROUP = "SeeThrough" -- solid to players but not to sight, like the atrium railings

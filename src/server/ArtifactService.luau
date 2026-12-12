@@ -14,6 +14,8 @@ local RoundStats = require(ServerScriptService.RoundStats)
 
 local TEAM_NAME = "Thieves"
 local STEAL_TIME, ESCAPE_TIME = 1.5, 1
+local QUICK_HANDS_HOLD_FACTOR = 0.5 -- the Quick Hands perk steals and smuggles in half the time (QuickHands.client does the same on screen)
+local HOLD_SLACK = 0.3 -- seconds a hold may fall short of its time, for network delay
 
 type Artifact = { model: Model, home: CFrame, prompt: ProximityPrompt, value: number, weight: number }
 
@@ -111,6 +113,20 @@ function ArtifactService.Drop(player: Player)
 	end
 end
 
+local holdBegan: { [ProximityPrompt]: { [Player]: number } } = {}
+
+-- The server checks the hold itself, because each client shortens its own prompt for Quick Hands. A hold the server never
+-- saw begin is let through: it can't be told apart from a hold whose start message was lost.
+local function heldLongEnough(prompt: ProximityPrompt, player: Player): boolean
+	local began = (holdBegan[prompt] or {})[player]
+	if not began then
+		return true
+	end
+	holdBegan[prompt][player] = nil
+	local factor = if player:GetAttribute("ThiefPerk") == "QuickHands" then QUICK_HANDS_HOLD_FACTOR else 1
+	return os.clock() - began >= prompt.HoldDuration * factor - HOLD_SLACK
+end
+
 local function addPrompt(parent: Instance, name: string, action: string, object: string, hold: number): ProximityPrompt
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = name
@@ -119,6 +135,14 @@ local function addPrompt(parent: Instance, name: string, action: string, object:
 	prompt.HoldDuration = hold
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = parent
+	local began = {}
+	holdBegan[prompt] = began
+	prompt.PromptButtonHoldBegan:Connect(function(player)
+		began[player] = os.clock()
+	end)
+	prompt.Destroying:Connect(function()
+		holdBegan[prompt] = nil
+	end)
 	return prompt
 end
 
@@ -130,12 +154,18 @@ local function addStand(stand: Instance)
 	local prompt = addPrompt(stand, "StealPrompt", "Steal", text, STEAL_TIME)
 	local artifact = { model = model, home = model:GetPivot(), prompt = prompt, value = value, weight = weight }
 	prompt.Triggered:Connect(function(player)
-		carry(player, artifact)
+		if heldLongEnough(prompt, player) then
+			carry(player, artifact)
+		end
 	end)
 end
 
 local function addExit(exit: Instance)
-	addPrompt(exit, "EscapePrompt", "Smuggle out", "Exit", ESCAPE_TIME).Triggered:Connect(function(player)
+	local prompt = addPrompt(exit, "EscapePrompt", "Smuggle out", "Exit", ESCAPE_TIME)
+	prompt.Triggered:Connect(function(player)
+		if not heldLongEnough(prompt, player) then
+			return
+		end
 		local value, count = 0, 0
 		for _, artifact in release(player) do
 			artifact.model:Destroy()

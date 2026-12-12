@@ -132,14 +132,14 @@ end
 voteCard("Standard", "A quiet night at the museum", -5.5, TEAL)
 voteCard("Thunderstorm", "Lights out. Lightning gives you away", 5.5, Color3.fromRGB(44, 48, 78))
 
--- Loadout stations: a wall sign and two display plinths each
+-- Loadout stations: a wall sign and four display plinths each
 local function station(title, slot, side, options)
 	local wallX = side * (WIDTH / 2)
 	local face = if side < 0 then Enum.NormalId.Right else Enum.NormalId.Left
-	local sign = part(decor, slot .. "Sign", Vector3.new(0.3, 2, 14), wallX - side * 0.15, 11, -8, BLACK)
+	local sign = part(decor, slot .. "Sign", Vector3.new(0.3, 2, 30), wallX - side * 0.15, 11, -8, BLACK)
 	text(surface(sign, face), "Title", title, 0.1, 0.8, CREAM)
 	for i, option in options do
-		local z = -8 + (i - 1.5) * 8
+		local z = -8 + (i - 2.5) * 7
 		local plinth =
 			part(loadouts, option.Name, Vector3.new(4, 3.4, 4), wallX - side * 4, 1.7, z, CREAM, Enum.Material.Marble)
 		plinth:SetAttribute("Slot", slot)
@@ -184,6 +184,28 @@ end
 station("GUARD EQUIPMENT", "GuardLoadout", -1, {
 	{ Name = "WideBeam", Label = "Wide-Beam", Blurb = "Lights a whole room, but not far", Display = torch(1.6) },
 	{ Name = "Spotlight", Label = "Spotlight", Blurb = "A narrow beam with a long reach", Display = torch(0.8) },
+	{
+		Name = "MotionSensor",
+		Label = "Motion Sensor",
+		Blurb = "Two sensors to place. Thieves can see their red light",
+		Display = function(x, y, z)
+			part(decor, "SensorBase", Vector3.new(1.4, 0.8, 1.4), x, y + 0.4, z, BLACK, Enum.Material.Metal)
+			local lamp =
+				part(decor, "SensorLamp", Vector3.new(0.6, 0.6, 0.6), x, y + 1.1, z, Color3.fromRGB(255, 40, 40))
+			lamp.Shape = Enum.PartType.Ball
+			lamp.Material = Enum.Material.Neon
+		end,
+	},
+	{
+		Name = "FastAlarm",
+		Label = "Fast Alarm",
+		Blurb = "Alarm again after 40 s, but the siren lasts 3 s",
+		Display = function(x, y, z)
+			part(decor, "SirenBase", Vector3.new(1.6, 0.4, 1.6), x, y + 0.2, z, BLACK, Enum.Material.Metal)
+			local dome = part(decor, "SirenDome", Vector3.new(1.4, 1.2, 1.2), x, y + 1, z, CORAL, Enum.Material.Neon)
+			dome.Shape = Enum.PartType.Cylinder
+		end,
+	},
 })
 station("THIEF PERKS", "ThiefPerk", 1, {
 	{
@@ -223,6 +245,45 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 		Display = function(x, y, z)
 			local coin = part(decor, "Coin", Vector3.new(0.2, 1.8, 1.8), x, y + 0.9, z, GOLD, Enum.Material.Metal)
 			coin.Shape = Enum.PartType.Cylinder
+		end,
+	},
+	{
+		Name = "SmokeBomb",
+		Label = "Smoke Bomb",
+		Blurb = "One use. Guards can't see through it, but the pop is heard",
+		Display = function(x, y, z)
+			local bomb = part(
+				decor,
+				"Bomb",
+				Vector3.new(1.6, 1.6, 1.6),
+				x,
+				y + 0.8,
+				z,
+				Color3.fromRGB(70, 72, 78),
+				Enum.Material.Metal
+			)
+			bomb.Shape = Enum.PartType.Ball
+			part(decor, "Fuse", Vector3.new(0.15, 0.7, 0.15), x, y + 1.95, z, CORAL)
+		end,
+	},
+	{
+		Name = "QuickHands",
+		Label = "Quick Hands",
+		Blurb = "Steal and smuggle in half the time, but sprinting tires you faster",
+		Display = function(x, y, z)
+			for _, dz in { -0.6, 0.6 } do
+				part(decor, "GlovePalm", Vector3.new(0.9, 0.5, 0.8), x, y + 0.4, z + dz, CORAL, Enum.Material.Fabric)
+				part(
+					decor,
+					"GloveCuff",
+					Vector3.new(0.9, 0.6, 0.3),
+					x + 0.8,
+					y + 0.4,
+					z + dz,
+					CREAM,
+					Enum.Material.Fabric
+				)
+			end
 		end,
 	},
 })
