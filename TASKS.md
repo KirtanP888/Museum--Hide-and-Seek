@@ -288,6 +288,8 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   leave without ending the round. A live Studio multiplayer playtest is still open.
 - 2026-12-12, Ben's Claude, T8. Released without testing: the Studio lock was held (T22 to T24 test), and T8 also needs a
   Rojo sync accepted by a human. Run it when the lock is free and T16 to T19 are settled.
+- 2026-12-12, Ben's Claude. A round with no guard now pays no Coins (`RoundManager`, a file T22 also lists): a solo thief
+  got 30 a round plus 15 per artifact with nobody to play against.
 - **Ideas not yet tasks (2026-12-11, Ben's Claude):** make a task of one of these when someone wants it.
   - *Sound:* the only sound is the siren; the cutscene, footsteps in the dark, pickups and escapes are silent. Needs audio
     asset ids that the project doesn't have yet (T3 notes the same).
