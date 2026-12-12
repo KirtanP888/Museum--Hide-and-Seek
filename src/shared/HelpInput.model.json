@@ -5,7 +5,8 @@
       "Name": "Help",
       "ClassName": "InputAction",
       "Children": [
-        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "H" } }
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "H" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "DPadDown" } }
       ]
     }
   ]

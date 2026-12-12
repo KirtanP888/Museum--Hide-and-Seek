@@ -5,10 +5,12 @@
 -- draws the state it reads from the player attributes and sends requests. Sizes are scale-based, with size and text
 -- constraints so buttons stay at least 44 px for a thumb on a phone.
 
+local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
@@ -361,6 +363,11 @@ local function setOpen(open: boolean)
 	if panel.Visible then
 		say("")
 		render()
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			GuiService.SelectedObject = tabButtons[tab] -- so the pad can move around the shop
+		end
+	elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(panel) then
+		GuiService.SelectedObject = nil
 	end
 end
 

@@ -45,7 +45,7 @@ local function update()
 	local left = localPlayer:GetAttribute("Accusations")
 	local guarding = typeof(left) == "number" and workspace:GetAttribute("RoundState") == "InGame"
 	gui.Enabled = guarding
-	input.Enabled = guarding
+	input.Enabled = guarding and not localPlayer:GetAttribute("TabletOpen") -- B is the tablet's alarm
 	if guarding then
 		local keys = UserInputService.PreferredInput
 		local hint = if keys == Enum.PreferredInput.Touch
@@ -57,6 +57,10 @@ local function update()
 			).KeyCode.Name}]`
 		button.Text = `ACCUSE{hint}\n{left} left`
 		button.TextTransparency = if left == 0 then 0.5 else 0
+		-- On a phone the usual place is under the minimap: move beside the touch RUN button (TouchControls).
+		local touch = keys == Enum.PreferredInput.Touch
+		button.Position = if touch then UDim2.new(1, -190, 1, -70) else UDim2.new(1, -16, 1, -150)
+		answer.Position = if touch then UDim2.new(1, -190, 1, -126) else UDim2.new(1, -16, 1, -202)
 	end
 end
 
@@ -81,6 +85,7 @@ remote.OnClientEvent:Connect(function(text: string)
 end)
 
 localPlayer:GetAttributeChangedSignal("Accusations"):Connect(update)
+localPlayer:GetAttributeChangedSignal("TabletOpen"):Connect(update)
 workspace:GetAttributeChangedSignal("RoundState"):Connect(update)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(update)
 update()

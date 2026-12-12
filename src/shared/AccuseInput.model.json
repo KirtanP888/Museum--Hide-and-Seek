@@ -7,7 +7,7 @@
       "ClassName": "InputAction",
       "Children": [
         { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "G" } },
-        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonL1" } }
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonB" } }
       ]
     }
   ]

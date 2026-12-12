@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local SHOW_TIME = 30 -- seconds before a card hides itself
 local OBJECTIVE_TIME = 6 -- seconds before the role objective banner fades out
@@ -18,14 +19,53 @@ local OBJECTIVES = {
 local PANEL = Color3.fromRGB(18, 20, 26)
 local WHITE = Color3.fromRGB(240, 240, 245)
 local GOLD = Color3.fromRGB(224, 163, 106)
-local KEY_LABELS = { LeftShift = "Shift", RightShift = "Shift" }
+local KEY_LABELS = {
+	LeftShift = "Shift",
+	RightShift = "Shift",
+	ButtonB = "B",
+	ButtonY = "Y",
+	ButtonX = "X",
+	ButtonL3 = "L3",
+	ButtonR3 = "R3",
+	DPadLeft = "D-pad left",
+	DPadRight = "D-pad right",
+	DPadUp = "D-pad up",
+	DPadDown = "D-pad down",
+}
+-- What the on-screen button for each action says (TouchControls, the accuse button and the tablet).
+local TOUCH_LABELS = {
+	TurnLeft = "◀",
+	TurnRight = "▶",
+	NextPose = "POSE",
+	Sprint = "RUN",
+	Camouflage = "BLEND",
+	Taunt = "WAVE",
+	Accuse = "ACCUSE",
+	SwitchFeed = "SWITCH",
+	Zoom = "ZOOM",
+	Map = "MAP",
+	Alerts = "ALERTS",
+	Alarm = "ALARM",
+}
 
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
 
+local function getDevice(): string
+	local preferred = UserInputService.PreferredInput
+	return if preferred == Enum.PreferredInput.Touch
+		then "Touch"
+		elseif preferred == Enum.PreferredInput.Gamepad then "Gamepad"
+		else "Keyboard"
+end
+
 local function getKey(contextName: string, actionName: string): string
+	local device = getDevice()
+	if device == "Touch" then
+		return (TOUCH_LABELS :: any)[actionName] or actionName
+	end
 	local context = ReplicatedStorage:WaitForChild(contextName)
-	local binding = context:WaitForChild(actionName):WaitForChild("Keyboard") :: InputBinding
+	local binding = context:WaitForChild(actionName):WaitForChild(device) :: InputBinding
 	return KEY_LABELS[binding.KeyCode.Name] or binding.KeyCode.Name
 end
 
@@ -34,7 +74,12 @@ local function getPoseKey(): string
 	for _, prop in CollectionService:GetTagged("BlendProp") do
 		local prompt = prop:FindFirstChild("TakeoverPrompt")
 		if prompt and prompt:IsA("ProximityPrompt") then
-			return KEY_LABELS[prompt.KeyboardKeyCode.Name] or prompt.KeyboardKeyCode.Name
+			local device = getDevice()
+			if device == "Touch" then
+				return "Take over"
+			end
+			local code = if device == "Gamepad" then prompt.GamepadKeyCode else prompt.KeyboardKeyCode
+			return KEY_LABELS[code.Name] or code.Name
 		end
 	end
 	return "the prompt key" -- no figure to take over yet
@@ -130,10 +175,40 @@ local function createLabel(order: number, size: number, font: Enum.Font, color: 
 end
 
 local title = createLabel(1, 18, Enum.Font.GothamBold, GOLD)
-local lines = {}
-for i = 1, 5 do
-	lines[i] = createLabel(1 + i, 15, Enum.Font.Gotham, WHITE)
+-- The lines scroll when the screen is too short for all of them.
+local scroller = Instance.new("ScrollingFrame")
+scroller.LayoutOrder = 2
+scroller.Size = UDim2.fromScale(1, 0)
+scroller.BackgroundTransparency = 1
+scroller.BorderSizePixel = 0
+scroller.ScrollBarThickness = 6
+scroller.CanvasSize = UDim2.new()
+scroller.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scroller.Parent = card
+local lineList = Instance.new("UIListLayout")
+lineList.Padding = UDim.new(0, 8)
+lineList.SortOrder = Enum.SortOrder.LayoutOrder
+lineList.Parent = scroller
+
+local lineCount = 0
+for _, text in getCards() do
+	lineCount = math.max(lineCount, #text)
 end
+local lines = {}
+for i = 1, lineCount do
+	lines[i] = createLabel(i, 15, Enum.Font.Gotham, WHITE)
+	lines[i].Size = UDim2.new(1, -10, 0, 0) -- clear of the scroll bar
+	lines[i].Parent = scroller
+end
+
+local CARD_CHROME = 190 -- what the card's title, buttons and padding take, plus a margin around the card
+local function fitLines()
+	local camera = workspace.CurrentCamera :: Camera
+	local room = math.max(100, camera.ViewportSize.Y - CARD_CHROME)
+	scroller.Size = UDim2.new(1, 0, 0, math.min(lineList.AbsoluteContentSize.Y, room))
+end
+lineList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitLines);
+(workspace.CurrentCamera :: Camera):GetPropertyChangedSignal("ViewportSize"):Connect(fitLines)
 
 local function createButton(order: number, text: string): TextButton
 	local button = Instance.new("TextButton")
@@ -207,8 +282,10 @@ local function show(role: string)
 	local text = getCards()[role]
 	title.Text = TITLES[role]
 	for i, line in lines do
-		line.Text = text[i]
+		line.Text = text[i] or ""
+		line.Visible = text[i] ~= nil
 	end
+	scroller.CanvasPosition = Vector2.zero
 	switchButton.Visible = localPlayer.Team == nil -- in the lobby you can read the other role's card
 	switchButton.Text = if role == "Thieves" then "Show the guard card" else "Show the thief card"
 	shown = role
@@ -280,6 +357,9 @@ local function showFirstTime()
 end
 
 local function toggle()
+	if localPlayer:GetAttribute("TabletOpen") then
+		return -- D-pad down is the tablet's alerts
+	end
 	if shown then
 		hide()
 	else
@@ -295,7 +375,16 @@ switchButton.Activated:Connect(function()
 	end
 end);
 (ReplicatedStorage:WaitForChild("HelpInput"):WaitForChild("Help") :: InputAction).Pressed:Connect(toggle)
-openButton.Text = `How to play  {key(getKey("HelpInput", "Help"))}`
+local function nameHelpKey()
+	openButton.Text = if getDevice() == "Touch"
+		then "How to play"
+		else `How to play  {key(getKey("HelpInput", "Help"))}`
+	if shown then
+		show(shown)
+	end
+end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(nameHelpKey)
+nameHelpKey()
 
 workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 	if workspace:GetAttribute("RoundState") ~= "InGame" then
