@@ -22,7 +22,7 @@ local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
 
 export type State = "Intermission" | "RoleSelection" | "InGame" | "PostGame"
 
-local MIN_PLAYERS = 2
+local MIN_PLAYERS = 1
 local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
 local DURATION: { [State]: number } = {
 	Intermission = 30,
@@ -173,8 +173,8 @@ function RoundManager.Eliminate(thief: Player)
 	thief:WaitForChild("Backpack"):ClearAllChildren()
 end
 
-local function getResult(): string?
-	if #Guards:GetPlayers() == 0 then
+local function getResult(hadGuards: boolean): string?
+	if hadGuards and #Guards:GetPlayers() == 0 then
 		return "The guards left. Thieves win!"
 	elseif #Thieves:GetPlayers() == 0 then
 		return "No thieves left. Guards win!"
@@ -212,7 +212,7 @@ local function runRound()
 	repeat
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
-		result = getResult()
+		result = getResult(#guards > 0)
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
 
