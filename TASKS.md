@@ -82,7 +82,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T8.md](docs/tasks/T8.md)
 
 ### T9. Frame rate and phone pass
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `studio/museum/Kit.luau`, `studio/museum/Build.luau`, `studio/museum/Furnish.luau`, …
 - **Goal:** Hold a steady frame rate on desktop and a mid-range phone; cut the cost of lights and parts.
 - **Next:** Measure before/after numbers in the atrium and on a phone; do not run at the same time as T6.

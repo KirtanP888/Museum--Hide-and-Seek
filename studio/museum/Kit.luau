@@ -12,6 +12,7 @@ export type Theme = { [string]: any } -- Wall, Trim and Accent: a Color3, the na
 local Kit = {}
 
 local FILL_LIGHT_GAIN = 0.48
+local SMALL_DECOR = 1.5 -- studs: a block with no side longer than this casts no shadow
 local SPOTLIGHT_GAIN = 0.68 -- keep focused lighting on exhibits above the room fill
 
 -- Gives a part a material from the palette. A room's theme can replace Wall, Trim and Accent.
@@ -41,6 +42,8 @@ function Kit.block(parent: Instance, material: string, size: Vector3, cframe: CF
 	part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	part.Size = size
 	part.CFrame = MuseumPlan.Origin * cframe
+	part.CanTouch = false -- nothing listens for the museum's parts being touched
+	part.CastShadow = math.max(size.X, size.Y, size.Z) >= SMALL_DECOR -- small decor isn't worth a shadow
 	Kit.paint(part, material, options and options.Theme)
 	for key, value in options or {} do
 		if key ~= "Theme" and key ~= "Wedge" then

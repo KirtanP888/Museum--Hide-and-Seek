@@ -148,14 +148,24 @@ RunService.Heartbeat:Connect(function()
 
 	local alarm = workspace:GetServerTimeNow() < (workspace:GetAttribute("AlarmEndsAt") or 0)
 
-	title.Text = if alarm
+	-- Only touch a label when its text changed: this runs every frame
+	local titleText = if alarm
 		then "ALARM! THIEVES, BLEND IN"
 		elseif sweeping then "THE SWEEP"
 		elseif left then TITLES[state]
 		else "WAITING FOR PLAYERS"
-	clock.Text = if left then string.format("%d:%02d", left // 60, left % 60) else "--:--"
+	if title.Text ~= titleText then
+		title.Text = titleText
+	end
+	local clockText = if left then string.format("%d:%02d", left // 60, left % 60) else "--:--"
+	if clock.Text ~= clockText then
+		clock.Text = clockText
+	end
 	clock.TextColor3 = if alarm or sweeping then RED else WHITE
-	detail.Text = if left then getDetail(state) else getWaitingText()
+	local detailText = if left then getDetail(state) else getWaitingText()
+	if detail.Text ~= detailText then
+		detail.Text = detailText
+	end
 end)
 
 -- Footsteps are played by each client for every character, so each client mutes them for thieves with the perk.

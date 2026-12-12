@@ -821,10 +821,13 @@ RunService.Heartbeat:Connect(function()
 	local wait = math.ceil((workspace:GetAttribute("AlarmReadyAt") or 0) - now)
 	local ready = wait <= 0
 	setWorking(alarmButton, ready)
-	alarmCaption.Text = if ready
+	local caption = if ready
 		then "TRIGGER\nALARM"
 		elseif now < workspace:GetAttribute("AlarmEndsAt") then "ALARM\nACTIVE"
 		else `READY IN\n{wait}s`
+	if alarmCaption.Text ~= caption then
+		alarmCaption.Text = caption
+	end
 end)
 
 -- Kept up to date while the tablet is away too, so the map and alerts show what the guard missed.
@@ -876,7 +879,10 @@ RunService.Heartbeat:Connect(function()
 	if gui.Enabled and page == "ALERTS" then
 		drawAlerts()
 	end
-	tabs["ALERTS"].label.Text = if unseen > 0 then `ALERTS ({unseen})` else "ALERTS"
+	local alertsText = if unseen > 0 then `ALERTS ({unseen})` else "ALERTS"
+	if tabs["ALERTS"].label.Text ~= alertsText then
+		tabs["ALERTS"].label.Text = alertsText
+	end
 	if gui.Enabled then
 		local selectedFeed = feeds[selected]
 		windowLost.Visible = selectedFeed ~= nil and isLost(selectedFeed)

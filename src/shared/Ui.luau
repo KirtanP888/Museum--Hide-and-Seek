@@ -69,6 +69,7 @@ end
 -- Scales `root` so `design` pixels fit inside the gui. Call once root's contents exist.
 function Ui.fit(gui: ScreenGui, root: Frame, design: Vector2)
 	local uiScale = Ui.create("UIScale", { Parent = root })
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- keep it clear of a phone's notch and rounded corners
 	local function update()
 		local scale = math.min(gui.AbsoluteSize.X / design.X, gui.AbsoluteSize.Y / design.Y)
 		uiScale.Scale = scale

@@ -49,7 +49,10 @@ RunService.Heartbeat:Connect(function()
 		billboard.Enabled = isThief
 		local exit = billboard.Adornee :: BasePart?
 		if isThief and root and exit then
-			label.Text = `EXIT {math.round((exit.Position - root.Position).Magnitude)}`
+			local text = `EXIT {math.round((exit.Position - root.Position).Magnitude)}`
+			if label.Text ~= text then
+				label.Text = text
+			end
 		end
 	end
 end)

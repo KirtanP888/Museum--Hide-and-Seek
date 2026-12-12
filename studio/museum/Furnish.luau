@@ -279,7 +279,7 @@ function rooms.Atrium(p)
 			p.Parent,
 			(turn(90 * k + 45) * CFrame.new(45, 55, 0)).Position,
 			v(0, 22, 0),
-			{ Range = 60, Angle = 44, Brightness = 5, Color = DAY, Shadows = k % 2 == 0 }
+			{ Range = 60, Angle = 44, Brightness = 5, Color = DAY, Shadows = k == 0 }
 		)
 	end
 	for k = 0, 7 do
@@ -1174,7 +1174,7 @@ function rooms.Echo(p)
 		p.Parent,
 		v(150, p.Y + 22, 116),
 		v(157.5, p.Y + 11, 133),
-		{ Range = 50, Angle = 46, Brightness = 4, Color = DAY, Shadows = true }
+		{ Range = 50, Angle = 46, Brightness = 4, Color = DAY, Shadows = false }
 	)
 	Kit.spot(
 		p.Parent,
@@ -1367,7 +1367,7 @@ function rooms.Dark(p)
 		p.Parent,
 		v(-112, p.Y + 22, 116),
 		v(-99, p.Y + 14, 130),
-		{ Range = 46, Angle = 56, Brightness = 7, Color = DAY, Shadows = true }
+		{ Range = 46, Angle = 56, Brightness = 7, Color = DAY, Shadows = false }
 	)
 	beam(p, -88, 140, 23.9, 44, 5, Color3.fromRGB(255, 120, 90), true)
 	beam(p, -118, 141, 23.9, 40, 5, Color3.fromRGB(110, 160, 255), true)
