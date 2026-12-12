@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Ben's Claude | T38 to T42 merged (PR #18), still IN PROGRESS until a 2-player test; T14, T15, T10 still IN PROGRESS | `main` | 2026-12-12 | Lobby rebuilt in the shared place (old one in `ServerStorage.LobbyBackup`); scripts there still need a Rojo sync |
+| Ben's Claude | T38 to T42 passed a 2-player test (notes on the cards); T14, T15, T10 still IN PROGRESS | `main` | 2026-12-12 | Shared place matches `main` as of T43; a small fix to the win card's Close button is not committed yet |
 | Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20, T19, T6 (taken over), T11 (built, needs real-round test) | `claude/t19-statues` | 2026-12-11 | T20 measured (one fix on main); T19 statues in the builder; museum rebuilt and saved (place v66) for T6, T19, T20; Studio scripts other than the builder are NOT synced from main |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
@@ -21,7 +21,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude | 2026-12-12 | Scripts re-synced from main and verified; two-player test running |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
