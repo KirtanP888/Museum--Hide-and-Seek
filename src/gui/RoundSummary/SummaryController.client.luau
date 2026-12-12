@@ -1,0 +1,189 @@
+--!strict
+-- The end-of-round card: who won and why, how long it took, what each thief and guard did, and the round's awards.
+-- The server sends it once as JSON in the workspace attribute "RoundSummary" and clears it when the next round starts.
+-- It shows during PostGame only, and the close button hides it until the next round ends.
+
+local HttpService = game:GetService("HttpService")
+
+local gui = script.Parent :: ScreenGui
+
+local CONFIG = {
+	Width = 360, -- studs of screen, at most (it is 90% of a narrow phone screen)
+	ListHeight = 0.55, -- of the screen: the lists scroll past this
+	ThievesColor = Color3.fromRGB(110, 190, 255),
+	GuardsColor = Color3.fromRGB(255, 190, 90),
+	TextColor = Color3.fromRGB(240, 240, 245),
+	DimColor = Color3.fromRGB(160, 165, 178),
+	AwardColor = "#e0a36a",
+}
+
+local card = Instance.new("Frame")
+card.AnchorPoint = Vector2.new(0.5, 0.5)
+card.Position = UDim2.fromScale(0.5, 0.5)
+card.Size = UDim2.fromScale(0.9, 0)
+card.AutomaticSize = Enum.AutomaticSize.Y
+card.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+card.BackgroundTransparency = 0.1
+card.Parent = gui
+Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize = Vector2.new(CONFIG.Width, math.huge)
+limit.Parent = card
+local padding = Instance.new("UIPadding")
+padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+padding.Parent = card
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = card
+
+local function createText(parent: Instance, order: number, size: number, font: Enum.Font): TextLabel
+	local label = Instance.new("TextLabel")
+	label.LayoutOrder = order
+	label.Size = UDim2.fromScale(1, 0)
+	label.AutomaticSize = Enum.AutomaticSize.Y
+	label.BackgroundTransparency = 1
+	label.Font = font
+	label.TextSize = size
+	label.TextColor3 = CONFIG.TextColor
+	label.TextWrapped = true
+	label.RichText = true
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Parent = parent
+	return label
+end
+
+local headline = createText(card, 1, 26, Enum.Font.GothamBold)
+headline.TextXAlignment = Enum.TextXAlignment.Center
+local reason = createText(card, 2, 15, Enum.Font.Gotham)
+reason.TextXAlignment = Enum.TextXAlignment.Center
+local duration = createText(card, 3, 14, Enum.Font.Gotham)
+duration.TextXAlignment = Enum.TextXAlignment.Center
+duration.TextColor3 = CONFIG.DimColor
+
+local list = Instance.new("ScrollingFrame")
+list.LayoutOrder = 4
+list.Size = UDim2.fromScale(1, 0)
+list.AutomaticSize = Enum.AutomaticSize.Y
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.CanvasSize = UDim2.new()
+list.ScrollBarThickness = 4
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.Parent = card
+local listLimit = Instance.new("UISizeConstraint") -- keeps a long list from pushing the card off a phone screen
+listLimit.Parent = list
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 3)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = list
+
+local close = Instance.new("TextButton")
+close.LayoutOrder = 5
+close.Size = UDim2.new(1, 0, 0, 34)
+close.BackgroundColor3 = Color3.fromRGB(45, 50, 62)
+close.Font = Enum.Font.GothamMedium
+close.TextSize = 15
+close.TextColor3 = CONFIG.TextColor
+close.Text = "Close"
+close.Parent = card
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
+
+-- Display names are typed by players, so their markup characters are escaped.
+local function escape(text: string): string
+	return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+local function formatTime(seconds: number): string
+	seconds = math.floor(seconds)
+	return string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+local function plural(count: number, word: string): string
+	return `{count} {word}{if count == 1 then "" else "s"}`
+end
+
+local order = 0
+local function addLine(text: string, bold: boolean?, color: Color3?)
+	order += 1
+	local label = createText(list, order, 15, if bold then Enum.Font.GothamBold else Enum.Font.Gotham)
+	label.Text = text
+	if color then
+		label.TextColor3 = color
+	end
+end
+
+local function fill(summary: any)
+	for _, child in list:GetChildren() do
+		if child:IsA("TextLabel") then
+			child:Destroy()
+		end
+	end
+	order = 0
+	local camera = workspace.CurrentCamera
+	listLimit.MaxSize = Vector2.new(math.huge, (if camera then camera.ViewportSize.Y else 600) * CONFIG.ListHeight)
+
+	headline.Text = if summary.thievesWon then "THIEVES WIN" else "GUARDS WIN"
+	headline.TextColor3 = if summary.thievesWon then CONFIG.ThievesColor else CONFIG.GuardsColor
+	reason.Text = escape(summary.reason)
+	duration.Text = `Round time {formatTime(summary.seconds)}`
+
+	addLine("THIEVES", true, CONFIG.ThievesColor)
+	for _, thief in summary.thieves do
+		local result
+		if thief.caughtAt then
+			local by = if thief.caughtBy then ` by {escape(thief.caughtBy)}` else ""
+			result = `caught after {formatTime(thief.caughtAt)}{by}`
+			if thief.artifacts > 0 then
+				result ..= `, {plural(thief.artifacts, "artifact")} got out first`
+			end
+		elseif thief.artifacts > 0 then
+			result = `escaped with {plural(thief.artifacts, "artifact")}`
+		else
+			result = "still free"
+		end
+		addLine(`<b>{escape(thief.name)}</b>  {result}`)
+	end
+	addLine("GUARDS", true, CONFIG.GuardsColor)
+	for _, guard in summary.guards do
+		local catches = if guard.catches == 1 then "1 catch" else `{guard.catches} catches`
+		addLine(`<b>{escape(guard.name)}</b>  {catches}`)
+	end
+	if #summary.awards > 0 then
+		addLine("HIGHLIGHTS", true, CONFIG.DimColor)
+		for _, award in summary.awards do
+			addLine(
+				`<font color="{CONFIG.AwardColor}"><b>{award.title}</b></font>  {escape(award.name)}: {award.detail}`
+			)
+		end
+	end
+end
+
+local dismissed = false
+
+local function update()
+	local json = workspace:GetAttribute("RoundSummary")
+	local summary = nil
+	if workspace:GetAttribute("RoundState") == "PostGame" and json then
+		local ok, decoded = pcall(HttpService.JSONDecode, HttpService, json)
+		summary = if ok and type(decoded) == "table" then decoded else nil
+	end
+	if summary and not dismissed then
+		fill(summary)
+	end
+	gui.Enabled = summary ~= nil and not dismissed
+end
+
+close.Activated:Connect(function()
+	dismissed = true
+	update()
+end)
+workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
+	if workspace:GetAttribute("RoundState") ~= "PostGame" then
+		dismissed = false -- the next round's card shows again
+	end
+	update()
+end)
+workspace:GetAttributeChangedSignal("RoundSummary"):Connect(update)
+update()

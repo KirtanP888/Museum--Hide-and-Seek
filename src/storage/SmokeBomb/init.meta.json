@@ -1,0 +1,7 @@
+{
+  "className": "Tool",
+  "properties": {
+    "CanBeDropped": false,
+    "ToolTip": "Smoke Bomb: one use. A cloud guards cannot see through, and the pop is heard"
+  }
+}

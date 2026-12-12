@@ -11,8 +11,12 @@ local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 
-local SIREN_TIME = 5 -- seconds thieves have to blend in, and the guard to put the tablet away
-local COOLDOWN = 60 -- seconds from one alarm to the next
+-- By the triggering guard's "GuardLoadout". SirenTime is the seconds thieves have to blend in, and Cooldown the seconds
+-- from one alarm to the next. A Fast Alarm guard can sound it more often, but thieves have less time to blend in.
+local ALARMS = {
+	Default = { SirenTime = 5, Cooldown = 60 },
+	FastAlarm = { SirenTime = 3, Cooldown = 40 },
+}
 
 local AlarmService = {}
 
@@ -51,11 +55,12 @@ local function onTrigger(player: Player)
 	then
 		return
 	end
-	workspace:SetAttribute("AlarmEndsAt", now + SIREN_TIME)
-	workspace:SetAttribute("AlarmReadyAt", now + COOLDOWN)
+	local alarm = ALARMS[player:GetAttribute("GuardLoadout")] or ALARMS.Default
+	workspace:SetAttribute("AlarmEndsAt", now + alarm.SirenTime)
+	workspace:SetAttribute("AlarmReadyAt", now + alarm.Cooldown)
 	local siren = createSiren()
 	siren:Play()
-	task.wait(SIREN_TIME)
+	task.wait(alarm.SirenTime)
 	if siren.Parent then -- the round may have ended and cleared it
 		(siren.Parent :: Instance):Destroy()
 	end

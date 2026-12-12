@@ -1,7 +1,7 @@
 --!strict
 -- The match loop: Intermission -> RoleSelection -> InGame -> PostGame, then again.
 -- Workspace attributes "RoundState", "RoundEndsAt" (server time the state ends; nil while waiting for players),
--- "RoundMap", "RoundResult" and "RoundAwards" (JSON, from RoundStats) replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
+-- "RoundMap", "RoundResult" and "RoundSummary" (JSON, from RoundStats) replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
 -- who have the player attribute "Spectating" until the round ends.
 
 local HttpService = game:GetService("HttpService")
@@ -21,6 +21,7 @@ local ExhibitService = require(ServerScriptService.ExhibitService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local LobbyService = require(ServerScriptService.LobbyService)
 local MonetizationService = require(ServerScriptService.MonetizationService)
+local MotionSensors = require(ServerScriptService.MotionSensors)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local RoundStats = require(ServerScriptService.RoundStats)
 local TensionEvents = require(ServerScriptService.TensionEvents)
@@ -35,7 +36,7 @@ local DURATION: { [State]: number } = {
 	RoleSelection = 8,
 	Cutscene = BreachLayout.INTRO_TIME, -- the breach's cutscene: a buffer before the round, skipped by a vote
 	InGame = 300,
-	PostGame = 8,
+	PostGame = 15, -- long enough to read the summary card
 }
 local CHECK_INTERVAL = 0.25
 local COINS = { -- what a round pays each player who took part (doubled with the 2x Coins pass)
@@ -145,14 +146,23 @@ local function giveTool(player: Player, name: string)
 	end
 end
 
+-- The extra tool a lobby choice comes with (the others are changes to the flashlight, alarm, speed and so on)
+local GUARD_TOOLS = { MotionSensor = "MotionSensor" }
+local THIEF_TOOLS = { CoinFlip = "CoinFlip", SmokeBomb = "SmokeBomb" }
+
 local function grantTools(player: Player)
 	if player.Team == Guards then
 		FlashlightService.Give(player)
 		giveTool(player, "Tablet")
+		local extra = GUARD_TOOLS[player:GetAttribute("GuardLoadout")]
+		if extra then
+			giveTool(player, extra)
+		end
 	elseif player.Team == Thieves then
 		ThiefOutfit.ApplyLater(player) -- the same plain figure for every thief
-		if player:GetAttribute("ThiefPerk") == "CoinFlip" then
-			giveTool(player, "CoinFlip")
+		local extra = THIEF_TOOLS[player:GetAttribute("ThiefPerk")]
+		if extra then
+			giveTool(player, extra)
 		end
 	end
 end
@@ -185,6 +195,7 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 	if guard then
 		RoundStats.Add(guard, "ThievesCaught", 1)
 	end
+	RoundStats.Caught(thief, guard)
 	thief.ReplicationFocus = thief.RespawnLocation -- keeps the museum and its players loaded for them
 	thief:SetAttribute("Spectating", true)
 	thief.Team = nil
@@ -209,15 +220,16 @@ local function awardCoins()
 	end
 end
 
-local function getResult(hadGuards: boolean): string?
+-- The reason the round ended, and whether the thieves won, or nil while it goes on.
+local function getResult(hadGuards: boolean): (string?, boolean?)
 	if hadGuards and #Guards:GetPlayers() == 0 then
-		return "The guards left. Thieves win!"
+		return "The guards left. Thieves win!", true
 	elseif #Thieves:GetPlayers() == 0 then
-		return "No thieves left. Guards win!"
+		return "No thieves left. Guards win!", false
 	elseif (workspace:GetAttribute("MoneyEscaped") or 0) >= (workspace:GetAttribute("MoneyNeeded") or math.huge) then
-		return `The thieves got away with {Loot.money(workspace:GetAttribute("MoneyEscaped"))}. Thieves win!`
+		return `The thieves got away with {Loot.money(workspace:GetAttribute("MoneyEscaped"))}. Thieves win!`, true
 	end
-	return nil
+	return nil, nil
 end
 
 local function getTimeUpResult(): string
@@ -259,7 +271,7 @@ local function runRound()
 		return
 	end
 	RoundStats.Reset()
-	workspace:SetAttribute("RoundAwards", nil)
+	workspace:SetAttribute("RoundSummary", nil)
 	for _, player in players do
 		player:SetAttribute("RoundCoins", nil)
 	end
@@ -286,20 +298,23 @@ local function runRound()
 			enterMuseum(player)
 		end
 	end
-	local result
+	RoundStats.Begin(Thieves:GetPlayers(), guards)
+	local result, thievesWon
 	repeat
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
 		trackCloseCalls(CHECK_INTERVAL)
-		result = getResult(#guards > 0)
+		result, thievesWon = getResult(#guards > 0)
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
 
 	endsAt = setState("PostGame")
-	workspace:SetAttribute("RoundResult", result or getTimeUpResult())
-	workspace:SetAttribute("RoundAwards", HttpService:JSONEncode(RoundStats.GetAwards()))
+	local reason = result or getTimeUpResult()
+	workspace:SetAttribute("RoundResult", reason)
+	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(RoundStats.GetSummary(thievesWon == true, reason)))
 	awardCoins()
 	stopEvents()
+	MotionSensors.Clear()
 	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
 	for _, player in Players:GetPlayers() do
 		if player.Team or player:GetAttribute("Spectating") then
