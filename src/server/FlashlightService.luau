@@ -226,7 +226,9 @@ function FlashlightService.Give(player: Player)
 	flashlight.Equipped:Connect(function()
 		local root = flashlight.Parent.HumanoidRootPart
 		beam.Parent = root
-		showCone(player, root, beam, skin.Color)
+		if beam.Light.Enabled then
+			showCone(player, root, beam, skin.Color)
+		end
 		SoundBank.PlayOnce("FlashlightClick", root)
 	end)
 	flashlight.Unequipped:Connect(function()
@@ -238,6 +240,10 @@ function FlashlightService.Give(player: Player)
 		hideCone(player)
 	end)
 	flashlight.Destroying:Connect(function()
+		-- A tool destroyed while equipped has left its beam on the root, outside the tool.
+		if beam.Parent then
+			beam:Destroy()
+		end
 		hideCone(player)
 	end)
 	flashlight.Parent = player:WaitForChild("Backpack")
@@ -260,6 +266,9 @@ function FlashlightService.Dazzle(player: Player, seconds: number)
 	light.Enabled = false
 	hideCone(player)
 	task.delay(seconds, function()
+		if not light.Parent then
+			return
+		end
 		light.Enabled = true
 		if root and beam.Parent == root then -- still in hand
 			showCone(player, root, beam, light.Color)
