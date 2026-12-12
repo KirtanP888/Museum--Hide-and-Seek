@@ -223,7 +223,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T28.md](docs/tasks/T28.md)
 
 ### T29. Guard can accuse a statue
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/server/AccuseService.luau`, `src/shared/ThiefController.luau`, new `src/shared/AccuseInput.model.json`, `src/client/HelpClient.client.luau`
 - **Goal:** A careful guard who spots a suspicious figure can act on it, and pays for guessing wrong.
 - Details: [docs/tasks/T29.md](docs/tasks/T29.md)
