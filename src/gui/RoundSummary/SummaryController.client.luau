@@ -13,6 +13,7 @@ local localPlayer = Players.LocalPlayer
 local CONFIG = {
 	Width = 360, -- studs of screen, at most (it is 90% of a narrow phone screen)
 	ListHeight = 0.55, -- of the screen: the lists scroll past this
+	RestHeight = 200, -- what the rest of the card takes, so the lists also leave room for it on a short screen
 	ThievesColor = Color3.fromRGB(110, 190, 255),
 	GuardsColor = Color3.fromRGB(255, 190, 90),
 	WinColor = Color3.fromRGB(90, 230, 120),
@@ -26,7 +27,6 @@ local card = Instance.new("Frame")
 card.AnchorPoint = Vector2.new(0.5, 0.5)
 card.Position = UDim2.fromScale(0.5, 0.5)
 card.Size = UDim2.fromScale(0.9, 0)
-card.AutomaticSize = Enum.AutomaticSize.Y
 card.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
 card.BackgroundTransparency = 0.1
 card.Parent = gui
@@ -42,6 +42,10 @@ local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 6)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = card
+-- Sized from the content: automatic sizing left out the padding, so the close button hung off the bottom
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	card.Size = UDim2.new(0.9, 0, 0, layout.AbsoluteContentSize.Y + 24)
+end)
 
 local function createText(parent: Instance, order: number, size: number, font: Enum.Font): TextLabel
 	local label = Instance.new("TextLabel")
@@ -72,19 +76,23 @@ duration.TextColor3 = CONFIG.DimColor
 local list = Instance.new("ScrollingFrame")
 list.LayoutOrder = 4
 list.Size = UDim2.fromScale(1, 0)
-list.AutomaticSize = Enum.AutomaticSize.Y
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
 list.ScrollBarThickness = 4
+list.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar -- so the bar doesn't cover the text
 list.BackgroundTransparency = 1
 list.BorderSizePixel = 0
 list.Parent = card
-local listLimit = Instance.new("UISizeConstraint") -- keeps a long list from pushing the card off a phone screen
-listLimit.Parent = list
 local listLayout = Instance.new("UIListLayout")
 listLayout.Padding = UDim.new(0, 3)
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.Parent = list
+-- Sized by hand, since automatic sizing ignores a size limit: a long list scrolls and the card stays on screen
+local listMax = 0
+local function sizeList()
+	list.Size = UDim2.new(1, 0, 0, math.min(listLayout.AbsoluteContentSize.Y, listMax))
+end
+listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(sizeList)
 
 local close = Instance.new("TextButton")
 close.LayoutOrder = 5
@@ -140,7 +148,9 @@ local function fill(summary: any)
 	end
 	order = 0
 	local camera = workspace.CurrentCamera
-	listLimit.MaxSize = Vector2.new(math.huge, (if camera then camera.ViewportSize.Y else 600) * CONFIG.ListHeight)
+	-- The gui is shorter than the screen by the top bar
+	local height = if gui.AbsoluteSize.Y > 0 then gui.AbsoluteSize.Y elseif camera then camera.ViewportSize.Y else 600
+	listMax = math.max(40, math.min(height * CONFIG.ListHeight, height - CONFIG.RestHeight))
 
 	-- Someone who joined during the round had no side, so they only see who won.
 	verdict.Visible = side ~= nil
@@ -183,6 +193,7 @@ local function fill(summary: any)
 			)
 		end
 	end
+	sizeList()
 end
 
 local dismissed = false
