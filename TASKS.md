@@ -211,7 +211,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T26.md](docs/tasks/T26.md)
 
 ### T27. End-of-round reveal of where thieves hid
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T14 (summary card)
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T14 (summary card)
 - **Files:** new `src/client/RevealClient.client.luau`, `src/server/RoundManager.luau`, `src/server/RoundStats.luau`, `src/gui/RoundSummary`
 - **Goal:** After a round, everyone sees where each surviving thief was hiding.
 - Details: [docs/tasks/T27.md](docs/tasks/T27.md)
