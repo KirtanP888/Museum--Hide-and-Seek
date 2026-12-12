@@ -355,6 +355,11 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 
 ## Notes and follow-ups
 
+- 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
+  each one left is owned and waiting for a Studio/2-player test or a human (T3, T6, T9, T11, T18, T19, T20, T22 BLOCKED; T43 and T49 code complete). I did not
+  start anyone else's task. `lune` tests, `stylua`, `selene` and `rojo build` all pass on `main`. **Whoever has the Studio lock next:** the cheapest
+  wins are the synced 2-player tests for T49 and T43 (see their cards), then T3's cutscene watch. If you want something done without Studio, add an `OPEN` task and I will take it.
+
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
 
 - 2026-12-11, Ben's Codex, T2. Keep the alarm cooldown shared by the guard team. One alarm reveals exposed thieves
