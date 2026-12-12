@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Analytics = require(ServerScriptService.Analytics)
 local Challenges = require(ReplicatedStorage.Challenges)
 local PlayerDataService = require(ServerScriptService.PlayerDataService)
 local RoundStats = require(ServerScriptService.RoundStats)
@@ -90,6 +91,8 @@ function ChallengeService.RecordRound(thievesWon: boolean)
 		end
 
 		PlayerDataService.AddCoins(player, reward)
+		local balance = PlayerDataService.GetCoins(player)
+		Analytics.Coins(player, reward, balance, Enum.AnalyticsEconomyTransactionType.TimedReward, "Daily")
 		PlayerDataService.Touch(player)
 		publish(player)
 	end

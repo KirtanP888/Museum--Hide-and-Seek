@@ -259,7 +259,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
 
 ### T35. Round analytics
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/server/Analytics.luau`, `src/server/RoundManager.luau`, `src/server/MonetizationService.luau`
 - **Goal:** Balance decisions come from real rounds, not guesses.
 - Details: [docs/tasks/T35.md](docs/tasks/T35.md)

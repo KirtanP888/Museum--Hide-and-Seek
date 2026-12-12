@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Analytics = require(ServerScriptService.Analytics)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local PlayerDataService = require(ServerScriptService.PlayerDataService)
 
@@ -58,6 +59,13 @@ local function buy(player: Player, id: unknown): (boolean, string)
 		return false, "Not enough Coins"
 	end
 	PlayerDataService.Grant(player, item.Id)
+	Analytics.Coins(
+		player,
+		-item.Price,
+		PlayerDataService.GetCoins(player),
+		Enum.AnalyticsEconomyTransactionType.Shop,
+		item.Id
+	)
 	PlayerDataService.Save(player) -- a failed save is retried with the periodic one
 	return true, `Bought {item.Name}`
 end
@@ -76,6 +84,10 @@ end
 function MonetizationService.GrantRoundCoins(player: Player, amount: number): number
 	local granted = if player:GetAttribute("Has2xCoins") then amount * COIN_MULTIPLIER else amount
 	PlayerDataService.AddCoins(player, granted)
+	if PlayerDataService.IsReady(player) then
+		local balance = PlayerDataService.GetCoins(player)
+		Analytics.Coins(player, granted, balance, Enum.AnalyticsEconomyTransactionType.Gameplay, "Round")
+	end
 	return granted
 end
 
@@ -148,6 +160,8 @@ local function onReceipt(info: { [string]: any }): Enum.ProductPurchaseDecision
 	if not PlayerDataService.HasReceipt(player, receiptId) then
 		PlayerDataService.AddCoins(player, pack.Coins)
 		PlayerDataService.AddReceipt(player, receiptId)
+		local balance = PlayerDataService.GetCoins(player)
+		Analytics.Coins(player, pack.Coins, balance, Enum.AnalyticsEconomyTransactionType.IAP, pack.Name)
 	end
 	-- Only say it's granted once the Coins and the receipt are saved, so a crash can't lose either
 	if PlayerDataService.Save(player) then
