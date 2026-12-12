@@ -1,8 +1,11 @@
--- Builds Workspace.Lobby, the Museum Gift Shop, and makes it the only default spawn.
+-- Builds Workspace.Lobby and makes it the only default spawn: the Museum Gift Shop hall, with a statue gallery to
+-- practise poses in through the west door and a training course through the east one. Needs ReplicatedStorage.Poses.
 -- Run in Studio's command bar in Edit mode (the lobby is saved in the place, like MapAssets). Safe to run again.
 
 local ORIGIN = CFrame.new(0, 0, 600) -- on the baseplate, well clear of the museum
-local WIDTH, DEPTH, HEIGHT = 64, 48, 16 -- inside the walls
+local WIDTH, DEPTH, HEIGHT = 96, 72, 22 -- the main hall, inside the walls
+local WING_LENGTH, WING_DEPTH, WING_Z = 56, 48, 12 -- the two side wings: along x, along z, and their centre's z
+local DOOR_Z0, DOOR_Z1, DOOR_HEIGHT = 12, 28, 14 -- the doorway in each side wall
 local FLOOR = 1 -- floor top
 
 local WALL = Color3.fromRGB(236, 233, 226)
@@ -27,6 +30,7 @@ local function folder(name)
 	return f
 end
 local shell, decor, mapVotes, loadouts = folder("Shell"), folder("Decor"), folder("MapVotes"), folder("Loadouts")
+local practice = folder("PracticePoses") -- LobbyService puts a "copy this pose" prompt on each
 
 -- x is right, z is toward the entrance wall, y is the height of the part's centre above the floor.
 local function part(parent, name, size, x, y, z, color, material, rotation)
@@ -72,25 +76,65 @@ part(shell, "Floor", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, -0.5, 0, O
 part(shell, "Ceiling", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, HEIGHT + 0.5, 0, BLACK)
 part(shell, "WallNorth", Vector3.new(WIDTH + 2 * T, HEIGHT, T), 0, HEIGHT / 2, -(DEPTH + T) / 2, WALL)
 part(shell, "WallSouth", Vector3.new(WIDTH + 2 * T, HEIGHT, T), 0, HEIGHT / 2, (DEPTH + T) / 2, WALL)
-part(shell, "WallWest", Vector3.new(T, HEIGHT, DEPTH), -(WIDTH + T) / 2, HEIGHT / 2, 0, WALL)
-part(shell, "WallEast", Vector3.new(T, HEIGHT, DEPTH), (WIDTH + T) / 2, HEIGHT / 2, 0, WALL)
+-- The side walls, each with a doorway to its wing
+for _, side in { -1, 1 } do
+	local x = side * (WIDTH + T) / 2
+	local name = if side < 0 then "WallWest" else "WallEast"
+	for _, run in { { -DEPTH / 2, DOOR_Z0 }, { DOOR_Z1, DEPTH / 2 } } do
+		part(shell, name, Vector3.new(T, HEIGHT, run[2] - run[1]), x, HEIGHT / 2, (run[1] + run[2]) / 2, WALL)
+	end
+	local door = DOOR_Z1 - DOOR_Z0
+	part(
+		shell,
+		name,
+		Vector3.new(T, HEIGHT - DOOR_HEIGHT, door),
+		x,
+		(HEIGHT + DOOR_HEIGHT) / 2,
+		DOOR_Z0 + door / 2,
+		WALL
+	)
+end
 for _, z in { -DEPTH / 2 + 0.1, DEPTH / 2 - 0.1 } do
 	part(shell, "Baseboard", Vector3.new(WIDTH, 0.8, 0.2), 0, 0.4, z, BLACK)
 end
 for _, x in { -WIDTH / 2 + 0.1, WIDTH / 2 - 0.1 } do
-	part(shell, "Baseboard", Vector3.new(0.2, 0.8, DEPTH), x, 0.4, 0, BLACK)
-end
-for _, x in { -20, 0, 20 } do
-	for _, z in { -13, 9 } do
-		local panel = part(shell, "LightPanel", Vector3.new(10, 0.2, 3), x, HEIGHT - 0.1, z, CREAM, Enum.Material.Neon)
-		local light = Instance.new("SurfaceLight")
-		light.Face = Enum.NormalId.Bottom
-		light.Angle = 140
-		light.Range = 26
-		light.Brightness = 1.1
-		light.Color = Color3.fromRGB(255, 244, 225)
-		light.Parent = panel
+	for _, run in { { -DEPTH / 2, DOOR_Z0 }, { DOOR_Z1, DEPTH / 2 } } do
+		part(shell, "Baseboard", Vector3.new(0.2, 0.8, run[2] - run[1]), x, 0.4, (run[1] + run[2]) / 2, BLACK)
 	end
+end
+local function ceilingLight(x, z)
+	local panel = part(shell, "LightPanel", Vector3.new(10, 0.2, 3), x, HEIGHT - 0.1, z, CREAM, Enum.Material.Neon)
+	local light = Instance.new("SurfaceLight")
+	light.Face = Enum.NormalId.Bottom
+	light.Angle = 140
+	light.Range = 34
+	light.Brightness = 1.1
+	light.Color = Color3.fromRGB(255, 244, 225)
+	light.Parent = panel
+end
+for _, x in { -36, -12, 12, 36 } do
+	for _, z in { -24, 0, 24 } do
+		ceilingLight(x, z)
+	end
+end
+
+-- The wings: `side` -1 is west, 1 is east. Returns the x of the wing's centre.
+local function wing(side, floorColor, material, wallColor)
+	local x = side * (WIDTH / 2 + T + WING_LENGTH / 2)
+	part(shell, "Floor", Vector3.new(WING_LENGTH, 1, WING_DEPTH + 2 * T), x, -0.5, WING_Z, floorColor, material)
+	part(shell, "Ceiling", Vector3.new(WING_LENGTH, 1, WING_DEPTH + 2 * T), x, HEIGHT + 0.5, WING_Z, BLACK)
+	for _, dz in { -1, 1 } do
+		local z = WING_Z + dz * (WING_DEPTH + T) / 2
+		part(shell, "WingWall", Vector3.new(WING_LENGTH, HEIGHT, T), x, HEIGHT / 2, z, wallColor)
+	end
+	local far = x + side * (WING_LENGTH + T) / 2
+	part(shell, "WingWall", Vector3.new(T, HEIGHT, WING_DEPTH + 2 * T), far, HEIGHT / 2, WING_Z, wallColor)
+	for _, dx in { -14, 14 } do
+		for _, dz in { -12, 12 } do
+			ceilingLight(x + dx, WING_Z + dz)
+		end
+	end
+	return x
 end
 
 -- Default spawn
@@ -376,6 +420,8 @@ for _, poster in
 	{
 		{ "THE CLASSICAL WING", -22, TEAL },
 		{ "DEEP SEA & SAIL", 22, CORAL },
+		{ "ANCIENT EGYPT", -38, GOLD },
+		{ "OUTER SPACE", 38, Color3.fromRGB(44, 48, 78) },
 	}
 do
 	local p = part(decor, "Poster", Vector3.new(7, 9, 0.2), poster[2], 7.5, NORTH + 0.1, poster[3])
@@ -383,6 +429,186 @@ do
 	text(gui, "Title", poster[1], 0.1, 0.3, CREAM)
 	text(gui, "Blurb", "Now showing", 0.8, 0.1, CREAM, Enum.Font.Gotham)
 end
+
+-- Doorway signs, facing into the hall
+for _, door in { { -1, "STATUE GALLERY" }, { 1, "TRAINING COURSE" } } do
+	local side = door[1]
+	local face = if side < 0 then Enum.NormalId.Right else Enum.NormalId.Left
+	local z = (DOOR_Z0 + DOOR_Z1) / 2
+	local sign = part(decor, "DoorSign", Vector3.new(0.3, 3, 16), side * (WIDTH / 2 - 0.15), DOOR_HEIGHT + 2, z, BLACK)
+	text(surface(sign, face), "Title", door[2], 0.15, 0.7, GOLD)
+end
+
+-- Hanging model of the planets over the hall
+local function ball(parent, name, diameter, x, y, z, color, material)
+	local p = part(parent, name, Vector3.one * diameter, x, y, z, color, material)
+	p.Shape = Enum.PartType.Ball
+	return p
+end
+part(decor, "OrreryCable", Vector3.new(0.3, 6, 0.3), 0, HEIGHT - 3, -6, BLACK, Enum.Material.Metal)
+ball(decor, "Sun", 4, 0, HEIGHT - 7, -6, Color3.fromRGB(255, 200, 80), Enum.Material.Neon)
+for i, planet in
+	{
+		{ 4.5, 0.8, CREAM },
+		{ 6.5, 1.3, CORAL },
+		{ 8.5, 1.5, TEAL },
+		{ 10.5, 1.1, Color3.fromRGB(190, 90, 60) },
+		{ 13, 2.4, OAK },
+	}
+do
+	local angle = i * 2.4
+	local radius = planet[1]
+	local x, z = math.cos(angle) * radius, -6 + math.sin(angle) * radius
+	part(
+		decor,
+		"OrreryArm",
+		Vector3.new(0.15, 0.15, radius),
+		x / 2,
+		HEIGHT - 7,
+		(z - 6) / 2,
+		GOLD,
+		Enum.Material.Metal,
+		CFrame.Angles(0, math.atan2(x, z + 6), 0)
+	)
+	ball(decor, "Planet", planet[2], x, HEIGHT - 7, z, planet[3])
+end
+
+-- Benches to sit on, and balls to kick about while waiting
+for _, side in { -1, 1 } do
+	for i = -1, 1 do
+		local seat = Instance.new("Seat")
+		seat.Name = "BenchSeat"
+		seat.Size = Vector3.new(3, 1, 3)
+		seat.CFrame = ORIGIN * CFrame.new(side * 40 + i * 3, FLOOR + 1.5, SOUTH - 3)
+		seat.Color = TEAL
+		seat.Material = Enum.Material.Fabric
+		seat.Anchored = true
+		seat.Parent = decor
+	end
+	part(decor, "BenchBack", Vector3.new(9, 3, 0.6), side * 40, 3.4, SOUTH - 1.2, TEAL, Enum.Material.Fabric)
+	part(decor, "BenchBase", Vector3.new(9, 1, 3), side * 40, 0.5, SOUTH - 3, BLACK)
+
+	local toy = ball(decor, "KickBall", 3, side * 14, 1.5, -22, if side < 0 then CORAL else GOLD)
+	toy.Anchored = false
+	toy.CustomPhysicalProperties = PhysicalProperties.new(0.15, 0.3, 0.8)
+end
+
+-- West wing: statues in the museum's poses, to copy, and the trophy wall
+local Poses = require(game:GetService("ReplicatedStorage").Poses)
+local west = wing(-1, Color3.fromRGB(70, 72, 82), Enum.Material.Marble, Color3.fromRGB(112, 52, 60))
+local STONE = Color3.fromRGB(224, 221, 212)
+
+-- A plain blocky figure standing on `base` (its front is the base's -Z), jointed the way a character is.
+local function figure(base, joints)
+	local function limb(parent, joint, anchor, name, size, offset)
+		local p = part(decor, name, size, 0, 0, 0, STONE, Enum.Material.Marble)
+		p.CFrame = parent * CFrame.new(anchor) * (joints[joint] or CFrame.identity) * CFrame.new(offset)
+		return p.CFrame
+	end
+	local hips = limb(base, "Root", Vector3.new(0, 3.1, 0), "Hips", Vector3.new(2, 0.6, 1), Vector3.zero)
+	local chest = limb(hips, "Waist", Vector3.new(0, 0.3, 0), "Chest", Vector3.new(2, 1.6, 1), Vector3.new(0, 0.8, 0))
+	limb(chest, "Neck", Vector3.new(0, 0.8, 0), "Head", Vector3.one * 1.2, Vector3.new(0, 0.6, 0))
+	for side, name in { [-1] = "Left", [1] = "Right" } do
+		local arm = Vector3.new(0.75, 1.3, 0.75)
+		local upper =
+			limb(chest, name .. "Shoulder", Vector3.new(side * 1.4, 0.55, 0), "Arm", arm, Vector3.new(0, -0.55, 0))
+		limb(upper, name .. "Elbow", Vector3.new(0, -0.65, 0), "Forearm", arm, Vector3.new(0, -0.65, 0))
+		local leg = Vector3.new(0.9, 1.4, 0.9)
+		local thigh = limb(hips, name .. "Hip", Vector3.new(side * 0.5, -0.3, 0), "Thigh", leg, Vector3.new(0, -0.7, 0))
+		limb(thigh, name .. "Knee", Vector3.new(0, -0.7, 0), "Shin", leg, Vector3.new(0, -0.7, 0))
+	end
+end
+
+local perRow = math.ceil(#Poses / 2)
+for i, pose in Poses do
+	local row = if i <= perRow then -1 else 1 -- north row, then south row
+	local column = (i - 1) % perRow
+	local x = west - WING_LENGTH / 2 + (column + 0.5) * WING_LENGTH / perRow
+	local z = WING_Z + row * (WING_DEPTH / 2 - 4)
+	local turn = CFrame.Angles(0, if row < 0 then math.pi else 0, 0) -- facing the middle of the room
+	local plinth = part(practice, pose.Name, Vector3.new(5, 2, 5), x, 1, z, BLACK, Enum.Material.Marble)
+	plinth:SetAttribute("Pose", pose.Name)
+	plinth:SetAttribute("Label", pose.Name)
+	local face = if row < 0 then Enum.NormalId.Back else Enum.NormalId.Front
+	text(surface(plinth, face), "Title", string.upper(pose.Name), 0.2, 0.6, GOLD)
+	figure(ORIGIN * CFrame.new(x, FLOOR + 2, z) * turn, pose.Joints)
+	if pose.Joints.Root then -- a seated pose needs something to sit on
+		local behind = z + row * 1.2
+		part(decor, "StatueSeat", Vector3.new(2.2, 1.4, 1.6), x, 2.7, behind, BLACK, Enum.Material.Marble)
+	end
+end
+
+local gallerySign = part(decor, "PracticeSign", Vector3.new(14, 4, 0.4), west + 8, 2, WING_Z, BLACK)
+for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+	local gui = surface(gallerySign, face)
+	text(gui, "Title", "STRIKE A POSE", 0.08, 0.38, GOLD)
+	text(gui, "Blurb", "Thieves vanish by copying statues. Try one: walk to move again.", 0.55, 0.32, CREAM)
+end
+
+local trophyX = west - WING_LENGTH / 2 + 0.3
+local trophySign = part(decor, "TrophySign", Vector3.new(0.3, 2.5, 20), trophyX, 13, WING_Z, BLACK)
+text(surface(trophySign, Enum.NormalId.Right), "Title", "HALL OF FAME", 0.1, 0.8, GOLD)
+for level = 0, 2 do
+	local y = 3 + level * 3.2
+	part(decor, "TrophyShelf", Vector3.new(2, 0.3, 30), trophyX + 1, y, WING_Z, OAK, Enum.Material.Wood)
+	for i = 0, 6 do
+		local z = WING_Z - 12 + i * 4
+		local size = 1 + (i + level) % 3 * 0.35
+		part(decor, "CupBase", Vector3.new(0.9, 0.4, 0.9), trophyX + 1, y + 0.35, z, BLACK)
+		part(decor, "CupStem", Vector3.new(0.3, 0.6, 0.3), trophyX + 1, y + 0.85, z, GOLD, Enum.Material.Metal)
+		local cup = part(
+			decor,
+			"Cup",
+			Vector3.new(size, size, size),
+			trophyX + 1,
+			y + 1.15 + size / 2,
+			z,
+			GOLD,
+			Enum.Material.Metal,
+			CFrame.Angles(0, 0, math.rad(90))
+		)
+		cup.Shape = Enum.PartType.Cylinder
+	end
+end
+
+-- East wing: a climb to the golden idol
+local east = wing(1, Color3.fromRGB(52, 56, 66), Enum.Material.Concrete, Color3.fromRGB(70, 92, 104))
+local left = east - WING_LENGTH / 2 -- the doorway end
+
+local function step(x, z, width, top)
+	part(decor, "Step", Vector3.new(width, 1, width), x, top - 0.5, z, OAK, Enum.Material.Wood)
+	part(decor, "StepPost", Vector3.new(1.5, top - 1, 1.5), x, (top - 1) / 2, z, BLACK, Enum.Material.Metal)
+end
+step(left + 13, -2, 8, 3)
+step(left + 23, -5, 8, 5)
+step(left + 35, -5, 8, 7)
+step(left + 47, 4, 8, 7)
+part(decor, "Beam", Vector3.new(1.6, 1, 16), left + 47, 6.5, 16, CORAL, Enum.Material.Metal)
+step(left + 47, 28, 8, 9)
+step(left + 36, 30, 6, 11)
+step(left + 23, 28, 10, 13)
+
+part(decor, "IdolPlinth", Vector3.new(2, 2, 2), left + 23, 14, 28, BLACK, Enum.Material.Marble)
+part(decor, "IdolBody", Vector3.new(1.2, 1.8, 0.8), left + 23, 15.9, 28, GOLD, Enum.Material.Metal)
+ball(decor, "IdolHead", 1.1, left + 23, 17.3, 28, GOLD, Enum.Material.Metal)
+local glow = Instance.new("PointLight")
+glow.Color = Color3.fromRGB(255, 210, 110)
+glow.Range = 14
+glow.Parent = decor.IdolHead
+
+-- Painted "laser" lines: just for looks, nothing touches them
+for i, x in { left + 18, left + 29, left + 41 } do
+	local laser = part(decor, "Laser", Vector3.new(0.15, 0.15, 20), x, 0.8 + i * 0.4, 12, CORAL, Enum.Material.Neon)
+	laser.CanCollide = false
+	for _, dz in { -10, 10 } do
+		part(decor, "LaserPost", Vector3.new(0.6, 2.6, 0.6), x, 1.3, 12 + dz, BLACK, Enum.Material.Metal)
+	end
+end
+
+local courseSign = part(decor, "CourseSign", Vector3.new(0.4, 4, 14), east + WING_LENGTH / 2 - 0.3, 17, WING_Z, BLACK)
+local courseGui = surface(courseSign, Enum.NormalId.Left)
+text(courseGui, "Title", "TRAINING COURSE", 0.08, 0.4, GOLD)
+text(courseGui, "Blurb", "Climb to the golden idol", 0.56, 0.3, CREAM)
 
 local template = workspace:FindFirstChild("SpawnLocation")
 if template then

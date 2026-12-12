@@ -30,7 +30,7 @@ local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range t
 local SIGHT_GROUP = "Sight" -- collision group of the sight rays
 local SEE_THROUGH_GROUP = "SeeThrough" -- solid to players but not to sight, like the atrium railings
 local CONE_SEGMENTS = 5 -- stacked cylinders that approximate the visible beam cone
-local CONE_TRANSPARENCY = 0.88
+local CONE_TRANSPARENCY = 0.99 -- barely there: the light on the floor and walls is what shows where a guard looks
 
 type Sample = { cframe: CFrame, pose: string? }
 

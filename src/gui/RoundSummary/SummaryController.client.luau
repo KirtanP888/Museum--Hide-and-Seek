@@ -1,17 +1,22 @@
 --!strict
--- The end-of-round card: who won and why, how long it took, what each thief and guard did, and the round's awards.
+-- The end-of-round card: whether you won, who won and why, how long it took, what each thief and guard did, and the
+-- round's awards.
 -- The server sends it once as JSON in the workspace attribute "RoundSummary" and clears it when the next round starts.
 -- It shows during PostGame only, and the close button hides it until the next round ends.
 
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 
 local gui = script.Parent :: ScreenGui
+local localPlayer = Players.LocalPlayer
 
 local CONFIG = {
 	Width = 360, -- studs of screen, at most (it is 90% of a narrow phone screen)
 	ListHeight = 0.55, -- of the screen: the lists scroll past this
 	ThievesColor = Color3.fromRGB(110, 190, 255),
 	GuardsColor = Color3.fromRGB(255, 190, 90),
+	WinColor = Color3.fromRGB(90, 230, 120),
+	LoseColor = Color3.fromRGB(255, 80, 80),
 	TextColor = Color3.fromRGB(240, 240, 245),
 	DimColor = Color3.fromRGB(160, 165, 178),
 	AwardColor = "#e0a36a",
@@ -54,6 +59,8 @@ local function createText(parent: Instance, order: number, size: number, font: E
 	return label
 end
 
+local verdict = createText(card, 0, 52, Enum.Font.GothamBlack) -- "YOU WIN" or "YOU LOSE"
+verdict.TextXAlignment = Enum.TextXAlignment.Center
 local headline = createText(card, 1, 26, Enum.Font.GothamBold)
 headline.TextXAlignment = Enum.TextXAlignment.Center
 local reason = createText(card, 2, 15, Enum.Font.Gotham)
@@ -114,6 +121,17 @@ local function addLine(text: string, bold: boolean?, color: Color3?)
 	end
 end
 
+-- The side this player was on this round. Teams are cleared as the round ends (and when a thief is caught), so it is
+-- remembered from when it was given.
+local side: string? = nil
+local function rememberSide()
+	if localPlayer.Team then
+		side = localPlayer.Team.Name
+	end
+end
+localPlayer:GetPropertyChangedSignal("Team"):Connect(rememberSide)
+rememberSide()
+
 local function fill(summary: any)
 	for _, child in list:GetChildren() do
 		if child:IsA("TextLabel") then
@@ -124,6 +142,13 @@ local function fill(summary: any)
 	local camera = workspace.CurrentCamera
 	listLimit.MaxSize = Vector2.new(math.huge, (if camera then camera.ViewportSize.Y else 600) * CONFIG.ListHeight)
 
+	-- Someone who joined during the round had no side, so they only see who won.
+	verdict.Visible = side ~= nil
+	if side then
+		local won = (side == "Thieves") == summary.thievesWon
+		verdict.Text = if won then "YOU WIN!" else "YOU LOSE"
+		verdict.TextColor3 = if won then CONFIG.WinColor else CONFIG.LoseColor
+	end
 	headline.Text = if summary.thievesWon then "THIEVES WIN" else "GUARDS WIN"
 	headline.TextColor3 = if summary.thievesWon then CONFIG.ThievesColor else CONFIG.GuardsColor
 	reason.Text = escape(summary.reason)
@@ -182,6 +207,9 @@ end)
 workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 	if workspace:GetAttribute("RoundState") ~= "PostGame" then
 		dismissed = false -- the next round's card shows again
+	end
+	if workspace:GetAttribute("RoundState") == "Intermission" then
+		side = nil
 	end
 	update()
 end)

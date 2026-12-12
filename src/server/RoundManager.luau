@@ -23,6 +23,7 @@ local LobbyService = require(ServerScriptService.LobbyService)
 local MonetizationService = require(ServerScriptService.MonetizationService)
 local MotionSensors = require(ServerScriptService.MotionSensors)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
+local PingService = require(ServerScriptService.PingService)
 local RoundStats = require(ServerScriptService.RoundStats)
 local TensionEvents = require(ServerScriptService.TensionEvents)
 local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
@@ -292,6 +293,7 @@ local function runRound()
 
 	endsAt = setState("InGame")
 	local stopEvents = TensionEvents.Start(guards, map == "Thunderstorm", endsAt)
+	local stopPings = PingService.Start()
 	AmbientAudio.Start() -- clears whatever sounds the last round left, then sets this round's beds
 	for _, player in Players:GetPlayers() do
 		if player.Team then
@@ -316,6 +318,7 @@ local function runRound()
 		awardCoins()
 	end
 	stopEvents()
+	stopPings()
 	MotionSensors.Clear()
 	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
 	for _, player in Players:GetPlayers() do
