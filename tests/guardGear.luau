@@ -1,0 +1,147 @@
+-- After `rojo build studio.project.json -o build.rbxlx`, run `lune run tests/guardGear`.
+-- Run the real scripts from the build. The offline place has no replication, player input or animation ticks.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local CFrame = roblox.CFrame
+local place = roblox.deserializePlace(fs.readFile("build.rbxlx"))
+local storage = place:GetService("ServerStorage")
+
+roblox.implementMethod("Instance", "WaitForChild", function(parent, name)
+	return assert(parent:FindFirstChild(name), parent.Name .. " missing " .. name)
+end)
+
+local function run(source, services)
+	luau.load(source.Source, {
+		debugName = source.Name,
+		injectGlobals = true,
+		environment = {
+			game = services,
+			CFrame = CFrame,
+			Color3 = roblox.Color3,
+			Vector3 = roblox.Vector3,
+			Instance = roblox.Instance,
+			Enum = roblox.Enum,
+		},
+	})()
+end
+
+run(place:GetService("ServerScriptService").GuardGear, place)
+local pictures = {}
+local function checkTool(name, feature)
+	local tool = storage[name]:Clone()
+	local handle = tool.Handle
+	assert(tool:IsA("Tool") and handle:IsA("BasePart"))
+	assert(handle:FindFirstChild(feature), name .. " lost its " .. feature)
+	local icon = tool.TextureId
+	assert(icon:match("^rbxassetid://[1-9]%d*$") and not pictures[icon], name .. " needs its own icon")
+	pictures[icon] = true
+	local count = 0
+	for _, part in tool:GetDescendants() do
+		if part:IsA("BasePart") then
+			assert(part.Massless and not part.Anchored and not part.CanCollide, part.Name .. " affects movement")
+			assert(not part.CastShadow and not part.CanQuery, part.Name .. " blocks the beam")
+			if part ~= handle then
+				local weld = part:FindFirstChildOfClass("Weld")
+				assert(weld and weld.Part0 == handle and weld.Part1 == part, part.Name .. " has a broken weld")
+				assert(not part.CanTouch, part.Name .. " can trigger touches")
+				count += 1
+			end
+		end
+	end
+	assert(count > 0)
+	print(name, count, "welded details", icon)
+	return tool
+end
+
+local torch = checkTool("Flashlight", "Lens")
+checkTool("Tablet", "Display")
+checkTool("MotionSensor", "Scope")
+local beam = torch.Handle.Beam
+assert(beam.Light.Shadows, "walls must cast shadows")
+assert(beam.CFrame.Position == roblox.Vector3.new(1, 0.5, -1.5), "beam origin changed")
+
+-- Exercise the observer's copy of the pose code with the replicated beam pitch.
+local step
+local guard = {}
+local services = {
+	Players = {},
+	ReplicatedStorage = place:GetService("ReplicatedStorage"),
+	RunService = { PreSimulation = {} },
+}
+function services.Players:GetPlayers()
+	return { guard }
+end
+function services.RunService.PreSimulation:Connect(callback)
+	step = callback
+end
+function services:GetService(name)
+	return assert(self[name])
+end
+run(place:GetService("StarterPlayer").StarterPlayerScripts.FlashlightAim, services)
+
+local function checkRig(class, classic)
+	local joints = {}
+	local rig = { Parent = true, Flashlight = torch, HumanoidRootPart = { Beam = beam } }
+	function rig:FindFirstChild(name)
+		return self[name]
+	end
+	rig.HumanoidRootPart.FindFirstChild = rig.FindFirstChild
+	function rig:GetDescendants()
+		return joints
+	end
+	local function joint(name, c0, c1)
+		local j = { Name = name, Parent = rig, C0 = c0, C1 = c1, Transform = CFrame.identity }
+		function j:IsA(kind)
+			return kind == class
+		end
+		table.insert(joints, j)
+		return j
+	end
+	local axis = if classic then CFrame.Angles(0, math.pi / 2, 0) else CFrame.identity
+	local root = joint(if classic then "RootJoint" else "Root", axis, axis)
+	local shoulder = joint(if classic then "Right Shoulder" else "RightShoulder", CFrame.new(1, 0.5, 0) * axis, axis)
+	local waist, elbow, wrist
+	if not classic then
+		waist = joint("Waist", CFrame.new(0, 1, 0), CFrame.identity)
+		elbow = joint("RightElbow", CFrame.identity, CFrame.identity)
+		wrist = joint("RightWrist", CFrame.identity, CFrame.identity)
+	end
+	guard.Character = rig
+	for _, pitch in { -65, 0, 45 } do
+		local aim = CFrame.Angles(math.rad(pitch), 0, 0)
+		beam.CFrame = CFrame.new(beam.CFrame.Position) * aim
+		local anchor = roblox.Vector3.new(1, if classic then 0.5 else 1.5, 0)
+		local expected = anchor + aim.LookVector * 2
+		for i = 1, 32 do
+			local phase = i * math.pi / 16
+			local bob = CFrame.new(0, 0.2 * math.sin(phase), 0) * CFrame.Angles(0, 0.3 * math.cos(phase), 0)
+			root.Transform = bob
+			shoulder.Transform = bob
+			if waist then
+				waist.Transform = CFrame.Angles(0.18 * math.sin(phase), 0, 0)
+				elbow.Transform = bob
+				wrist.Transform = bob
+			end
+			step()
+			assert(root.Transform == bob, "guard movement was overwritten")
+			local torso = root.C0 * root.Transform * root.C1:Inverse()
+			if waist then
+				torso *= waist.C0 * waist.Transform * waist.C1:Inverse()
+				assert(elbow.Transform == CFrame.identity and wrist.Transform == CFrame.identity)
+			end
+			local arm = torso * shoulder.C0 * shoulder.Transform * shoulder.C1:Inverse()
+			local hand = arm * roblox.Vector3.new(0, -2, 0)
+			assert((hand - expected).Magnitude < 0.0001, class .. " arm drifted")
+		end
+	end
+	rig.Flashlight = nil
+	shoulder.Transform = CFrame.identity
+	step()
+	assert(shoulder.Transform == CFrame.identity, "unequipped arm still overridden")
+end
+
+checkRig("Motor6D", true)
+checkRig("Motor6D", false)
+checkRig("AnimationConstraint", false)
+print("Guard gear and 288 moving arm poses passed")
