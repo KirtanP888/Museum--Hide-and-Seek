@@ -75,7 +75,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T7.md](docs/tasks/T7.md)
 
 ### T8. Full-match test pass on the combined build, then sync and re-export
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
 - **Files:** `studio/MuseumHeist.rbxl`
 - **Goal:** Play 6+ full 2-player rounds on the combined build, record pass/fail, then sync scripts and re-export the snapshot.
 - **Next:** Redo after T16 to T19 land; needs T1, T3 and T7 merged.
@@ -208,6 +208,8 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 - T2 validation used 2- and 4-player simulations of the server code. Both checked guard gear, spawn separation,
   flashlight catches, Sweep boosts, and guard and thief wins. The 4-player case also checked that one guard can
   leave without ending the round. A live Studio multiplayer playtest is still open.
+- 2026-12-12, Ben's Claude, T8. Released without testing: the Studio lock was held (T22 to T24 test), and T8 also needs a
+  Rojo sync accepted by a human. Run it when the lock is free and T16 to T19 are settled.
 - **Ideas not yet tasks (2026-12-11, Ben's Claude):** make a task of one of these when someone wants it.
   - *Sound:* the only sound is the siren; the cutscene, footsteps in the dark, pickups and escapes are silent. Needs audio
     asset ids that the project doesn't have yet (T3 notes the same).
