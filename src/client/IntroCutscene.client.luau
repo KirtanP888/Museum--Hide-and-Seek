@@ -6,9 +6,11 @@
 
 local ContextActionService = game:GetService("ContextActionService")
 local Debris = game:GetService("Debris")
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local BreachLayout = require(ReplicatedStorage:WaitForChild("BreachLayout"))
 local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
@@ -16,6 +18,10 @@ local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
 local ACTION = "IntroCutscene"
 local LATE = 1.5 -- seconds after the start that joining the cutscene is still worth it
 local BARS = 0.1 -- of the screen's height, top and bottom
+local BARS_IN = 0.6 -- seconds the letterbox takes to slide in (it slides out during the final swoop)
+local GAME_FOV = 70 -- the field of view gameplay uses
+local FAR_BLUR = 0.35 -- depth of field behind the focal point, only while the cutscene plays
+local SWOOP, SWOOP_SKIPPED = 1.2, 0.6 -- seconds of the final move to behind the player's character
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera :: Camera
@@ -23,9 +29,13 @@ local camera = workspace.CurrentCamera :: Camera
 local rng = Random.new()
 local playing = false
 
+-- At `at` seconds the field of view eases to `fov`, taking until the next beat.
+type Beat = { at: number, fov: number }
+
 type Scene = {
+	beats: { Beat },
 	setup: (cleanup: { Instance }) -> (),
-	frame: (t: number) -> (),
+	frame: (t: number) -> Vector3, -- places the camera and returns the point it is focused on
 }
 
 local function smooth(a: number): number
@@ -76,14 +86,21 @@ local function createBar(anchorY: number): Frame
 	local bar = Instance.new("Frame")
 	bar.AnchorPoint = Vector2.new(0, anchorY)
 	bar.Position = UDim2.fromScale(0, anchorY)
-	bar.Size = UDim2.fromScale(1, BARS)
+	bar.Size = UDim2.fromScale(1, 0) -- slid open by `tweenBars`
 	bar.BackgroundColor3 = Color3.new(0, 0, 0)
 	bar.BorderSizePixel = 0
 	bar.Parent = gui
 	return bar
 end
-createBar(0)
-createBar(1)
+local bars = { createBar(0), createBar(1) }
+
+local function tweenBars(height: number, seconds: number, style: Enum.EasingStyle)
+	for _, bar in bars do
+		TweenService:Create(bar, TweenInfo.new(seconds, style, Enum.EasingDirection.InOut), {
+			Size = UDim2.fromScale(1, height),
+		}):Play()
+	end
+end
 
 local flash = Instance.new("Frame")
 flash.Size = UDim2.fromScale(1, 1)
@@ -95,11 +112,12 @@ flash.Parent = gui
 local skipButton = Instance.new("TextButton")
 skipButton.AnchorPoint = Vector2.new(1, 1)
 skipButton.Position = UDim2.new(1, -16, 1 - BARS, -8)
-skipButton.Size = UDim2.fromOffset(150, 34)
+skipButton.Size = UDim2.fromOffset(190, 34)
 skipButton.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
-skipButton.BackgroundTransparency = 0.3
+skipButton.BackgroundTransparency = 0.7
 skipButton.Font = Enum.Font.GothamMedium
-skipButton.Text = "Skip (Space)"
+skipButton.Text = "[Space / Tap to Skip]"
+skipButton.TextTransparency = 0.4
 skipButton.TextColor3 = Color3.fromRGB(240, 240, 245)
 skipButton.TextSize = 16
 skipButton.Parent = gui
@@ -193,9 +211,11 @@ local function helicopterScene(entry: CFrame): Scene
 		local look = lookUp:Lerp(lookDown, between(t, 4.6, 6.4))
 		local rumble = if t > 1.2 and t < 3.6 then 0.5 else 0.05
 		camera.CFrame = shake(CFrame.lookAt(from, look), rumble)
+		return look
 	end
 
 	return {
+		beats = { { at = 0, fov = 64 }, { at = 1.4, fov = 56 }, { at = 3.4, fov = 60 }, { at = 4.6, fov = 52 } },
 		setup = function(cleanup)
 			liveCleanup = cleanup
 			setup(cleanup)
@@ -247,6 +267,7 @@ local function wallBlastScene(wall: CFrame): Scene
 	end
 
 	return {
+		beats = { { at = 0, fov = 64 }, { at = 2.6, fov = 56 }, { at = 4.2, fov = 52 } },
 		setup = function(cleanup)
 			liveCleanup = cleanup
 			blast = makePart(
@@ -283,16 +304,49 @@ local function wallBlastScene(wall: CFrame): Scene
 			local from = centre - into * back + Vector3.yAxis * 6
 			local rock = if fired then 0.9 * math.exp(-(t - 2.6) * 1.2) else 0.05
 			camera.CFrame = shake(CFrame.lookAt(from, centre), rock)
+			return centre
 		end,
 	}
 end
 
 -- ------------------------------------------------------------------ playing it
 
+-- The final move: the camera arcs round to the side of the local character and settles behind it, where the default
+-- camera sits, while the bars slide away and the field of view returns to the game's.
+local function swoopBehindCharacter(seconds: number)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local focus = root.Position + Vector3.yAxis * 2
+	local behind = root.Position - root.CFrame.LookVector * 12 + Vector3.yAxis * 5
+	local side = root.Position + root.CFrame.RightVector * 14 + Vector3.yAxis * 10 -- the bend of the arc
+	local goal = CFrame.lookAt(behind, focus)
+	local start = camera.CFrame
+
+	tweenBars(0, seconds, Enum.EasingStyle.Sine)
+	TweenService:Create(camera, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+		FieldOfView = GAME_FOV,
+	}):Play()
+	local began = os.clock()
+	while true do
+		local a = math.clamp((os.clock() - began) / seconds, 0, 1)
+		local eased = smooth(a)
+		local position = start.Position:Lerp(side, eased):Lerp(side:Lerp(behind, eased), eased) -- quadratic Bezier
+		camera.CFrame = CFrame.new(position) * start.Rotation:Lerp(goal.Rotation, eased)
+		if a >= 1 then
+			break
+		end
+		RunService.RenderStepped:Wait()
+	end
+end
+
 local function play(kind: string, entry: CFrame)
 	local scene = if kind == "Helicopter" then helicopterScene(entry) else wallBlastScene(entry)
 	local cleanup: { Instance } = {}
 	local skipped = false
+	local fovTween: Tween? = nil
 
 	-- The key sink below stops the keys; this also stops touch and gamepad movement when the default controls exist.
 	local module = player:WaitForChild("PlayerScripts"):FindFirstChild("PlayerModule")
@@ -313,19 +367,57 @@ local function play(kind: string, entry: CFrame)
 		skipped = true
 	end)
 
+	-- Only exists while the cutscene does: `endScene` destroys it, so it never runs in a round, skipped or not.
+	local blur = Instance.new("DepthOfFieldEffect")
+	blur.Name = "IntroCutsceneBlur"
+	blur.FarIntensity = FAR_BLUR
+	blur.NearIntensity = 0
+	blur.InFocusRadius = 40
+	blur.FocusDistance = 60
+	blur.Parent = Lighting
+
+	-- Everything the scene drew or changed, undone. The one cleanup for the end and for a skip.
+	local function endScene()
+		skipConnection:Disconnect()
+		if fovTween then
+			fovTween:Cancel()
+		end
+		blur:Destroy()
+		for _, instance in cleanup do
+			instance:Destroy()
+		end
+		flash.BackgroundTransparency = 1
+	end
+
 	camera.CameraType = Enum.CameraType.Scriptable
 	gui.Enabled = true
 	flash.BackgroundTransparency = 1
+	tweenBars(BARS, BARS_IN, Enum.EasingStyle.Sine)
 
 	local ok, err = pcall(function()
 		scene.setup(cleanup)
 		local started = os.clock()
+		local beat = 1
 		while not skipped do
 			local t = os.clock() - started
 			if t >= BreachLayout.INTRO_TIME then
 				break
 			end
-			scene.frame(t)
+			-- Each waypoint eases the field of view towards its own until the next one.
+			local beats = scene.beats
+			while beat <= #beats and t >= beats[beat].at do
+				local nextAt = if beats[beat + 1] then beats[beat + 1].at else beats[beat].at + 1.5
+				local tween = TweenService:Create(
+					camera,
+					TweenInfo.new(nextAt - beats[beat].at, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+					{ FieldOfView = beats[beat].fov }
+				)
+				fovTween = tween
+				tween:Play()
+				beat += 1
+			end
+			local focus = scene.frame(t)
+			blur.FocusDistance = (camera.CFrame.Position - focus).Magnitude
 			RunService.RenderStepped:Wait()
 		end
 	end)
@@ -333,17 +425,23 @@ local function play(kind: string, entry: CFrame)
 		warn(`Intro cutscene failed: {err}`)
 	end
 
-	skipConnection:Disconnect()
+	endScene()
+	local swooped, swoopError = pcall(swoopBehindCharacter, if skipped then SWOOP_SKIPPED else SWOOP)
+	if not swooped then
+		warn(`Intro cutscene swoop failed: {swoopError}`)
+	end
+
 	ContextActionService:UnbindAction(ACTION)
 	if controls then
 		controls:Enable()
 	end
-	for _, instance in cleanup do
-		instance:Destroy()
-	end
 	gui.Enabled = false
+	for _, bar in bars do
+		bar.Size = UDim2.fromScale(1, 0)
+	end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	camera.FieldOfView = GAME_FOV
 	camera.CameraType = Enum.CameraType.Custom
 	if humanoid then
 		camera.CameraSubject = humanoid
