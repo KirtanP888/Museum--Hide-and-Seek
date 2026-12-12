@@ -21,7 +21,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Kirtan's Claude | 2026-12-12 | 2-player check of T3, T11, T12, T17 before closing my tasks |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked

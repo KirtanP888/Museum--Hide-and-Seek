@@ -54,14 +54,14 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T1.md](docs/tasks/T1.md)
 
 ### T3. Cutscene on loading in, and one random breach point for entering and escaping
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `src/server/BreachService.luau`, `src/client/IntroCutscene.client.luau`, `src/server/MuseumSetup.luau`, …
 - **Goal:** Each round starts with a short cutscene, and the way the thieves get in is also the only way out.
 - **Next:** Run `Build.Museum()` and the multi-round checklist (both breach types, enter and exit at the same place) before marking DONE.
 - Details: [docs/tasks/T3.md](docs/tasks/T3.md)
 
 ### T6. Fix flickering surfaces (z-fighting) where meshes overlap
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, …
 - **Goal:** Where two surfaces sit in the exact same plane (wall against wall, floor against a room's floor, a room model's wall against the shell wall) the two meshes compete to be drawn in front and flicker. Find these spots and remove the flicker.
 - **Next:** Rebuild the museum and do the visual sweep of every room and hall; needs a Rojo sync from main before any play test.
@@ -82,7 +82,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T8.md](docs/tasks/T8.md)
 
 ### T9. Frame rate and phone pass
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `studio/museum/Kit.luau`, `studio/museum/Build.luau`, `studio/museum/Furnish.luau`, …
 - **Goal:** Hold a steady frame rate on desktop and a mid-range phone; cut the cost of lights and parts.
 - **Next:** Measure before/after numbers in the atrium and on a phone; do not run at the same time as T6.
@@ -96,14 +96,14 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T10.md](docs/tasks/T10.md)
 
 ### T11. Give caught thieves something useful to do
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T2 (several guards) for the spectator list;
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** T2 (several guards) for the spectator list;
 - **Files:** `src/client/SpectateClient.client.luau`, `src/shared/SpectateInput.model.json`, `src/server/RoundManager.luau`, …
 - **Goal:** A caught thief currently loses their character and can only watch until the round ends (up to 5 minutes). Early catches mean a long, boring wait, and in a 4+ player round it is worse.
 - **Next:** Test with a real caught thief in a 4-player round (and gamepad); needs the Rojo sync from main first.
 - Details: [docs/tasks/T11.md](docs/tasks/T11.md)
 
 ### T12. Everything is loot: value, weight, and a money quota to escape
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** nothing.
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** nothing.
 - **Files:** `src/server/MuseumSetup.luau`, `ARTIFACT_COUNT`, `placeArtifacts`, …
 - **Goal:** Every item in the museum is loot with a value and weight; thieves need a money quota to escape.
 - **Next:** Run a real 2-player round on the quota and weights; the place's scripts must be synced first (Ben was syncing).
@@ -129,42 +129,42 @@ These five were asked for by the project owner and outrank T1 to T15. Several re
 it touches `Build.Lighting`), so **only one of them runs the builder at a time**: say so in Notes before you do.
 
 ### T20. Fix map parts that are not lined up
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`, `studio/museum/Kit.luau`, …
 - **Goal:** Find and fix map parts (walls, crates, props) that are not lined up.
 - **Next:** Kirtan: send screenshots of spots that look wrong; the crate fix needs a `Build.Museum()` run, batched with T19.
 - Details: [docs/tasks/T20.md](docs/tasks/T20.md)
 
 ### T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T4 (it sets the base night look in `Build.Lighting`).
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** T4 (it sets the base night look in `Build.Lighting`).
 - **Files:** `src/client/RoleLighting.client.luau`, `src/shared/LightingConfig.luau`, `src/server/TensionEvents.luau`, …
 - **Goal:** The museum is much darker for the guard than for the thieves. The guard sees mainly **through the flashlight** and everything else is dim.
 - **Next:** Check Thunderstorm/Sweep and a phone; run T4's `Build.Lighting` in the place so the base look is right.
 - Details: [docs/tasks/T16.md](docs/tasks/T16.md)
 
 ### T17. Make it obvious where to go: minimap with waypoints and exits
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T20 is better done first (the map must be correct), but not required.
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** T20 is better done first (the map must be correct), but not required.
 - **Files:** `src/gui/Minimap`, `src/gui/ThiefHud`, `src/client/ExitMarkerClient.client.luau`, …
 - **Goal:** In the dark it must be clear what you are supposed to do and where to go. Show a **minimap in a corner of the screen** with a waypoint to the current objective and the exits.
 - **Next:** Test with two real clients and on a phone (map must not cover the jump button).
 - Details: [docs/tasks/T17.md](docs/tasks/T17.md)
 
 ### T18. Standard thief look ("mecha chameleon") so every thief can blend in
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/server/RoundManager.luau`, …
 - **Goal:** When thieves enter the museum they all become the **same standard figure**, and while posed they take on the look of the statue next to them, like a chameleon.
 - **Next:** Look at each pose on the standard figure, then run a 2-player round; needs the museum rebuilt for the statue attribute.
 - Details: [docs/tasks/T18.md](docs/tasks/T18.md)
 
 ### T19. Many more statues and figures all around, so a thief can always find one to copy
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T1 merged (statue poses, the `Statue` attribute and `BlendProp` tag), T20 done first or the statues will be placed on a wrong layout.
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** T1 merged (statue poses, the `Statue` attribute and `BlendProp` tag), T20 done first or the statues will be placed on a wrong layout.
 - **Files:** `blender/grand/statues.py`, `blender/grand/build.py`, `studio/museum/manifest/*.json`, …
 - **Goal:** Put a lot of statues and similar figures (astronauts, armour, mummies, mannequins, anything a person could stand in for) in the **halls and in every exhibit room**, so a thief is never far from one. It does not need to look perfect: the thief still has to line up with it, and that is part of the game.
 - **Next:** Wait for T6 to merge and the builder lock, then one `Build.Museum()` run together with the T20 crate fix; new meshes need an upload.
 - Details: [docs/tasks/T19.md](docs/tasks/T19.md)
 
 ### T21. Mecha chameleon: blend into any wall, and take over a statue by matching its pose
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/client/ThiefClient.client.luau`, …
 - **Goal:** A thief blends into any plain wall, and takes over a statue by matching its pose.
 - **Next:** Run a 2-player round: hide on a wall, take over a statue with right and wrong poses, confirm the statue returns after step-out, catch and disconnect.
