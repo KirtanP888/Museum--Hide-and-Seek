@@ -235,7 +235,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T30.md](docs/tasks/T30.md)
 
 ### T31. Taunts that pay Coins
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, new `src/shared/TauntInput.model.json`
 - **Goal:** A hidden thief can take a risk for a bonus.
 - Details: [docs/tasks/T31.md](docs/tasks/T31.md)
