@@ -318,7 +318,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T43.md](docs/tasks/T43.md)
 
 ### T44. Invisible wall on the circular skywalk (second floor)
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/museum/Shell.luau`, `studio/museum/Furnish.luau`
 - **Goal:** Players can walk all the way round the circular skywalk; no invisible wall blocks the way.
 - Details: [docs/tasks/T44.md](docs/tasks/T44.md)
@@ -336,7 +336,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T46.md](docs/tasks/T46.md)
 
 ### T47. One small green spiral staircase is rotated too far, so its exit goes into the walls
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/museum/Shell.luau`
 - **Goal:** Every small spiral staircase lets you off onto open floor, not into a wall.
 - Details: [docs/tasks/T47.md](docs/tasks/T47.md)
