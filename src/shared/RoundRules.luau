@@ -1,0 +1,49 @@
+--!strict
+-- The rules of a round as plain values (no services), so tests/rules.luau and tests/poses.luau can run them.
+
+local RoundRules = {}
+
+local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
+
+-- At least one thief is always left, so a lone player has no human guard.
+function RoundRules.CountGuards(playerCount: number, spawnCount: number): number
+	return math.min(math.ceil(playerCount / PLAYERS_PER_GUARD), playerCount - 1, spawnCount)
+end
+
+export type State = {
+	HadGuards: boolean, -- a human guard started the round
+	Practice: boolean, -- the practice guard is playing
+	Guards: number, -- guards and thieves still in it
+	Thieves: number,
+	Escaped: number, -- money carried out, against what the thieves need
+	Needed: number,
+}
+
+-- The reason the round ended, and whether the thieves won, or nil while it goes on. `money` writes an amount.
+function RoundRules.Result(state: State, money: (number) -> string): (string?, boolean?)
+	if state.HadGuards and state.Guards == 0 then
+		return "The guards left. Thieves win!", true
+	elseif state.Thieves == 0 then
+		return if state.Practice then "The practice guard caught you. Guards win!" else "No thieves left. Guards win!",
+			false
+	elseif state.Escaped >= state.Needed then
+		return `The thieves got away with {money(state.Escaped)}. Thieves win!`, true
+	end
+	return nil, nil
+end
+
+function RoundRules.TimeUpResult(escaped: number, needed: number, money: (number) -> string): string
+	return `Time's up: {money(escaped)} of {money(needed)} got out. Guards win!`
+end
+
+-- Whether a pose fits a figure: a statue with a pose of its own needs that pose, any other figure takes any.
+function RoundRules.PoseFits(poses: { { Statue: string? } }, statue: string?, index: number): boolean
+	for _, pose in poses do
+		if pose.Statue == statue then
+			return poses[index].Statue == statue
+		end
+	end
+	return true
+end
+
+return RoundRules

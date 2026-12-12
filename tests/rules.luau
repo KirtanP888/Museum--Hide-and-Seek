@@ -1,0 +1,44 @@
+-- Run with `lune run tests/rules`: guard numbers, and every way a round can end.
+local RoundRules = require("../src/shared/RoundRules")
+
+local GUARDS = { 0, 1, 1, 2, 2, 2, 3, 3 } -- for 1 to 8 players
+for players, expected in GUARDS do
+	local guards = RoundRules.CountGuards(players, math.huge)
+	assert(guards == expected, `{players} players got {guards} guards, not {expected}`)
+	assert(players - guards >= 1, `{players} players left no thief`)
+	assert(RoundRules.CountGuards(players, 1) <= 1, "more guards than spawns")
+end
+
+local function money(amount: number): string
+	return "$" .. amount
+end
+
+local function result(changes)
+	local state = { HadGuards = true, Practice = false, Guards = 1, Thieves = 2, Escaped = 0, Needed = 100 }
+	for key, value in changes do
+		state[key] = value
+	end
+	return RoundRules.Result(state, money)
+end
+
+local function expect(changes, text: string?, thievesWon: boolean?)
+	local gotText, gotWon = result(changes)
+	assert(gotText == text and gotWon == thievesWon, `expected "{text}", got "{gotText}" ({gotWon})`)
+end
+
+expect({}, nil, nil)
+expect({ Escaped = 99 }, nil, nil)
+expect({ Escaped = 100 }, "The thieves got away with $100. Thieves win!", true)
+expect({ Thieves = 0 }, "No thieves left. Guards win!", false)
+expect({ Guards = 0 }, "The guards left. Thieves win!", true)
+expect({ Guards = 0, Thieves = 0 }, "The guards left. Thieves win!", true)
+expect({ Thieves = 0, Escaped = 100 }, "No thieves left. Guards win!", false)
+expect({ HadGuards = false, Guards = 0 }, nil, nil) -- a practice round has no human guard to leave
+expect(
+	{ HadGuards = false, Practice = true, Guards = 0, Thieves = 0 },
+	"The practice guard caught you. Guards win!",
+	false
+)
+assert(RoundRules.TimeUpResult(40, 100, money) == "Time's up: $40 of $100 got out. Guards win!")
+
+print("Round rules hold")
