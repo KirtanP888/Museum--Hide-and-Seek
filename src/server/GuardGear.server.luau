@@ -113,7 +113,9 @@ end
 
 local torch = ServerStorage:WaitForChild("Flashlight")
 local pad = ServerStorage:WaitForChild("Tablet") :: Tool
-local puck = ServerStorage:WaitForChild("MotionSensor")
+local puck = ServerStorage:WaitForChild("MotionSensor") :: Tool
+-- Rest the dial above the palm and tip it back toward the guard. Placement uses the root.
+puck.Grip = CFrame.Angles(math.rad(-20), 0, 0) * at(0, -0.45, 0.25)
 flashlight(torch:WaitForChild("Handle") :: BasePart)
 tablet(pad, pad:WaitForChild("Handle") :: BasePart)
 sensor(puck:WaitForChild("Handle") :: BasePart)
