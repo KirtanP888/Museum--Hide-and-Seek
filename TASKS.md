@@ -426,6 +426,18 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - **Done when:** In a 4-player test (or two clients and one simulated spectator, say which), a caught thief can ping,
   living thieves see it and the guard does not, it respects its cooldown, and Notes explain what you decided about
   how strong it is.
+- **Notes (Kirtan's Claude, 2026-12-11):** Built the ghost ping, code on main, not yet play-tested in a real round. **Decisions:** a spectator
+  presses **F** (gamepad X) and the spot at the centre of their camera is marked; `GhostService` (server) accepts it only from a player with
+  `Spectating`, during `InGame`, inside the museum's bounds (NaN, other types and far-away points are dropped), one per **30 s**
+  (`GhostPingReadyAt` attribute, also shown on the spectate bar as "F: ping" / "F in 12s"). **How strong:** pinging the guard being followed is
+  the strong case, so the marker reaches living thieves **3 s late** (`GHOST_DELAY`) and lasts 4 s: a hint of where the guard *was*, not a live
+  tracker; tune `GHOST_DELAY` after playtests, or switch to direction and rough distance if it is still too strong. Only the Thieves team is
+  sent it (guards and other spectators never), and it carries only a position, no identity, no text. If the round leaves `InGame` before the
+  relay, nothing is sent and `GhostMarkerClient` clears any marker. Files: `GhostService.luau`, `GhostMarkerClient.client.luau`,
+  `GhostPing.model.json`, `SpectateInput` (new `Ping` action), `SpectateClient`, `Main.server`. **Tested** in a Studio Play session (runtime
+  copies, nothing saved): wrong type, NaN and outside-museum pings are rejected, a valid ping sets the cooldown, a second one within it is
+  ignored, the thief client received the position 3.1 s later, and the marker draws. **Not tested:** a real caught thief in a 4-player round,
+  gamepad, the round ending during the delay. The place's scripts are not synced from main yet, so this needs the Rojo sync first.
 
 ### T12. Artifacts that differ: value, weight, and a real cost for carrying
 - **Status:** OPEN

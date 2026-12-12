@@ -1,21 +1,67 @@
 {
   "ClassName": "InputContext",
-  "Properties": { "Enabled": false },
+  "Properties": {
+    "Enabled": false
+  },
   "Children": [
     {
       "Name": "Previous",
       "ClassName": "InputAction",
       "Children": [
-        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "Q" } },
-        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonL1" } }
+        {
+          "Name": "Keyboard",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "Q"
+          }
+        },
+        {
+          "Name": "Gamepad",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "ButtonL1"
+          }
+        }
       ]
     },
     {
       "Name": "Next",
       "ClassName": "InputAction",
       "Children": [
-        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "E" } },
-        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonR1" } }
+        {
+          "Name": "Keyboard",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "E"
+          }
+        },
+        {
+          "Name": "Gamepad",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "ButtonR1"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "Ping",
+      "ClassName": "InputAction",
+      "Children": [
+        {
+          "Name": "Keyboard",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "F"
+          }
+        },
+        {
+          "Name": "Gamepad",
+          "ClassName": "InputBinding",
+          "Properties": {
+            "KeyCode": "ButtonX"
+          }
+        }
       ]
     }
   ]

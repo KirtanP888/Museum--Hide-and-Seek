@@ -1,6 +1,6 @@
 --!strict
--- Lets a caught thief (player attribute "Spectating") follow anyone still in the round. It is only a camera: nothing here
--- reaches the server.
+-- Lets a caught thief (player attribute "Spectating") follow anyone still in the round, and ping the spot they are looking
+-- at for the living thieves (GhostService decides whether the ping counts). Otherwise it is only a camera.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +16,7 @@ local ROLES = { Guards = "GUARD", Thieves = "THIEF" }
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local input = ReplicatedStorage:WaitForChild("SpectateInput") :: InputContext
+local pingRemote = ReplicatedStorage:WaitForChild("GhostPing") :: RemoteEvent
 
 local gui = Ui.create("ScreenGui", {
 	Name = "SpectateHud",
@@ -70,7 +71,19 @@ end
 previousButton.Activated:Connect(switchBack)
 nextButton.Activated:Connect(switchForward);
 (input:WaitForChild("Previous") :: InputAction).Pressed:Connect(switchBack);
-(input:WaitForChild("Next") :: InputAction).Pressed:Connect(switchForward)
+(input:WaitForChild("Next") :: InputAction).Pressed:Connect(switchForward);
+(input:WaitForChild("Ping") :: InputAction).Pressed:Connect(function()
+	local ready = player:GetAttribute("GhostPingReadyAt") or 0
+	if workspace:GetServerTimeNow() < ready then
+		return
+	end
+	local viewport = camera.ViewportSize
+	local ray = camera:ViewportPointToRay(viewport.X / 2, viewport.Y / 2)
+	local hit = workspace:Raycast(ray.Origin, ray.Direction * 400)
+	if hit then
+		pingRemote:FireServer(hit.Position)
+	end
+end)
 
 RunService.Heartbeat:Connect(function()
 	local spectating = player:GetAttribute("Spectating") == true
@@ -86,7 +99,9 @@ RunService.Heartbeat:Connect(function()
 	if not (target and target.Team) then
 		return
 	end
+	local cooldown = math.ceil((player:GetAttribute("GhostPingReadyAt") or 0) - workspace:GetServerTimeNow())
 	label.Text = `{target.DisplayName} ({ROLES[target.Team.Name]})`
+		.. if cooldown > 0 then `  [F in {cooldown}s]` else "  [F: ping]"
 	local humanoid = target.Character and target.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid and camera.CameraSubject ~= humanoid then -- a new target, or they respawned
 		camera.CameraSubject = humanoid
