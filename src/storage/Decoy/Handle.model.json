@@ -1,0 +1,12 @@
+{
+  "ClassName": "Part",
+  "Properties": {
+    "Size": [0.5, 1.2, 0.4],
+    "Color": [0.64, 0.64, 0.66],
+    "Material": "Plastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false,
+    "Massless": true
+  }
+}
