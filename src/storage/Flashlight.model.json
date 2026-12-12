@@ -2,6 +2,7 @@
   "ClassName": "Tool",
   "Properties": {
     "CanBeDropped": false,
+    "TextureId": "rbxassetid://96676664492111",
     "ToolTip": "Flashlight"
   },
   "Children": [
@@ -21,6 +22,8 @@
         ],
         "Material": "Metal",
         "CanCollide": false,
+        "CastShadow": false,
+        "CanQuery": false,
         "Massless": true
       },
       "Children": [

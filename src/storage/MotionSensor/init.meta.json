@@ -2,6 +2,7 @@
   "className": "Tool",
   "properties": {
     "CanBeDropped": false,
+    "TextureId": "rbxassetid://135200878256444",
     "ToolTip": "Motion Sensor: place up to two. A thief who walks near one, and isn't blended in, shows up on your tablet"
   }
 }
