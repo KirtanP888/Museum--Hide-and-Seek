@@ -89,7 +89,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T9.md](docs/tasks/T9.md)
 
 ### T10. More thief perks and guard loadouts
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** nothing, but T2 also edits `RoundManager`, `FlashlightService` and `AlarmService`.
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** nothing, but T2 also edits `RoundManager`, `FlashlightService` and `AlarmService`.
 - **Files:** `studio/build_lobby.luau`, `src/server/LobbyService.luau`, `src/server/RoundManager.luau`, …
 - **Goal:** Today there are two choices for each role: guard `WideBeam` or `Spotlight`, thief `SilentFootsteps` or `CoinFlip`. Two options is not a real decision, and every thief ends up with the same plan.
 - **Next:** Add two more perks/loadouts per role in the lobby stations; coordinate with T2's owner on shared files.
@@ -110,7 +110,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T12.md](docs/tasks/T12.md)
 
 ### T14. Round summary screen
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** nothing;
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** nothing;
 - **Files:** `src/client/RoundClient.client.luau`, `src/server/RoundManager.luau`, `getResult`, …
 - **Goal:** The round ends with one line of text in a small top bar for 8 seconds ("All the artifacts are gone. Thieves win!").
 - **Next:** Build the end-of-round card after T8 has been done once.
