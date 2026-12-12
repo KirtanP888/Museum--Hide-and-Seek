@@ -1,0 +1,7 @@
+{
+  "className": "Tool",
+  "properties": {
+    "CanBeDropped": false,
+    "ToolTip": "Decoy: one use. Leave a copy of yourself, standing as you stand, to fool a guard"
+  }
+}

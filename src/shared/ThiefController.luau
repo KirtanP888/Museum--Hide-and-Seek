@@ -22,6 +22,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Loot = require(ReplicatedStorage.Loot)
+local SoundBank = require(ReplicatedStorage.SoundBank)
 local Poses = require(ReplicatedStorage.Poses)
 
 local TEAM_NAME = "Thieves"
@@ -50,6 +51,8 @@ local WALL_GAP_PENALTY = 60 -- score lost if none of the samples hit the wall (o
 local WALL_MATERIAL_PENALTY = 20 -- score lost per extra material in the samples
 local WALL_COLOR_PENALTY = 160 -- score lost per unit of colour spread (average RGB distance from the mean, 0 to 1)
 local WRONG_POSE_CAP = 25 -- best score in a taken-over statue's place without its pose (under FlashlightService's line)
+local TAUNT_SECONDS = 1.2 -- how long a taunt's wave lasts, and leaves the thief open to the beam
+local TAUNT_COOLDOWN = 6
 local MESSAGE_TIME = 2 -- seconds "BlendMessage" stays set
 
 local START_SCORE = 50
@@ -82,6 +85,7 @@ local ThiefController = {}
 local active: { [Player]: ActivePose } = {}
 local removePlaster: { [Player]: (immediate: boolean?) -> () } = {}
 local lastAction: { [Player]: number } = {}
+local lastTaunt: { [Player]: number } = {}
 local sprinting: { [Player]: boolean } = {}
 
 -- Turns the thief to stone. The look comes from the statue they stand beside (a chameleon, not a perfect copy): its
@@ -203,6 +207,8 @@ end
 
 local noise = Instance.new("BindableEvent")
 ThiefController.Noise = noise.Event -- (position: Vector3); the server's practice guard listens for it
+local taunted = Instance.new("BindableEvent")
+ThiefController.Taunted = taunted.Event -- (thief: Player); RoundManager pays for the risky ones
 
 -- Shows every guard where a noise came from, or where the alarm spotted a thief.
 function ThiefController.PingGuards(position: Vector3, isThief: boolean?)
@@ -235,6 +241,7 @@ local function tell(player: Player, message: string)
 		end
 	end)
 end
+ThiefController.Tell = tell
 
 -- The character, humanoid and root of a thief who is able to start blending in, or nil.
 local function getReadyBody(player: Player): (Model?, Humanoid?, BasePart?)
@@ -545,7 +552,18 @@ local function onAction(player: Player, action: unknown)
 	end
 	lastAction[player] = now
 
-	if action == "NextPose" then
+	if action == "Taunt" then
+		if now - (lastTaunt[player] or 0) >= TAUNT_COOLDOWN then
+			lastTaunt[player] = now
+			local character = pose.character
+			character:SetAttribute("Taunting", true) -- clients draw the wave; a beam on them now catches them
+			task.delay(TAUNT_SECONDS, function()
+				character:SetAttribute("Taunting", nil)
+			end)
+			SoundBank.PlayOnce("Taunt", pose.root)
+			taunted:Fire(player)
+		end
+	elseif action == "NextPose" then
 		pose.index = pose.index % #Poses + 1
 		pose.character:SetAttribute("Pose", Poses[pose.index].Name)
 	elseif action == "TurnLeft" then
@@ -706,6 +724,7 @@ function ThiefController.StartServer()
 		stopPosing(player)
 		removePlaster[player] = nil
 		lastAction[player] = nil
+		lastTaunt[player] = nil
 		sprinting[player] = nil
 	end)
 
@@ -733,15 +752,30 @@ local function getPose(name: string): Poses.Pose?
 end
 
 -- Overrides the animated joints each frame, which also freezes any idle animation.
+-- A taunt's wave: the right arm up, its forearm going side to side.
+local function getWave(joint: string): CFrame?
+	if joint == "RightShoulder" then
+		return CFrame.Angles(0, 0, math.rad(150))
+	elseif joint == "RightElbow" then
+		return CFrame.Angles(0, 0, math.sin(os.clock() * 14) * math.rad(40))
+	end
+	return nil
+end
+
 local function drawPoses()
+	local figures: { Instance } = CollectionService:GetTagged("Decoy") -- a thief's decoy holds a pose too
 	for _, player in Players:GetPlayers() do
-		local character = player.Character
+		table.insert(figures, player.Character)
+	end
+	for _, character in figures do
 		local name = character and character:GetAttribute("Pose")
 		local pose = name and getPose(name :: string)
 		if character and pose then
+			local taunting = character:GetAttribute("Taunting")
 			for _, joint in character:GetDescendants() do
 				if joint:IsA("AnimationConstraint") or joint:IsA("Motor6D") then -- Motor6D rigs end Feb 2027
-					joint.Transform = pose.Joints[joint.Name] or CFrame.identity
+					local wave = if taunting then getWave(joint.Name) else nil
+					joint.Transform = wave or pose.Joints[joint.Name] or CFrame.identity
 				end
 			end
 		end
@@ -769,6 +803,11 @@ function ThiefController.StartClient()
 	local turnLeft, turnRight =
 		input:WaitForChild("TurnLeft") :: InputAction, input:WaitForChild("TurnRight") :: InputAction
 
+	local tauntInput = ReplicatedStorage:WaitForChild("TauntInput") :: InputContext
+	local taunt = tauntInput:WaitForChild("Taunt") :: InputAction
+	taunt.Pressed:Connect(function()
+		remote:FireServer("Taunt")
+	end)
 	nextPose.Pressed:Connect(function()
 		remote:FireServer("NextPose")
 	end)
@@ -789,6 +828,7 @@ function ThiefController.StartClient()
 	RunService.PreSimulation:Connect(function()
 		local character = Players.LocalPlayer.Character
 		input.Enabled = character ~= nil and character:GetAttribute("Pose") ~= nil
+		tauntInput.Enabled = input.Enabled
 		drawPoses()
 	end)
 

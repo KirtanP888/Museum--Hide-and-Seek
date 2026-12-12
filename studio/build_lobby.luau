@@ -330,6 +330,16 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 			end
 		end,
 	},
+	{
+		Name = "Decoy",
+		Label = "Decoy",
+		Blurb = "One use. Leave a copy of yourself standing in your pose",
+		Display = function(x, y, z)
+			local grey = Color3.fromRGB(163, 162, 165)
+			part(decor, "DecoyBody", Vector3.new(0.8, 1.2, 0.6), x, y + 0.6, z, grey)
+			part(decor, "DecoyHead", Vector3.new(0.6, 0.6, 0.6), x, y + 1.5, z, grey).Shape = Enum.PartType.Ball
+		end,
+	},
 })
 
 -- Which role they would rather play (north wall, beside the vote board). The same kind of plinth as the loadouts, so

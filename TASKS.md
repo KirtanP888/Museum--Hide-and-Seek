@@ -235,19 +235,19 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T30.md](docs/tasks/T30.md)
 
 ### T31. Taunts that pay Coins
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, new `src/shared/TauntInput.model.json`
 - **Goal:** A hidden thief can take a risk for a bonus.
 - Details: [docs/tasks/T31.md](docs/tasks/T31.md)
 
 ### T32. Security obstacles: fuse box power cut, then laser tripwires
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T16 (role lighting)
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T16 (role lighting)
 - **Files:** new `src/server/PowerCut.luau`, `src/server/MuseumSetup.luau`, `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, `studio/museum` (fuse box spots)
 - **Goal:** The museum gives both roles more to play with than walls and statues.
 - Details: [docs/tasks/T32.md](docs/tasks/T32.md)
 
 ### T33. Getaway phase when the quota is within reach
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/TensionEvents.luau`, `src/server/ArtifactService.luau`, `src/client/ThiefAudio.client.luau`, `src/shared/LightingConfig.luau`, `src/shared/SoundBank.luau`
 - **Goal:** Once the thieves hold enough to win, the run for the exit feels different.
 - Details: [docs/tasks/T33.md](docs/tasks/T33.md)
