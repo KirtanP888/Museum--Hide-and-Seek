@@ -10,6 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
+| Cbas Chat | T45 | `codex-t45-light` | 2026-12-12 | Guard-only shadow fix in `src/client/FlashlightAim.client.luau`. No Rojo sync. |
 | Ben's Claude | Closing T38 to T42, then open bugs and features | `main` | 2026-12-12 | T1, T10, T14, T15, T46 done; T7 and T8 blocked (see cards). Shared place scripts match `main` as of PR #21 |
 | Kirtan's Claude | T16, T17, T18 (all on main, testing left), T20, T19, T6 (taken over), T11 (built, needs real-round test) | `claude/t19-statues` | 2026-12-11 | T20 measured (one fix on main); T19 statues in the builder; museum rebuilt and saved (place v66) for T6, T19, T20; Studio scripts other than the builder are NOT synced from main |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
@@ -21,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | (free) | | |
+| Roblox Studio (shared place) | Cbas Chat | 2026-12-12T20:35 UTC | T45 isolated checks in Edit mode, no sync or changes to the place |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
