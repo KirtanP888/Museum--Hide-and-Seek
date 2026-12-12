@@ -11,12 +11,13 @@ roblox.implementMethod("Instance", "WaitForChild", function(parent, name)
 	return assert(parent:FindFirstChild(name), parent.Name .. " missing " .. name)
 end)
 
-local function run(source, services)
+local function run(source, services, world)
 	luau.load(source.Source, {
 		debugName = source.Name,
 		injectGlobals = true,
 		environment = {
 			game = services,
+			workspace = world,
 			CFrame = CFrame,
 			Color3 = roblox.Color3,
 			Vector3 = roblox.Vector3,
@@ -90,12 +91,22 @@ local bag = mock("Backpack")
 local tool = mock("Tool", bag)
 local cone = mock("Folder", mock("Model"))
 local visuals = { tool }
+local camera = {}
+local reports = {}
+local remote = {}
+function remote:FireServer(pitch)
+	table.insert(reports, pitch)
+end
 local services = {
 	Players = { LocalPlayer = viewer },
 	CollectionService = {},
-	ReplicatedStorage = place:GetService("ReplicatedStorage"),
+	ReplicatedStorage = {},
 	RunService = { PreSimulation = signal() },
 }
+function services.ReplicatedStorage:WaitForChild(name)
+	assert(place:GetService("ReplicatedStorage"):WaitForChild(name):IsA("RemoteEvent"))
+	return remote
+end
 function viewer:GetPropertyChangedSignal(name)
 	assert(name == "Team")
 	return changed
@@ -116,10 +127,10 @@ function services:GetService(name)
 	return assert(self[name])
 end
 local scripts = place:GetService("StarterPlayer").StarterPlayerScripts
-run(scripts.FlashlightAim, services)
+run(scripts.FlashlightAim, services, { CurrentCamera = camera })
 local step = services.RunService.PreSimulation.callback
 
-local function checkRig(class, classic)
+local function checkRig(class, classic, firstPerson)
 	local joints = {}
 	local rig = mock("Model", true)
 	rig.Flashlight = tool
@@ -148,10 +159,26 @@ local function checkRig(class, classic)
 		elbow = joint("RightElbow", CFrame.identity, CFrame.identity)
 		wrist = joint("RightWrist", CFrame.identity, CFrame.identity)
 	end
+	local body = mock("BasePart")
+	body.CastShadow = true
+	table.insert(joints, body)
+	local before = #reports
+	if firstPerson then
+		viewer.Character = rig
+		rig.DescendantAdded = signal()
+		rig.DescendantRemoving = signal()
+		local attachment = mock("Attachment")
+		attachment.Position = beam.CFrame.Position
+		rig.HumanoidRootPart.Beam = attachment
+	end
 	tool.Parent = rig
 	for _, pitch in { -65, 0, 45 } do
 		local aim = CFrame.Angles(math.rad(pitch), 0, 0)
-		beam.CFrame = CFrame.new(beam.CFrame.Position) * aim
+		if firstPerson then
+			camera.CFrame = aim
+		else
+			beam.CFrame = CFrame.new(beam.CFrame.Position) * aim
+		end
 		local anchor = roblox.Vector3.new(1, if classic then 0.5 else 1.5, 0)
 		local expected = anchor + aim.LookVector * 2
 		for i = 1, 32 do
@@ -176,17 +203,38 @@ local function checkRig(class, classic)
 			assert((hand - expected).Magnitude < 0.0001, class .. " arm drifted")
 		end
 	end
+	if firstPerson then
+		assert(math.abs(reports[before + 1] - math.rad(-65)) < 0.0001, "initial aim missing")
+		assert(not body.CastShadow, "holder shadow in beam")
+		local accessory = mock("BasePart")
+		accessory.CastShadow = true
+		rig.DescendantAdded.callback(accessory)
+		assert(not accessory.CastShadow)
+		rig.DescendantRemoving.callback(accessory)
+		assert(accessory.CastShadow)
+	else
+		assert(#reports == before and body.CastShadow, "observer sent aim or affected shadows")
+	end
 	tool.Parent = bag
 	rig.Flashlight = nil
 	shoulder.Transform = CFrame.identity
 	step()
 	assert(shoulder.Transform == CFrame.identity, "unequipped arm still overridden")
+	assert(body.CastShadow, "unequipped shadow missing")
+	if firstPerson then
+		assert(not rig.DescendantAdded.callback and not rig.DescendantRemoving.callback)
+		viewer.Character = {}
+	end
 end
 
-checkRig("Motor6D", true)
-checkRig("Motor6D", false)
-checkRig("AnimationConstraint", false)
-print("Guard gear and 288 moving arm poses passed")
+for _, firstPerson in { false, true } do
+	viewer.Team = { Name = if firstPerson then "Guards" else "Thieves" }
+	checkRig("Motor6D", true, firstPerson)
+	checkRig("Motor6D", false, firstPerson)
+	checkRig("AnimationConstraint", false, firstPerson)
+end
+print("Guard gear, 576 observer and first-person poses, aim and shadows passed")
+viewer.Team = { Name = "Thieves" }
 
 -- A tool is present when the client starts. The lens and cone arrive later.
 local handle, lens, segment = mock("BasePart"), mock("BasePart"), mock("BasePart")
