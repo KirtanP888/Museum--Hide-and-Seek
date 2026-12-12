@@ -21,8 +21,8 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | (free) | | |
-| Museum builder (`Build.Museum()`) | (free) | | |
+| Roblox Studio (shared place) | Kirtan's Claude | 2026-12-11 | Rojo sync + museum rebuild (T6, T19, T20) |
+| Museum builder (`Build.Museum()`) | Kirtan's Claude | 2026-12-11 | one rebuild covering T6, T19, T20 |
 
 ## Blocked
 
