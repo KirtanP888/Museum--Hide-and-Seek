@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 
+local BeamHold = require(script.Parent.BeamHold)
 local DecoyService = require(script.Parent.DecoyService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local Loot = require(ReplicatedStorage.Loot)
@@ -44,7 +45,7 @@ local detected = Instance.new("BindableEvent")
 FlashlightService.Detected = detected.Event -- (guard: Player?, thief: Player); no guard for a practice guard
 
 local samples: { [Player]: Sample } = {}
-local litSince: { [Player]: number } = {} -- thieves in a beam now, and when it reached them
+local previousScan = BeamHold.new(0)
 local cones: { [Player]: { welds: { Weld }, folder: Folder } } = {} -- the visible beam of each guard holding a flashlight
 local bots: { [Model]: (thief: Player) -> () } = {} -- practice guards, and what to tell each when its beam gives a thief away
 
@@ -103,13 +104,9 @@ local function isLit(beam: Attachment, thief: Model, params: RaycastParams, wide
 	return false
 end
 
-local decoyLitSince: { [Instance]: number } = {}
-
 local function scan()
 	local exposed = getExposedThieves()
-	local now = os.clock()
-	local lit = {}
-	local litDecoys = {}
+	local current = BeamHold.new(os.clock())
 	local params = RaycastParams.new()
 	params.CollisionGroup = SIGHT_GROUP
 	local guards: { [Instance]: Model? } = {} -- each player or practice guard, and the body that holds the beam
@@ -128,29 +125,27 @@ local function scan()
 				local target = thief.Character
 				local widen = Loot.BEAM_WIDEN_PER_WEIGHT * (thief:GetAttribute("CarryWeight") or 0)
 				if target and isLit(beam, target, params, widen) then
-					lit[thief] = litSince[thief] or now
 					local distance = (target:GetPivot().Position - character:GetPivot().Position).Magnitude
 					local onSpotted = bots[guard :: any]
 					if onSpotted and exposed[thief] then
 						onSpotted(thief)
 					end
-					if exposed[thief] and (now - lit[thief] >= HOLD_TIME or distance <= CLOSE_RANGE) then
+					local seconds = if distance <= CLOSE_RANGE then 0 else HOLD_TIME
+					if BeamHold.ready(previousScan, current, beam, target, seconds, exposed[thief] == true) then
 						detected:Fire(if guard:IsA("Player") then guard else nil, thief)
 					end
 				end
 			end
 			for _, decoy in CollectionService:GetTagged(DecoyService.TAG) do
-				if isLit(beam, decoy :: Model, params, 0) then
-					litDecoys[decoy] = decoyLitSince[decoy] or now
-					if now - litDecoys[decoy] >= DECOY_HOLD_TIME then
+				if decoy:IsA("Model") and isLit(beam, decoy, params, 0) then
+					if BeamHold.ready(previousScan, current, beam, decoy, DECOY_HOLD_TIME, true) then
 						DecoyService.Break(decoy)
 					end
 				end
 			end
 		end
 	end
-	litSince = lit
-	decoyLitSince = litDecoys
+	previousScan = current
 end
 
 local hideCone
@@ -236,6 +231,7 @@ function FlashlightService.Give(player: Player)
 		if root then
 			SoundBank.PlayOnce("FlashlightClick", root)
 		end
+		previousScan.started[beam] = nil
 		beam.Parent = flashlight.Handle
 		hideCone(player)
 	end)
@@ -263,6 +259,7 @@ function FlashlightService.Dazzle(player: Player, seconds: number)
 		return
 	end
 	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
+	previousScan.started[beam] = nil
 	light.Enabled = false
 	hideCone(player)
 	task.delay(seconds, function()
