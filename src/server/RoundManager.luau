@@ -19,6 +19,7 @@ local SoundBank = require(ReplicatedStorage.SoundBank)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 local AmbientAudio = require(ServerScriptService.AmbientAudio)
 local ArtifactService = require(ServerScriptService.ArtifactService)
+local Analytics = require(ServerScriptService.Analytics)
 local BreachService = require(ServerScriptService.BreachService)
 local ChallengeService = require(ServerScriptService.ChallengeService)
 local ExhibitService = require(ServerScriptService.ExhibitService)
@@ -207,6 +208,9 @@ local function returnToLobby(player: Player)
 	player:LoadCharacterAsync()
 end
 
+-- For analytics: when the museum opened, and whether a human guard started the round (practice rounds aren't counted).
+local openedAt, humanRound = 0, false
+
 -- Takes a caught thief out of the round. With no character or role there is nothing left for them to play with.
 function RoundManager.Eliminate(thief: Player, guard: Player?)
 	local character = thief.Character
@@ -221,6 +225,13 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 		RoundStats.Add(guard, "ThievesCaught", 1)
 	end
 	RoundStats.Caught(thief, guard)
+	if humanRound then
+		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			local seconds = workspace:GetServerTimeNow() - openedAt
+			Analytics.Catch(thief, root.Position, thief:GetAttribute("BlendMode"), seconds)
+		end
+	end
 	thief.ReplicationFocus = thief.RespawnLocation -- keeps the museum and its players loaded for them
 	thief:SetAttribute("Spectating", true)
 	thief.Team = nil
@@ -376,6 +387,7 @@ local function runRound()
 		end
 	end
 	RoundStats.Begin(Thieves:GetPlayers(), guards)
+	openedAt, humanRound = workspace:GetServerTimeNow(), #guards > 0
 	local result, thievesWon
 	repeat
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
@@ -400,6 +412,21 @@ local function runRound()
 	if #guards > 0 then -- a practice round has no human to play against, so it pays nothing (it could be farmed)
 		awardCoins()
 		ChallengeService.RecordRound(thievesWon == true)
+		Analytics.Round({
+			Ending = if not result
+				then "TimeUp"
+				elseif #Guards:GetPlayers() == 0 then "GuardsLeft"
+				elseif #Thieves:GetPlayers() == 0 then "AllCaught"
+				else "Quota",
+			ThievesWon = thievesWon == true,
+			Seconds = workspace:GetServerTimeNow() - openedAt,
+			Players = #players,
+			Guards = #guards,
+			Map = map,
+			Breach = round.Breach.Type,
+			Money = workspace:GetAttribute("MoneyEscaped") or 0,
+			Quota = workspace:GetAttribute("MoneyNeeded") or 0,
+		})
 	end
 	stopEvents()
 	stopPings()
