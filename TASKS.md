@@ -75,7 +75,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - Details: [docs/tasks/T7.md](docs/tasks/T7.md)
 
 ### T8. Full-match test pass on the combined build, then sync and re-export
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or in PRs now).
 - **Files:** `studio/MuseumHeist.rbxl`
 - **Goal:** Play 6+ full 2-player rounds on the combined build, record pass/fail, then sync scripts and re-export the snapshot.
 - **Next:** Redo after T16 to T19 land; needs T1, T3 and T7 merged.
@@ -192,7 +192,7 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - Details: [docs/tasks/T23.md](docs/tasks/T23.md)
 
 ### T25. Clickable minimap
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T17
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T17
 - **Files:** `src/client/Minimap.client.luau`
 - **Goal (Kirtan, 2026-12-12):** "You should be able to click on the minimap." Today a tap only switches the floor shown. Decide what a click should do (open a larger map, drop a waypoint, or both) and build it; keep floor switching and touch targets.
 - **Question for Kirtan:** what should clicking do: a bigger map, a waypoint you place, or something else?
