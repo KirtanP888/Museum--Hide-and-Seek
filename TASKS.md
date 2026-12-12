@@ -440,8 +440,8 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
   gamepad, the round ending during the delay. The place's scripts are not synced from main yet, so this needs the Rojo sync first.
 
 ### T12. Everything is loot: value, weight, and a money quota to escape
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** whoever is free
 - **Depends on:** nothing. T3 and T7 already changed the exits, and artifacts count through any `ThiefExit`. If T5 moves where
   loot can stand (the exhibit set), re-check the loot spot count after it lands.
@@ -805,8 +805,8 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
   task for that. **Waits for:** T6 to merge and the builder lock, then one `Build.Museum()` run together with the T20 crate fix.
 
 ### T21. Mecha chameleon: blend into any wall, and take over a statue by matching its pose
-- **Status:** OPEN
-- **Owner:** (none)
+- **Status:** IN PROGRESS
+- **Owner:** Kirtan's Claude
 - **Suggested for:** whoever is free (builds on T1 and T18; talk to their owners first)
 - **Files:** `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, `src/client/ThiefClient.client.luau`, `src/gui/BlendScore`,
   `src/server/FlashlightService.luau` (`getExposedThieves`), `studio/museum/*` (more statues, with T19).
