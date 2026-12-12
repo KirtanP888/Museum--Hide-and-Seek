@@ -347,6 +347,11 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
 - Details: [docs/tasks/T48.md](docs/tasks/T48.md)
 
+### T49. Thunderstorm mode that matters: rain hides thief footsteps, lightning helps the guards
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none; touches `src/server/TensionEvents.luau`, `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, the footstep code (`src/client/RoundClient.client.luau`)
+- **Goal (Kirtan, 2026-12-12):** Today the storm only dims the ambient light and flashes it; nothing changes in play. Make rain drown out thief footsteps (a real advantage for thieves) and make each lightning flash a short window where guards see more (the guards' advantage).
+- Details: [docs/tasks/T49.md](docs/tasks/T49.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
