@@ -20,6 +20,8 @@ jobs:
         run: stylua --check src/ studio/ tests/
       - name: Loot quota test (Lune)
         run: lune run tests/loot
+      - name: Guard rotation test (Lune)
+        run: lune run tests/roles
       - name: Lint Luau (Selene)
         run: selene src/
       - name: Verify Rojo build
