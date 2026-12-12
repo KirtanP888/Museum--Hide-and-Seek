@@ -473,7 +473,7 @@ least once**, so you build on a game that is known to work. T6 and T9 both rebui
 - **Done when:** Different rounds place different loot, the quota is always reachable (add a check or a test that places loot
   many times and asserts it), carrying a heavy item visibly slows and exposes the thief, the HUD and result use money, and
   a thief caught with loot drops it and has their speed reset. Test winning two different ways and losing.
-- **Notes (Kirtan's Claude, 2026-12-11):** Code is on branch `claude/gifted-mendeleev-c1956b` (not yet on `main`); stays IN PROGRESS until a real round is played with it.
+- **Notes (Kirtan's Claude, 2026-12-11):** Code is on `main`; stays IN PROGRESS until a real round is played with it.
   - **Loot table:** new `src/shared/Loot.luau` (all numbers at the top). 10 items from Blue Diamond ($1,500, weight 1) and Ancient
     Scroll ($500, 1) up to Golden Idol ($2,500, 6) and Dinosaur Bone ($600, 5); the 3 old artifacts are 3 of them (`Template`), the
     rest are built from parts in code. A thief carries **several pieces at once, up to weight 10**.
@@ -850,7 +850,7 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Done when:** In a 2-player test a thief can hide on a plain wall and on a statue, a good match survives a guard walking
   past while a bad match is caught, and the statue is always back after un-taking, catching, and a disconnect.
   Say exactly what you ran.
-- **Notes (Kirtan's Claude, 2026-12-11):** Code is on branch `claude/gifted-mendeleev-c1956b` (not yet on `main`); stays IN PROGRESS until a 2-player round is played with it.
+- **Notes (Kirtan's Claude, 2026-12-11):** Code is on `main`; stays IN PROGRESS until a 2-player round is played with it.
   Edited Ben's Claude's T1 files (`ThiefController`, `FlashlightService.getExposedThieves`) as the task says.
   - **Wall blend:** new `Camouflage` action in `MovementInput` (**C**, gamepad R3). The server casts 8 rays for a wall within 3.5
     studs, then samples it at 9 points (3 across x legs/body/head). The body takes the wall's main material and colour (same
