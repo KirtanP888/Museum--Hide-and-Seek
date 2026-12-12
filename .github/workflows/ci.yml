@@ -1,0 +1,22 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rokit & Tools
+        run: |
+          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          echo "$HOME/.rokit/bin" >> $GITHUB_PATH
+          "$HOME/.rokit/bin/rokit" install
+      - name: Check formatting (StyLua)
+        run: stylua --check src/ studio/
+      - name: Lint Luau (Selene)
+        run: selene src/
+      - name: Verify Rojo build
+        run: rojo build studio.project.json -o build.rbxlx
