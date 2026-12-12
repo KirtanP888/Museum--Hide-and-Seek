@@ -327,6 +327,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none
 - **Files:** `src/storage/Flashlight.model.json`, `src/server/FlashlightService.luau`
 - **Goal:** No shadow sweeps across the beam while walking or running.
+- **Next:** Code complete in #35. Needs a synced two-player test for the steady arm while sprinting, wall shadows, switching tools and catching a thief.
 - Details: [docs/tasks/T45.md](docs/tasks/T45.md)
 
 ### T46. Large black/grey square in the background when loading in
