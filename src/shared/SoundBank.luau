@@ -91,6 +91,12 @@ SoundBank.Defs = {
 	},
 
 	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
+	Getaway = { -- heard by everyone, everywhere, while the thieves hold enough to win
+		Id = "rbxassetid://131824351927349",
+		Volume = 0.25,
+		Pitch = NumberRange.new(1.35, 1.35),
+		Looped = true,
+	},
 	Siren = {
 		Id = "rbxassetid://131824351927349",
 		Volume = 1,

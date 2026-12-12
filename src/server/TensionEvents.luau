@@ -1,5 +1,7 @@
 --!strict
--- Lighting events during a round: thunderstorm lightning, and the Sweep alarm for the last minute.
+-- Lighting events during a round: thunderstorm lightning, the Sweep alarm for the last minute, and the getaway: once the
+-- money already out plus the money on thieves' backs reaches the target, the same red pulse beats faster and the
+-- workspace attribute "Getaway" is true (GetawayClient shows the line and sounds the alarm). Nothing says who carries it.
 -- The Sweep also sets the guards' "SpeedMultiplier" and workspace attribute "ThiefDrainMultiplier".
 -- Ambient light is no longer set here: each client lights the museum for its own role (`RoleLighting.client`), so this
 -- publishes the workspace attributes "StormActive", "SweepPulse" and "FlashPulse" (0 to 1) and the clock, and the colours
@@ -21,6 +23,8 @@ local SWEEP_TIME = 60 -- seconds left when the alarm starts
 local SWEEP_PERIOD = 2
 local SWEEP_GUARD_SPEED = 1.1
 local SWEEP_THIEF_DRAIN = 1.15
+
+local GETAWAY_PERIOD = 0.9 -- seconds per red pulse
 
 local HEARTBEAT_RANGE = 25 -- studs from a guard at which a thief starts to hear their own heart
 local PROXIMITY_TICK = 0.1 -- seconds between checks
@@ -62,6 +66,18 @@ local function publishCloseness(guards: { Instance })
 	end
 end
 
+local function isGetaway(): boolean
+	local needed = workspace:GetAttribute("MoneyNeeded")
+	if type(needed) ~= "number" or needed <= 0 then
+		return false
+	end
+	local total = workspace:GetAttribute("MoneyEscaped") or 0
+	for _, thief in (Teams:FindFirstChild("Thieves") :: Team):GetPlayers() do
+		total += thief:GetAttribute("CarryValue") or 0
+	end
+	return total >= needed
+end
+
 -- Runs a round's events until the returned function is called, which also puts everything back.
 function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: number): () -> ()
 	local originalClockTime = Lighting.ClockTime
@@ -76,6 +92,7 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 	end
 	local flashAt = if isStorm then nextFlash() else math.huge
 	local sweeping = false
+	local getawayAt: number? = nil -- when the getaway began, while it lasts
 	local checkedAt = 0
 
 	local connection = RunService.Heartbeat:Connect(function()
@@ -96,6 +113,11 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 			sweep = (1 - math.cos(sweepTime / SWEEP_PERIOD * 2 * math.pi)) / 2
 		end
 
+		-- One red channel for both, so the Sweep and the getaway never fight over the lights: the brighter one shows.
+		if getawayAt then
+			sweep = math.max(sweep, (1 - math.cos((now - getawayAt) / GETAWAY_PERIOD * 2 * math.pi)) / 2)
+		end
+
 		if now >= flashAt then
 			flash = 1 - math.max(0, now - flashAt - FLASH_HOLD) / FLASH_FADE
 			if flash <= 0 then
@@ -110,6 +132,11 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 		if now - checkedAt >= PROXIMITY_TICK then
 			checkedAt = now
 			publishCloseness(guards)
+			local getaway = isGetaway()
+			if getaway ~= (getawayAt ~= nil) then
+				getawayAt = if getaway then now else nil
+				workspace:SetAttribute("Getaway", getaway or nil)
+			end
 		end
 	end)
 
@@ -122,6 +149,7 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 		workspace:SetAttribute("StormActive", nil)
 		workspace:SetAttribute("SweepPulse", nil)
 		workspace:SetAttribute("FlashPulse", nil)
+		workspace:SetAttribute("Getaway", nil)
 		for _, guard in guards do
 			if guard.Parent then
 				guard:SetAttribute("SpeedMultiplier", nil)
