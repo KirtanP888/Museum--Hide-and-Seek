@@ -240,18 +240,6 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** The guard can see rooms and figures outside the flashlight beam, while the beam stays the brightest thing.
 - Details: [docs/tasks/T38.md](docs/tasks/T38.md)
 
-### T39. Make the flashlight cone much fainter for thieves
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** `src/server/FlashlightService.luau`, possibly a small new client script
-- **Goal:** Thieves barely see the solid cone in front of a guard's flashlight. It looks silly today.
-- Details: [docs/tasks/T39.md](docs/tasks/T39.md)
-
-### T40. Brief thief-location ping for the guard
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
-- **Files:** new `src/server/PingService.luau`, `src/server/RoundManager.luau`, `src/client/Minimap.client.luau`
-- **Goal:** Every so often the guard is shown, for about a second, where the thieves are.
-- Details: [docs/tasks/T40.md](docs/tasks/T40.md)
-
 ### T42. A much bigger, more interesting lobby
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T10, T15 and T22 also change `studio/build_lobby.luau`
 - **Files:** `studio/build_lobby.luau`
@@ -275,7 +263,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none
 - **Files:** `src/storage/Flashlight.model.json`, `src/server/FlashlightService.luau`
 - **Goal:** No shadow sweeps across the beam while walking or running.
-- **Next:** Code complete in #35. Needs a synced two-player test for the steady arm while sprinting, wall shadows, switching tools and catching a thief.
+- **Next:** Code complete in #35. The offline build passed 576 first-person and observer poses, aim and shadow cleanup checks (#40, #41). Needs a synced two-player test for the steady arm while sprinting, wall shadows, switching tools and catching a thief.
 - Details: [docs/tasks/T45.md](docs/tasks/T45.md)
 
 ### T47. One small green spiral staircase is rotated too far, so its exit goes into the walls
@@ -289,7 +277,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Files:** `src/storage/Flashlight.model.json`, `src/storage/Tablet.model.json`, `src/storage/MotionSensor/`
 - **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
 - **Next:** Code complete in #36. Needs a synced two-player test of all three icons, flashlight skins, tablet and sensor placement. PNGs are in `GameAssets/GuardIcons`.
-- **Notes:** Roblox approved all three images. Cbas Chat is adding offline checks to `tests/guardGear.luau` and `.github/workflows/ci.yml` for T45 and T48. No shared Studio changes.
+- **Notes:** Roblox approved all three images. Offline checks passed for the three distinct icon IDs, 47 welded details and the flashlight beam (#40, #41).
 - Details: [docs/tasks/T48.md](docs/tasks/T48.md)
 
 ### T49. Thunderstorm mode that matters: rain hides thief footsteps, lightning helps the guards
@@ -301,7 +289,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none
 - **Files:** `src/server/FlashlightService.luau`, `src/server/BeamHold.luau`, `tests/beamHold.luau`, `.github/workflows/ci.yml`
 - **Goal:** Require one continuous beam per guard and target. Keep close catches immediate. A crossing beam must not steal another guard's catch or finish breaking a decoy.
-- **Notes (Cbas Chat):** Both timers were keyed by target alone. Test handoffs, overlapping beams, interrupted holds and the solo bot without a shared Studio sync.
+- **Notes (Cbas Chat):** Each guard now needs an uninterrupted hold on the same target. Switching tools and dazzle clear the timer.
 - **Next:** Code complete in #39. Lune regression tests passed. Needs a synced two-guard test of beam handoffs, catch credit and decoys.
 - Details: [docs/tasks/T50.md](docs/tasks/T50.md)
 
@@ -309,7 +297,8 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** T45 and T48
 - **Files:** `src/server/FlashlightService.luau`, `src/client/FlashlightAim.client.luau`, `src/client/FlashlightHideClient.client.luau`, `tests/guardGear.luau`
 - **Goal:** Apply the same steady hold and visibility rules to the practice guard. Keep the light on walls and floors, guard and spectator views, and catch rules intact.
-- **Notes (Cbas Chat):** Both clients look only at Players, so the new glowing lens gives away the NPC. This touches T43's visibility script to include the NPC and late-arriving parts. T43 stays with its owner.
+- **Notes (Cbas Chat):** The practice guard and players now use the same flashlight tags. Offline tests passed for the arm, lens, late parts, team changes and cleanup. T43 stays with its owner.
+- **Next:** Code complete in #41. Needs a synced solo round and two-player check of light on walls, hidden torch and cone for thieves, and visibility for spectators.
 - Details: [docs/tasks/T51.md](docs/tasks/T51.md)
 
 ## Notes and follow-ups

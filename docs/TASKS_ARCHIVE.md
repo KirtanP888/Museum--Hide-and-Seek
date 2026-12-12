@@ -175,3 +175,15 @@ Do not claim or edit tasks here; read this only to check past implementation not
 - **Files:** not known yet
 - **Goal:** The square is gone when players load into the game.
 - Details: [docs/tasks/T46.md](tasks/T46.md)
+
+### T39. Make the flashlight cone much fainter for thieves
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** `src/server/FlashlightService.luau`, possibly a small new client script
+- **Goal:** Thieves barely see the solid cone in front of a guard's flashlight. It looks silly today.
+- Details: [docs/tasks/T39.md](tasks/T39.md)
+
+### T40. Brief thief-location ping for the guard
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
+- **Files:** new `src/server/PingService.luau`, `src/server/RoundManager.luau`, `src/client/Minimap.client.luau`
+- **Goal:** Every so often the guard is shown, for about a second, where the thieves are.
+- Details: [docs/tasks/T40.md](tasks/T40.md)
