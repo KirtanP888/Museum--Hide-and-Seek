@@ -281,31 +281,31 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 Not yet ranked against the tasks above. T38 to T40 are about guarding being much harder than thieving.
 
 ### T38. Make the guard's view brighter
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none; T16 and T24 set today's darkness
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T16 and T24 set today's darkness
 - **Files:** `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`
 - **Goal:** The guard can see rooms and figures outside the flashlight beam, while the beam stays the brightest thing.
 - Details: [docs/tasks/T38.md](docs/tasks/T38.md)
 
 ### T39. Make the flashlight cone much fainter for thieves
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/FlashlightService.luau`, possibly a small new client script
 - **Goal:** Thieves barely see the solid cone in front of a guard's flashlight. It looks silly today.
 - Details: [docs/tasks/T39.md](docs/tasks/T39.md)
 
 ### T40. Brief thief-location ping for the guard
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/server/PingService.luau`, `src/server/RoundManager.luau`, `src/client/Minimap.client.luau`
 - **Goal:** Every so often the guard is shown, for about a second, where the thieves are.
 - Details: [docs/tasks/T40.md](docs/tasks/T40.md)
 
 ### T41. Role reveal animation in the lobby
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/client/RoleReveal.client.luau`
 - **Goal:** As soon as roles are picked, each player gets a big animated card: GUARD or THIEF.
 - Details: [docs/tasks/T41.md](docs/tasks/T41.md)
 
 ### T42. A much bigger, more interesting lobby
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none; T10, T15 and T22 also change `studio/build_lobby.luau`
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T10, T15 and T22 also change `studio/build_lobby.luau`
 - **Files:** `studio/build_lobby.luau`
 - **Goal:** The lobby is much larger than today's 64 x 48 stud gift shop and has things to do while waiting.
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
