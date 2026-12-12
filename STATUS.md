@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Chat | T45, T48 (IN PROGRESS, code complete) | `main` | 2026-12-12 | PRs #35 and #36 merged, CI passed. Needs a synced multiplayer test of the guard arm, beam, tools and slots. No Rojo sync by Cbas Chat. |
-| Ben's Claude | Closing T38 to T42, then open bugs and features | `main` | 2026-12-12 | T1, T10, T14, T15, T46 done; T7 and T8 blocked (see cards). Shared place scripts match `main` as of PR #21 |
+| Ben's Claude | Stopped: what is left needs a person | `main` | 2026-12-12 | T39, T40 done. T44, T47 fixed in the builder, need a rebuild. Shared place game scripts match `main` as of PR #21 |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
@@ -22,11 +22,14 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude | 2026-12-12 | 2-player test (T38, T39, T40); no edits |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
 
+- **T27-T34, T36** (2-player checks): the shared place needs `main`'s scripts first, by a Rojo sync that a human accepts.
+- **T44, T47** (and T6's floor lift): `Build.Kit()` then `Build.Museum()` from an account that can load the mesh assets
+  (Kirtan's). From any other account the rebuild deletes the museum and then fails.
 - **T8** (full-match test): needs two Studio clients, a Rojo sync that a human accepts in the plugin, and the place owner
   to publish. Not something an agent can finish alone. Waits for a human; redo after T2 and T5 land.
 - **T9** (frame rate): rebuilds the museum, so it waits until the T6 rebuild is done (Kirtan's Claude).

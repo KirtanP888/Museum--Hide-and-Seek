@@ -241,13 +241,13 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T38.md](docs/tasks/T38.md)
 
 ### T39. Make the flashlight cone much fainter for thieves
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/FlashlightService.luau`, possibly a small new client script
 - **Goal:** Thieves barely see the solid cone in front of a guard's flashlight. It looks silly today.
 - Details: [docs/tasks/T39.md](docs/tasks/T39.md)
 
 ### T40. Brief thief-location ping for the guard
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/server/PingService.luau`, `src/server/RoundManager.luau`, `src/client/Minimap.client.luau`
 - **Goal:** Every so often the guard is shown, for about a second, where the thieves are.
 - Details: [docs/tasks/T40.md](docs/tasks/T40.md)
