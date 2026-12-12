@@ -265,7 +265,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T35.md](docs/tasks/T35.md)
 
 ### T36. Gamepad and touch pass
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none; T9 covers phone frame rate, this is controls
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T9 covers phone frame rate, this is controls
 - **Files:** `src/shared/*Input.model.json`, `src/client/HelpClient.client.luau`, `src/client/Minimap.client.luau`, `src/gui`
 - **Goal:** Every action can be done on keyboard, gamepad and touch.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
