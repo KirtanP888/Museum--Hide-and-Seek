@@ -81,6 +81,13 @@ SoundBank.Defs = {
 		MaxDistance = 40,
 	},
 	CameraStatic = { Id = TODO, Volume = 0.6, Pitch = NumberRange.new(0.9, 1.15), MinDistance = 8, MaxDistance = 55 },
+	FuseTrip = {
+		Id = "rbxasset://sounds/switch.mp3",
+		Volume = 1,
+		Pitch = NumberRange.new(0.4, 0.45),
+		MinDistance = 15,
+		MaxDistance = 140,
+	},
 	PoseSettle = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.35, Pitch = NumberRange.new(0.7, 0.8) },
 	Taunt = { -- a posed thief's chirp: quiet, so only a guard nearby hears it
 		Id = "rbxasset://sounds/volume_slider.ogg",
