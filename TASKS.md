@@ -253,7 +253,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T33.md](docs/tasks/T33.md)
 
 ### T34. Badges and daily challenges
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T22 (shop and saved data)
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T22 (shop and saved data)
 - **Files:** `src/server/PlayerDataService.luau`, new `src/server/ChallengeService.luau`, `src/server/RoundStats.luau`, `src/gui/LobbyShop`
 - **Goal:** Players have a reason to come back tomorrow.
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
