@@ -241,7 +241,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T31.md](docs/tasks/T31.md)
 
 ### T32. Security obstacles: fuse box power cut, then laser tripwires
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T16 (role lighting)
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T16 (role lighting)
 - **Files:** new `src/server/PowerCut.luau`, `src/server/MuseumSetup.luau`, `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, `studio/museum` (fuse box spots)
 - **Goal:** The museum gives both roles more to play with than walls and statues.
 - Details: [docs/tasks/T32.md](docs/tasks/T32.md)
