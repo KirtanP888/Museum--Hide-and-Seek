@@ -61,28 +61,69 @@ local beam = torch.Handle.Beam
 assert(beam.Light.Shadows, "walls must cast shadows")
 assert(beam.CFrame.Position == roblox.Vector3.new(1, 0.5, -1.5), "beam origin changed")
 
--- Exercise the observer's copy of the pose code with the replicated beam pitch.
-local step
-local guard = {}
-local services = {
-	Players = {},
-	ReplicatedStorage = place:GetService("ReplicatedStorage"),
-	RunService = { PreSimulation = {} },
-}
-function services.Players:GetPlayers()
-	return { guard }
+-- Simulate replicated visuals and a practice guard with no corresponding Player.
+local function signal()
+	local event = {}
+	function event:Connect(callback)
+		assert(not self.callback)
+		self.callback = callback
+		return {
+			Disconnect = function()
+				event.callback = nil
+			end,
+		}
+	end
+	return event
 end
-function services.RunService.PreSimulation:Connect(callback)
-	step = callback
+
+local function mock(class, parent)
+	local obj = { Parent = parent }
+	function obj:IsA(kind)
+		return kind == class
+	end
+	return obj
+end
+
+local viewer = { Team = { Name = "Thieves" }, Character = {} }
+local changed, added, removed = signal(), signal(), signal()
+local bag = mock("Backpack")
+local tool = mock("Tool", bag)
+local cone = mock("Folder", mock("Model"))
+local visuals = { tool }
+local services = {
+	Players = { LocalPlayer = viewer },
+	CollectionService = {},
+	ReplicatedStorage = place:GetService("ReplicatedStorage"),
+	RunService = { PreSimulation = signal() },
+}
+function viewer:GetPropertyChangedSignal(name)
+	assert(name == "Team")
+	return changed
+end
+function services.CollectionService:GetTagged(tag)
+	assert(tag == "GuardLightVisual")
+	return visuals
+end
+function services.CollectionService:GetInstanceAddedSignal(tag)
+	assert(tag == "GuardLightVisual")
+	return added
+end
+function services.CollectionService:GetInstanceRemovedSignal(tag)
+	assert(tag == "GuardLightVisual")
+	return removed
 end
 function services:GetService(name)
 	return assert(self[name])
 end
-run(place:GetService("StarterPlayer").StarterPlayerScripts.FlashlightAim, services)
+local scripts = place:GetService("StarterPlayer").StarterPlayerScripts
+run(scripts.FlashlightAim, services)
+local step = services.RunService.PreSimulation.callback
 
 local function checkRig(class, classic)
 	local joints = {}
-	local rig = { Parent = true, Flashlight = torch, HumanoidRootPart = { Beam = beam } }
+	local rig = mock("Model", true)
+	rig.Flashlight = tool
+	rig.HumanoidRootPart = { Beam = beam }
 	function rig:FindFirstChild(name)
 		return self[name]
 	end
@@ -107,7 +148,7 @@ local function checkRig(class, classic)
 		elbow = joint("RightElbow", CFrame.identity, CFrame.identity)
 		wrist = joint("RightWrist", CFrame.identity, CFrame.identity)
 	end
-	guard.Character = rig
+	tool.Parent = rig
 	for _, pitch in { -65, 0, 45 } do
 		local aim = CFrame.Angles(math.rad(pitch), 0, 0)
 		beam.CFrame = CFrame.new(beam.CFrame.Position) * aim
@@ -135,6 +176,7 @@ local function checkRig(class, classic)
 			assert((hand - expected).Magnitude < 0.0001, class .. " arm drifted")
 		end
 	end
+	tool.Parent = bag
 	rig.Flashlight = nil
 	shoulder.Transform = CFrame.identity
 	step()
@@ -145,3 +187,41 @@ checkRig("Motor6D", true)
 checkRig("Motor6D", false)
 checkRig("AnimationConstraint", false)
 print("Guard gear and 288 moving arm poses passed")
+
+-- A tool is present when the client starts. The lens and cone arrive later.
+local handle, lens, segment = mock("BasePart"), mock("BasePart"), mock("BasePart")
+local light = mock("SpotLight")
+light.Enabled = true
+local parts = { handle, light }
+tool.Parent = mock("Model")
+tool.DescendantAdded = signal()
+cone.DescendantAdded = signal()
+function tool:GetDescendants()
+	return parts
+end
+function cone:GetDescendants()
+	return { segment }
+end
+run(scripts.FlashlightHideClient, services)
+assert(handle.LocalTransparencyModifier == 1, "practice torch visible to thief")
+table.insert(parts, lens)
+tool.DescendantAdded.callback(lens)
+table.insert(visuals, cone)
+added.callback(cone)
+assert(lens.LocalTransparencyModifier == 1 and segment.LocalTransparencyModifier == 1)
+for _, team in { "Spectators", "Guards", "Thieves" } do
+	viewer.Team = { Name = team }
+	changed.callback()
+	for _, part in { handle, lens, segment } do
+		assert(part.LocalTransparencyModifier == (if team == "Thieves" then 1 else 0), team)
+	end
+end
+assert(light.Enabled and light.LocalTransparencyModifier == nil, "wall lighting changed")
+removed.callback(tool)
+assert(not tool.DescendantAdded.callback, "leaked practice guard listener")
+viewer.Team = nil
+changed.callback()
+assert(segment.LocalTransparencyModifier == 0 and lens.LocalTransparencyModifier == 1)
+removed.callback(cone)
+assert(not cone.DescendantAdded.callback)
+print("Practice guard visibility, streamed parts, role changes and cleanup passed")
