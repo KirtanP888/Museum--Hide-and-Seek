@@ -395,6 +395,15 @@ end
 
 -- Steps into a statue's place: the statue is hidden (kept, not destroyed) and put back exactly as it was when the thief
 -- leaves, however that happens. The thief keeps the way they face and starts standing: the pose is up to them.
+-- The thieves who are blended in right now.
+function ThiefController.GetBlended(): { Player }
+	local thieves = {}
+	for player in active do
+		table.insert(thieves, player)
+	end
+	return thieves
+end
+
 local function startTakeover(player: Player, statue: BasePart)
 	if statue:GetAttribute("TakenOver") then
 		return

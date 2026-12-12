@@ -82,6 +82,9 @@ local function isLit(beam: Attachment, thief: Model, params: RaycastParams, wide
 	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
 	local origin = (beam.Parent :: BasePart).Position -- the guard's body, as the beam itself can poke through a wall
 	local halfAngle = math.rad(light.Angle / 2 + widen)
+	if not light.Enabled then
+		return false -- out (see Dazzle)
+	end
 
 	for _, name in { "Head", "HumanoidRootPart" } do
 		local target = thief:FindFirstChild(name) :: BasePart?
@@ -223,6 +226,30 @@ function FlashlightService.Give(player: Player)
 		hideCone(player)
 	end)
 	flashlight.Parent = player:WaitForChild("Backpack")
+end
+
+-- Puts a guard's flashlight out for a while: no light, no cone, and nobody caught by it.
+function FlashlightService.Dazzle(player: Player, seconds: number)
+	local character = player.Character
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not character then
+		return
+	end
+	local tool = character:FindFirstChild("Flashlight") or (backpack and backpack:FindFirstChild("Flashlight"))
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local beam = (root and root:FindFirstChild("Beam") or tool and tool:FindFirstChild("Beam", true)) :: Attachment?
+	if not beam then
+		return
+	end
+	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
+	light.Enabled = false
+	hideCone(player)
+	task.delay(seconds, function()
+		light.Enabled = true
+		if root and beam.Parent == root then -- still in hand
+			showCone(player, root, beam, light.Color)
+		end
+	end)
 end
 
 -- Puts a torch in a practice guard's hand and a beam on its root, and watches that beam until the model is destroyed.
