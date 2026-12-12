@@ -12,6 +12,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Challenges = require(ReplicatedStorage.Challenges)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 
 local STORE_NAME = "PlayerData_v1"
@@ -26,6 +27,7 @@ export type Data = {
 	OwnedCosmetics: { [string]: boolean },
 	Equipped: Equipped,
 	ProcessedReceipts: { string },
+	Record: Challenges.Record, -- daily challenge progress and badge counters (ChallengeService)
 }
 
 local PlayerDataService = {}
@@ -41,6 +43,7 @@ local function newData(): Data
 		OwnedCosmetics = {},
 		Equipped = table.clone(CosmeticCatalogue.Defaults) :: any,
 		ProcessedReceipts = {},
+		Record = Challenges.New(),
 	}
 end
 
@@ -72,6 +75,7 @@ local function sanitize(raw: any): Data
 			end
 		end
 	end
+	data.Record = Challenges.Sanitize(raw.Record)
 	local equipped = if typeof(raw.Equipped) == "table" then raw.Equipped else {}
 	for _, category in CosmeticCatalogue.Categories do
 		local item = CosmeticCatalogue.Resolve(equipped[category], category)
@@ -152,6 +156,7 @@ function PlayerDataService.Save(player: Player): boolean
 				Coins = data.Coins,
 				OwnedCosmetics = data.OwnedCosmetics,
 				Equipped = data.Equipped,
+				Record = data.Record,
 				ProcessedReceipts = table.move(receipts, math.max(1, #receipts - MAX_RECEIPTS + 1), #receipts, 1, {}),
 			}
 		end)
@@ -221,6 +226,18 @@ function PlayerDataService.Equip(player: Player, item: CosmeticCatalogue.Item): 
 	dirty[player] = true
 	publish(player)
 	return true
+end
+
+-- The player's challenge record. Change it in place, then call Touch so it is saved.
+function PlayerDataService.GetRecord(player: Player): Challenges.Record?
+	local data = profiles[player]
+	return if data then data.Record else nil
+end
+
+function PlayerDataService.Touch(player: Player)
+	if profiles[player] then
+		dirty[player] = true
+	end
 end
 
 function PlayerDataService.HasReceipt(player: Player, receiptId: string): boolean
