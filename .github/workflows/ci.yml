@@ -31,6 +31,9 @@ jobs:
           lune run tests/rules
           lune run tests/poses
 
+      - name: Flashlight hold test (Lune)
+        run: lune run tests/beamHold
+
       - name: Lint Luau (Selene)
         run: selene src/
       - name: Verify Rojo build
