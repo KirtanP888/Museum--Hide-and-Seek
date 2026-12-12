@@ -346,6 +346,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none; T45 also changes `src/storage/Flashlight.model.json`
 - **Files:** `src/storage/Flashlight.model.json`, `src/storage/Tablet.model.json`, `src/storage/MotionSensor/`
 - **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
+- **Next:** Code complete in #36. Needs a synced two-player test of all three icons, flashlight skins, tablet and sensor placement. PNGs are in `GameAssets/GuardIcons`.
 - Details: [docs/tasks/T48.md](docs/tasks/T48.md)
 
 ### T49. Thunderstorm mode that matters: rain hides thief footsteps, lightning helps the guards
