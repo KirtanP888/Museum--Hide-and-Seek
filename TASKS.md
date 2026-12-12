@@ -289,6 +289,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Files:** `src/storage/Flashlight.model.json`, `src/storage/Tablet.model.json`, `src/storage/MotionSensor/`
 - **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
 - **Next:** Code complete in #36. Needs a synced two-player test of all three icons, flashlight skins, tablet and sensor placement. PNGs are in `GameAssets/GuardIcons`.
+- **Notes:** Roblox approved all three images. Cbas Chat is adding offline checks to `tests/guardGear.luau` and `.github/workflows/ci.yml` for T45 and T48. No shared Studio changes.
 - Details: [docs/tasks/T48.md](docs/tasks/T48.md)
 
 ### T49. Thunderstorm mode that matters: rain hides thief footsteps, lightning helps the guards
@@ -301,6 +302,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Files:** `src/server/FlashlightService.luau`, `src/server/BeamHold.luau`, `tests/beamHold.luau`, `.github/workflows/ci.yml`
 - **Goal:** Require one continuous beam per guard and target. Keep close catches immediate. A crossing beam must not steal another guard's catch or finish breaking a decoy.
 - **Notes (Cbas Chat):** Both timers were keyed by target alone. Test handoffs, overlapping beams, interrupted holds and the solo bot without a shared Studio sync.
+- **Next:** Code complete in #39. Lune regression tests passed. Needs a synced two-guard test of beam handoffs, catch credit and decoys.
 - Details: [docs/tasks/T50.md](docs/tasks/T50.md)
 
 ## Notes and follow-ups
