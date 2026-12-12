@@ -21,7 +21,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude | 2026-12-12 | T14 summary card test in solo Play (injected scripts, nothing saved) |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
