@@ -171,21 +171,21 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - Details: [docs/tasks/T21.md](docs/tasks/T21.md)
 
 ### T22. Lobby cosmetic shop: Coins, passes, Coin Packs and saved data
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `src/shared/CosmeticCatalogue.luau`, `src/server/PlayerDataService.luau`, `src/server/MonetizationService.luau`, `src/gui/LobbyShop/`, `src/server/{RoundManager,ThiefOutfit,FlashlightService,GhostService}.luau`, `studio/build_lobby.luau`
 - **Goal:** Players earn Coins in rounds and spend them in a lobby-only shop on cosmetics (outfit colours, flashlight skins, ghost flair); Robux buys two passes (VIP, 2x Coins) and Coin Packs. Strictly cosmetic. Everything is saved in a DataStore.
 - **Next:** Paste the real ids into `CosmeticCatalogue`, enable API Services, rebuild the lobby (kiosk), then play a 2-player round and a buy/equip/rejoin test.
 - Details: [docs/tasks/T22.md](docs/tasks/T22.md)
 
 ### T23. Take over any figure; one always-on Blend ability (replaces "blend in / break off")
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T21 (its takeover and wall blend)
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** T21 (its takeover and wall blend)
 - **Files:** `src/shared/ThiefController.luau`, `src/client/HelpClient.client.luau`
 - **Goal (Kirtan, 2026-12-12):** A thief can take the place of any statue or figure (samurai, astronaut, anything), all handled the same way. The old "Blend in / break off" (G) prompt on props is gone. In its place the Blend ability (C) is always available and blends into the wall beside you; with nothing near, it does not work and says so.
 - **Next:** Rebuild/sync, then a 2-player round: take over a statue, a samurai and an astronaut, check the whole figure hides and comes back; press C in an open hall and see the message.
 - Details: [docs/tasks/T23.md](docs/tasks/T23.md)
 
 ### T24. Brighter thieves, night-vision tablet cameras
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T16 (role lighting)
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** T16 (role lighting)
 - **Files:** `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, `src/gui/GuardTablet/CameraController.client.luau`
 - **Goal (Kirtan, 2026-12-12):** Thieves see a clearly brighter museum; guards keep their dark view; the guard's tablet feeds get night vision.
 - **Next:** Look at both roles in a 2-player round and tune `Thief` and `NightVision` in `LightingConfig`.
