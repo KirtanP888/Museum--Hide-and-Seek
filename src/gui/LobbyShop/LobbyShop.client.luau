@@ -43,13 +43,15 @@ local busy = false
 -- Building blocks ------------------------------------------------------------------------------------------------
 
 local function text(parent: Instance, properties: { [string]: any }): TextLabel
+	local maxSize = properties.MaxTextSize or 22 -- not a TextLabel property: it goes on the constraint
+	properties.MaxTextSize = nil
 	properties.Parent = parent
 	properties.BackgroundTransparency = 1
 	properties.FontFace = FONT
 	properties.TextColor3 = properties.TextColor3 or TEXT
 	properties.TextScaled = true
 	local label = Ui.create("TextLabel", properties)
-	Ui.create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = properties.MaxTextSize or 22, Parent = label })
+	Ui.create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = maxSize, Parent = label })
 	return label
 end
 
