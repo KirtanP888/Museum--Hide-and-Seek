@@ -26,7 +26,8 @@ local CONFIG = {
 	Skin = Color3.fromRGB(204, 142, 105),
 }
 local TICK = 0.1
-local ARRIVED = 3 -- studs from a waypoint that count as reaching it
+local ARRIVED = 3 -- studs from a waypoint, across the floor, that count as reaching it
+local ARRIVED_HEIGHT = 5 -- and in height, so a waypoint on the floor below (or above) is not reached from here
 local ANIMATIONS = { Idle = "rbxassetid://507766388", Walk = "rbxassetid://507777826" } -- Roblox's own R15 defaults
 
 local GuardBot = {}
@@ -129,6 +130,12 @@ function GuardBot.Run(model: Model): () -> ()
 		humanoid.WalkSpeed = speed * (model:GetAttribute("SpeedMultiplier") or 1)
 	end
 
+	-- Whether the guard is at a point on the floor.
+	local function at(point: Vector3): boolean
+		local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+		return flat(point - root.Position).Magnitude <= ARRIVED and math.abs(point.Y - feet) <= ARRIVED_HEIGHT
+	end
+
 	-- Walks one path to `goal`. Stops early if `interrupted` says so; false if there is no path or the guard is stuck.
 	local function walkTo(goal: Vector3, speed: number, interrupted: () -> boolean): boolean
 		local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
@@ -145,7 +152,7 @@ function GuardBot.Run(model: Model): () -> ()
 			end
 			humanoid:MoveTo(waypoint.Position)
 			local from, since = root.Position, os.clock()
-			while flat(waypoint.Position - root.Position).Magnitude > ARRIVED do
+			while not at(waypoint.Position) do
 				task.wait(TICK)
 				if interrupted() or not model.Parent then
 					return true
