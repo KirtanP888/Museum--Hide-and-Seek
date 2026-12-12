@@ -199,6 +199,83 @@ it touches `Build.Lighting`), so **only one of them runs the builder at a time**
 - **Left over:** not checked in a real match, on a phone, or with a real mouse while locked in first person (guard).
 - Details: [docs/tasks/T23.md](docs/tasks/T23.md)
 
+## Feature ideas (added 2026-12-12)
+
+Like T10 to T15 these are optional new features, so start them after T8 has been done at least once. T35 to T37 only
+measure and test, so they can go any time. Suggested first: T26, T27, T28.
+
+### T26. Practice guard bot for solo and short lobbies
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** new `src/server/GuardBot.luau`, `src/server/RoundManager.luau`, `src/server/FlashlightService.luau`, `src/server/TensionEvents.luau`
+- **Goal:** A thief playing alone still has a guard to hide from.
+- Details: [docs/tasks/T26.md](docs/tasks/T26.md)
+
+### T27. End-of-round reveal of where thieves hid
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T14 (summary card)
+- **Files:** new `src/client/RevealClient.client.luau`, `src/server/RoundManager.luau`, `src/server/RoundStats.luau`, `src/gui/RoundSummary`
+- **Goal:** After a round, everyone sees where each surviving thief was hiding.
+- Details: [docs/tasks/T27.md](docs/tasks/T27.md)
+
+### T28. Fair guard rotation and role preference
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** `src/server/RoundManager.luau` (`assignRoles`), `src/server/LobbyService.luau`, `studio/build_lobby.luau`, new `tests/roles.luau`
+- **Goal:** Everyone gets a fair turn as guard, and can say which role they would rather play.
+- Details: [docs/tasks/T28.md](docs/tasks/T28.md)
+
+### T29. Guard can accuse a statue
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** new `src/server/AccuseService.luau`, `src/shared/ThiefController.luau`, new `src/shared/AccuseInput.model.json`, `src/client/HelpClient.client.luau`
+- **Goal:** A careful guard who spots a suspicious figure can act on it, and pays for guessing wrong.
+- Details: [docs/tasks/T29.md](docs/tasks/T29.md)
+
+### T30. Thief decoy perk
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T10 (perks and loadouts)
+- **Files:** `src/server/RoundManager.luau`, `src/server/LobbyService.luau`, `studio/build_lobby.luau`, a new tool under `src/storage` or `src/server`, `src/client/HelpClient.client.luau`
+- **Goal:** A thief can leave a fake to send the guard the wrong way.
+- Details: [docs/tasks/T30.md](docs/tasks/T30.md)
+
+### T31. Taunts that pay Coins
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, new `src/shared/TauntInput.model.json`
+- **Goal:** A hidden thief can take a risk for a bonus.
+- Details: [docs/tasks/T31.md](docs/tasks/T31.md)
+
+### T32. Security obstacles: fuse box power cut, then laser tripwires
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T16 (role lighting)
+- **Files:** new `src/server/PowerCut.luau`, `src/server/MuseumSetup.luau`, `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, `studio/museum` (fuse box spots)
+- **Goal:** The museum gives both roles more to play with than walls and statues.
+- Details: [docs/tasks/T32.md](docs/tasks/T32.md)
+
+### T33. Getaway phase when the quota is within reach
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** `src/server/TensionEvents.luau`, `src/server/ArtifactService.luau`, `src/client/ThiefAudio.client.luau`, `src/shared/LightingConfig.luau`, `src/shared/SoundBank.luau`
+- **Goal:** Once the thieves hold enough to win, the run for the exit feels different.
+- Details: [docs/tasks/T33.md](docs/tasks/T33.md)
+
+### T34. Badges and daily challenges
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T22 (shop and saved data)
+- **Files:** `src/server/PlayerDataService.luau`, new `src/server/ChallengeService.luau`, `src/server/RoundStats.luau`, `src/gui/LobbyShop`
+- **Goal:** Players have a reason to come back tomorrow.
+- Details: [docs/tasks/T34.md](docs/tasks/T34.md)
+
+### T35. Round analytics
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** new `src/server/Analytics.luau`, `src/server/RoundManager.luau`, `src/server/MonetizationService.luau`
+- **Goal:** Balance decisions come from real rounds, not guesses.
+- Details: [docs/tasks/T35.md](docs/tasks/T35.md)
+
+### T36. Gamepad and touch pass
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none; T9 covers phone frame rate, this is controls
+- **Files:** `src/shared/*Input.model.json`, `src/client/HelpClient.client.luau`, `src/client/Minimap.client.luau`, `src/gui`
+- **Goal:** Every action can be done on keyboard, gamepad and touch.
+- Details: [docs/tasks/T36.md](docs/tasks/T36.md)
+
+### T37. Automated tests for the game rules
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Files:** new `tests/poses.luau`, new `tests/rules.luau`, new `src/shared/RoundRules.luau`, `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `.github/workflows/ci.yml`
+- **Goal:** CI catches a broken rule before anyone has to open Studio.
+- Details: [docs/tasks/T37.md](docs/tasks/T37.md)
+
 ## Notes and follow-ups
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
@@ -215,6 +292,6 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   - *Sound:* the only sound is the siren; the cutscene, footsteps in the dark, pickups and escapes are silent. Needs audio
     asset ids that the project doesn't have yet (T3 notes the same).
   - *Saved progress:* stats, unlocks and cosmetics in a DataStore, to give people a reason to come back.
-  - *Bots for a lone player:* a simple AI guard or thief so one person can practise (the round needs `MIN_PLAYERS` = 2).
-  - *Automated checks:* a test runner for the pure logic (`Poses`, round-result rules, flashlight timing) and `selene` /
+  - *Bots for a lone player* (now T26): a simple AI guard or thief so one person can practise (the round needs `MIN_PLAYERS` = 2).
+  - *Automated checks* (now T37): a test runner for the pure logic (`Poses`, round-result rules, flashlight timing) and `selene` /
     `stylua` in CI. There are no tests at all today.
