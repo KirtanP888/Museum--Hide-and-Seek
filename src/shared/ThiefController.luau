@@ -412,13 +412,18 @@ local function startTakeover(player: Player, statue: BasePart)
 	end
 	-- The whole figure goes, not only the part that carries the prompt: a samurai or an astronaut is made of several parts.
 	-- Parts that sit below the figure's feet (its plinth) stay.
+	-- The same folder can also hold other figures and the room itself, so only parts standing on the figure's own spot count.
 	local feet = statue.Position.Y - statue.Size.Y / 2
+	local footprint = math.max(statue.Size.X, statue.Size.Z)
 	local figure: { Instance } = { statue }
 	local piece = statue.Parent
 	if piece and piece:IsA("Model") then
 		for _, other in piece:GetChildren() do
 			if other ~= statue and other:IsA("BasePart") and other.Position.Y > feet then
-				table.insert(figure, other)
+				local apart = (other.Position - statue.Position) * Vector3.new(1, 0, 1)
+				if apart.Magnitude <= footprint + 1.5 and math.max(other.Size.X, other.Size.Z) <= footprint * 2 + 2 then
+					table.insert(figure, other)
+				end
 			end
 		end
 	end

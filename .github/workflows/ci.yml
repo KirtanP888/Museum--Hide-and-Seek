@@ -13,6 +13,8 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
           echo "$HOME/.rokit/bin" >> $GITHUB_PATH
+          # CI cannot answer Rokit's trust prompt; a tool added to rokit.toml needs adding here too.
+          "$HOME/.rokit/bin/rokit" trust rojo-rbx/rojo JohnnyMorganz/StyLua Kampfkarren/selene lune-org/lune
           "$HOME/.rokit/bin/rokit" install
       - name: Check formatting (StyLua)
         run: stylua --check src/ studio/ tests/
