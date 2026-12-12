@@ -26,6 +26,7 @@ local MonetizationService = require(ServerScriptService.MonetizationService)
 local MotionSensors = require(ServerScriptService.MotionSensors)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local PingService = require(ServerScriptService.PingService)
+local RolePicker = require(ServerScriptService.RolePicker)
 local RoundStats = require(ServerScriptService.RoundStats)
 local TensionEvents = require(ServerScriptService.TensionEvents)
 local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
@@ -88,16 +89,25 @@ local function countGuards(playerCount: number, spawnCount: number): number
 	return math.min(math.ceil(playerCount / PLAYERS_PER_GUARD), playerCount - 1, spawnCount)
 end
 
+local sinceGuard: { [Player]: number } = {} -- rounds since each player last guarded, on this server
+
 local function assignRoles(players: { Player }, spawnCount: number): { Player }
 	local guardCount = countGuards(#players, spawnCount)
-	local guards = {}
-	for i = 1, guardCount do
-		local pick = math.random(i, #players)
-		players[i], players[pick] = players[pick], players[i]
-		guards[i] = players[i]
-	end
+	local candidates = {}
 	for i, player in players do
-		player.Team = if i <= guardCount then Guards else Thieves
+		candidates[i] = { waited = sinceGuard[player] or 0, preference = player:GetAttribute("RolePreference") }
+	end
+	local guards = {}
+	local picked = {}
+	for _, i in RolePicker.Pick(candidates, guardCount, math.random) do
+		picked[players[i]] = true
+		table.insert(guards, players[i])
+	end
+	for _, player in players do
+		player.Team = if picked[player] then Guards else Thieves
+		if guardCount > 0 then -- a practice round is nobody's turn
+			sinceGuard[player] = if picked[player] then 0 else (sinceGuard[player] or 0) + 1
+		end
 	end
 	return guards
 end
@@ -364,6 +374,9 @@ function RoundManager.Start()
 	workspace:SetAttribute("MinPlayers", MIN_PLAYERS) -- the lobby text says how many more are needed
 	task.spawn(muteSpectators)
 	Players.PlayerAdded:Connect(addPlayer)
+	Players.PlayerRemoving:Connect(function(player)
+		sinceGuard[player] = nil
+	end)
 	for _, player in Players:GetPlayers() do
 		addPlayer(player)
 	end

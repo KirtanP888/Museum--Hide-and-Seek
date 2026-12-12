@@ -1,12 +1,12 @@
 --!strict
--- Gift shop lobby: the map vote board, the loadout stations and the statues to practise poses at in Workspace.Lobby
+-- Gift shop lobby: the map vote board, the loadout and role stations and the statues to practise poses at in Workspace.Lobby
 -- (built by studio/build_lobby.luau).
--- Player attributes "GuardLoadout" and "ThiefPerk" hold each player's choices.
+-- Player attributes "GuardLoadout", "ThiefPerk" and "RolePreference" hold each player's choices.
 
 local Players = game:GetService("Players")
 
 local DEFAULT_MAP = "Standard"
-local DEFAULT_LOADOUT = { GuardLoadout = "WideBeam", ThiefPerk = "SilentFootsteps" }
+local DEFAULT_LOADOUT = { GuardLoadout = "WideBeam", ThiefPerk = "SilentFootsteps", RolePreference = "Any" }
 local LET_GO_DISTANCE = 1.5 -- studs walked before a practised pose lets go
 
 local LobbyService = {}
