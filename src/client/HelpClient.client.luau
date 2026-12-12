@@ -84,7 +84,7 @@ local OTHER = { Thieves = "Guards", Guards = "Thieves" }
 local gui = Instance.new("ScreenGui")
 gui.Name = "Help"
 gui.ResetOnSpawn = false
-gui.DisplayOrder = 2
+gui.DisplayOrder = 4 -- above the lobby SHOP button (3), which would cover the card
 gui.Enabled = true
 gui.Parent = playerGui
 
@@ -174,13 +174,6 @@ local bannerTitle = createLabel(1, 15, Enum.Font.GothamBold, GOLD)
 bannerTitle.Parent = banner
 local bannerText = createLabel(2, 14, Enum.Font.Gotham, WHITE)
 bannerText.Parent = banner
-local bannerTap = Instance.new("TextButton") -- a tap anywhere on the banner closes it
-bannerTap.Size = UDim2.fromScale(1, 1)
-bannerTap.BackgroundTransparency = 1
-bannerTap.Text = ""
-bannerTap.ZIndex = 2
-bannerTap.Parent = banner
-
 -- A button in the lobby, so a player on a phone can open the cards too.
 local openButton = Instance.new("TextButton")
 openButton.AnchorPoint = Vector2.new(0, 0.5)
@@ -262,8 +255,12 @@ local function showBanner()
 	end)
 end
 
-bannerTap.Activated:Connect(function()
-	hideBanner(0.2)
+-- A tap or click anywhere on the banner closes it. This listens on the banner itself: a full-size button inside it
+-- would be laid out as a list item and stretch the banner into an empty box down the screen.
+banner.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		hideBanner(0.2)
+	end
 end)
 
 -- The card for this role opens by itself once, when a round starts with the player in it.
