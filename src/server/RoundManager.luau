@@ -165,7 +165,7 @@ end
 
 -- The extra tool a lobby choice comes with (the others are changes to the flashlight, alarm, speed and so on)
 local GUARD_TOOLS = { MotionSensor = "MotionSensor" }
-local THIEF_TOOLS = { CoinFlip = "CoinFlip", SmokeBomb = "SmokeBomb" }
+local THIEF_TOOLS = { CoinFlip = "CoinFlip", SmokeBomb = "SmokeBomb", Decoy = "Decoy" }
 
 local function grantTools(player: Player)
 	if player.Team == Guards then

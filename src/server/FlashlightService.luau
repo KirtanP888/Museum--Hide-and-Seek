@@ -4,12 +4,14 @@
 -- catches nobody. Loot on a thief's back makes them a bigger target: the beam reaches a little further around them.
 -- A practice guard (GuardBot) carries the same beam and catches by the same rules.
 
+local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Teams = game:GetService("Teams")
 
+local DecoyService = require(script.Parent.DecoyService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local Loot = require(ReplicatedStorage.Loot)
 local SoundBank = require(ReplicatedStorage.SoundBank)
@@ -19,6 +21,7 @@ local MOVE_TOLERANCE = 0.05 -- studs per tick
 local TURN_TOLERANCE = math.rad(1)
 local HOLD_TIME = 0.5 -- seconds the beam must stay on a thief before it can catch them
 local CLOSE_RANGE = 10 -- studs within which it catches them at once
+local DECOY_HOLD_TIME = 2 -- seconds in the beam that show a thief's decoy up
 local EXPOSED_BELOW = 30 -- blend score under which a still, disguised thief can be caught (see ThiefController)
 local MAX_PITCH = math.rad(80)
 local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range the engine allows
@@ -100,10 +103,13 @@ local function isLit(beam: Attachment, thief: Model, params: RaycastParams, wide
 	return false
 end
 
+local decoyLitSince: { [Instance]: number } = {}
+
 local function scan()
 	local exposed = getExposedThieves()
 	local now = os.clock()
 	local lit = {}
+	local litDecoys = {}
 	local params = RaycastParams.new()
 	params.CollisionGroup = SIGHT_GROUP
 	local guards: { [Instance]: Model? } = {} -- each player or practice guard, and the body that holds the beam
@@ -133,9 +139,18 @@ local function scan()
 					end
 				end
 			end
+			for _, decoy in CollectionService:GetTagged(DecoyService.TAG) do
+				if isLit(beam, decoy :: Model, params, 0) then
+					litDecoys[decoy] = decoyLitSince[decoy] or now
+					if now - litDecoys[decoy] >= DECOY_HOLD_TIME then
+						DecoyService.Break(decoy)
+					end
+				end
+			end
 		end
 	end
 	litSince = lit
+	decoyLitSince = litDecoys
 end
 
 local hideCone

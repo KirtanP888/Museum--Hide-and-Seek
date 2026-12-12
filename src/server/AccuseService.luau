@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local Teams = game:GetService("Teams")
 
+local DecoyService = require(ServerScriptService.DecoyService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 
@@ -27,15 +28,16 @@ local ready: { [Player]: number } = {} -- when each guard may accuse again
 local AccuseService = {}
 AccuseService.Caught = caught.Event -- (guard: Player, thief: Player)
 
--- The nearest figure the guard is facing with nothing in the way. `thief` is nil for a real exhibit.
-local function findFigure(character: Model, root: BasePart): (boolean, Player?)
+-- The nearest figure the guard is facing with nothing in the way. `thief` is nil for a real exhibit and for a decoy,
+-- which is also returned.
+local function findFigure(character: Model, root: BasePart): (boolean, Player?, Instance?)
 	local look = (root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
 	local params = RaycastParams.new()
 	params.CollisionGroup = "Sight"
 
-	local best, bestThief: Player? = CONFIG.Range, nil
+	local best, bestThief: Player?, bestDecoy: Instance? = CONFIG.Range, nil, nil
 	local found = false
-	local function consider(position: Vector3, width: number, thief: Player?, ignore: Instance?)
+	local function consider(position: Vector3, width: number, thief: Player?, ignore: Instance?, decoy: Instance?)
 		local offset = position - root.Position
 		local flat = offset * Vector3.new(1, 0, 1)
 		-- A wide figure's middle can be well inside it, so its width counts towards the reach
@@ -51,7 +53,7 @@ local function findFigure(character: Model, root: BasePart): (boolean, Player?)
 		if hit and ((hit.Position - position) * Vector3.new(1, 0, 1)).Magnitude > width / 2 + 1.5 then
 			return -- something else is in the way
 		end
-		best, bestThief, found = distance, thief, true
+		best, bestThief, bestDecoy, found = distance, thief, decoy, true
 	end
 
 	for _, prop in CollectionService:GetTagged("BlendProp") do
@@ -71,7 +73,13 @@ local function findFigure(character: Model, root: BasePart): (boolean, Player?)
 			consider(part.Position, 2, thief, body)
 		end
 	end
-	return found, bestThief
+	for _, decoy in CollectionService:GetTagged(DecoyService.TAG) do
+		local part = decoy:FindFirstChild("HumanoidRootPart")
+		if part and part:IsA("BasePart") then
+			consider(part.Position, 2, nil, decoy, decoy)
+		end
+	end
+	return found, bestThief, bestDecoy
 end
 
 local function accuse(guard: Player): string?
@@ -90,7 +98,7 @@ local function accuse(guard: Player): string?
 	if left <= 0 then
 		return "No accusations left this round"
 	end
-	local found, thief = findFigure(character, root)
+	local found, thief, decoy = findFigure(character, root)
 	if not found then
 		return "Nothing to accuse here. Face a figure up close"
 	end
@@ -102,6 +110,10 @@ local function accuse(guard: Player): string?
 	end
 	ready[guard] = os.clock() + CONFIG.DazzleSeconds
 	FlashlightService.Dazzle(guard, CONFIG.DazzleSeconds)
+	if decoy then
+		DecoyService.Break(decoy)
+		return `That was a decoy. Flashlight out for {CONFIG.DazzleSeconds} s`
+	end
 	return `That was a real exhibit. Flashlight out for {CONFIG.DazzleSeconds} s`
 end
 

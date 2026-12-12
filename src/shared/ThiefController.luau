@@ -734,8 +734,11 @@ end
 
 -- Overrides the animated joints each frame, which also freezes any idle animation.
 local function drawPoses()
+	local figures: { Instance } = CollectionService:GetTagged("Decoy") -- a thief's decoy holds a pose too
 	for _, player in Players:GetPlayers() do
-		local character = player.Character
+		table.insert(figures, player.Character)
+	end
+	for _, character in figures do
 		local name = character and character:GetAttribute("Pose")
 		local pose = name and getPose(name :: string)
 		if character and pose then
