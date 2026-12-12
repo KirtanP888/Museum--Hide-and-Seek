@@ -4,13 +4,14 @@
 
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local ThiefController = require(ReplicatedStorage.ThiefController)
 
 local COOLDOWN = 6
 local LIFETIME = 8
 local FORWARD_SPEED, UP_SPEED = 65, 50
-local MIN_IMPACT = 4 -- studs per second; softer contacts are silent
+local MIN_IMPACT = 4 -- studs per second; softer hits are silent
 local LOUD_IMPACT = 50
 
 local tool = script.Parent :: Tool
@@ -40,15 +41,21 @@ tool.Activated:Connect(function()
 	ring.RollOffMaxDistance = 120
 	ring.Parent = coin
 
+	-- A bounce is read from the coin's own motion, not from Touched: the museum's parts have CanTouch off, so Touched
+	-- never fires on them. Gravity only ever takes upward speed away, so a gain in it, or any change sideways, is a hit.
 	local landed = false
-	local speed = coin.AssemblyLinearVelocity.Magnitude -- by the time Touched fires, the bounce has slowed the coin
-	coin.Touched:Connect(function(other)
-		if other:IsDescendantOf(character) or not other.CanCollide then
+	local before = coin.AssemblyLinearVelocity
+	local listening: RBXScriptConnection
+	listening = RunService.Heartbeat:Connect(function()
+		if not coin.Parent then
+			listening:Disconnect()
 			return
 		end
-		local impact = speed
-		speed = coin.AssemblyLinearVelocity.Magnitude
-		if impact < MIN_IMPACT then
+		local velocity = coin.AssemblyLinearVelocity
+		local change = velocity - before
+		local impact = before.Magnitude -- how fast it was going into the hit
+		before = velocity
+		if math.max(change.Y, (change * Vector3.new(1, 0, 1)).Magnitude) < MIN_IMPACT or impact < MIN_IMPACT then
 			return
 		end
 		ring.Volume = math.clamp(impact / LOUD_IMPACT, 0.1, 1)
