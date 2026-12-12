@@ -12,7 +12,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Teams = game:GetService("Teams")
 
-local FLASH_INTERVAL = NumberRange.new(45, 60)
+local FLASH_INTERVAL = NumberRange.new(15, 30) -- often enough that a flash is a real chance for the guards
 local FLASH_HOLD = 0.4 -- seconds at full brightness
 local FLASH_FADE = 1
 local STORM_CLOCK_TIME = 0
