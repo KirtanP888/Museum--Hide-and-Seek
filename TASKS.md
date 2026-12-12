@@ -296,6 +296,13 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal (Kirtan, 2026-12-12):** Today the storm only dims the ambient light and flashes it; nothing changes in play. Make rain drown out thief footsteps (a real advantage for thieves) and make each lightning flash a short window where guards see more (the guards' advantage).
 - Details: [docs/tasks/T49.md](docs/tasks/T49.md)
 
+### T50. Stop one guard inheriting another guard's flashlight time
+- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none
+- **Files:** `src/server/FlashlightService.luau`, `src/server/BeamHold.luau`, `tests/beamHold.luau`, `.github/workflows/ci.yml`
+- **Goal:** Require one continuous beam per guard and target. Keep close catches immediate. A crossing beam must not steal another guard's catch or finish breaking a decoy.
+- **Notes (Cbas Chat):** Both timers were keyed by target alone. Test handoffs, overlapping beams, interrupted holds and the solo bot without a shared Studio sync.
+- Details: [docs/tasks/T50.md](docs/tasks/T50.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
