@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Cbas Chat | T50 (T45 and T48 await a playtest) | `codex-t50-beam-holds` | 2026-12-12 | Fixing shared flashlight timers and adding Lune coverage. All three T48 images approved. No Studio or Rojo use. |
+| Cbas Chat | T45, T48 (T50 merged, needs live test) | `codex-guard-regressions` | 2026-12-12 | Running arm and tool checks against an offline Rojo build in CI. No sync to the shared place. |
 | Ben's Claude | Stopped: what is left needs a person | `main` | 2026-12-12 | T39, T40 done. T44, T47 fixed in the builder, need a rebuild. Shared place game scripts match `main` as of PR #21 |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
