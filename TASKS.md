@@ -217,7 +217,7 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T27.md](docs/tasks/T27.md)
 
 ### T28. Fair guard rotation and role preference
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/RoundManager.luau` (`assignRoles`), `src/server/LobbyService.luau`, `studio/build_lobby.luau`, new `tests/roles.luau`
 - **Goal:** Everyone gets a fair turn as guard, and can say which role they would rather play.
 - Details: [docs/tasks/T28.md](docs/tasks/T28.md)
