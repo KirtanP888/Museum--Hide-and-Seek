@@ -301,6 +301,12 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Next:** Code complete in #41. Needs a synced solo round and two-player check of light on walls, hidden torch and cone for thieves, and visibility for spectators.
 - Details: [docs/tasks/T51.md](docs/tasks/T51.md)
 
+### T52. Helicopter intro: a real helicopter flies the thieves in
+- **Status:** OPEN · **Owner:** none · **Depends on:** none; T3 also lists the cutscene files
+- **Files:** `src/client/IntroCutscene.client.luau`, `src/shared/BreachLayout.luau`, new `src/shared/HeliModel.luau`, `src/shared/SoundBank.luau`
+- **Goal (Ben, 2026-12-12):** A clearly visible helicopter flies the robbers in, they slide down ropes from it, and the animation looks cool. Today it reads as just a spotlight.
+- Details: [docs/tasks/T52.md](docs/tasks/T52.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
