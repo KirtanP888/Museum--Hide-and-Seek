@@ -376,7 +376,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T63.md](docs/tasks/T63.md)
 
 ### T64. Blender helicopter, cooler museum exterior and a bigger wall blast
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
 - **Files:** `blender/`, `src/shared/HeliModel.luau`, `studio/museum/Exterior.luau` (T54), `src/server/BreachService.luau`, `src/client/IntroCutscene.client.luau`
 - **Goal:** The helicopter is a modelled Blender asset, the museum's outside looks grand in the intro, and the wall blast is a bigger explosion (Kirtan, 2026-12-12).
 - Details: [docs/tasks/T64.md](docs/tasks/T64.md)
