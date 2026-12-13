@@ -259,3 +259,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none (note in docs/CONTRACTS.md: `Coins` is shown as Gems)
 - **Studio Sync Needed:** yes: Rojo sync
 - **Left over:** gem previews and icons not looked at by eye (screen locked)
+
+### 2026-12-13 13:23 · T36 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T36 touch fixes from the phone emulator (BLOCKED on real devices)
+- **Files Changed:** src/client/AccuseClient.client.luau, src/client/SpectateClient.client.luau
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: both scripts set in the shared place to match. Not published.
+- **Left over:** real phone and gamepad

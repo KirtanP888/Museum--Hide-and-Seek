@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local PANEL = Color3.fromRGB(17, 22, 33)
@@ -99,6 +100,14 @@ mischiefAction.Pressed:Connect(function()
 	end
 end)
 
+-- What the bar says about a ghost's power: its key and its wait. A touch screen has a button for each, so no keys there.
+local function hint(touch: boolean, action: string, word: string, wait: number): string
+	if wait > 0 then
+		return `  [{if touch then word else Keys.Get("SpectateInput", action)} in {wait}s]`
+	end
+	return if touch then "" else `  [{Keys.Get("SpectateInput", action)}: {word}]`
+end
+
 RunService.Heartbeat:Connect(function()
 	local spectating = player:GetAttribute("Spectating") == true
 	gui.Enabled = spectating
@@ -115,9 +124,12 @@ RunService.Heartbeat:Connect(function()
 	end
 	local cooldown = math.ceil((player:GetAttribute("GhostPingReadyAt") or 0) - workspace:GetServerTimeNow())
 	local mischief = math.ceil((player:GetAttribute("GhostMischiefReadyAt") or 0) - workspace:GetServerTimeNow())
+	local touch = Keys.Device() == "Touch"
+	previousButton.Text = if touch then "<" else `< {Keys.Get("SpectateInput", "Previous")}`
+	nextButton.Text = if touch then ">" else `{Keys.Get("SpectateInput", "Next")} >`
 	label.Text = `{target.DisplayName} ({ROLES[target.Team.Name]})`
-		.. (if cooldown > 0 then `  [F in {cooldown}s]` else "  [F: ping]")
-		.. (if mischief > 0 then `  [G in {mischief}s]` else "  [G: spook]")
+		.. hint(touch, "Ping", "ping", cooldown)
+		.. hint(touch, "Mischief", "spook", mischief)
 	local humanoid = target.Character and target.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid and camera.CameraSubject ~= humanoid then -- a new target, or they respawned
 		camera.CameraSubject = humanoid
