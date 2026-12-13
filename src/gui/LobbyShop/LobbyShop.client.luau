@@ -47,6 +47,7 @@ local openRemote = ReplicatedStorage:WaitForChild("OpenShop") :: RemoteEvent
 
 local QUESTS_TAB = #TABS
 local tab = 1
+local shownTab = tab -- the tab the list is scrolled for
 local busy = false
 
 -- Building blocks ------------------------------------------------------------------------------------------------
@@ -91,18 +92,26 @@ end
 local toggle = button(gui, "SHOP", GOLD)
 toggle.Name = "ShopToggle"
 toggle.TextColor3 = Color3.fromRGB(20, 20, 24)
-toggle.AnchorPoint = Vector2.new(0, 0.5)
-toggle.Position = UDim2.fromScale(0.012, 0.64)
+toggle.Position = UDim2.fromScale(0.012, 0.6)
 toggle.Size = UDim2.fromScale(0.09, 0.08)
 toggle.Visible = false
 
 -- The QUESTS button, under SHOP, with a red badge when something is ready to claim
 local questToggle = button(gui, "QUESTS", GREEN)
 questToggle.Name = "QuestToggle"
-questToggle.AnchorPoint = Vector2.new(0, 0.5)
-questToggle.Position = UDim2.fromScale(0.012, 0.74)
 questToggle.Size = UDim2.fromScale(0.09, 0.08)
 questToggle.Visible = false
+-- Under SHOP, except on a phone, where the smallest button size leaves no room there above the movement stick:
+-- then beside it
+local function placeQuestToggle()
+	local small = toggle.AbsoluteSize.Y > gui.AbsoluteSize.Y * 0.1 - 4 -- the two are 0.1 of the screen apart
+	questToggle.Position = if small
+		then UDim2.new(0.012, toggle.AbsoluteSize.X + 8, 0.6, 0)
+		else UDim2.fromScale(0.012, 0.7)
+end
+toggle:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeQuestToggle)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeQuestToggle)
+placeQuestToggle()
 local badge = Ui.create("Frame", {
 	Name = "Badge",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -124,7 +133,7 @@ local panel = Ui.create("Frame", {
 	Name = "Panel",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromScale(0.86, 0.86),
+	Size = UDim2.fromScale(0.92, 0.92),
 	BackgroundColor3 = PANEL,
 	BorderSizePixel = 0,
 	Visible = false,
@@ -166,6 +175,25 @@ local list = Ui.create("ScrollingFrame", {
 	Parent = panel,
 })
 Ui.create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
+
+-- On a small screen the X and the tabs stay at their smallest button size, so what is under them moves down
+local function fitPanel()
+	local height = panel.AbsoluteSize.Y
+	local tabTop = math.max(height * 0.14, height * 0.025 + close.AbsoluteSize.Y + 4)
+	local listTop = math.max(height * 0.26, tabTop + tabButtons[1].AbsoluteSize.Y + 4)
+	for i, tabButton in tabButtons do
+		tabButton.Position = UDim2.new(0.03 + (i - 1) * 0.189, 0, 0, tabTop)
+	end
+	list.Position = UDim2.new(0.03, 0, 0, listTop)
+	list.Size = UDim2.new(0.94, 0, 0.86, -listTop)
+end
+for _, part in { panel, close, tabButtons[1] } :: { GuiObject } do
+	part:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPanel)
+end
+fitPanel()
+panel:GetPropertyChangedSignal("Visible"):Connect(function()
+	player:SetAttribute("ShopOpen", panel.Visible)
+end)
 
 local message = text(panel, {
 	Position = UDim2.fromScale(0.03, 0.88),
@@ -424,6 +452,10 @@ local function render()
 		return
 	end
 	local category = TABS[tab].category
+	if shownTab ~= tab then
+		shownTab = tab
+		list.CanvasPosition = Vector2.zero
+	end
 	if category then
 		local owned = getOwned()
 		for _, item in CosmeticCatalogue.Items do
