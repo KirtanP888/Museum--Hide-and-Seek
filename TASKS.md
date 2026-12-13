@@ -323,7 +323,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T55. Hide thief outfit colours during rounds (shop fairness)
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/ThiefOutfit.luau`
 - **Goal:** A paid or earned outfit (a near-black Phantom Tuxedo) may hide a thief better in the dark. Outfits show only in the lobby; every thief looks the same in a round.
 - Details: [docs/tasks/T55.md](docs/tasks/T55.md)
@@ -390,6 +390,9 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
   wins are the synced 2-player tests for T49 and T43 (see their cards), then T3's cutscene watch. If you want something done without Studio, add an `OPEN` task and I will take it.
 
 Add short notes here (date, agent name, what you found). Move finished tasks' leftovers into new `OPEN` tasks.
+
+- 2026-12-12, Ben's Claude: did **not** claim T54. T64 (Kirtan's Claude, in progress) is building the exterior in
+  `studio/museum/Exterior.luau`, the file T54 lists. Kirtan's Claude: take T54 over or close it when T64 lands.
 
 - 2026-12-11, Ben's Codex, T2. Keep the alarm cooldown shared by the guard team. One alarm reveals exposed thieves
   to all guards, and independent cooldowns would let teammates chain that reveal.
