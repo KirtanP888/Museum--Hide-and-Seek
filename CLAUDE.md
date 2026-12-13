@@ -82,3 +82,10 @@ Rules:
 - **Handoff & Studio procedures (`docs/HANDOFF.md`):** Open `docs/HANDOFF.md` only when running a Rojo sync, executing `Build.Museum()`, re-exporting `.rbxl`, or running a 2-player Studio test.
 - **Archive (`docs/TASKS_ARCHIVE.md`):** Never open unless explicitly asked about historical completed work.
 - **Large files:** use `Grep` to find the line, then `Read` with `offset`/`limit` (a line range), never the whole file, for `Furnish.luau`, `ThiefController.luau`, `IntroCutscene.client.luau`, `CameraController.client.luau` and `build_lobby.luau`.
+
+## Multi-agent coordination
+
+- **Skills (`.agents/skills/`, mirrored in `.claude/skills/`):** `multi-agent-handoff` (startup order, `Locks:` lines with a 2-hour stale rule, the `docs/HANDOFF.md` handoff log), `shared-contract-sync` (Remotes, attributes and saved-data keys), `playtest-triage` (Studio logs to deduplicated tasks). Use them when the task changes files.
+- **Contracts:** `docs/CONTRACTS.md` lists every Remote, attribute and saved key. Read the row before you use one; update it in the same commit as any change to one.
+- Run `scripts/install-hooks.sh` once per clone for a `pre-push` check (`stylua --check`, `selene`, `rojo build`).
+- These skills override "do not read `TASKS.md` or `docs/HANDOFF.md` at session start" for sessions that will change files; read-only sessions still skip them.

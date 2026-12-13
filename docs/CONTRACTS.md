@@ -1,0 +1,119 @@
+# Contracts
+
+The registry of everything one script sets or fires and another reads. Update it **in the same commit** as the change
+(see `.agents/skills/shared-contract-sync/SKILL.md`). Last generated from the code on 2026-12-13; "Arguments" below were read from the
+handlers. Where a row says *not recorded*, nobody has written it down yet: check the code and fill it in when you touch it.
+
+## 1. Remotes (`src/shared/<Name>.model.json`, made by Rojo in `ReplicatedStorage`)
+
+| Remote | Class | Direction and arguments | Server side | Client side |
+|---|---|---|---|---|
+| `Accuse` | RemoteEvent | client fires no args; server replies `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
+| `BlendMotion` | UnreliableRemoteEvent | client to server: `pixels: number` (camera motion; server ignores non-numbers, caps at `MAX_MOTION`) | `shared/ThiefController.luau` | same file |
+| `BuyCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `EquipCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `FlashlightAim` | RemoteEvent | client to server: `pitch: number` | `server/FlashlightService.luau` | `client/FlashlightAim.client.luau` |
+| `GhostMischief` | RemoteEvent | client to server: `position: Vector3`; server to all: `(position: Vector3, tint: Color3)` | `server/GhostService.luau` | `client/GhostMarkerClient.client.luau`, `client/SpectateClient.client.luau` |
+| `GhostPing` | RemoteEvent | client to server: `position: Vector3`; server to thieves: `(position: Vector3)` | `server/GhostService.luau` | `client/GhostMarkerClient.client.luau`, `client/SpectateClient.client.luau` |
+| `IntroSkipVote` | RemoteEvent | client fires no args | `server/BreachService.luau` | `client/IntroCutscene.client.luau` |
+| `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean)` | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
+| `OpenShop` | RemoteEvent | server to client, no args | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `ThiefAction` | RemoteEvent | client to server: action string `"Taunt"`, `"NextPose"`, `"SprintStart"`, `"SprintStop"`, `"Camouflage"`, `"TurnLeft"`, `"TurnRight"` | `shared/ThiefController.luau` | same file |
+| `ThiefPing` | RemoteEvent | server to client: `(positions: {Vector3}?, duration: number)`; thieves get `nil`, guards get the list | `server/PingService.luau` | `client/Minimap.client.luau` |
+| `TriggerAlarm` | RemoteEvent | client fires no args; the server decides cooldown (`AlarmReadyAt`) | `server/AlarmService.luau` | `gui/GuardTablet/CameraController.client.luau` |
+
+## 2. Input contexts (`src/shared/*Input.model.json`, `MapInput`)
+
+`AccuseInput`, `HelpInput`, `MapInput`, `MovementInput`, `SpectateInput`, `TabletInput`, `TauntInput`, `ThiefInput` are `InputContext`s with one
+`InputAction` per action, each with a `Keyboard` and a `Gamepad` `InputBinding`. Touch has no binding; `Keys.TOUCH` in `src/shared/Keys.luau`
+gives each action's on-screen button text, and `Keys.Get(contextName, actionName)` reads the binding for the device in use. A new action needs a
+`Keys.TOUCH` entry.
+
+## 3. Attributes
+
+Set with `SetAttribute` (the server owns them unless the file column is under `client/` or `gui/`). The "Set on" column is the instance:
+`workspace`, `player`, `character`, or a named object. Meanings and units are in the header comment of the file named.
+
+| Attribute | Set on | Written in |
+|---|---|---|
+| `Accusations` | guard, player | `server/AccuseService.luau` |
+| `AlarmEndsAt` | workspace | `server/AlarmService.luau` |
+| `AlarmReadyAt` | workspace | `server/AlarmService.luau` |
+| `BlendAligned` | player | `shared/ThiefController.luau` |
+| `BlendCap` | player | `shared/ThiefController.luau` |
+| `BlendMessage` | player | `server/DecoyService.luau`, `shared/ThiefController.luau` |
+| `BlendMode` | player | `shared/ThiefController.luau` |
+| `BlendPoseMatch` | player | `shared/ThiefController.luau` |
+| `BlendScore` | player | `shared/ThiefController.luau` |
+| `BreachCFrame` | workspace | `server/BreachService.luau` |
+| `BreachStartsAt` | workspace | `server/BreachService.luau` |
+| `BreachType` | workspace | `server/BreachService.luau` |
+| `CarryValue` | player | `server/ArtifactService.luau` |
+| `CarryWeight` | player | `server/ArtifactService.luau` |
+| `Carrying` | player | `server/ArtifactService.luau` |
+| `Challenges` | player | `server/ChallengeService.luau` |
+| `Coins` | player | `server/PlayerDataService.luau` |
+| `DataReady` | player | `server/PlayerDataService.luau` |
+| `DisabledUntil` | camera | `server/CameraSabotage.luau` |
+| `EquippedFlair` | player | `server/PlayerDataService.luau` |
+| `EquippedFlashlight` | player | `server/PlayerDataService.luau` |
+| `EquippedOutfit` | player | `server/PlayerDataService.luau` |
+| `Exhibit` | bay | `server/ExhibitService.luau` |
+| `Feed` | box, camera | `server/CameraSabotage.luau`, `server/SecurityCameras.server.luau` |
+| `FlashPulse` | workspace | `server/TensionEvents.luau` |
+| `Getaway` | workspace | `server/TensionEvents.luau` |
+| `GhostMischiefReadyAt` | player | `server/GhostService.luau` |
+| `GhostPingReadyAt` | player | `server/GhostService.luau` |
+| `GuardCloseness` | player, thief | `server/TensionEvents.luau` |
+| `IntroPlaying` | player | `client/IntroCutscene.client.luau` |
+| `IntroSkipNeeded` | workspace | `server/BreachService.luau` |
+| `IntroSkipVotes` | workspace | `server/BreachService.luau` |
+| `IntroSkipped` | workspace | `server/BreachService.luau` |
+| `MinPlayers` | workspace | `server/RoundManager.luau` |
+| `MoneyEscaped` | workspace | `server/ArtifactService.luau`, `server/MuseumSetup.luau` |
+| `MoneyNeeded` | workspace | `server/MuseumSetup.luau` |
+| `OwnedCosmetics` | player | `server/PlayerDataService.luau` |
+| `Plastered` | character, decoy | `server/DecoyService.luau`, `shared/ThiefController.luau` |
+| `Pose` | character, decoy | `server/DecoyService.luau`, `server/LobbyService.luau`, `shared/ThiefController.luau` |
+| `PowerCut` | light | `server/PowerCut.luau` |
+| `Revealing` | localPlayer | `client/RevealClient.client.luau` |
+| `Room` | camera | `server/SecurityCameras.server.luau` |
+| `RoundCoins` | player | `server/RoundManager.luau` |
+| `RoundEndsAt` | workspace | `server/RoundManager.luau` |
+| `RoundMap` | workspace | `server/RoundManager.luau` |
+| `RoundResult` | workspace | `server/RoundManager.luau` |
+| `RoundReveal` | workspace | `server/RoundManager.luau` |
+| `RoundState` | workspace | `server/RoundManager.luau` |
+| `RoundSummary` | workspace | `server/RoundManager.luau` |
+| `Spectating` | player, thief | `server/RoundManager.luau` |
+| `SpeedMultiplier` | guard | `server/TensionEvents.luau` |
+| `Stamina` | player | `shared/ThiefController.luau` |
+| `StandardFigure` | character | `server/ThiefOutfit.luau` |
+| `StormActive` | workspace | `server/TensionEvents.luau` |
+| `SweepPulse` | workspace | `server/TensionEvents.luau` |
+| `TabletOpen` | player | `gui/GuardTablet/CameraController.client.luau` |
+| `TakenOver` | statue | `shared/ThiefController.luau` |
+| `Taunting` | character | `shared/ThiefController.luau` |
+| `Thickness` | path | `shared/Ui.luau` |
+| `ThiefDrainMultiplier` | workspace | `server/TensionEvents.luau` |
+| `TimeRemaining` | workspace | `server/RoundManager.luau` |
+| `Value` | stand | `server/MuseumSetup.luau` |
+| `Weight` | stand | `server/MuseumSetup.luau` |
+
+Other readers are found with `Grep`. The saved-data attributes (`Coins`, `OwnedCosmetics`, `EquippedOutfit`, `EquippedFlashlight`, `EquippedFlair`, `DataReady`)
+mirror section 4 and are read by the shop and the round code.
+
+## 4. Saved player data (`server/PlayerDataService.luau`)
+
+DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with `UpdateAsync`. A failed load sets `DataReady = false` and nothing is ever saved for that player.
+`Coins` is called Tokens on screen (T73); the saved key name stays `Coins`.
+
+| Key | Type | Notes |
+|---|---|---|
+| `Coins` | number, whole, >= 0 | `sanitize` floors it and rejects NaN |
+| `OwnedCosmetics` | `{[id: string]: true}` | ids must exist in `shared/CosmeticCatalogue.luau`, else dropped |
+| `Equipped` | `{Outfit: string, Flashlight: string, Flair: string}` | defaults from `CosmeticCatalogue.Defaults`; one id per category |
+| `ProcessedReceipts` | `{string}` | newest 200 Robux receipt ids (idempotency) |
+| `Record` | `Challenges.Record` = `{Day, Progress, Paid, Wins}` | built by `shared/Challenges.luau` (`New`, `Sanitize`) |
+
+Removing or retyping a key needs a migration in `sanitize`, and a new entry here.

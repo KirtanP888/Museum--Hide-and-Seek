@@ -117,3 +117,10 @@ fixes it.
   replicated state is Workspace/Player/Character *attributes* (listed in those headers), not RemoteEvents, where possible.
 - The server owns all game state (blend, stamina, carrying, catching); clients send input and draw.
 - Keep changes surgical; see `CLAUDE.md`.
+
+## Handoff log
+
+Append one entry per stop, newest last, in the shape defined by `.agents/skills/multi-agent-handoff/SKILL.md`. Do not edit older entries.
+Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
+
+(no entries yet)
