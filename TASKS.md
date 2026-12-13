@@ -412,7 +412,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T69.md](docs/tasks/T69.md)
 
 ### T70. Helicopter entrance more often
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/BreachService.luau` (`Prepare`: a 1-in-2 pick today), `tests/rules` if it pins the odds
 - **Goal:** The helicopter breach is picked more often than the wall blast, for example 2 in 3. Keep the odds in one named constant. (Kirtan, 2026-12-13)
 - Details: [docs/tasks/T70.md](docs/tasks/T70.md)

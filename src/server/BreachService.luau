@@ -1,5 +1,5 @@
 --!strict
--- How the thieves get in, which is also the only way out. Each round has one breach, picked at random:
+-- How the thieves get in, which is also the only way out. Each round has one breach, picked at random (the helicopter more often):
 --   Helicopter: ropes hang from the atrium's oculus to the floor, and thieves slide down them.
 --   WallBlast: a wall is blown open at one of the museum's exit spots.
 -- Prepare picks it and says where thieves start, but builds nothing, so nobody can see it early. Play announces it with
@@ -23,6 +23,7 @@ export type Breach = {
 	Escapes: { CFrame }, -- the other ways out: one exit spot (+X into the room), or two with enough players
 }
 
+local HELICOPTER_CHANCE = 2 / 3 -- the rest of the rounds blow a wall open
 local ROPE_THICKNESS = 0.3
 local ROPES_CENTRE = CFrame.new(0, 0, 34) -- on the atrium floor, north of the platform; the atrium's own spawn is here
 local CRATER_SIZE = Vector3.new(0.6, 10, 9)
@@ -121,7 +122,7 @@ function BreachService.Prepare(exits: { CFrame }): Breach
 		workspace:SetAttribute(name, nil)
 	end
 
-	if #exits == 0 or rng:NextInteger(1, 2) == 1 then
+	if #exits == 0 or rng:NextNumber() < HELICOPTER_CHANCE then
 		local entry = MuseumPlan.Origin * ROPES_CENTRE
 		local spawns = {}
 		for _, rope in BreachLayout.GetRopes(entry, MuseumPlan.Origin) do
