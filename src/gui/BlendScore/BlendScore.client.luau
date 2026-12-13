@@ -94,6 +94,9 @@ local function update()
 	local message = player:GetAttribute("BlendMessage")
 	gui.Enabled = score ~= nil or message ~= nil
 	track.Visible = score ~= nil
+	-- A message has the panel to itself, and the longer ones need two lines.
+	title.TextWrapped = score == nil
+	title.Size = UDim2.fromOffset(BAR_WIDTH, if score then 26 else 76)
 	if not score then
 		title.Text = message or ""
 		hint.Text = ""
