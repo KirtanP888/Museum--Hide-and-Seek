@@ -9,6 +9,8 @@ local HeliModel = {}
 
 export type Heli = {
 	Model: Model,
+	-- How far a rider sits out from `HeliModel.Seats`: the modelled helicopter's hull is wider than the drawn one's.
+	SeatOut: number,
 	Body: BasePart, -- a part at the origin, for sounds
 	-- Puts the aircraft at `at` and turns the rotors and lights for the time `t`.
 	Place: (at: CFrame, t: number) -> (),
@@ -246,6 +248,7 @@ function HeliModel.Create(): Heli
 
 	return {
 		Model = model,
+		SeatOut = if asset then 1.3 else 0,
 		Body = body,
 		Place = function(at: CFrame, t: number)
 			model:PivotTo(at)

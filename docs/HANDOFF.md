@@ -307,3 +307,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: the script is set in the shared place to match. Not published.
 - **Left over:** first intro on a fresh client, door shot, flicker by eye, phone; `.rbxl` is 5 scripts behind
+
+### 2026-12-13 15:25 · T52, T63 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T52 riders moved out of the hull; preload explanation withdrawn (both released, BLOCKED)
+- **Files Changed:** src/shared/HeliModel.luau, src/client/IntroCutscene.client.luau, cards, TASKS.md, STATUS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: both scripts are set in the shared place to match. Not published.
+- **Left over:** slide shot, flicker by eye, phone or low quality; `.rbxl` is 6 scripts behind
