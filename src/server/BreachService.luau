@@ -5,7 +5,8 @@
 -- Prepare picks it and says where thieves start, but builds nothing, so nobody can see it early. Play announces it with
 -- workspace attributes (see BreachLayout), waits for the clients' cutscene, then builds the ropes or the hole and a
 -- ThiefExit there, which ArtifactService turns into the way to smuggle artifacts out. A second ThiefExit, a door in an
--- outer wall far from the breach, is built with it, so a guard camping the breach can't shut every way out.
+-- outer wall far from the breach, is built with it, so a guard camping the breach can't shut every way out. With
+-- THIRD_EXIT_PLAYERS or more there are two guards, and a third door far from both keeps them from sitting on every one.
 -- Everything it builds is neither solid nor in the way of sight rays, so it is never a gap and never blocks the flashlight.
 
 local CollectionService = game:GetService("CollectionService")
@@ -19,7 +20,7 @@ export type Breach = {
 	Type: "Helicopter" | "WallBlast",
 	CFrame: CFrame, -- the entry point, on the floor
 	Spawns: { CFrame }, -- where thieves start
-	Escape: CFrame?, -- the second way out, an exit spot (+X into the room)
+	Escapes: { CFrame }, -- the other ways out: one exit spot (+X into the room), or two with enough players
 }
 
 local ROPE_THICKNESS = 0.3
@@ -28,7 +29,8 @@ local CRATER_SIZE = Vector3.new(0.6, 10, 9)
 local RUBBLE_COUNT = 9
 local WALL_SPAWN_DEPTH = 8 -- studs in from the wall
 local WALL_SPAWN_SPACING = 4
-local ESCAPE_MIN_DISTANCE = 150 -- studs from the breach, so a guard can't cover both from one spot
+local ESCAPE_MIN_DISTANCE = 150 -- studs between ways out, so a guard can't cover two from one spot
+local THIRD_EXIT_PLAYERS = 4 -- from this many in the server there are two guards
 local ESCAPE_DOOR_SIZE = Vector3.new(0.4, 8, 5)
 
 local BreachService = {}
@@ -88,11 +90,13 @@ local function canSee(from: Vector3, exit: CFrame): boolean
 	return workspace:Raycast(from + eye, to - from, params) == nil
 end
 
--- A random exit spot far from the breach, one the breach has no sightline to if there is one.
-local function pickEscape(exits: { CFrame }, entry: Vector3): CFrame?
+-- A random exit spot far from the breach (and from `other`, a way out already picked), one the breach has no sightline
+-- to if there is one.
+local function pickEscape(exits: { CFrame }, entry: Vector3, other: CFrame?): CFrame?
 	local far, hidden = {}, {}
 	for _, spot in exits do
-		if (spot.Position - entry).Magnitude >= ESCAPE_MIN_DISTANCE then
+		local apart = not other or (spot.Position - other.Position).Magnitude >= ESCAPE_MIN_DISTANCE
+		if apart and (spot.Position - entry).Magnitude >= ESCAPE_MIN_DISTANCE then
 			table.insert(far, spot)
 			if not canSee(entry, spot) then
 				table.insert(hidden, spot)
@@ -101,6 +105,12 @@ local function pickEscape(exits: { CFrame }, entry: Vector3): CFrame?
 	end
 	local pool = if #hidden > 0 then hidden else far
 	return pool[rng:NextInteger(1, math.max(#pool, 1))]
+end
+
+local function pickEscapes(exits: { CFrame }, entry: Vector3): { CFrame }
+	local first = pickEscape(exits, entry)
+	local third = if first and #Players:GetPlayers() >= THIRD_EXIT_PLAYERS then pickEscape(exits, entry, first) else nil
+	return { first, third } :: { CFrame }
 end
 
 -- Picks how thieves get in this round. exits are the museum's exit spots, +X into the room.
@@ -117,7 +127,7 @@ function BreachService.Prepare(exits: { CFrame }): Breach
 		for _, rope in BreachLayout.GetRopes(entry, MuseumPlan.Origin) do
 			table.insert(spawns, CFrame.new(rope.Base))
 		end
-		return { Type = "Helicopter", CFrame = entry, Spawns = spawns, Escape = pickEscape(exits, entry.Position) }
+		return { Type = "Helicopter", CFrame = entry, Spawns = spawns, Escapes = pickEscapes(exits, entry.Position) }
 	end
 
 	local wall = exits[rng:NextInteger(1, #exits)]
@@ -126,7 +136,7 @@ function BreachService.Prepare(exits: { CFrame }): Breach
 		local position = (wall * CFrame.new(WALL_SPAWN_DEPTH, 0, i * WALL_SPAWN_SPACING)).Position
 		table.insert(spawns, CFrame.lookAt(position, position + wall.RightVector))
 	end
-	return { Type = "WallBlast", CFrame = wall, Spawns = spawns, Escape = pickEscape(exits, wall.Position) }
+	return { Type = "WallBlast", CFrame = wall, Spawns = spawns, Escapes = pickEscapes(exits, wall.Position) }
 end
 
 local function buildRopes(breach: Breach, folder: Folder): Part
@@ -224,8 +234,8 @@ function BreachService.Play(breach: Breach, folder: Folder)
 
 	local exit = if breach.Type == "Helicopter" then buildRopes(breach, folder) else buildHole(breach, folder)
 	CollectionService:AddTag(exit, "ThiefExit")
-	if breach.Escape then
-		CollectionService:AddTag(buildDoor(breach.Escape, folder), "ThiefExit")
+	for _, escape in breach.Escapes do
+		CollectionService:AddTag(buildDoor(escape, folder), "ThiefExit")
 	end
 end
 
