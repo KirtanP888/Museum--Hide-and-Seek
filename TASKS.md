@@ -17,6 +17,7 @@ Other rules:
 - Work on a branch and keep to the files your task lists. If you must touch another task's file, say so in that task's Notes first.
 - Change the museum builder scripts in `studio/museum`, never hand-edit the museum in Studio. Only one agent runs a builder against the shared place at a time; say so in Notes before you do.
 - Re-export `studio/MuseumHeist.rbxl` only when you changed things saved in the place, and mention it in the PR.
+- Before a builder run, a Rojo sync or a re-export of the shared place, write in the task's Notes which unsaved work is in the place (or "none"), and wait for that work's owner to say it is safe.
 - Test with 2 players (HANDOFF section 4). Say in the PR what you ran and what you did not.
 
 ## Priority
@@ -260,12 +261,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T95.md](docs/tasks/T95.md) (from T43's notes, 2026-12-13)
 
 ### T96. Check the unseen phone layouts for overlaps and sizing
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** Confirm the tablet overlap of ACCUSE and Sprint on a tablet-sized screen, then say whether to make the fix in the notes (phones are clear).
 - **Goal:** Shop previews, Focus, Sensors and Fast Alarm fit a phone screen without overlapping; checked in code and the emulator.
 - Details: [docs/tasks/T96.md](docs/tasks/T96.md)
 
 ### T97. Warn before the shared Studio place is changed or saved
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; the rule is in "Other rules" above.
 - **Goal:** Anyone rebuilding or syncing the place can see whether unsaved work is in it (T67 is one case), so it is not lost.
 - Details: [docs/tasks/T97.md](docs/tasks/T97.md)
 
