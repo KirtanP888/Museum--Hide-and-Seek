@@ -323,3 +323,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** flicker by eye, phone or low quality, mid-slide frame
+
+### 2026-12-13 16:15 · T36, T52, T63, T94 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** phone and by-eye checks; fixed tablet buttons, help card and helicopter visibility (all released, BLOCKED)
+- **Files Changed:** src/gui/GuardTablet/, src/client/HelpClient.client.luau, src/shared/HeliModel.luau, cards, TASKS.md, STATUS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: the three scripts are set in the shared place to match. Not published.
+- **Left over:** see T94 and T63; the screen locked. `.rbxl` is 9 scripts behind

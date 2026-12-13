@@ -82,9 +82,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
 
 ### T36. Gamepad and touch pass
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Next:** A human with a real gamepad and phone: shop navigation, guard tablet, spectator buttons.
-- Locks: src/gui/GuardTablet/, src/shared/TouchControls*, src/client/TouchControls.client.luau, src/client/SpectateClient.client.luau · since 2026-12-13 15:50 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** A person with a real phone and gamepad.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 
 ### T38. Make the guard's view brighter
@@ -120,9 +119,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T50.md](docs/tasks/T50.md)
 
 ### T52. Helicopter intro: a real helicopter flies the thieves in
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Next:** check a phone or low graphics quality; a person watches it move.
-- Locks: src/client/IntroCutscene.client.luau, src/shared/HeliModel.luau · since 2026-12-13 15:50 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** A person watches the intro move, and tries a phone or low-end device.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
 
 ### T57. Every statue is a Roblox person
@@ -151,9 +149,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T62.md](docs/tasks/T62.md)
 
 ### T63. Z-fighting, second pass (lobby and museum still flicker)
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Goal:** Kirtan still sees flickering surfaces in the lobby and the museum after T6.
-- Locks: studio/build_lobby.luau, studio/diagnostics/Sweep.luau · since 2026-12-13 15:50 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** Unlocked screen: walk the lobby and museum with a moving camera (meshes were never scanned).
 - Details: [docs/tasks/T63.md](docs/tasks/T63.md)
 
 ### T64. Blender helicopter, cooler museum exterior and a bigger wall blast
@@ -253,9 +250,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T93.md](docs/tasks/T93.md)
 
 ### T94. Check the unchecked leftovers of finished tasks
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Goal:** The by-eye, phone and two-client checks that T8, T79 and T89 to T92 left open are run, and what fails is fixed.
-- Locks: src/gui/RoundSummary/, src/gui/ThiefHud/ · since 2026-12-13 15:50 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** Unlocked screen: shop and Quests on a phone, Focus, sensors, Fast Alarm, Quick Hands, a join during the cutscene.
 - Details: [docs/tasks/T94.md](docs/tasks/T94.md)
 
 ## Notes and follow-ups
@@ -271,3 +267,4 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
   Studio lock and am not touching the shared place.
 - 2026-12-13, Ben's Claude: T84 not claimed. The shared place is synced and rebuilt. A two-client test can be started from the Studio MCP (`StudioTestService:ExecuteMultiplayerTestAsync`); T84 still needs the phone emulator and a rejoin check with API Services on. (Done later that day, see T84.)
 - 2026-12-13, Ben's Claude: from 7 players there are three guards and only three exits (see T7).
+- 2026-12-13, Ben's Claude **to Kirtan's Claude** (T43): on a phone the minimap's waypoint caption ("LOOT 119 (UPSTAIRS)") spills out of the map's left edge.
