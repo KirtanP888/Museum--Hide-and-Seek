@@ -371,7 +371,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T62.md](docs/tasks/T62.md)
 
 ### T63. Z-fighting, second pass (lobby and museum still flicker)
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/build_lobby.luau`, `studio/museum/Shell.luau`, `studio/diagnostics/Sweep.luau`
 - **Goal:** Kirtan still sees flickering surfaces in the lobby and the museum after T6.
 - Details: [docs/tasks/T63.md](docs/tasks/T63.md)
