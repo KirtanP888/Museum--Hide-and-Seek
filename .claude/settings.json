@@ -34,5 +34,15 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(/docs/TASKS_ARCHIVE.md)",
+      "Read(/graphify-out/graph.json)",
+      "Read(/studio/MapAssets.rbxm)",
+      "Read(/studio/museum/manifest/**)",
+      "Read(/GameAssets/**)",
+      "Read(/blender/textures/**)"
+    ]
   }
 }

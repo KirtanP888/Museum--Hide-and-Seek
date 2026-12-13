@@ -81,3 +81,4 @@ Rules:
 - **Task board (`TASKS.md`):** Open `TASKS.md` only when the user explicitly asks to view, claim, pick, or update a task. Once you claim `T<n>`, read only `docs/tasks/T<n>.md` (plus any file listed in its `Depends on`).
 - **Handoff & Studio procedures (`docs/HANDOFF.md`):** Open `docs/HANDOFF.md` only when running a Rojo sync, executing `Build.Museum()`, re-exporting `.rbxl`, or running a 2-player Studio test.
 - **Archive (`docs/TASKS_ARCHIVE.md`):** Never open unless explicitly asked about historical completed work.
+- **Large files:** use `Grep` to find the line, then `Read` with `offset`/`limit` (a line range), never the whole file, for `Furnish.luau`, `ThiefController.luau`, `IntroCutscene.client.luau`, `CameraController.client.luau` and `build_lobby.luau`.
