@@ -178,8 +178,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T80.md](docs/tasks/T80.md)
 
 ### T81. DataStore revision fix and README sync
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Locks:** src/server/PlayerDataService.luau, README.md, tests/save.luau · since 2026-12-12 23:45 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** A save clears `dirty` only if the revision it saved is still the current one; README names `studio.project.json`.
 - Details: [docs/tasks/T81.md](docs/tasks/T81.md)
 

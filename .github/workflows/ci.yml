@@ -37,6 +37,9 @@ jobs:
       - name: Flashlight hold test (Lune)
         run: lune run tests/beamHold
 
+      - name: Save race test (Lune)
+        run: lune run tests/save
+
       - name: Lint Luau (Selene)
         run: selene src/
       - name: Verify Rojo build

@@ -131,3 +131,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Remote:** `ClaimQuest` (RemoteFunction, `(id) -> (ok, message)`); **attribute** `Quests` (JSON). Both in `docs/CONTRACTS.md`.
 - **Studio checks (not run yet):** Rojo sync, then in the lobby press QUESTS (under SHOP): panel opens on Quests with the starter quest and three dailies; the button and panel disappear when a round or the intro starts; blend near an exhibit in a practice round for 10 s, return to the lobby and see the red badge and CLAIM (+50 Tokens, Coins attribute goes up, second press does nothing); check on a phone viewport that nothing is under 44 px.
 
+
+### 2026-12-13 00:00 · T70-T79, T81 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T70 to T72, T74 to T79, T81 (DONE); T73 (DONE); T82 to T84 not started, still OPEN
+- **Files Changed:** see PRs 57 to 69 and the T81 PR
+- **Contract Changes:** `BreachInside` added; `RoundSummary` gained `winner`, `draw`, `early`, `userId` (T79); `RoundCoins` now includes a win bonus
+- **Studio Sync Needed:** yes: Rojo sync
+- **Left over:** tested only in local copies with one player; no phone or two-player check; T52 lamp balls unexplained (card)
