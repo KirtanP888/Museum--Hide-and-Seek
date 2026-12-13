@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Chat | T45, T48, T50, T51 (IN PROGRESS, code complete) | `main` | 2026-12-12 | Offline checks passed. After sync, test solo guard visibility, gear and aim with two players, then catch credit with two guards. No Rojo session started. |
-| Ben's Claude | Stopped: what is left needs a person | `main` | 2026-12-12 | T39, T40 done. T44, T47 fixed in the builder, need a rebuild. Shared place game scripts match `main` as of PR #21 |
+| Ben's Claude | Stopped at Ben's request | `main` | 2026-12-12 | 2-player tests for T27-T34, T36 and the lobby rebuild not run. T44, T47 need a rebuild. At the last check (before this stop) 46/81 shared place scripts matched `main` |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude | 2026-12-12 | Rojo connected by Ben: lobby rebuild and 2-player tests (T27-T34, T36) |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
