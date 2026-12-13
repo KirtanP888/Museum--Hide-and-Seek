@@ -213,6 +213,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** SHOP, QUESTS, the tabs, the X and the list do not overlap on a phone, and every tab opens at the top.
 - Details: [docs/tasks/T87.md](docs/tasks/T87.md)
 
+### T88. A how-to-play card opened in a round stays open in the lobby
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Locks:** src/client/HelpClient.client.luau · since 2026-12-13 12:08 (Ben's Claude)
+- **Goal:** The card closes by itself when the round ends.
+- Details: [docs/tasks/T88.md](docs/tasks/T88.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
