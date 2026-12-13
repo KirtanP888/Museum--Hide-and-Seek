@@ -1,5 +1,7 @@
 --!strict
--- Locks each role's perspective: guards in first person, thieves and spectators in third. Nobody else is restricted.
+-- Locks each role's perspective: guards in first person while the match is being played, thieves and spectators in third.
+-- A guard is third person until the breach cutscene is over (IntroCutscene sets the player attribute "IntroPlaying") and
+-- again the instant the round ends. Nobody else is restricted.
 
 local Players = game:GetService("Players")
 local StarterPlayer = game:GetService("StarterPlayer")
@@ -16,9 +18,11 @@ end
 
 local function update()
 	local role = player.Team and player.Team.Name
-	if role == "Guards" then
+	local playing = workspace:GetAttribute("RoundState") == "InGame" and not player:GetAttribute("IntroPlaying")
+	if role == "Guards" and playing then
+		setZoomRange(0.5, THIEF_MAX_ZOOM) -- the lock can't go closer than the minimum
 		player.CameraMode = Enum.CameraMode.LockFirstPerson
-	elseif role == "Thieves" or player:GetAttribute("Spectating") then
+	elseif role or player:GetAttribute("Spectating") then
 		player.CameraMode = Enum.CameraMode.Classic
 		setZoomRange(THIEF_MIN_ZOOM, THIEF_MAX_ZOOM)
 	else
@@ -29,4 +33,6 @@ end
 
 player:GetPropertyChangedSignal("Team"):Connect(update)
 player:GetAttributeChangedSignal("Spectating"):Connect(update)
+player:GetAttributeChangedSignal("IntroPlaying"):Connect(update)
+workspace:GetAttributeChangedSignal("RoundState"):Connect(update)
 update()

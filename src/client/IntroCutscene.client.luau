@@ -952,8 +952,13 @@ local function onBreach()
 		return
 	end
 	playing = true
-	play(kind, entry)
+	player:SetAttribute("IntroPlaying", true) -- CameraManager holds back the guard's first person
+	local ok, err = pcall(play, kind, entry)
+	player:SetAttribute("IntroPlaying", nil)
 	playing = false
+	if not ok then
+		warn(`Intro cutscene failed: {err}`)
+	end
 end
 
 workspace:GetAttributeChangedSignal("BreachStartsAt"):Connect(onBreach)
