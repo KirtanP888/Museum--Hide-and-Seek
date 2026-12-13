@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Assets = require(script.Parent.Assets)
 local Exterior = require(script.Parent.Exterior)
+local ParkingLot = require(script.Parent.ParkingLot)
 local Surroundings = require(script.Parent.Surroundings)
 local Furnish = require(script.Parent.Furnish)
 local Kit = require(script.Parent.Kit)
@@ -99,6 +100,7 @@ function Build.Museum()
 	end
 	Furnish.Bays(museum)
 	Exterior.Build(museum) -- nothing until the Exterior file is uploaded
+	ParkingLot.Build(museum)
 	Surroundings.Build(museum) -- nothing until the City file is uploaded
 	return museum
 end
