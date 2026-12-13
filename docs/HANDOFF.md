@@ -195,3 +195,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** ran 4 rounds, 2 clients, emulated iPhone 13: no errors, saves survived a restart. Not run: 3+ players, portrait, real phone, frame time. New cards T86, T87
+
+### 2026-12-13 · T86, T87 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T86 phone help cards and T87 phone lobby shop (DONE)
+- **Files Changed:** src/client/HelpClient.client.luau, src/gui/LobbyShop/LobbyShop.client.luau
+- **Contract Changes:** new player attribute `ShopOpen`; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync
+- **Left over:** checked only in local copies with an emulated iPhone 13; not on a real phone, portrait or the shared place

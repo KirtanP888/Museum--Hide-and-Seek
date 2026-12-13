@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Chat | T48, T50, T69 need follow-up | `main` | 2026-12-12 | Shared Studio v93 matches db4b1ff through T80. Direct one-time update, unpublished. Quest menu passed. Sync T81 and later changes separately. |
-| Ben's Claude | T84 done: phone and two-player test passed; T86, T87 opened | `main` | 2026-12-13 | Not published. No locks held. |
+| Ben's Claude | T84, T86, T87 done; T83 blocked on ids | `main` | 2026-12-13 | Shared place needs a Rojo sync for T86 and T87. Not published. No locks held. |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
