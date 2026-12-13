@@ -329,7 +329,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T55.md](docs/tasks/T55.md)
 
 ### T56. Third exit when 4 or more players, so two guards cannot camp both
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/BreachService.luau`, `src/server/ArtifactService.luau`
 - **Goal:** With 4+ players there are 2 guards and only 2 exits (breach and a door 150+ studs away), so guards can sit on both.
 - Details: [docs/tasks/T56.md](docs/tasks/T56.md)
