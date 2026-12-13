@@ -307,6 +307,12 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal (Ben, 2026-12-12):** A clearly visible helicopter flies the robbers in, they slide down ropes from it, and the animation looks cool. Today it reads as just a spotlight.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
 
+### T53. Guard tablet: a simpler camera tab that helps more
+- **Status:** OPEN · **Owner:** none · **Depends on:** none; T36 also covers `src/gui`
+- **Files:** `src/gui/GuardTablet/CameraController.client.luau`, `src/shared/TabletInput.model.json`
+- **Goal (Ben, 2026-12-12):** Simplify the guard's camera tab (no dead buttons, bigger live feed) and make it slightly more useful (noises show on the camera buttons, one press jumps to the nearest camera).
+- Details: [docs/tasks/T53.md](docs/tasks/T53.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
