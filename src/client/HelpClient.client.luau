@@ -10,6 +10,8 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
+
 local SHOW_TIME = 30 -- seconds before a card hides itself
 local OBJECTIVE_TIME = 6 -- seconds before the role objective banner fades out
 local OBJECTIVES = {
@@ -19,67 +21,19 @@ local OBJECTIVES = {
 local PANEL = Color3.fromRGB(18, 20, 26)
 local WHITE = Color3.fromRGB(240, 240, 245)
 local GOLD = Color3.fromRGB(224, 163, 106)
-local KEY_LABELS = {
-	LeftShift = "Shift",
-	RightShift = "Shift",
-	ButtonB = "B",
-	ButtonY = "Y",
-	ButtonX = "X",
-	ButtonL3 = "L3",
-	ButtonR3 = "R3",
-	DPadLeft = "D-pad left",
-	DPadRight = "D-pad right",
-	DPadUp = "D-pad up",
-	DPadDown = "D-pad down",
-}
--- What the on-screen button for each action says (TouchControls, the accuse button and the tablet).
-local TOUCH_LABELS = {
-	TurnLeft = "◀",
-	TurnRight = "▶",
-	NextPose = "POSE",
-	Sprint = "RUN",
-	Camouflage = "BLEND",
-	Taunt = "WAVE",
-	Accuse = "ACCUSE",
-	SwitchFeed = "SWITCH",
-	Zoom = "ZOOM",
-	Map = "MAP",
-	Alerts = "NOISE",
-	Alarm = "ALARM",
-}
-
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
-
-local function getDevice(): string
-	local preferred = UserInputService.PreferredInput
-	return if preferred == Enum.PreferredInput.Touch
-		then "Touch"
-		elseif preferred == Enum.PreferredInput.Gamepad then "Gamepad"
-		else "Keyboard"
-end
-
-local function getKey(contextName: string, actionName: string): string
-	local device = getDevice()
-	if device == "Touch" then
-		return (TOUCH_LABELS :: any)[actionName] or actionName
-	end
-	local context = ReplicatedStorage:WaitForChild(contextName)
-	local binding = context:WaitForChild(actionName):WaitForChild(device) :: InputBinding
-	return KEY_LABELS[binding.KeyCode.Name] or binding.KeyCode.Name
-end
 
 -- The take-over prompt is made by the server on every blend prop, with its own key.
 local function getPoseKey(): string
 	for _, prop in CollectionService:GetTagged("BlendProp") do
 		local prompt = prop:FindFirstChild("TakeoverPrompt")
 		if prompt and prompt:IsA("ProximityPrompt") then
-			local device = getDevice()
+			local device = Keys.Device()
 			if device == "Touch" then
 				return "Take over"
 			end
-			local code = if device == "Gamepad" then prompt.GamepadKeyCode else prompt.KeyboardKeyCode
-			return KEY_LABELS[code.Name] or code.Name
+			return Keys.Label(if device == "Gamepad" then prompt.GamepadKeyCode else prompt.KeyboardKeyCode)
 		end
 	end
 	return "the prompt key" -- no figure to take over yet
@@ -89,17 +43,41 @@ local function key(name: string): string
 	return `<b>[{name}]</b>`
 end
 
+-- Every action and its key on the device in use, for the foot of each card. Stealing, grabbing, smuggling, the fuse box
+-- and camera cutting are prompts, on the engine's prompt key.
+local function keyList(role: string): string
+	if Keys.Device() == "Touch" then
+		return "Controls: every action has an on-screen button, and prompts and the minimap can be tapped."
+	end
+	local gamepad = Keys.Device() == "Gamepad"
+	local prompt = if gamepad then "X" else "E"
+	local shared = `{key(Keys.Get("MovementInput", "Sprint"))} run, {key(Keys.Get("MapInput", "Toggle"))} large map, `
+		.. `{key(Keys.Get("HelpInput", "Help"))} this card`
+	if role == "Guards" then
+		local tools = if gamepad
+			then `{key("L1")} {key("R1")} pick a tool, {key("R2")} use it`
+			else `number keys pick a tool (flashlight, tablet, sensor), click uses it`
+		return `Keys: {tools}, {key(Keys.Get("AccuseInput", "Accuse"))} accuse, {shared}.`
+	end
+	return `Keys: {key(prompt)} steal, grab and smuggle (hold), {key(getPoseKey())} take over or step out, `
+		.. `{key(Keys.Get("MovementInput", "Camouflage"))} blend or stop, {key(Keys.Get("ThiefInput", "NextPose"))} pose, `
+		.. `{key(Keys.Get("ThiefInput", "TurnLeft"))} {key(Keys.Get("ThiefInput", "TurnRight"))} turn, `
+		.. `{key(Keys.Get("TauntInput", "Taunt"))} wave, {shared}. Caught: `
+		.. `{key(Keys.Get("SpectateInput", "Previous"))} {key(Keys.Get("SpectateInput", "Next"))} watch others, `
+		.. `{key(Keys.Get("SpectateInput", "Ping"))} ping, {key(Keys.Get("SpectateInput", "Mischief"))} spook.`
+end
+
 local function getCards(): { [string]: { string } }
 	local pose, left, right, nextPose =
 		getPoseKey(),
-		getKey("ThiefInput", "TurnLeft"),
-		getKey("ThiefInput", "TurnRight"),
-		getKey("ThiefInput", "NextPose")
-	local sprint = getKey("MovementInput", "Sprint")
-	local camouflage = getKey("MovementInput", "Camouflage")
+		Keys.Get("ThiefInput", "TurnLeft"),
+		Keys.Get("ThiefInput", "TurnRight"),
+		Keys.Get("ThiefInput", "NextPose")
+	local sprint = Keys.Get("MovementInput", "Sprint")
+	local camouflage = Keys.Get("MovementInput", "Camouflage")
 	local feed, zoom, map =
-		getKey("TabletInput", "SwitchFeed"), getKey("TabletInput", "Zoom"), getKey("TabletInput", "Map")
-	local alerts, alarm = getKey("TabletInput", "Alerts"), getKey("TabletInput", "Alarm")
+		Keys.Get("TabletInput", "SwitchFeed"), Keys.Get("TabletInput", "Zoom"), Keys.Get("TabletInput", "Map")
+	local alerts, alarm = Keys.Get("TabletInput", "Alerts"), Keys.Get("TabletInput", "Alarm")
 	return {
 		Thieves = {
 			"Steal loot (hold the prompt on a stand) and carry it out an exit until the team reaches the money quota. Almost anything else can be grabbed for a little cash: vases, lanterns, even benches. You can carry several pieces; heavy loot slows you and is easier to spot.",
@@ -109,17 +87,19 @@ local function getCards(): { [string]: { string } }
 			`Blend in anywhere: press {key(camouflage)} next to a wall or any object and you take on its colours (plain walls hide best). It does nothing with nothing near you.`,
 			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
 			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
-			`Feeling bold? While posed, press {getKey("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Coins (three a round). The beam catches you mid-wave.`,
+			`Feeling bold? While posed, press {Keys.Get("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Coins (three a round). The beam catches you mid-wave.`,
 			"Decoy perk: hold it and click to leave a copy of yourself in your pose, then slip away. A beam held on it shows it up.",
 			"Surprise: moving your camera while posed wears the disguise down. Stay still.",
+			keyList("Thieves"),
 		},
 		Guards = {
 			"Catch every thief before time runs out. If the thieves carry out enough money in loot, they win.",
 			"Flashlight: aim with your camera. A thief is caught when the beam stays on them, or at once when you are close.",
 			"Statues and walls can be thieves. Look for a statue that turned, changed or went missing, and for a shape on a wall.",
-			`Sure of one? Face it up close and press {getKey("AccuseInput", "Accuse")} to accuse it: three a round, and a wrong guess puts your flashlight out for 4 seconds.`,
+			`Sure of one? Face it up close and press {Keys.Get("AccuseInput", "Accuse")} to accuse it: three a round, and a wrong guess puts your flashlight out for 4 seconds.`,
 			`Tablet (pick it from your toolbar): {key(feed)} next feed, {key(zoom)} zoom, {key(map)} map, {key(alerts)} latest noise.`,
 			`Surprise: the alarm ({key(alarm)} on the tablet) marks every thief who isn't posed, so they have to freeze.`,
+			keyList("Guards"),
 		},
 	}
 end
@@ -272,10 +252,30 @@ Instance.new("UICorner", openButton).CornerRadius = UDim.new(0, 10)
 local shown: string? -- the role whose card is open
 local shownAt = 0
 
+local function nameHelpKey()
+	local small = localPlayer.Team ~= nil -- in a round: a small "?" for touch screens, which have no Help key
+	openButton.Size = if small then UDim2.fromOffset(44, 44) else UDim2.fromOffset(150, 38)
+	openButton.Text = if small
+		then "?"
+		elseif Keys.Device() == "Touch" then "How to play"
+		else `How to play  {key(Keys.Get("HelpInput", "Help"))}`
+end
+
+-- The button is there in the lobby, and in a round on a touch screen.
+local function placeOpenButton()
+	openButton.Visible = not shown
+		and workspace:GetAttribute("RoundState") ~= nil
+		and not localPlayer:GetAttribute("TabletOpen")
+		and (localPlayer.Team == nil or Keys.Device() == "Touch")
+	if openButton.Visible then
+		nameHelpKey()
+	end
+end
+
 local function hide()
 	shown = nil
 	card.Visible = false
-	openButton.Visible = localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= nil
+	placeOpenButton()
 end
 
 local function show(role: string)
@@ -375,16 +375,13 @@ switchButton.Activated:Connect(function()
 	end
 end);
 (ReplicatedStorage:WaitForChild("HelpInput"):WaitForChild("Help") :: InputAction).Pressed:Connect(toggle)
-local function nameHelpKey()
-	openButton.Text = if getDevice() == "Touch"
-		then "How to play"
-		else `How to play  {key(getKey("HelpInput", "Help"))}`
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+	placeOpenButton()
 	if shown then
 		show(shown)
 	end
-end
-UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(nameHelpKey)
-nameHelpKey()
+end)
+placeOpenButton()
 
 workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 	if workspace:GetAttribute("RoundState") ~= "InGame" then
@@ -403,13 +400,13 @@ localPlayer:GetPropertyChangedSignal("Team"):Connect(function()
 		hide() -- roles were just handed out; the cutscene is next
 	end
 	showFirstTime()
-	openButton.Visible = not shown and localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= nil
+	placeOpenButton()
 end)
 
 RunService.Heartbeat:Connect(function()
 	if shown and localPlayer.Team and os.clock() - shownAt > SHOW_TIME then -- a card opened in the lobby stays
 		hide()
 	elseif not shown then
-		openButton.Visible = localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= nil
+		placeOpenButton()
 	end
 end)

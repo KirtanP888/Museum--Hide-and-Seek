@@ -441,6 +441,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/HelpClient.client.luau`, `src/shared/*Input.model.json`, `src/client/Minimap.client.luau`, `src/shared/ThiefController.luau`, `src/gui/TouchControls`
 - **Goal:** Every action has a key (minimap, blend with C, change pose, taunt, grab, steal, tablet and the rest), listed in the Help screen, and the blend (C) hint is clearer while a thief is blending or posing as a statue. On a phone each action has a small button in a corner or edge position that does not cover the view. (Kirtan, 2026-12-13)
+- **Next:** Code merged; look at the cards, the posed hint and the phone buttons in Studio (Ben's Claude).
 - Details: [docs/tasks/T74.md](docs/tasks/T74.md)
 
 ### T75. Guards cannot steal or cut cameras
