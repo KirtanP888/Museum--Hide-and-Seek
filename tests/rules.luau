@@ -41,4 +41,21 @@ expect(
 )
 assert(RoundRules.TimeUpResult(40, 100, money) == "Time's up: $40 of $100 got out. Guards win!")
 
+local function outcome(thievesWon, hadGuards, guards, thieves, caught, winner: string?, draw: boolean, early: boolean)
+	local got = RoundRules.Outcome(thievesWon, hadGuards, guards, thieves, caught)
+	assert(
+		got.winner == winner and got.draw == draw and got.early == early,
+		`outcome: got {got.winner} draw={got.draw} early={got.early}`
+	)
+end
+
+outcome(true, true, 1, 2, 0, "Thieves", false, false) -- the quota got out
+outcome(false, true, 1, 0, 2, "Guards", false, false) -- everyone caught
+outcome(false, true, 1, 2, 0, "Guards", false, false) -- time up
+outcome(true, true, 0, 2, 0, "Thieves", false, true) -- the guards left
+outcome(false, true, 1, 0, 0, "Guards", false, true) -- the thieves left
+outcome(true, true, 0, 0, 0, nil, true, true) -- everyone left
+outcome(false, false, 0, 0, 1, "Guards", false, false) -- the practice guard caught the player
+outcome(true, false, 0, 1, 0, "Thieves", false, false) -- the quota got out past the practice guard
+
 print("Round rules hold")

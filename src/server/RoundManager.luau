@@ -238,13 +238,7 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 end
 
 -- Pays Tokens for the round that just ended. Must run before `returnToLobby`, which clears teams and the spectating flag.
-local function awardCoins(thievesWon: boolean)
-	local caught = 0
-	for _, guard in Guards:GetPlayers() do
-		caught += RoundStats.Get(guard, "ThievesCaught")
-	end
-	-- A side that simply left the game hands nobody a win bonus.
-	local walkover = if thievesWon then #Guards:GetPlayers() == 0 else #Thieves:GetPlayers() == 0 and caught == 0
+local function awardCoins(thievesWon: boolean, early: boolean)
 	for _, player in Players:GetPlayers() do
 		local isThief = player.Team == Thieves or player:GetAttribute("Spectating") == true
 		if player.Team == Guards or isThief then
@@ -255,7 +249,7 @@ local function awardCoins(thievesWon: boolean)
 			if player.Team == Thieves then
 				coins += COINS.ThiefSurvived
 			end
-			if isThief == thievesWon and not walkover then
+			if isThief == thievesWon and not early then
 				coins += COINS.Won
 			end
 			player:SetAttribute("RoundCoins", MonetizationService.GrantRoundCoins(player, coins))
@@ -410,13 +404,20 @@ local function runRound()
 	if #spots > 0 then -- set before the summary, so the results card waits for it
 		workspace:SetAttribute("RoundReveal", HttpService:JSONEncode({ seconds = REVEAL_SECONDS, spots = spots }))
 	end
-	local summary = RoundStats.GetSummary(thievesWon == true, reason)
+	local outcome = RoundRules.Outcome(
+		thievesWon == true,
+		#guards > 0,
+		#Guards:GetPlayers(),
+		#Thieves:GetPlayers(),
+		RoundStats.CaughtCount()
+	)
+	local summary = RoundStats.GetSummary(thievesWon == true, reason, outcome)
 	if bot then
 		table.insert(summary.guards, { name = "Practice Guard", catches = if #Thieves:GetPlayers() == 0 then 1 else 0 })
 	end
 	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(summary))
 	if #guards > 0 then -- a practice round has no human to play against, so it pays nothing (it could be farmed)
-		awardCoins(thievesWon == true)
+		awardCoins(thievesWon == true, outcome.early)
 		ChallengeService.RecordRound(thievesWon == true)
 		Analytics.Round({
 			Ending = if not result

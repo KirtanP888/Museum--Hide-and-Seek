@@ -8,10 +8,13 @@ local Players = game:GetService("Players")
 export type Award = { title: string, name: string, detail: string }
 export type Summary = {
 	thievesWon: boolean,
+	winner: string?, -- "Thieves" | "Guards", nil in a draw (RoundRules.Outcome)
+	draw: boolean,
+	early: boolean, -- the other side left, so nobody really won by play
 	reason: string,
 	seconds: number, -- from the moment the museum opened to the end of the round
-	thieves: { { name: string, artifacts: number, caughtAt: number?, caughtBy: string? } },
-	guards: { { name: string, catches: number } },
+	thieves: { { userId: number, name: string, artifacts: number, caughtAt: number?, caughtBy: string? } },
+	guards: { { userId: number?, name: string, catches: number } }, -- no userId for the practice guard
 	awards: { Award },
 }
 
@@ -106,11 +109,24 @@ function RoundStats.GetAwards(): { Award }
 	return awards
 end
 
-function RoundStats.GetSummary(thievesWon: boolean, reason: string): Summary
+function RoundStats.CaughtCount(): number
+	local count = 0
+	for _ in caught do
+		count += 1
+	end
+	return count
+end
+
+function RoundStats.GetSummary(
+	thievesWon: boolean,
+	reason: string,
+	outcome: { winner: string?, draw: boolean, early: boolean }
+): Summary
 	local thiefRows = {}
 	for _, entry in thieves do
 		local catch = caught[entry.player]
 		table.insert(thiefRows, {
+			userId = entry.player.UserId,
 			name = entry.name,
 			artifacts = RoundStats.Get(entry.player, "ArtifactsExtracted"),
 			caughtAt = if catch then catch.at else nil,
@@ -119,10 +135,16 @@ function RoundStats.GetSummary(thievesWon: boolean, reason: string): Summary
 	end
 	local guardRows = {}
 	for _, entry in guards do
-		table.insert(guardRows, { name = entry.name, catches = RoundStats.Get(entry.player, "ThievesCaught") })
+		table.insert(
+			guardRows,
+			{ userId = entry.player.UserId, name = entry.name, catches = RoundStats.Get(entry.player, "ThievesCaught") }
+		)
 	end
 	return {
 		thievesWon = thievesWon,
+		winner = outcome.winner,
+		draw = outcome.draw,
+		early = outcome.early,
 		reason = reason,
 		seconds = math.max(0, workspace:GetServerTimeNow() - startedAt),
 		thieves = thiefRows,
