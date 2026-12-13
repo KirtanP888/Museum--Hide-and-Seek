@@ -388,6 +388,12 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** A night-time, low-detail city (towers with lit windows, low blocks, trees and bamboo) fills the distance around the museum, so the helicopter's flight and the exterior shots are not over black emptiness (Kirtan, 2026-12-13, with a photo of a lit museum garden with bamboo and a pool).
 - Details: [docs/tasks/T65.md](docs/tasks/T65.md)
 
+### T66. Easier statue takeover: show which way to rotate
+- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Files:** `src/shared/ThiefController.luau` (client hint and statue prompt), `src/shared/Poses.luau`
+- **Goal:** Taking a statue's place is easier: the game tells the thief which way to turn (a ghost outline of the statue or an arrow, and a line like 'turn left, a little more') until their facing and pose match, instead of leaving them to guess (Kirtan, 2026-12-13).
+- Details: [docs/tasks/T66.md](docs/tasks/T66.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;

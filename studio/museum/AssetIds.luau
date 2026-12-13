@@ -1,5 +1,6 @@
 -- The uploaded files of GameAssets/Grand, by name.
 return {
+	City = 101719362612595,
 	AgeOfSteam = 80523513627511,
 	AmethystGeode = 79799608747868,
 	Architecture = 130267902748335,

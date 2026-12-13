@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Assets = require(script.Parent.Assets)
 local Exterior = require(script.Parent.Exterior)
+local Surroundings = require(script.Parent.Surroundings)
 local Furnish = require(script.Parent.Furnish)
 local Kit = require(script.Parent.Kit)
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
@@ -19,7 +20,7 @@ local Build = {}
 
 -- Reads the shared pieces into ServerStorage.MuseumKit. Needed once, and after an upload.
 function Build.Kit()
-	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece", "Exterior", "Helicopter" })
+	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece", "Exterior", "Helicopter", "City" })
 end
 
 -- The intro's helicopter (blender/grand/helicopter.py) as ReplicatedStorage.HeliAsset, in the frame `HeliModel` expects: the
@@ -98,6 +99,7 @@ function Build.Museum()
 	end
 	Furnish.Bays(museum)
 	Exterior.Build(museum) -- nothing until the Exterior file is uploaded
+	Surroundings.Build(museum) -- nothing until the City file is uploaded
 	return museum
 end
 
