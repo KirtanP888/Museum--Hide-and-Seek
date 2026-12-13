@@ -466,7 +466,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T77.md](docs/tasks/T77.md)
 
 ### T78. Smoke grenade: much bigger, spreads gradually, gone after about 10 seconds
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/storage/SmokeBomb/Pop.server.luau`, the Smoke Bomb tool, and any other smoke-like item
 - **Goal:** The smoke grenade makes a much larger cloud that spreads out over a few seconds, blocks sight, then fades away about 10 seconds after it pops; other smoke items (the guard's smoke, the blast's smoke) work the same way where they apply. (Kirtan, 2026-12-13)
 - Details: [docs/tasks/T78.md](docs/tasks/T78.md)

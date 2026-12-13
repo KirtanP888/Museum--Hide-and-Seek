@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Chat | T45, T51 tested. T48, T50, T69 need follow-up | `main` | 2026-12-12 | Studio is free. Tested catch, extraction, timeout, guard disconnect and solo practice on version 68. T69 merged in #56 and needs sync. No Rojo or publish. |
-| Ben's Claude | T77 (T70 to T72, T74 to T76 merged; T73 waits on Kirtan) | `claude/t77-takeover-taunt` | 2026-12-12 | Code and offline tests first; I will take the Studio lock when I start testing. |
+| Ben's Claude | T78 (T70 to T72, T74 to T77 merged; T73 waits on Kirtan) | `claude/t78-smoke` | 2026-12-12 | Code and offline tests first; I will take the Studio lock when I start testing. |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
