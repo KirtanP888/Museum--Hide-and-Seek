@@ -1058,7 +1058,7 @@ function rooms.Garden(p)
 			put(p, "VaultEnd", x, z, 0, 24, v(1, 0.64, 0.594))
 		end
 	end
-	Kit.block(p.Parent, "PaintWhite", v(114, 1.6, 2), CFrame.new(129, p.Y + 24.4, -97))
+	Kit.block(p.Parent, "PaintWhite", v(113.9, 1.6, 2), CFrame.new(128.95, p.Y + 24.4, -97))
 	for _, x in { 91, 110, 148, 167 } do
 		put(p, "Column_Iron", x, -97, 0)
 	end
@@ -1299,18 +1299,18 @@ local function abstract(p: Place, x: number, z: number, facing: number, seed: nu
 			* CFrame.new(
 				rng:NextNumber(-6 + w / 2, 6 - w / 2),
 				rng:NextNumber(-4.6 + h / 2, 4.6 - h / 2),
-				0.5 + 0.02 * i
+				0.5 + 0.025 * i -- every shape starts at the canvas and stands 0.05 prouder than the last: none flicker
 			)
 		local shape = Kit.block(
 			p.Parent,
 			paints[rng:NextInteger(1, #paints)],
-			v(w, h, 0.06),
+			v(w, h, 0.05 * i),
 			place,
 			{ CanCollide = false, CastShadow = false }
 		)
 		if i % 3 == 0 then
 			shape.Shape = Enum.PartType.Cylinder
-			shape.Size = v(0.06, h, h)
+			shape.Size = v(0.05 * i, h, h)
 			shape.CFrame = MuseumPlan.Origin * place * turn(90)
 		end
 	end
