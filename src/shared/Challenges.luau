@@ -2,7 +2,7 @@
 -- Quests as plain values (no services), so tests/challenges.luau can run them: a one-time Starter chain of three, and three
 -- Daily quests (one Thief, one Guard, one Any-role) that start again every UTC day (os.date("!%Y-%m-%d")). Progress is
 -- counted by game events (see EVENTS below); nothing is paid until the player claims it (ChallengeService, remote ClaimQuest).
--- A player's record is saved with their other data. Quest payouts are flat Tokens: the 2x Tokens pass does not double them.
+-- A player's record is saved with their other data. Quest payouts are flat Gems: the 2x Gems pass does not double them.
 
 export type Quest = {
 	Id: string,
@@ -176,7 +176,7 @@ function Challenges.Add(record: Record, unixTime: number, userId: number, event:
 	end
 end
 
--- Pays one finished quest once. Returns the Tokens to grant, or nil and why not. `id` is the Starter quest in progress or
+-- Pays one finished quest once. Returns the Gems to grant, or nil and why not. `id` is the Starter quest in progress or
 -- one of today's daily quests; nothing else can be claimed, so a forged id or a repeat claim gets nothing.
 function Challenges.Claim(record: Record, unixTime: number, userId: number, id: unknown): (number?, string)
 	Challenges.Roll(record, unixTime, userId)
@@ -190,7 +190,7 @@ function Challenges.Claim(record: Record, unixTime: number, userId: number, id: 
 		end
 		record.StarterQuestStep += 1
 		record.StarterQuestProgress = 0
-		return quest.Reward, `+{quest.Reward} Tokens!`
+		return quest.Reward, `+{quest.Reward} Gems!`
 	end
 	for _, entry in record.DailyQuests do
 		if entry.Id == quest.Id then
@@ -200,7 +200,7 @@ function Challenges.Claim(record: Record, unixTime: number, userId: number, id: 
 				return nil, "Not finished yet"
 			end
 			record.ClaimedDailyQuests[quest.Id] = true
-			return quest.Reward, `+{quest.Reward} Tokens!`
+			return quest.Reward, `+{quest.Reward} Gems!`
 		end
 	end
 	return nil, "That quest is not available"

@@ -87,7 +87,7 @@ local function getCards(): { [string]: { string } }
 			`Blend in anywhere: press {key(camouflage)} next to a wall or any object and you take on its colours (plain walls hide best). It does nothing with nothing near you.`,
 			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
 			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
-			`Feeling bold? While posed, press {Keys.Get("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Tokens (three a round). The beam catches you mid-wave.`,
+			`Feeling bold? While posed, press {Keys.Get("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Gems (three a round). The beam catches you mid-wave.`,
 			"Your lobby perk shows top left. Smoke bombs, decoys and coins: hold it and click. Smoke and decoys work twice.",
 			"Surprise: moving your camera while posed wears the disguise down. Stay still.",
 			keyList("Thieves"),

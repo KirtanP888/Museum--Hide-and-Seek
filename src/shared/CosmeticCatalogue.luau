@@ -174,17 +174,17 @@ CosmeticCatalogue.Passes = {
 	},
 	{
 		Key = "2xCoins",
-		Name = "2x Tokens",
+		Name = "2x Gems",
 		GamePassId = 0, -- PASTE ID: the 2x Coins game pass id
-		Description = "Double Tokens from every round",
+		Description = "Double Gems from every round",
 	},
 } :: { Pass }
 
--- Robux developer products that give Tokens (`Coins` in code). Handled by the one ProcessReceipt in MonetizationService.
+-- Robux developer products that give Gems (`Coins` in code). Handled by the one ProcessReceipt in MonetizationService.
 CosmeticCatalogue.CoinPacks = {
-	{ Key = "Small", Name = "Pile of Tokens", ProductId = 0, Coins = 500 }, -- PASTE ID: the small pack's product id
-	{ Key = "Medium", Name = "Bag of Tokens", ProductId = 0, Coins = 1500 }, -- PASTE ID: the medium pack's product id
-	{ Key = "Large", Name = "Chest of Tokens", ProductId = 0, Coins = 4000 }, -- PASTE ID: the large pack's product id
+	{ Key = "Small", Name = "Pile of Gems", ProductId = 0, Coins = 500 }, -- PASTE ID: the small pack's product id
+	{ Key = "Medium", Name = "Bag of Gems", ProductId = 0, Coins = 1500 }, -- PASTE ID: the medium pack's product id
+	{ Key = "Large", Name = "Chest of Gems", ProductId = 0, Coins = 4000 }, -- PASTE ID: the large pack's product id
 } :: { CoinPack }
 
 local itemsById: { [string]: Item } = {}

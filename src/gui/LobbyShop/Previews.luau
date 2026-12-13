@@ -1,6 +1,6 @@
 --!strict
 -- The small 3D picture beside each shop entry: a ViewportFrame holding a model built from parts here. Outfits show the
--- thief figure in the item's colour, flashlights their casing and beam, ghost flair its mist, and each pass and Token
+-- thief figure in the item's colour, flashlights their casing and beam, ghost flair its mist, and each pass and Gem
 -- pack a simple object.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +12,7 @@ local GOLD = Color3.fromRGB(212, 160, 52)
 local RUBY = Color3.fromRGB(190, 40, 60)
 local WOOD = Color3.fromRGB(108, 68, 40)
 local SACK = Color3.fromRGB(156, 122, 78)
+local GEM = Color3.fromRGB(70, 190, 255)
 local UPRIGHT = CFrame.Angles(0, 0, math.pi / 2) -- a cylinder's axis is X: this stands it up
 local FIELD_OF_VIEW = 30
 
@@ -36,20 +37,24 @@ local function add(
 	return part
 end
 
-local function coin(model: Model, x: number, y: number, z: number)
-	add(
-		model,
-		Vector3.new(0.18, 1, 1),
-		CFrame.new(x, y, z) * UPRIGHT,
-		GOLD,
-		Enum.Material.Metal,
-		Enum.PartType.Cylinder
-	)
-end
-
-local function stack(model: Model, x: number, z: number, count: number)
-	for i = 1, count do
-		coin(model, x, i * 0.2, z)
+-- A cut gem standing on its point at (x, z): a short pyramid on top of a tall upside-down one, four corner wedges each.
+local function gem(model: Model, x: number, y: number, z: number, width: number)
+	local half = width / 2
+	for _, side in { { width * 0.35, CFrame.identity }, { width * 0.65, CFrame.Angles(math.pi, 0, 0) } } do
+		local height, flip = side[1] :: number, side[2] :: CFrame
+		for quarter = 0, 3 do
+			local wedge = Instance.new("CornerWedgePart")
+			wedge.Size = Vector3.new(half, height, half)
+			-- A corner wedge's point is above its (+X, -Z) corner, which this puts on the gem's axis
+			wedge.CFrame = CFrame.new(x, y + width * 0.65, z)
+				* flip
+				* CFrame.Angles(0, quarter * math.pi / 2, 0)
+				* CFrame.new(-half / 2, height / 2, half / 2)
+			wedge.Color = GEM
+			wedge.Material = Enum.Material.SmoothPlastic
+			wedge.Anchored = true
+			wedge.Parent = model
+		end
 	end
 end
 
@@ -105,9 +110,9 @@ end
 
 local packs: { [string]: (Model) -> () } = {
 	Small = function(model)
-		stack(model, -0.55, 0, 3)
-		stack(model, 0.55, -0.2, 2)
-		stack(model, 0.1, 0.7, 1)
+		gem(model, -0.7, 0, 0, 1.2)
+		gem(model, 0.6, 0, -0.3, 1)
+		gem(model, 0.1, 0, 0.8, 0.8)
 	end,
 	Medium = function(model)
 		add(model, Vector3.one * 2, CFrame.new(0, 1, 0), SACK, Enum.Material.Fabric, Enum.PartType.Ball)
@@ -127,12 +132,13 @@ local packs: { [string]: (Model) -> () } = {
 			Enum.Material.Fabric,
 			Enum.PartType.Cylinder
 		)
-		stack(model, 1.4, -0.4, 3)
-		stack(model, -1.3, -0.6, 2)
+		gem(model, 1.4, 0, -0.6, 1)
+		gem(model, -1.3, 0, -0.8, 0.85)
+		gem(model, 0.2, 0, -1.4, 0.7)
 	end,
 	Large = function(model)
 		add(model, Vector3.new(3, 1.3, 1.8), CFrame.new(0, 0.65, 0), WOOD, Enum.Material.Wood)
-		-- The lid stands open behind the gold
+		-- The lid stands open behind the gems
 		add(
 			model,
 			Vector3.new(3, 1.5, 0.3),
@@ -144,8 +150,8 @@ local packs: { [string]: (Model) -> () } = {
 			add(model, Vector3.new(0.25, 1.35, 1.85), CFrame.new(x, 0.65, 0), GOLD, Enum.Material.Metal)
 		end
 		for x = -2, 2 do
-			coin(model, x * 0.55, 1.4 + (2 - math.abs(x)) * 0.18, 0)
-			coin(model, x * 0.45, 1.4, -0.45)
+			gem(model, x * 0.55, 1.05 + (2 - math.abs(x)) * 0.18, 0, 0.75)
+			gem(model, x * 0.45, 1.05, -0.45, 0.6)
 		end
 	end,
 }
@@ -192,9 +198,9 @@ function Previews.Pass(key: string): ViewportFrame
 	local model = Instance.new("Model")
 	if key == "VIP" then
 		crown(model)
-	else -- 2x Tokens: two stacks
-		stack(model, -0.6, 0, 6)
-		stack(model, 0.6, 0, 6)
+	else -- 2x Gems: two big ones
+		gem(model, -0.8, 0, 0, 1.5)
+		gem(model, 0.8, 0, 0, 1.5)
 	end
 	return frame(model, Vector3.new(0.35, 0.5, -1))
 end

@@ -1,6 +1,6 @@
 --!strict
 -- The end-of-round page, over the whole screen in the winning side's colour: who won and why, whether you won, how you
--- did and the Tokens you earned, then what each thief and guard did and the round's awards.
+-- did and the Gems you earned, then what each thief and guard did and the round's awards.
 -- The server sends it once as JSON in the workspace attribute "RoundSummary" and clears it when the next round starts.
 -- It shows during PostGame only, after the reveal of the hiding places if there is one (RevealClient sets the player
 -- attribute "Revealing"), and the close button hides it until the next round ends.
@@ -21,7 +21,7 @@ local CONFIG = {
 	LoseColor = Color3.fromRGB(255, 80, 80),
 	TextColor = Color3.fromRGB(240, 240, 245),
 	DimColor = Color3.fromRGB(160, 165, 178),
-	TokenColor = Color3.fromRGB(255, 215, 90),
+	GemColor = Color3.fromRGB(120, 215, 255),
 	ThievesPage = Color3.fromRGB(10, 22, 40),
 	GuardsPage = Color3.fromRGB(38, 26, 10),
 	DrawPage = Color3.fromRGB(20, 22, 28),
@@ -83,8 +83,8 @@ local headline = createCentred(0, 54, Enum.Font.GothamBlack) -- "THIEVES WIN", "
 local verdict = createCentred(1, 30, Enum.Font.GothamBlack) -- "YOU WIN" or "YOU LOSE"
 local reason = createCentred(2, 17, Enum.Font.Gotham)
 local own = createCentred(3, 17, Enum.Font.GothamMedium) -- how you did
-local tokens = createCentred(4, 24, Enum.Font.GothamBold)
-tokens.TextColor3 = CONFIG.TokenColor
+local gems = createCentred(4, 24, Enum.Font.GothamBold)
+gems.TextColor3 = CONFIG.GemColor
 local duration = createCentred(5, 14, Enum.Font.Gotham)
 duration.TextColor3 = CONFIG.DimColor
 
@@ -223,8 +223,8 @@ local function fill(summary: any)
 	own.Visible = mine ~= nil
 	own.Text = `You: {mine or ""}`
 	local earned = localPlayer:GetAttribute("RoundCoins") -- unset in a practice round, which pays nothing
-	tokens.Visible = earned ~= nil
-	tokens.Text = `+{earned or 0} Tokens`
+	gems.Visible = earned ~= nil
+	gems.Text = `💎 +{earned or 0} Gems`
 	duration.Text = `Round time {formatTime(summary.seconds)}`
 
 	addLine("THIEVES", true, CONFIG.ThievesColor)

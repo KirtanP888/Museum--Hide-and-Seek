@@ -48,7 +48,7 @@ local DURATION: { [State]: number } = {
 	PostGame = 15, -- long enough to read the summary card
 }
 local CHECK_INTERVAL = 0.25
-local COINS = { -- Tokens a round pays each player who took part (doubled with the 2x Tokens pass)
+local COINS = { -- Gems a round pays each player who took part (doubled with the 2x Gems pass)
 	Played = 10,
 	Won = 25, -- on the winning side, unless the other side walked out
 	ThiefSurvived = 20, -- still free at the end
@@ -239,7 +239,7 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 	thief:WaitForChild("Backpack"):ClearAllChildren()
 end
 
--- Pays Tokens for the round that just ended. Must run before `returnToLobby`, which clears teams and the spectating flag.
+-- Pays Gems for the round that just ended. Must run before `returnToLobby`, which clears teams and the spectating flag.
 local function awardCoins(thievesWon: boolean, early: boolean)
 	for _, player in Players:GetPlayers() do
 		local isThief = player.Team == Thieves or player:GetAttribute("Spectating") == true
@@ -365,7 +365,7 @@ local function onTaunt(thief: Player)
 			and RoundStats.Get(thief, "PaidTaunts") < PAID_TAUNTS
 		then
 			RoundStats.Add(thief, "PaidTaunts", 1)
-			ThiefController.Tell(thief, `Nerve! +{COINS.PerTaunt} Tokens when the round ends`)
+			ThiefController.Tell(thief, `Nerve! +{COINS.PerTaunt} Gems when the round ends`)
 		end
 	end)
 end
