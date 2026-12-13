@@ -311,7 +311,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
 
 ### T53. Guard tablet: a simpler camera tab that helps more
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T36 also covers `src/gui`
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none; T36 also covers `src/gui`
 - **Files:** `src/gui/GuardTablet/CameraController.client.luau`, `src/shared/TabletInput.model.json`
 - **Goal (Ben, 2026-12-12):** Simplify the guard's camera tab (no dead buttons, bigger live feed) and make it slightly more useful (noises show on the camera buttons, one press jumps to the nearest camera).
 - Details: [docs/tasks/T53.md](docs/tasks/T53.md)
@@ -329,7 +329,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T55.md](docs/tasks/T55.md)
 
 ### T56. Third exit when 4 or more players, so two guards cannot camp both
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/BreachService.luau`, `src/server/ArtifactService.luau`
 - **Goal:** With 4+ players there are 2 guards and only 2 exits (breach and a door 150+ studs away), so guards can sit on both.
 - Details: [docs/tasks/T56.md](docs/tasks/T56.md)

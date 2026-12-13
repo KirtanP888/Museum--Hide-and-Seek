@@ -44,7 +44,7 @@ local TOUCH_LABELS = {
 	SwitchFeed = "SWITCH",
 	Zoom = "ZOOM",
 	Map = "MAP",
-	Alerts = "ALERTS",
+	Alerts = "NOISE",
 	Alarm = "ALARM",
 }
 
@@ -118,7 +118,7 @@ local function getCards(): { [string]: { string } }
 			"Flashlight: aim with your camera. A thief is caught when the beam stays on them, or at once when you are close.",
 			"Statues and walls can be thieves. Look for a statue that turned, changed or went missing, and for a shape on a wall.",
 			`Sure of one? Face it up close and press {getKey("AccuseInput", "Accuse")} to accuse it: three a round, and a wrong guess puts your flashlight out for 4 seconds.`,
-			`Tablet (pick it from your toolbar): {key(feed)} next feed, {key(zoom)} zoom, {key(map)} map, {key(alerts)} alerts.`,
+			`Tablet (pick it from your toolbar): {key(feed)} next feed, {key(zoom)} zoom, {key(map)} map, {key(alerts)} latest noise.`,
 			`Surprise: the alarm ({key(alarm)} on the tablet) marks every thief who isn't posed, so they have to freeze.`,
 		},
 	}

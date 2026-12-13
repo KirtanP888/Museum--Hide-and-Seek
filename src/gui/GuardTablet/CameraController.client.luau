@@ -10,29 +10,24 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local WIDE_FOV, ZOOM_FOV = 105, 60 -- of the whole viewport; the window shows a bit under half of it
 local SCREEN = Rect.new(0, 0, 810, 560)
-local WINDOW = Rect.new(52, 43, 494, 384)
-local THUMBNAILS = { -- the feeds after the one in the window
-	Rect.new(504, 43, 710, 208),
-	Rect.new(504, 219, 710, 384),
-	Rect.new(52, 394, 272, 552),
-	Rect.new(282, 394, 494, 552),
-	Rect.new(504, 394, 710, 552),
-}
-local PAGE = Rect.new(52, 43, 710, 552) -- everything the window and thumbnails cover
+local WINDOW = Rect.new(52, 43, 710, 396)
+local STRIP = Rect.new(52, 404, 710, 552) -- a button for every feed, under the window
+local STRIP_COLUMNS, STRIP_GAP = 6, 4
+local PAGE = Rect.new(52, 43, 710, 552) -- everything the window and strip cover
 local PLAN_SCALE = 0.84 -- pixels per stud on the map
 local PLAN_CENTERS = { Vector2.new(168, 232), Vector2.new(490, 232) } -- the atrium on each storey, within the page
-local NOISE_TIME = 10 -- seconds a noise stays on the map
-local MAX_ALERTS = 7 -- rows on the alerts page
+local NOISE_TIME = 10 -- seconds a noise stays on the map and flashes its feed's button
+local MAX_NOISES = 12 -- remembered at once
 
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
 local WHITE = Color3.fromRGB(236, 240, 246)
-local GREEN = "#6FD08C"
 local ROOM_DARK = Color3.fromRGB(9, 11, 15)
 local SCREEN_BLUE = Color3.fromRGB(27, 37, 60)
 local EDGE = Color3.fromRGB(112, 116, 124)
@@ -45,9 +40,7 @@ local NOISE_RED = Color3.fromRGB(200, 50, 45)
 local RED = ColorSequence.new(Color3.fromRGB(142, 84, 94), Color3.fromRGB(86, 46, 56))
 
 type Feed = { part: BasePart, room: MuseumPlan.Room }
-type Alert = { position: Vector3, time: number, isThief: boolean, lostFeed: number? } -- lostFeed: a thief cut this feed
-type AlertRow = { button: TextButton, title: TextLabel, place: TextLabel, age: TextLabel, feed: TextLabel }
-type Thumbnail = { button: GuiButton, tag: TextLabel, viewport: ViewportFrame, view: Camera, feed: number, lost: Frame }
+type Noise = { position: Vector3, time: number, isThief: boolean }
 
 local gui = script.Parent :: ScreenGui
 local player = Players.LocalPlayer
@@ -57,9 +50,8 @@ local input = ReplicatedStorage:WaitForChild("TabletInput") :: InputContext
 local feeds: { Feed } = {}
 local selected = 1
 local zoomed = false
-local page = "CAM NETWORK" -- the open tab
-local alerts: { Alert } = {} -- newest first
-local unseen = 0
+local page = "CAMERAS" -- the open tab
+local noises: { Noise } = {} -- heard, or spotted by the alarm; newest first
 
 -- Interface ------------------------------------------------------------------
 
@@ -271,12 +263,11 @@ local clock = label(statusBar, "", 17, {
 	Size = UDim2.new(0, 200, 1, 0),
 	TextXAlignment = Enum.TextXAlignment.Left,
 })
-label(
-	statusBar,
-	`Battery: <font color="{GREEN}">89%</font>  |  Server: <font color="{GREEN}">SYNCED</font>`,
-	16,
-	{ Position = UDim2.new(1, -412, 0, 0), Size = UDim2.new(0, 400, 1, 0), TextXAlignment = Enum.TextXAlignment.Right }
-)
+local feedHint = label(statusBar, "", 15, {
+	Position = UDim2.new(1, -412, 0, 0),
+	Size = UDim2.new(0, 400, 1, 0),
+	TextXAlignment = Enum.TextXAlignment.Right,
+})
 
 -- Dims and disables a control that can't be used now, or whose feature isn't in the game yet.
 local function setWorking(control: GuiButton, working: boolean)
@@ -301,153 +292,74 @@ end
 
 -- Left tabs
 local tabs: { [string]: { button: TextButton, label: TextLabel } } = {}
-for _, tab in
-	{
-		{ name = "CAM NETWORK", y = 44, height = 170, working = true },
-		{ name = "LOGS", y = 224, height = 100, working = false },
-		{ name = "MAP", y = 334, height = 99, working = true },
-		{ name = "ALERTS", y = 443, height = 100, working = true },
-	}
-do
-	local holder = button(Rect.new(7, tab.y, 43, tab.y + tab.height), BLUE, tab.working)
+for _, tab in { { name = "CAMERAS", y = 44, height = 245 }, { name = "MAP", y = 298, height = 245 } } do
+	local holder = button(Rect.new(7, tab.y, 43, tab.y + tab.height), BLUE, true)
 	local text = label(holder, tab.name, 15, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(tab.height, 36),
 		Rotation = -90,
-		TextTransparency = if tab.working then 0 else 0.5,
 	})
 	tabs[tab.name] = { button = holder, label = text }
 end
 
--- Right-hand actions. Icons are drawn in a 40 x 40 box.
-local function action(y: number, text: string, colors: ColorSequence, working: boolean): (TextButton, Frame, TextLabel)
-	local holder = button(Rect.new(726, y, 800, y + 114), colors, working)
+-- Right-hand actions. Icons are drawn in a 40 x 40 box, with the key that does the same underneath the caption.
+local function action(y: number, text: string, colors: ColorSequence): (TextButton, Frame, TextLabel, TextLabel)
+	local holder = button(Rect.new(726, y, 800, y + 114), colors, true)
 	local icon = Ui.create("Frame", {
-		Position = UDim2.fromOffset(17, 16),
+		Position = UDim2.fromOffset(17, 10),
 		Size = UDim2.fromOffset(40, 40),
 		BackgroundTransparency = 1,
 		Parent = holder,
 	})
 	local caption = label(holder, text, 13, {
-		Position = UDim2.fromOffset(0, 62),
-		Size = UDim2.new(1, 0, 0, 40),
-		TextTransparency = if working then 0 else 0.5,
+		Position = UDim2.fromOffset(0, 56),
+		Size = UDim2.new(1, 0, 0, 36),
 	})
-	return holder, icon, caption
+	local hint = label(holder, "", 11, {
+		Position = UDim2.fromOffset(0, 95),
+		Size = UDim2.new(1, 0, 0, 14),
+		TextTransparency = 0.3,
+	})
+	return holder, icon, caption, hint
 end
 
-local FADED = Color3.fromRGB(136, 146, 164)
 local DARK = Color3.fromRGB(48, 60, 86)
 
-local switchButton, switchIcon = action(44, "SWITCH\nFEED", BLUE, true)
-Ui.line(switchIcon, { Vector2.new(5, 19), Vector2.new(5, 11), Vector2.new(34, 11) }, WHITE, 4)
-Ui.line(switchIcon, { Vector2.new(27, 4), Vector2.new(34, 11), Vector2.new(27, 18) }, WHITE, 4)
-Ui.line(switchIcon, { Vector2.new(35, 21), Vector2.new(35, 29), Vector2.new(6, 29) }, WHITE, 4)
-Ui.line(switchIcon, { Vector2.new(13, 22), Vector2.new(6, 29), Vector2.new(13, 36) }, WHITE, 4)
-
-local zoomButton, zoomIcon = action(171, "ZOOM", BLUE, true)
+local zoomButton, zoomIcon, _, zoomHint = action(44, "ZOOM", BLUE)
 stroke(Ui.box(zoomIcon, 4, 4, 23, 23, DARK, 12), WHITE, 3.5)
 Ui.line(zoomIcon, { Vector2.new(24, 24), Vector2.new(37, 37) }, WHITE, 5)
 Ui.line(zoomIcon, { Vector2.new(10, 15.5), Vector2.new(21, 15.5) }, WHITE, 3).ZIndex = 2
 local zoomPlus = Ui.line(zoomIcon, { Vector2.new(15.5, 10), Vector2.new(15.5, 21) }, WHITE, 3)
 zoomPlus.ZIndex = 2
 
-local alarmButton, bellIcon, alarmCaption = action(298, "TRIGGER\nALARM", RED, true)
+local alarmButton, bellIcon, alarmCaption, alarmHint = action(171, "TRIGGER\nALARM", RED)
 Ui.box(bellIcon, 17, 1, 6, 8, WHITE, 3)
 Ui.box(bellIcon, 9, 4, 22, 30, WHITE, 11)
 Ui.box(bellIcon, 5, 25, 30, 6, WHITE, 3)
 Ui.box(bellIcon, 15, 31, 10, 7, WHITE, 4)
 
-local _, photoIcon = action(425, "TAKE\nPHOTO", BLUE, false)
-Ui.box(photoIcon, 12, 4, 16, 12, FADED, 3)
-Ui.box(photoIcon, 1, 9, 38, 27, FADED, 5)
-Ui.box(photoIcon, 11, 13, 18, 18, DARK, 9)
-Ui.box(photoIcon, 15, 17, 10, 10, FADED, 5)
+local noiseButton, noiseIcon, noiseCaption, noiseHint = action(298, "NO NOISE\nYET", BLUE)
+Ui.box(noiseIcon, 4, 4, 32, 32, NOISE_RED, 16)
+Ui.box(noiseIcon, 17, 10, 6, 13, WHITE, 3)
+Ui.box(noiseIcon, 17, 26, 6, 6, WHITE, 3)
 
 -- The first-person camera locks the mouse; a visible Modal button frees it for the tablet.
 Ui.create("TextButton", { Size = UDim2.new(), Text = "", BackgroundTransparency = 1, Modal = true, Parent = gui })
 
 -- Feeds ----------------------------------------------------------------------
 
--- Stills of each room. ViewportFrames can't show the live world, so only the window is live.
-local thumbnails: { Thumbnail } = {}
-for _, rect in THUMBNAILS do
-	local holder = Ui.create("TextButton", {
-		Position = UDim2.fromOffset(rect.Min.X, rect.Min.Y),
-		Size = UDim2.fromOffset(rect.Width, rect.Height),
-		Text = "",
-		BackgroundColor3 = ROOM_DARK,
-		Parent = tablet,
-	})
-	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = holder })
-	stroke(holder, EDGE, 1.5)
-	local viewport = Ui.create("ViewportFrame", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(120, 126, 140),
-		LightColor = Color3.fromRGB(150, 150, 150),
-		LightDirection = Vector3.new(-0.4, -1, -0.6),
-		Parent = holder,
-	})
-	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = viewport })
-	local view = Ui.create("Camera", { FieldOfView = 70, Parent = viewport })
-	viewport.CurrentCamera = view
-	table.insert(thumbnails, {
-		button = holder,
-		tag = feedTag(holder, 14),
-		viewport = viewport,
-		view = view,
-		feed = 0,
-		lost = signalLost(holder, 16),
-	})
-end
-
-local stills: { [number]: Folder } = {} -- by feed; kept while the tablet is open, as copying a gallery is slow
-
--- Copies of the parts in a feed's room and of the exhibit on show there, without the tags and prompts of the real ones.
-local function getStill(index: number): Folder
-	local still = stills[index]
-	if not still then
-		still = Instance.new("Folder")
-		stills[index] = still
-		local room = feeds[index].part.Parent :: Instance
-		local bay = (room.Parent :: Instance):FindFirstChild(`Bay_{feeds[index].room.Id}`)
-		for _, source in { room, bay } :: { Instance } do
-			for _, part in source:GetDescendants() do
-				if part:IsA("BasePart") and part.Transparency < 1 and part.Name ~= "CameraPart" then
-					local copy = part:Clone()
-					copy:ClearAllChildren()
-					for _, tag in copy:GetTags() do
-						copy:RemoveTag(tag)
-					end
-					copy.Parent = still
-				end
-			end
-		end
-	end
-	return still
-end
-
 local function isLost(feed: Feed): boolean
 	return feed.part:GetAttribute("DisabledUntil") ~= nil
-end
-
-local function drawThumbnail(thumbnail: Thumbnail, index: number)
-	local feed = feeds[index]
-	thumbnail.feed = index
-	thumbnail.tag.Text = `Feed {index} · {feed.room.Title}`
-	thumbnail.view.CFrame = feed.part.CFrame
-	getStill(index).Parent = thumbnail.viewport
 end
 
 -- A page that covers the feeds while its tab is open.
 local function addPage(): Frame
 	local result = Ui.box(tablet, PAGE.Min.X, PAGE.Min.Y, PAGE.Width, PAGE.Height, SCREEN_BLUE)
 	result.ZIndex = 2
-	result.Active = true -- keeps clicks off the thumbnails underneath
+	result.Active = true -- keeps clicks off the feed buttons underneath
 	result.Visible = false
-	stroke(result, SCREEN_BLUE, 4) -- hides the outlines of the window and thumbnails
+	stroke(result, SCREEN_BLUE, 4) -- hides the outline of the window
 	return result
 end
 
@@ -593,41 +505,7 @@ local function drawPlan()
 	end
 end
 
--- Alerts ---------------------------------------------------------------------
-
--- The latest noises and thieves the alarm spotted, newest first.
-local alertsPage = addPage()
-label(alertsPage, "RECENT ALERTS", 17, { Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 24) })
-pageHint(alertsPage, "Pick an alert to watch the nearest camera")
-local noAlerts = label(alertsPage, "Nothing heard yet", 16, { Size = UDim2.fromScale(1, 1) })
-
-local alertRows: { AlertRow } = {}
-for i = 1, MAX_ALERTS do
-	local holder = Ui.create("TextButton", {
-		Position = UDim2.fromOffset(24, 8 + 53 * i),
-		Size = UDim2.fromOffset(610, 47),
-		Text = "",
-		BackgroundColor3 = DARK,
-		Parent = alertsPage,
-	})
-	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = holder })
-	stroke(holder, EDGE, 1.5)
-	marker(holder, NOISE_RED, "!", 24).Position = UDim2.fromOffset(28, 23)
-	local function text(y: number, size: number, alignment: Enum.TextXAlignment): TextLabel
-		return label(holder, "", size, {
-			Position = UDim2.fromOffset(54, y),
-			Size = UDim2.new(1, -70, 0, 20),
-			TextXAlignment = alignment,
-		})
-	end
-	alertRows[i] = {
-		button = holder,
-		title = text(4, 15, Enum.TextXAlignment.Left),
-		place = text(23, 13, Enum.TextXAlignment.Left),
-		age = text(4, 13, Enum.TextXAlignment.Right),
-		feed = text(23, 13, Enum.TextXAlignment.Right),
-	}
-end
+-- Feeds and noises -----------------------------------------------------------
 
 -- The room a position is in. Stairs and landings around the atrium count as the atrium.
 local function getRoom(position: Vector3): MuseumPlan.Room
@@ -654,25 +532,87 @@ local function getNearestFeed(room: MuseumPlan.Room): number
 	return nearest
 end
 
-local function drawAlerts()
-	unseen = 0
-	noAlerts.Visible = #alerts == 0
-	for i, row in alertRows do
-		local alert = alerts[i]
-		row.button.Visible = alert ~= nil
-		if alert then
-			local room = getRoom(alert.position)
-			local age = math.floor(os.clock() - alert.time)
-			row.title.Text = if alert.lostFeed
-				then `Feed {alert.lostFeed} lost`
-				elseif alert.isThief then "Thief spotted by the alarm"
-				else "Noise"
-			row.place.Text = `{room.Title}, {if locate(alert.position) == 0 then "ground" else "upper"} floor`
-			row.age.Text = if age < 60 then `{age}s ago` else `{age // 60}m {age % 60}s ago`
-			row.feed.Text = `Feed {getNearestFeed(room)}`
-		end
+local feedButtons: { TextButton } = {} -- by feed
+local showFeed: (number) -> ()
+
+local function clearStrip()
+	for _, strip in feedButtons do
+		strip:Destroy()
+	end
+	table.clear(feedButtons)
+end
+
+-- One button per feed, numbered, with its room's name.
+local function drawStrip()
+	clearStrip()
+	local rows = math.ceil(#feeds / STRIP_COLUMNS)
+	local width = (STRIP.Width - STRIP_GAP * (STRIP_COLUMNS - 1)) / STRIP_COLUMNS
+	local height = (STRIP.Height - STRIP_GAP * (rows - 1)) / rows
+	for i = 1, #feeds do
+		local column, row = (i - 1) % STRIP_COLUMNS, (i - 1) // STRIP_COLUMNS
+		local strip = Ui.create("TextButton", {
+			Position = UDim2.fromOffset(
+				STRIP.Min.X + column * (width + STRIP_GAP),
+				STRIP.Min.Y + row * (height + STRIP_GAP)
+			),
+			Size = UDim2.fromOffset(width, height),
+			FontFace = FONT,
+			TextSize = 11,
+			TextWrapped = true,
+			Parent = tablet,
+		})
+		Ui.create("UICorner", { CornerRadius = UDim.new(0, 6), Parent = strip })
+		stroke(strip, EDGE, 1.5)
+		strip.Activated:Connect(function()
+			showFeed(i)
+		end)
+		feedButtons[i] = strip
 	end
 end
+
+-- Red and flashing after a noise in or nearest its room, SIGNAL LOST when cut, gold when it is the one on screen.
+local function updateStrip()
+	local now = os.clock()
+	local noisy = {}
+	for _, noise in noises do
+		if now - noise.time < NOISE_TIME then
+			noisy[getNearestFeed(getRoom(noise.position))] = true
+		end
+	end
+	local flash = now % 0.6 < 0.4
+	for i, strip in feedButtons do
+		local lost = isLost(feeds[i])
+		local color = if noisy[i] and flash then NOISE_RED elseif i == selected then GOLD else DARK
+		strip.BackgroundColor3 = color
+		strip.TextColor3 = if color == GOLD then ROOM_DARK elseif lost and color == DARK then NOISE_RED else WHITE
+		strip.Text = if lost then `{i}\nSIGNAL LOST` else `{i} {feeds[i].room.Title}`
+		local edge = strip:FindFirstChildOfClass("UIStroke") :: UIStroke
+		edge.Color = if i == selected then GOLD elseif noisy[i] then NOISE_RED else EDGE
+		edge.Thickness = if i == selected then 3 else 1.5
+	end
+end
+
+local KEY_NAMES = { ButtonX = "X", ButtonY = "Y", ButtonB = "B", DPadUp = "D-pad up", DPadDown = "D-pad down" }
+
+-- The keys on the device in use; none on touch.
+local function drawHints()
+	local preferred = UserInputService.PreferredInput
+	local device = if preferred == Enum.PreferredInput.Gamepad then "Gamepad" else "Keyboard"
+	local function key(name: string): string
+		if preferred == Enum.PreferredInput.Touch then
+			return ""
+		end
+		local binding = (input:WaitForChild(name) :: InputAction):WaitForChild(device) :: InputBinding
+		return KEY_NAMES[binding.KeyCode.Name] or binding.KeyCode.Name
+	end
+	local nextFeed, map = key("SwitchFeed"), key("Map")
+	feedHint.Text = if nextFeed == "" then "" else `Next feed: {nextFeed}   Map: {map}`
+	zoomHint.Text = key("Zoom")
+	alarmHint.Text = key("Alarm")
+	noiseHint.Text = key("Alerts") -- the action keeps its old name; it now goes to the latest noise
+end
+drawHints()
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(drawHints)
 
 Ui.fit(gui, tablet, Vector2.new(960, 720))
 
@@ -693,30 +633,27 @@ end
 local function showPage(name: string)
 	page = name
 	mapPage.Visible = name == "MAP"
-	alertsPage.Visible = name == "ALERTS"
-	setWorking(zoomButton, name == "CAM NETWORK")
+	for _, strip in feedButtons do
+		strip.Visible = name == "CAMERAS"
+	end
+	setWorking(zoomButton, name == "CAMERAS")
 	for tabName, tab in tabs do
 		(tab.button:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = if tabName == name then WHITE else EDGE
 	end
 end
 
-local function showFeed(index: number)
+function showFeed(index: number)
 	if index ~= selected then
 		playSwitchEffect()
 	end
 	selected = index
-	showPage("CAM NETWORK")
+	showPage("CAMERAS")
 	for i, room in roomButtons do
 		room.BackgroundColor3 = if i == index then GOLD else DARK
 		room.TextColor3 = if i == index then ROOM_DARK else WHITE
 	end
 	windowTag.Text = `Feed {index} · {feeds[index].room.Title}`
-	for slot, thumbnail in thumbnails do
-		thumbnail.button.Visible = slot < #feeds
-		if slot < #feeds then
-			drawThumbnail(thumbnail, (index + slot - 1) % #feeds + 1)
-		end
-	end
+	updateStrip()
 	aim()
 end
 
@@ -740,7 +677,7 @@ local function open()
 			room = MuseumPlan.GetRoom(part:GetAttribute("Room") :: string) :: MuseumPlan.Room,
 		}
 	end
-	tabs["CAM NETWORK"].label.Text = `CAM NETWORK ({#feeds})`
+	tabs["CAMERAS"].label.Text = `CAMERAS ({#feeds})`
 
 	gui.Enabled = true
 	input.Enabled = true
@@ -748,6 +685,7 @@ local function open()
 	camera.CameraType = Enum.CameraType.Scriptable
 	setZoomed(false)
 	drawPlan()
+	drawStrip()
 	for i, room in roomButtons do
 		room.Activated:Connect(function()
 			showFeed(i)
@@ -763,11 +701,8 @@ local function close()
 	gui.Enabled = false
 	input.Enabled = false
 	player:SetAttribute("TabletOpen", nil)
-	for _, still in stills do
-		still:Destroy()
-	end
-	table.clear(stills)
 	clearPlan()
+	clearStrip()
 	table.clear(feeds)
 	camera.FieldOfView = 70
 	camera.CameraType = Enum.CameraType.Custom
@@ -780,7 +715,7 @@ local function switchFeed()
 end
 
 local function toggleZoom()
-	if page == "CAM NETWORK" then
+	if page == "CAMERAS" then
 		setZoomed(not zoomed)
 	end
 end
@@ -789,27 +724,23 @@ local function triggerAlarm()
 	ReplicatedStorage.TriggerAlarm:FireServer()
 end
 
-for _, thumbnail in thumbnails do
-	thumbnail.button.Activated:Connect(function()
-		showFeed(thumbnail.feed)
-	end)
+local function goToNoise()
+	local noise = noises[1]
+	if noise then
+		showFeed(getNearestFeed(getRoom(noise.position)))
+	end
 end
-for i, row in alertRows do
-	row.button.Activated:Connect(function()
-		showFeed(getNearestFeed(getRoom(alerts[i].position)))
-	end)
-end
+
 for name, tab in tabs do
 	tab.button.Activated:Connect(function()
 		showPage(name)
 	end)
 end
-for binding, name in { Map = "MAP", Alerts = "ALERTS" } do
-	(input:WaitForChild(binding) :: InputAction).Pressed:Connect(function()
-		showPage(if page == name then "CAM NETWORK" else name)
-	end)
-end
-switchButton.Activated:Connect(switchFeed)
+(input:WaitForChild("Map") :: InputAction).Pressed:Connect(function()
+	showPage(if page == "MAP" then "CAMERAS" else "MAP")
+end);
+(input:WaitForChild("Alerts") :: InputAction).Pressed:Connect(goToNoise)
+noiseButton.Activated:Connect(goToNoise)
 zoomButton.Activated:Connect(toggleZoom)
 alarmButton.Activated:Connect(triggerAlarm);
 (input:WaitForChild("SwitchFeed") :: InputAction).Pressed:Connect(switchFeed);
@@ -832,11 +763,10 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
--- Kept up to date while the tablet is away too, so the map and alerts show what the guard missed.
+-- Kept up to date while the tablet is away too, so the map and feed buttons show what the guard missed.
 ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(position: Vector3, isThief: boolean?)
-	table.insert(alerts, 1, { position = position, time = os.clock(), isThief = isThief == true })
-	alerts[MAX_ALERTS + 1] = nil
-	unseen = math.min(unseen + 1, MAX_ALERTS)
+	table.insert(noises, 1, { position = position, time = os.clock(), isThief = isThief == true })
+	noises[MAX_NOISES + 1] = nil
 
 	local noise = marker(mapPage, NOISE_RED, "!", 22)
 	noise.Position = toPosition(position)
@@ -845,53 +775,26 @@ ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(posit
 	Debris:AddItem(noise, NOISE_TIME)
 end)
 
--- A thief cutting a feed is an alert too. The server sets "DisabledUntil" on the CameraPart; a camera that works
--- again, or one already dark when we joined, adds nothing.
-local function watchCamera(part: Instance)
-	part:GetAttributeChangedSignal("DisabledUntil"):Connect(function()
-		if part:GetAttribute("DisabledUntil") == nil then
-			return
-		end
-		-- The camera hangs high; the alert belongs to the room's floor.
-		local room = MuseumPlan.GetRoom(part:GetAttribute("Room") :: string) :: MuseumPlan.Room
-		local position = (part :: BasePart).Position
-		table.insert(alerts, 1, {
-			position = Vector3.new(position.X, MuseumPlan.GetCenter(room).Position.Y + 3, position.Z),
-			time = os.clock(),
-			isThief = false,
-			lostFeed = part:GetAttribute("Feed") :: number,
-		})
-		alerts[MAX_ALERTS + 1] = nil
-		unseen = math.min(unseen + 1, MAX_ALERTS)
-	end)
-end
-CollectionService:GetInstanceAddedSignal("CameraPart"):Connect(watchCamera)
-for _, part in CollectionService:GetTagged("CameraPart") do
-	watchCamera(part)
-end
-
--- Roles change between rounds, and alerts are no use in a new museum.
+-- Roles change between rounds, and old noises are no use in a new museum.
 player:GetPropertyChangedSignal("Team"):Connect(function()
-	table.clear(alerts)
-	unseen = 0
+	table.clear(noises)
 end)
 
 RunService.Heartbeat:Connect(function()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if gui.Enabled and page == "ALERTS" then
-		drawAlerts()
-	end
-	local alertsText = if unseen > 0 then `ALERTS ({unseen})` else "ALERTS"
-	if tabs["ALERTS"].label.Text ~= alertsText then
-		tabs["ALERTS"].label.Text = alertsText
-	end
 	if gui.Enabled then
 		local selectedFeed = feeds[selected]
 		windowLost.Visible = selectedFeed ~= nil and isLost(selectedFeed)
-		for _, thumbnail in thumbnails do
-			local feed = feeds[thumbnail.feed]
-			thumbnail.lost.Visible = feed ~= nil and isLost(feed)
+		updateStrip()
+		local noise = noises[1]
+		setWorking(noiseButton, noise ~= nil)
+		local caption = "NO NOISE\nYET"
+		if noise then
+			local age = math.floor(os.clock() - noise.time)
+			local ago = if age < 60 then `{age}s ago` else `{age // 60}m ago`
+			caption = `{if noise.isThief then "THIEF" else "NOISE"}\n{ago}`
 		end
+		noiseCaption.Text = caption
 	end
 	if mapPage.Visible and root then
 		you.Position = toPosition(root.Position)

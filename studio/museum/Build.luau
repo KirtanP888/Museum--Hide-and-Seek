@@ -19,7 +19,7 @@ local Build = {}
 
 -- Reads the shared pieces into ServerStorage.MuseumKit. Needed once, and after an upload.
 function Build.Kit()
-	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece" })
+	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece", "Exterior" })
 end
 
 function Build.Museum()
