@@ -147,3 +147,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none. Studio now has the existing T80 contracts.
 - **Studio Sync Needed:** yes for T81 (`e88e9026`) and later changes. No live Rojo connection.
 - **Left over:** All 76 scripts matched `db4b1ff` after a one-client test. QUESTS opened with one starter and three dailies. Check claims, mobile layout, round transitions and the T69 role swap in a match.
+
+### 2026-12-13 09:36 · T85 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T85 added to the board (OPEN, not claimed)
+- **Files Changed:** TASKS.md, docs/tasks/T85.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** the whole task

@@ -200,6 +200,11 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** Three rounds with 2 or more players pass with no console errors, and the result is logged.
 - Details: [docs/tasks/T84.md](docs/tasks/T84.md)
 
+### T85. Shop item previews, and jewelry and paintings as the main loot
+- **Status:** OPEN · **Owner:** Unclaimed
+- **Goal:** Players see a model of each shop item before buying it; in a round, jewelry and fine paintings are the prizes and furniture is small change.
+- Details: [docs/tasks/T85.md](docs/tasks/T85.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
