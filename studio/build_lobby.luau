@@ -375,7 +375,7 @@ text(surface(kioskTop, Enum.NormalId.Front), "Title", "COSMETIC SHOP", 0.1, 0.8,
 text(surface(kiosk, Enum.NormalId.Front), "Title", "Outfits, torches & more", 0.3, 0.3, CREAM, Enum.Font.Gotham)
 
 -- New players: where the loadout stations are and what they do. The how-to-play cards are in HelpClient.
-local helpBoard = part(decor, "HelpSign", Vector3.new(15, 5, 0.3), -21, 9.5, SOUTH - 0.15, BLACK)
+local helpBoard = part(decor, "HelpSign", Vector3.new(15, 5, 0.3), -21, 9.5, SOUTH - 0.2, BLACK) -- proud of the shelf's back
 local helpGui = surface(helpBoard, Enum.NormalId.Front)
 text(helpGui, "Title", "NEW HERE?", 0.06, 0.24, GOLD)
 text(helpGui, "Blurb1", "GUARD EQUIPMENT: your flashlight (west wall)", 0.34, 0.16, CREAM, Enum.Font.Gotham)
