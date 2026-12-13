@@ -29,7 +29,9 @@ local SoundBank = require(ReplicatedStorage.SoundBank)
 local Poses = require(ReplicatedStorage.Poses)
 
 local TEAM_NAME = "Thieves"
-local THIEF_PROMPTS = { TakeoverPrompt = true, StealPrompt = true, GrabPrompt = true, EscapePrompt = true }
+-- CutPrompt is both the camera boxes' and the fuse boxes'. The server refuses guards on its own; this only hides them.
+local THIEF_PROMPTS =
+	{ TakeoverPrompt = true, StealPrompt = true, GrabPrompt = true, EscapePrompt = true, CutPrompt = true }
 local TICK = 0.1
 local MAX_STAMINA = 100
 local MIN_STAMINA_TO_POSE = 10
@@ -943,7 +945,7 @@ function ThiefController.StartClient()
 		end
 	end)
 
-	-- Blending in and stealing are no use to guards. Enabled belongs to the server, so this hides prompts by distance.
+	-- Blending in, stealing and cutting are no use to guards. Enabled belongs to the server, so this hides prompts by distance.
 	local hidden: { [ProximityPrompt]: number } = {}
 	ProximityPromptService.PromptShown:Connect(function(prompt)
 		local team = Players.LocalPlayer.Team
