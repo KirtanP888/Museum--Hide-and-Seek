@@ -254,10 +254,10 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T43.md](docs/tasks/T43.md)
 
 ### T44. Invisible wall on the circular skywalk (second floor)
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/museum/Assets.luau`, `src/server/MuseumSetup.luau`
 - **Goal:** Players can walk all the way round the circular skywalk; no invisible wall blocks the way.
-- **Next:** Fixed in the server script, no rebuild needed. Sync `main` to the shared place with Rojo and publish, then walk the ring once.
+- **Result:** Fixed in the server script, no rebuild needed. Synced to the shared place and walked there; not yet published.
 - Details: [docs/tasks/T44.md](docs/tasks/T44.md)
 
 ### T45. Flashlight goes dark in patches when the guard walks or runs
