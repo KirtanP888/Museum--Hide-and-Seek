@@ -201,7 +201,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T84.md](docs/tasks/T84.md)
 
 ### T85. Shop item previews, and jewelry and paintings as the main loot
-- **Status:** OPEN · **Owner:** Unclaimed
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Locks:** src/gui/LobbyShop/, src/shared/CosmeticCatalogue.luau, src/shared/Loot.luau, src/server/ArtifactService.luau, src/server/MuseumSetup.luau · since 2026-12-13 09:46 (Ben's Claude)
 - **Goal:** Players see a model of each shop item before buying it; in a round, jewelry and fine paintings are the prizes and furniture is small change.
 - Details: [docs/tasks/T85.md](docs/tasks/T85.md)
 
