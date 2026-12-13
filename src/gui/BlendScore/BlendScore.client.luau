@@ -1,6 +1,6 @@
 --!strict
 -- Blend Mode meter. Shows the player attributes "BlendScore", "BlendAligned", "BlendMode", "BlendCap",
--- "BlendPoseMatch" and "BlendMessage", which the server owns (see ThiefController).
+-- "BlendPoseMatch", "BlendTurn" and "BlendMessage", which the server owns (see ThiefController).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,10 +14,10 @@ local BAD, GOOD = Color3.fromRGB(205, 62, 48), Color3.fromRGB(104, 190, 120)
 local BAR_WIDTH = 392
 local CAMOUFLAGED_AT = 70 -- blend score from which the thief gets their own silhouette as feedback
 local BUSY_WALL = 60 -- a wall whose BlendCap is under this gets a warning
+local NEARLY = 45 -- degrees left to turn under which the hint says "a little more"
 local UNDER_TEXT = { -- what to do when not lined up, by BlendMode
 	Prop = "Turn to face the same way as the exhibit",
 	Wall = "Turn your back to the wall",
-	Takeover = "Turn to face the way the statue faced",
 }
 
 local gui = script.Parent :: ScreenGui
@@ -81,6 +81,13 @@ local function updateSilhouette()
 	end
 end
 
+-- Which way a thief in a statue's place still has to turn.
+local function turnText(): string
+	local turn = player:GetAttribute("BlendTurn") or 0
+	local text = if turn > 0 then "◀ Turn left" else "Turn right ▶"
+	return if math.abs(turn) <= NEARLY then `{text}, a little more` else text
+end
+
 local function update()
 	updateSilhouette()
 	local score = player:GetAttribute("BlendScore")
@@ -96,20 +103,25 @@ local function update()
 	fill.Size = UDim2.fromScale(score / 100, 1)
 	fill.BackgroundColor3 = BAD:Lerp(GOOD, score / 100)
 	local mode = player:GetAttribute("BlendMode") or "Prop"
+	local aligned = player:GetAttribute("BlendAligned")
 	if mode == "Takeover" and player:GetAttribute("BlendPoseMatch") == false then
-		hint.Text = "Not this statue's pose: change pose until it fits"
-	elseif not player:GetAttribute("BlendAligned") then
-		hint.Text = UNDER_TEXT[mode] or UNDER_TEXT.Prop
+		hint.Text = if aligned
+			then "Not this statue's pose: change pose until it fits"
+			else `Change pose  ·  {turnText()}`
+	elseif not aligned then
+		hint.Text = if mode == "Takeover" then turnText() else UNDER_TEXT[mode] or UNDER_TEXT.Prop
 	elseif mode == "Wall" and (player:GetAttribute("BlendCap") or 100) < BUSY_WALL then
 		hint.Text = "Busy wall: you can only blend in so well here"
 	elseif player:GetAttribute("CarryWeight") then
 		hint.Text = "Aligned. The loot on your back gives you away a little"
+	elseif mode == "Takeover" then
+		hint.Text = "✓ You match it. Keep your mouse still"
 	else
 		hint.Text = "Aligned. Keep your mouse still"
 	end
 end
 
-for _, attribute in { "BlendScore", "BlendAligned", "BlendPoseMatch", "BlendMessage" } do
+for _, attribute in { "BlendScore", "BlendAligned", "BlendPoseMatch", "BlendTurn", "BlendMessage" } do
 	player:GetAttributeChangedSignal(attribute):Connect(update)
 end
 workspace:GetAttributeChangedSignal("RoundState"):Connect(updateSilhouette)

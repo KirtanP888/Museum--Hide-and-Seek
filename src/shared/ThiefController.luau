@@ -8,7 +8,8 @@
 --     one caps the score low enough for a flashlight to catch them. Any other figure (a samurai, an astronaut...) takes any pose.
 -- The server owns all state; clients send input and draw the pose. What replicates:
 --   player "Stamina" (0-100), "BlendScore" (0-100), "BlendAligned", "BlendMode", "BlendCap" and "BlendPoseMatch"
---   (all nil when not blending), and "BlendMessage" (why blending in failed, for a moment)
+--   (all nil when not blending), "BlendTurn" (takeover only: degrees still to turn, positive is left) and
+--   "BlendMessage" (why blending in failed, for a moment)
 --   character "Pose" (pose name, nil when mobile) and "Plastered" (true while it wears the stone look, which outlasts the pose)
 --   statue "TakenOver" (true while a thief stands in its place)
 -- It reads workspace "ThiefDrainMultiplier", player "SpeedMultiplier" (both 1 if unset) and "CarryWeight" (see Loot).
@@ -57,6 +58,7 @@ local TAUNT_COOLDOWN = 6
 local MESSAGE_TIME = 2 -- seconds "BlendMessage" stays set
 
 local START_SCORE = 50
+local LINE_UP_TIME = 6 -- seconds after taking a place before a score run down to nothing throws the thief out
 local ALIGN_TOLERANCE = 12 -- degrees off the prop's facing that still count as aligned
 local ALIGNED_GAIN = 12 -- score per second
 local MISALIGNED_LOSS = 6 -- score per second, plus up to MISALIGNED_LOSS_FACTOR when facing backwards
@@ -76,6 +78,7 @@ type ActivePose = {
 	index: number,
 	score: number,
 	motion: number,
+	started: number, -- os.clock() when the pose began
 	undoTakeover: (() -> ())?,
 }
 
@@ -190,7 +193,7 @@ local function stopPosing(player: Player)
 	end
 	active[player] = nil
 	pose.character:SetAttribute("Pose", nil)
-	for _, attribute in { "BlendScore", "BlendAligned", "BlendMode", "BlendCap", "BlendPoseMatch" } do
+	for _, attribute in { "BlendScore", "BlendAligned", "BlendMode", "BlendCap", "BlendPoseMatch", "BlendTurn" } do
 		player:SetAttribute(attribute, nil)
 	end
 	if pose.undoTakeover then
@@ -281,6 +284,7 @@ local function begin(
 		index = index,
 		score = score,
 		motion = 0,
+		started = os.clock(),
 		undoTakeover = nil,
 	}
 	active[player] = pose
@@ -545,12 +549,19 @@ local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
 	if pose.mode == "Takeover" and pose.prop then
 		local match = RoundRules.PoseFits(Poses, pose.prop:GetAttribute("Statue") :: string?, pose.index)
 		player:SetAttribute("BlendPoseMatch", match)
+		player:SetAttribute(
+			"BlendTurn",
+			math.round(math.deg(pose.root.CFrame.LookVector:Angle(pose.facing, Vector3.yAxis)))
+		)
 		if not match then
 			cap = math.min(cap, WRONG_POSE_CAP)
 		end
 	end
 	cap = math.min(cap, Loot.blendCap(player:GetAttribute("CarryWeight") or 0)) -- loot on the back is a tell
-	pose.score = math.clamp(pose.score + rate * deltaTime - pose.motion * MOTION_LOSS, 0, cap)
+	-- Time to turn and find the pose: the score stays low enough to be caught, but does not end the takeover yet.
+	local lining = pose.mode == "Takeover" and os.clock() - pose.started < LINE_UP_TIME
+	local least = if lining then math.min(1, cap) else 0
+	pose.score = math.clamp(pose.score + rate * deltaTime - pose.motion * MOTION_LOSS, least, cap)
 	pose.motion = 0
 	player:SetAttribute("BlendScore", pose.score)
 	player:SetAttribute("BlendAligned", aligned)
