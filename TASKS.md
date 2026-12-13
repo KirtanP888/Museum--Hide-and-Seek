@@ -314,6 +314,12 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal (Ben, 2026-12-12):** Simplify the guard's camera tab (no dead buttons, bigger live feed) and make it slightly more useful (noises show on the camera buttons, one press jumps to the nearest camera).
 - Details: [docs/tasks/T53.md](docs/tasks/T53.md)
 
+### T54. A grand museum exterior for the intro shot
+- **Status:** OPEN · **Owner:** none · **Depends on:** T52 (helicopter shots); rebuilds the museum, so takes the builder lock
+- **Files:** new `studio/museum/Exterior.luau`, `studio/museum/Build.luau`, `src/client/IntroCutscene.client.luau`, `studio/MuseumHeist.rbxl`
+- **Goal (Ben, 2026-12-12):** Make the outside of the museum look nice and grand in the intro: columned entrance, finished roofline and dome, grounds and night lighting.
+- Details: [docs/tasks/T54.md](docs/tasks/T54.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
