@@ -16,6 +16,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
 local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
+local Previews = require(script.Parent:WaitForChild("Previews"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local PANEL = Color3.fromRGB(17, 22, 33)
@@ -205,39 +206,31 @@ end
 
 local order = 0
 
-local function row(title: string, subtitle: string, swatch: Color3?): (Frame, TextButton)
+local function row(title: string, subtitle: string, preview: ViewportFrame): (Frame, TextButton)
 	order += 1
 	local frame = Ui.create("Frame", {
 		LayoutOrder = order,
-		Size = UDim2.new(1, -8, 0.3, 0),
+		Size = UDim2.new(1, -8, 0.34, 0),
 		BackgroundColor3 = ROW,
 		BorderSizePixel = 0,
 		Parent = list,
 	})
 	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = frame })
-	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 56), Parent = frame })
-	if swatch then
-		local box = Ui.create("Frame", {
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.fromScale(0.02, 0.5),
-			Size = UDim2.fromScale(0.12, 0.7),
-			SizeConstraint = Enum.SizeConstraint.RelativeYY,
-			BackgroundColor3 = swatch,
-			BorderSizePixel = 0,
-			Parent = frame,
-		})
-		Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = box })
-		Ui.create("UIStroke", { Color = Color3.new(1, 1, 1), Transparency = 0.7, Parent = box })
-	end
+	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 72), Parent = frame })
+	preview.AnchorPoint = Vector2.new(0, 0.5)
+	preview.Position = UDim2.fromScale(0.012, 0.5)
+	preview.Size = UDim2.fromScale(0.92, 0.92)
+	preview.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	preview.Parent = frame
 	text(frame, {
-		Position = UDim2.fromScale(0.16, 0.08),
-		Size = UDim2.fromScale(0.5, 0.42),
+		Position = UDim2.fromScale(0.19, 0.08),
+		Size = UDim2.fromScale(0.48, 0.42),
 		Text = title,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	text(frame, {
-		Position = UDim2.fromScale(0.16, 0.5),
-		Size = UDim2.fromScale(0.5, 0.38),
+		Position = UDim2.fromScale(0.19, 0.5),
+		Size = UDim2.fromScale(0.48, 0.38),
 		Text = subtitle,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = MUTED,
@@ -265,7 +258,7 @@ end
 local function cosmeticRow(item: CosmeticCatalogue.Item, owned: { [string]: boolean })
 	local isOwned = item.Default == true or owned[item.Id] == true
 	local equippedId = player:GetAttribute(`Equipped{item.Category}`)
-	local _, action = row(item.Name, item.Description, item.Color)
+	local _, action = row(item.Name, item.Description, Previews.Item(item))
 	if equippedId == item.Id then
 		action.Text, action.BackgroundColor3 = "Equipped", GREEN
 		action.AutoButtonColor = false
@@ -303,7 +296,7 @@ end
 local function passesTab()
 	heading("Game passes")
 	for _, pass in CosmeticCatalogue.Passes do
-		local _, action = row(pass.Name, pass.Description, GOLD)
+		local _, action = row(pass.Name, pass.Description, Previews.Pass(pass.Key))
 		if player:GetAttribute(`Has{pass.Key}`) then
 			action.Text, action.BackgroundColor3 = "Owned", GREEN
 			action.AutoButtonColor = false
@@ -318,7 +311,7 @@ local function passesTab()
 	end
 	heading("Token Packs")
 	for _, pack in CosmeticCatalogue.CoinPacks do
-		local _, action = row(pack.Name, `{pack.Coins} Tokens`, GOLD)
+		local _, action = row(pack.Name, `{pack.Coins} Tokens`, Previews.Pack(pack.Key))
 		if pack.ProductId == 0 then
 			action.Text = "Soon"
 		else

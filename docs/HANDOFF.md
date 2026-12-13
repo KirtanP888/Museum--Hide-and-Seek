@@ -171,3 +171,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** `Accuse`, `TriggerAlarm`, `ThiefAction` rows: when the server now refuses
 - **Studio Sync Needed:** yes: Rojo sync
 - **Left over:** 8 sounds and 5 product ids from a person; no two-player check
+
+### 2026-12-13 · T85 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T85 shop previews, jewelry and painting loot (DONE)
+- **Files Changed:** src/gui/LobbyShop/, src/shared/Loot.luau, src/server/ArtifactService.luau, tests/loot.luau
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync (new ModuleScript `LobbyShop.Previews`)
+- **Left over:** not tried with the device emulator or two players; T84 still needs a person

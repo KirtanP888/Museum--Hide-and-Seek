@@ -19,6 +19,10 @@ export type Plan = { Items: { Item }, Quota: number, Placed: number, Carryable: 
 local GOLD = Color3.fromRGB(212, 160, 52)
 local BONE = Color3.fromRGB(226, 216, 190)
 local BRONZE = Color3.fromRGB(150, 98, 52)
+local VELVET = Color3.fromRGB(92, 24, 44)
+local DIAMOND = Color3.fromRGB(176, 214, 236)
+local EMERALD = Color3.fromRGB(34, 170, 106)
+local SAPPHIRE = Color3.fromRGB(44, 92, 220)
 
 local function part(
 	name: string,
@@ -29,6 +33,59 @@ local function part(
 	shape: Enum.PartType?
 )
 	return { Name = name, Size = size, Offset = offset, Color = color, Material = material, Shape = shape }
+end
+
+-- Jewelry is built bead by bead on a velvet cushion.
+local function bead(size: number, x: number, y: number, z: number, color: Color3, material: Enum.Material)
+	return part("Bead", Vector3.one * size, Vector3.new(x, y, z), color, material, Enum.PartType.Ball)
+end
+
+local function cushion()
+	return part("Cushion", Vector3.new(1.8, 0.25, 1.8), Vector3.new(0, -0.5, 0), VELVET, Enum.Material.Fabric)
+end
+
+local function necklace(): { PartSpec }
+	local parts = { cushion() }
+	for i = 0, 15 do -- a loop of gold beads lying on the cushion
+		local turn = i / 16 * 2 * math.pi
+		table.insert(parts, bead(0.24, math.sin(turn) * 0.65, -0.27, math.cos(turn) * 0.65, GOLD, Enum.Material.Metal))
+	end
+	table.insert(parts, bead(0.55, 0, -0.18, -0.62, EMERALD, Enum.Material.Neon))
+	return parts
+end
+
+local function ring(): { PartSpec }
+	local parts = { cushion() }
+	for i = 0, 15 do -- a band of gold beads standing up out of the cushion
+		local turn = i / 16 * 2 * math.pi
+		table.insert(parts, bead(0.22, math.sin(turn) * 0.45, math.cos(turn) * 0.45, 0, GOLD, Enum.Material.Metal))
+	end
+	table.insert(parts, bead(0.45, 0, 0.62, 0, SAPPHIRE, Enum.Material.Neon))
+	return parts
+end
+
+local function tiara(): { PartSpec }
+	local parts = { cushion() }
+	for i = -4, 4 do -- an arc with taller points towards the middle, a diamond on each other one
+		local turn = i / 4 * math.rad(75)
+		local x, z = math.sin(turn) * 0.75, 0.35 - math.cos(turn) * 0.75
+		local height = 0.3 + (4 - math.abs(i)) * 0.13
+		table.insert(
+			parts,
+			part(
+				"Point",
+				Vector3.new(0.18, height, 0.18),
+				Vector3.new(x, height / 2 - 0.37, z),
+				GOLD,
+				Enum.Material.Metal
+			)
+		)
+		if i % 2 == 0 then
+			table.insert(parts, bead(0.3, x, height - 0.29, z, DIAMOND, Enum.Material.Neon))
+		end
+		table.insert(parts, bead(0.26, x, -0.3, z, GOLD, Enum.Material.Metal))
+	end
+	return parts
 end
 
 local Loot = {}
@@ -112,6 +169,9 @@ Loot.Items = {
 		},
 	},
 	{ Name = "Ruby Crown", Value = 1800, Weight = 3, Template = "Ruby Crown" },
+	{ Name = "Sapphire Ring", Value = 1600, Weight = 1, Parts = ring() },
+	{ Name = "Emerald Necklace", Value = 2000, Weight = 2, Parts = necklace() },
+	{ Name = "Diamond Tiara", Value = 2200, Weight = 3, Parts = tiara() },
 	{
 		Name = "Statue's Gold Hand",
 		Value = 1200,
@@ -252,12 +312,13 @@ function Loot.plan(spotCount: number, thieves: number, rng: Random): Plan
 end
 
 -- What an ordinary museum piece is worth, by what it is: its kit piece ("Chair") or its exhibit name ("Specimen2").
--- Gems, paintings and other treasures are worth much more than furniture; anything else goes by how heavy it is.
+-- A wall painting is a prize in its own right. Gems and other treasures are worth much more than furniture; anything
+-- else goes by how heavy it is.
+Loot.PAINTING_VALUE = 1000
 Loot.FURNITURE_VALUE = 20
 Loot.DECOR_VALUE = { 40, 60, 80, 100 } -- anything in neither list, of weight 1, 2, 3, 4
 Loot.TREASURES = {
 	Specimen = 400, -- gems
-	Painting = 300,
 	Jaguar = 300,
 	Stela = 250,
 	SeaChest = 250,
@@ -280,7 +341,9 @@ end
 
 function Loot.propValue(name: string, weight: number): number
 	local kind = Loot.propKind(name)
-	if table.find(Loot.FURNITURE, kind) then
+	if kind == "Painting" then
+		return Loot.PAINTING_VALUE
+	elseif table.find(Loot.FURNITURE, kind) then
 		return Loot.FURNITURE_VALUE
 	end
 	return Loot.TREASURES[kind] or Loot.DECOR_VALUE[weight]

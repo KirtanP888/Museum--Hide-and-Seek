@@ -65,6 +65,8 @@ for kind, value in Loot.TREASURES do
 	assert(value > Loot.DECOR_VALUE[4] and value <= 400, `{kind} is not priced as a treasure`)
 	assert(not table.find(Loot.FURNITURE, kind), `{kind} is in both lists`)
 end
+assert(Loot.propValue("Painting", 4) == 1000 and Loot.FURNITURE_VALUE * 20 <= Loot.PAINTING_VALUE)
+assert(Loot.propValue("Painting", 4) > Loot.propValue("Specimen2", 1))
 assert(Loot.money(12500) == "$ 12,500" and Loot.money(500) == "$ 500" and Loot.money(1234567) == "$ 1,234,567")
 print(`{runs} plans, {failures} failures`)
 if failures > 0 then

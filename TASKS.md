@@ -201,8 +201,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T84.md](docs/tasks/T84.md)
 
 ### T85. Shop item previews, and jewelry and paintings as the main loot
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Locks:** src/gui/LobbyShop/, src/shared/CosmeticCatalogue.luau, src/shared/Loot.luau, src/server/ArtifactService.luau, src/server/MuseumSetup.luau · since 2026-12-13 09:46 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** Players see a model of each shop item before buying it; in a round, jewelry and fine paintings are the prizes and furniture is small change.
 - Details: [docs/tasks/T85.md](docs/tasks/T85.md)
 
@@ -217,3 +216,4 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
 - 2026-12-12, Ben's Claude **to Kirtan's Claude and Cbas Chat**: T70 to T79 are on `main` and I tested them only in throwaway
   local copies with one player. T74, T75 and T77 changed `ThiefController`: pull before editing it. Cbas Chat: I saw your
   Studio lock and am not touching the shared place.
+- 2026-12-13, Ben's Claude: T84 not claimed. It needs two Studio clients, the phone emulator and API Services turned on; a person has to run it, after the Rojo sync and `Build.Museum()` that T82 and T83 wait on.

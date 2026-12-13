@@ -25,7 +25,7 @@ local GRAB_MAX_SIZE = 7 -- studs; a prop longer than this is part of the buildin
 local GRAB_MIN_SIZE = 0.4
 local GRAB_WEIGHT_AT = { 1.5, 3, 5 } -- longest side up to each of these is weight 1, 2, 3; bigger is 4
 local PAINTING_MAX_SIZE = 11 -- studs; portraits and landscapes can be cut down, the large canvases can't
-local PAINTING_WEIGHT = 3
+local PAINTING_WEIGHT = 4
 local PAINTING_REACH = 12 -- studs; pictures hang above head height
 local ROLLED_SIZE = Vector3.new(2.4, 3, 0.2) -- a canvas on a thief's back
 
