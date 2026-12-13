@@ -448,6 +448,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/ArtifactService.luau`, `src/server/SecurityCameras.server.luau`, `src/shared/ThiefController.luau`, `src/client/*` (the prompts)
 - **Goal:** A guard is never offered the steal or the camera-cut prompt, and the server refuses both if one is sent anyway. Check the Grab prompt too (T69 does the decoration one). (Kirtan, 2026-12-13)
+- **Next:** Code merged; check as a guard that no Cut or Steal prompt shows (Ben's Claude).
 - Details: [docs/tasks/T75.md](docs/tasks/T75.md)
 
 ### T76. First person only after roles and their intro
