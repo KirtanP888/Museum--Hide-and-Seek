@@ -187,3 +187,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: synced through T85 and `Build.Museum()` run. Not published.
 - **Left over:** `studio/MuseumHeist.rbxl` not re-exported; no frame-time or phone numbers
+
+### 2026-12-13 · T84 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T84 phone and two-player stress test (DONE)
+- **Files Changed:** TASKS.md, STATUS.md, docs/tasks/T84.md, T86.md, T87.md (no code)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** ran 4 rounds, 2 clients, emulated iPhone 13: no errors, saves survived a restart. Not run: 3+ players, portrait, real phone, frame time. New cards T86, T87

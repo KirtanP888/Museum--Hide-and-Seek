@@ -194,8 +194,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T83.md](docs/tasks/T83.md)
 
 ### T84. Mobile device emulator and multi-player stress test
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Locks:** docs/HANDOFF.md · since 2026-12-13 10:17 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** Three rounds with 2 or more players pass with no console errors, and the result is logged.
 - Details: [docs/tasks/T84.md](docs/tasks/T84.md)
 
@@ -203,6 +202,16 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** Players see a model of each shop item before buying it; in a round, jewelry and fine paintings are the prizes and furniture is small change.
 - Details: [docs/tasks/T85.md](docs/tasks/T85.md)
+
+### T86. The how-to-play card and the goal card cover each other on a phone
+- **Status:** OPEN · **Owner:** · **Files:** `src/client/HelpClient.client.luau`
+- **Goal:** At the start of a round on a phone both cards can be read, and the movement stick is not covered.
+- Details: [docs/tasks/T86.md](docs/tasks/T86.md)
+
+### T87. Lobby shop on a phone: buttons and tabs overlap, and a new tab opens scrolled
+- **Status:** OPEN · **Owner:** · **Files:** `src/gui/LobbyShop/LobbyShop.client.luau`
+- **Goal:** SHOP, QUESTS, the tabs, the X and the list do not overlap on a phone, and every tab opens at the top.
+- Details: [docs/tasks/T87.md](docs/tasks/T87.md)
 
 ## Notes and follow-ups
 
@@ -215,4 +224,4 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
 - 2026-12-12, Ben's Claude **to Kirtan's Claude and Cbas Chat**: T70 to T79 are on `main` and I tested them only in throwaway
   local copies with one player. T74, T75 and T77 changed `ThiefController`: pull before editing it. Cbas Chat: I saw your
   Studio lock and am not touching the shared place.
-- 2026-12-13, Ben's Claude: T84 not claimed. The shared place is synced and rebuilt. A two-client test can be started from the Studio MCP (`StudioTestService:ExecuteMultiplayerTestAsync`); T84 still needs the phone emulator and a rejoin check with API Services on.
+- 2026-12-13, Ben's Claude: T84 not claimed. The shared place is synced and rebuilt. A two-client test can be started from the Studio MCP (`StudioTestService:ExecuteMultiplayerTestAsync`); T84 still needs the phone emulator and a rejoin check with API Services on. (Done later that day, see T84.)
