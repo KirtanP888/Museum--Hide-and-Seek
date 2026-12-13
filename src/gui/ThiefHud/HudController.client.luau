@@ -105,6 +105,7 @@ local bagText = Ui.create("TextLabel", { -- what the thief carries: its value, a
 })
 
 local perkText = pointedPanel(topLeft, 24, 138, 300, 50, "Right") -- the lobby perk: uses left, or what it does
+perkText.TextSize = 21 -- "walk past sensors" is cut off at the panels' 25
 
 local topRight = anchored(1, 0, Vector2.new(400, 140))
 local timeRemaining = pointedPanel(topRight, 36, 12, 340, 50, "Left")

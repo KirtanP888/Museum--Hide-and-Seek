@@ -222,7 +222,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T89. Call the currency Gems instead of Tokens
 - **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** look at the shop's gem previews by eye.
+- **Next:** nothing; not looked at on a phone.
 - **Goal:** Players see Gems everywhere; saved balances are kept.
 - Details: [docs/tasks/T89.md](docs/tasks/T89.md)
 
@@ -234,13 +234,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T91. Make all five thief items worth picking
 - **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** nothing; not judged by eye.
+- **Next:** nothing; Quick Hands' take was not looked at, nor anything on a phone.
 - **Goal:** Every thief item has a clear effect both sides can see.
 - Details: [docs/tasks/T91.md](docs/tasks/T91.md)
 
 ### T92. Make the guard gear worth picking
 - **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** nothing; not judged by eye.
+- **Next:** nothing; not looked at on a phone.
 - **Goal:** Every guard choice gives a power the others do not.
 - Details: [docs/tasks/T92.md](docs/tasks/T92.md)
 

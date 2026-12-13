@@ -52,7 +52,7 @@ tool.Activated:Connect(function()
 	smoke.Position = position + Vector3.yAxis * 4
 	smoke.Color = SMOKE_COLOR
 	smoke.Material = Enum.Material.SmoothPlastic
-	smoke.Transparency = 0.15
+	smoke.Transparency = 0 -- even a little see-through shows the thief's outline
 	smoke.Anchored = true
 	smoke.CanCollide = false
 	smoke.CanTouch = false
@@ -73,6 +73,13 @@ tool.Activated:Connect(function()
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	puffs.Parent = smoke
+	-- A second layer on the ball's skin, so that from outside it looks like smoke and not a boulder.
+	local skin = puffs:Clone()
+	skin.Name = "Skin"
+	skin.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	skin.Rate = 30
+	skin.Size = NumberSequence.new(10, 14)
+	skin.Parent = smoke
 	smoke.Parent = workspace
 	smoke:AddTag(SmokeService.TAG)
 	local bang = Instance.new("Sound")

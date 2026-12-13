@@ -86,7 +86,11 @@ tool.Activated:Connect(function()
 		if not landed then
 			landed = true
 			local at = coin.Position
-			flare(at)
+			-- A fast coin is part way into the floor by the time its bounce is seen, which would hide the ring.
+			local params = RaycastParams.new()
+			params.FilterDescendantsInstances = { coin, character }
+			local floor = workspace:Raycast(at + Vector3.yAxis * 3, Vector3.yAxis * -50, params)
+			flare(if floor then floor.Position + Vector3.yAxis * 0.1 else at)
 			local player = Players:GetPlayerFromCharacter(character)
 			if player then
 				ThiefController.Tell(player, "The guards think a thief is over there")

@@ -291,3 +291,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: shared place matches main (saved v106, not published)
 - **Left over:** delete ServerStorage.LobbyBackup once Ben accepts the lobby
+
+### 2026-12-13 15:11 · T89, T91, T92 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** by-eye checks in a two-client test; fixed smoke, coin ring, decoy face, perk label (DONE)
+- **Files Changed:** src/storage/SmokeBomb/, src/storage/CoinFlip/, src/server/DecoyService.luau, src/gui/ThiefHud/, cards, STATUS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: the four scripts are set in the shared place to match. Not published.
+- **Left over:** `studio/MuseumHeist.rbxl` is 4 scripts behind; phone view and Quick Hands' take not looked at
