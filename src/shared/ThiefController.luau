@@ -505,6 +505,7 @@ local function startTakeover(player: Player, statue: BasePart)
 			copy.Massless = true
 			copy.CastShadow = true
 			local weld = Instance.new("Weld")
+			weld.Name = "CostumeWeld"
 			weld.Part0 = root
 			weld.Part1 = copy
 			weld.C0 = aligned:Inverse() * (part :: BasePart).CFrame
@@ -818,6 +819,25 @@ local function getWave(joint: string): CFrame?
 	return nil
 end
 
+-- A figure that is worn has no limbs to wave, so a taunt rocks and hops the whole costume. Drawn by each client, on C1,
+-- which the server never changes.
+local function wobbleCostume(character: Instance, taunting: boolean)
+	local costume = character:FindFirstChild("Costume")
+	if not costume then
+		return
+	end
+	local beat = os.clock() * 9
+	local wobble = if taunting
+		then CFrame.new(0, math.abs(math.sin(beat)) * 0.35, 0) * CFrame.Angles(0, 0, math.sin(beat) * math.rad(10))
+		else CFrame.identity
+	for _, part in costume:GetChildren() do
+		local weld = part:FindFirstChild("CostumeWeld")
+		if weld and weld:IsA("Weld") then
+			weld.C1 = weld.C0:Inverse() * wobble:Inverse() * weld.C0
+		end
+	end
+end
+
 local function drawPoses()
 	local figures: { Instance } = CollectionService:GetTagged("Decoy") -- a thief's decoy holds a pose too
 	for _, player in Players:GetPlayers() do
@@ -828,6 +848,7 @@ local function drawPoses()
 		local pose = name and getPose(name :: string)
 		if character and pose then
 			local taunting = character:GetAttribute("Taunting")
+			wobbleCostume(character, taunting == true)
 			for _, joint in character:GetDescendants() do
 				if joint:IsA("AnimationConstraint") or joint:IsA("Motor6D") then -- Motor6D rigs end Feb 2027
 					local wave = if taunting then getWave(joint.Name) else nil

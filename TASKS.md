@@ -462,6 +462,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/shared/ThiefController.luau`, `src/server/RoundManager.luau`, `src/shared/Poses.luau`
 - **Goal:** A thief can taunt while in a takeover (for example as the samurai) and the taunt animation or sound works from inside the figure. It stays a risk: it still pings the guards as a taunt does today. (Kirtan, 2026-12-13)
+- **Next:** Code merged; take over a samurai and press F in Studio (Ben's Claude).
 - Details: [docs/tasks/T77.md](docs/tasks/T77.md)
 
 ### T78. Smoke grenade: much bigger, spreads gradually, gone after about 10 seconds
