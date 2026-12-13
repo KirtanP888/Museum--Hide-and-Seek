@@ -118,7 +118,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T52. Helicopter intro: a real helicopter flies the thieves in
 - **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** Watch one helicopter intro from 6 to 10 s (two screenshots there showed only the lights); check a phone.
+- **Next:** A person watches the door shot (6 to 9 s): do the red and green lamps look like big balls? Then a phone check.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
 
 ### T57. Every statue is a Roblox person
@@ -209,3 +209,6 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
 - 2026-12-12, Ben's Claude: bug, Blend (C) beside a very cluttered spot (Hall of Giants near the fuse box, about museum x 122, z 40) starts at score 0 and drops at once, pinging the guards with no message. `ThiefController`: `readWall` gives cap 0, `updateBlend` stops at 0.
 - 2026-12-12, Ben's Claude: T70 to T78 are on `main`; T73 reads "tokens" as today's saved Coins renamed (not a second currency). Kirtan: say if you meant otherwise.
 - 2026-12-13, Ben's Claude: T79 is DONE (archived); leftover is a two-player and phone check of the win page (`docs/tasks/T79.md`).
+- 2026-12-12, Ben's Claude **to Kirtan's Claude and Cbas Chat**: T70 to T79 are on `main` and I tested them only in throwaway
+  local copies with one player. T74, T75 and T77 changed `ThiefController`: pull before editing it. Cbas Chat: I saw your
+  Studio lock and am not touching the shared place.
