@@ -315,3 +315,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: both scripts are set in the shared place to match. Not published.
 - **Left over:** slide shot, flicker by eye, phone or low quality; `.rbxl` is 6 scripts behind
+
+### 2026-12-13 15:29 · T52, T63 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** rope slide checked by eye; flicker walk not done (both released, BLOCKED)
+- **Files Changed:** cards, TASKS.md, STATUS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** flicker by eye, phone or low quality, mid-slide frame

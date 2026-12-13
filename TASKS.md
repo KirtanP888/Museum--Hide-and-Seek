@@ -119,8 +119,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T50.md](docs/tasks/T50.md)
 
 ### T52. Helicopter intro: a real helicopter flies the thieves in
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Next:** watch the slide down the ropes; check a phone or low graphics quality.
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** check a phone or low graphics quality; a person watches it move.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
 
 ### T57. Every statue is a Roblox person
@@ -149,7 +149,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T62.md](docs/tasks/T62.md)
 
 ### T63. Z-fighting, second pass (lobby and museum still flicker)
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Goal:** Kirtan still sees flickering surfaces in the lobby and the museum after T6.
 - Details: [docs/tasks/T63.md](docs/tasks/T63.md)
 
