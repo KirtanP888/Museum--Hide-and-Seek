@@ -139,3 +139,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** `BreachInside` added; `RoundSummary` gained `winner`, `draw`, `early`, `userId` (T79); `RoundCoins` now includes a win bonus
 - **Studio Sync Needed:** yes: Rojo sync
 - **Left over:** tested only in local copies with one player; no phone or two-player check; T52 lamp balls unexplained (card)
+
+### 2026-12-12 23:46 ET · T69 / T80 · Cbas Chat
+- **Agent:** Cbas Chat
+- **Task:** One-time Studio update through `db4b1ff` (DONE). Team Create saved version 93 without publishing.
+- **Files Changed:** STATUS.md, docs/HANDOFF.md. Studio received 20 updated scripts, the Keys module, ClaimQuest and two RoundSummary settings. No map rebuild.
+- **Contract Changes:** none. Studio now has the existing T80 contracts.
+- **Studio Sync Needed:** yes for T81 (`e88e9026`) and later changes. No live Rojo connection.
+- **Left over:** All 76 scripts matched `db4b1ff` after a one-client test. QUESTS opened with one starter and three dailies. Check claims, mobile layout, round transitions and the T69 role swap in a match.
