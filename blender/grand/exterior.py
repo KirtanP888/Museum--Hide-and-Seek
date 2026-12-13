@@ -5,7 +5,7 @@ reaches 24 studs out from the wall. Eight columns, six steps, a cornice and a pe
 """
 import math
 
-from kit import Kit
+from kit import Kit, polar
 
 WIDTH = 68.0
 DEPTH = 24.0
@@ -93,4 +93,81 @@ def lamppost():
     return k
 
 
-FILES = {"Exterior": [portico, lamppost]}
+BAY_WIDTH = 46.0
+BAY_HEIGHT = 26.0
+
+
+def facade():
+    """One 46-stud bay of the outer wall, lit like the inspiration photos: pilasters, tall amber windows between them,
+    a deep cornice and a plinth. It stands 1.2 studs proud of the wall (Y = 0) so it never shares a plane with it. The
+    `Windows` part is the glow: Exterior.luau makes it Neon."""
+    k = Kit("Facade")
+    w, h = BAY_WIDTH, BAY_HEIGHT
+    k.use("Limestone")
+    with k.part("Wall"):
+        k.box((w, 1.0, h), (0, -0.5 - 0.2, h / 2), 0.0)                       # the panel itself, 1.2 out
+        k.box((w + 0.8, 1.9, 2.2), (0, -0.95, 1.1), 0.1)                        # plinth
+        k.box((w + 0.8, 2.6, 1.0), (0, -1.3, h - 4.0), 0.1)                     # frieze band
+        k.box((w + 1.6, 3.4, 1.4), (0, -1.7, h - 0.7), 0.12)                    # cornice
+        k.box((w + 1.2, 1.2, 0.8), (0, -0.6, h + 0.4), 0.1)                     # parapet lip
+        for side in (-1, 1):                                                    # pilasters at both edges, shared with the next bay
+            x = side * (w / 2 - 1.1)
+            k.box((2.2, 1.6, h - 7.0), (x, -1.0, 2.2 + (h - 7.0) / 2), 0.08)
+            k.box((2.8, 2.0, 0.8), (x, -1.2, 2.2), 0.08)                        # base
+            k.box((2.8, 2.0, 0.9), (x, -1.2, h - 4.6), 0.08)                    # capital
+    k.use("PaintBlack")
+    with k.part("Reveals"):                                                     # dark frames round each window
+        for i in range(3):
+            x = (i - 1) * 13.0
+            k.box((8.6, 0.5, 15.6), (x, -1.05, 12.3), 0.05)
+            k.box((9.8, 0.7, 1.0), (x, -1.15, 20.4), 0.1)                       # lintel
+            k.box((9.8, 1.2, 0.8), (x, -1.4, 4.4), 0.1)                         # sill
+    k.use("GlassAmber")
+    with k.part("Windows"):
+        for i in range(3):
+            x = (i - 1) * 13.0
+            k.box((7.4, 0.3, 14.4), (x, -1.45, 12.3), 0.04)
+    return k
+
+
+CROWN_R = 22.0    # the octagon the pylons stand on: the atrium is an octagon too
+CROWN_H = 11.0
+
+
+def crown():
+    """The top of the museum, echoing the atrium: a golden octagonal coronet round the dome's lantern. Z = 0 is the glass
+    ring's base (the oculus). Eight pylons stand on the corners of the octagon, linked by arches and a glowing ring; the middle is open, so the
+    helicopter's ropes and the glass lantern stay clear."""
+    k = Kit("Crown")
+    k.use("Limestone")
+    with k.part("Base"):
+        for i in range(8):                                                       # an open octagonal ring, nothing over the middle
+            p, q = polar(CROWN_R, 45 * i), polar(CROWN_R, 45 * (i + 1))
+            k.tube([(p.x, p.y, 0.8), (q.x, q.y, 0.8)], [1.3, 1.3], 8)
+        for i in range(8):
+            a = 45 * i
+            with k.at(polar(CROWN_R, a), rot=(0, 0, a)):
+                k.box((5.0, 5.0, 1.6), (0, 0, 0.8), 0.1)
+    k.use("Gold")
+    with k.part("Pylons"):
+        for i in range(8):
+            a = 45 * i
+            c = polar(CROWN_R, a)
+            k.lathe([(1.2, 1.6), (1.0, 2.2), (0.7, 3.0), (0.6, CROWN_H - 2.6), (0.9, CROWN_H - 2.0), (1.1, CROWN_H - 1.2), (0.3, CROWN_H + 1.6)],
+                    center=(c.x, c.y, 0), n=16)
+            k.ball((c.x, c.y, CROWN_H + 2.2), 0.8, n=12)
+        for i in range(8):                                                       # arches between neighbouring pylons
+            p, q = polar(CROWN_R, 45 * i), polar(CROWN_R, 45 * (i + 1))
+            mid = (p + q) / 2
+            mid.z = CROWN_H + 1.4
+            k.tube([(p.x, p.y, CROWN_H - 2.0), (mid.x * 1.0, mid.y * 1.0, mid.z), (q.x, q.y, CROWN_H - 2.0)], [0.5, 0.42, 0.5], 8, curve=5)
+    k.use("GlassAmber")
+    with k.part("Glow"):
+        k.torus((0, 0, 1.0), CROWN_R + 1.6, 0.35, n=64)                         # a ring of light round the base
+        for i in range(8):
+            c = polar(CROWN_R, 45 * i)
+            k.ball((c.x, c.y, CROWN_H + 4.4), 0.9, n=10)                         # a flame on every pylon
+    return k
+
+
+FILES = {"Exterior": [portico, lamppost, facade, crown]}
