@@ -283,3 +283,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: set in the shared place to match. Not published.
 - **Left over:** none
+
+### 2026-12-13 14:57 · T8, T42 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** re-exported the place snapshot (T8 DONE; T42 BLOCKED on Ben seeing the lobby)
+- **Files Changed:** studio/MuseumHeist.rbxl, TASKS.md, STATUS.md, docs/tasks/T8.md, docs/tasks/T42.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: shared place matches main (saved v106, not published)
+- **Left over:** delete ServerStorage.LobbyBackup once Ben accepts the lobby

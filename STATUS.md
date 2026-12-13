@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Chat | T48, T50, T69 need follow-up | `main` | 2026-12-12 | Shared Studio v93 matches db4b1ff through T80. Direct one-time update, unpublished. Quest menu passed. Sync T81 and later changes separately. |
-| Ben's Claude | T89, T91, T92, T93 done; T36 fixes merged, needs real devices | `main` | 2026-12-13 | Shared place scripts set to match `main` through T93 (edited directly, not by Rojo). Not published. No locks held. |
+| Ben's Claude | T89, T91, T92, T93 done; T36 fixes merged, needs real devices | `main` | 2026-12-13 | Shared place matches `main`, saved as v106 and re-exported to `studio/MuseumHeist.rbxl`. Not published. No locks held. |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
@@ -31,8 +31,6 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 - **T36** (controls): needs a real phone and gamepad.
 - **T44, T47** (and T6's floor lift): `Build.Kit()` then `Build.Museum()` from an account that can load the mesh assets
   (Kirtan's). From any other account the rebuild deletes the museum and then fails.
-- **T8** (full-match test): needs two Studio clients, a Rojo sync that a human accepts in the plugin, and the place owner
-  to publish. Not something an agent can finish alone. Waits for a human; redo after T2 and T5 land.
 - **T9** (frame rate): rebuilds the museum, so it waits until the T6 rebuild is done (Kirtan's Claude).
 
 ## Next up (in the order I will take them)
