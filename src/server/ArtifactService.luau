@@ -2,8 +2,8 @@
 -- The thieves' objective: steal loot from its stands and carry it out through an exit. A thief carries several pieces at
 -- once, up to Loot.MAX_CARRY in weight. MuseumSetup places and tags the stands (attributes "Value" and "Weight") and exits.
 -- Almost anything else in the museum can be grabbed too: every prop that is not a statue or a figure (a vase, a lantern, a
--- bench, a plant) has a Grab prompt and is worth a little, by its size. Those props go back where they were when the next
--- round begins (RestoreProps).
+-- bench, a plant) and every portrait or landscape painting has a Grab prompt. What it is worth depends on what it is
+-- (Loot.propValue), its weight on how big it is. Those go back where they were when the next round begins (RestoreProps).
 -- Player attributes: "Carrying" (names of the pieces a thief has, nil when none), "CarryWeight" and "CarryValue".
 -- Workspace attribute "MoneyEscaped" adds up the value carried out.
 
@@ -24,7 +24,10 @@ local GRAB_TIME = 2 -- seconds to grab an ordinary prop
 local GRAB_MAX_SIZE = 7 -- studs; a prop longer than this is part of the building, not something to carry
 local GRAB_MIN_SIZE = 0.4
 local GRAB_WEIGHT_AT = { 1.5, 3, 5 } -- longest side up to each of these is weight 1, 2, 3; bigger is 4
-local GRAB_VALUE = { 60, 120, 200, 300 } -- the money a prop of weight 1, 2, 3, 4 is worth
+local PAINTING_MAX_SIZE = 11 -- studs; portraits and landscapes can be cut down, the large canvases can't
+local PAINTING_WEIGHT = 3
+local PAINTING_REACH = 12 -- studs; pictures hang above head height
+local ROLLED_SIZE = Vector3.new(2.4, 3, 0.2) -- a canvas on a thief's back
 
 type Artifact = {
 	model: Model,
@@ -189,24 +192,14 @@ local function addStand(stand: Instance)
 	end)
 end
 
--- An ordinary prop: grabbing it wraps it in a model so it can ride on the thief's back like loot.
-local function addProp(prop: Instance)
-	if not prop:IsA("BasePart") or ThiefController.IsFigure(prop) then
-		return
-	end
-	local longest = math.max(prop.Size.X, prop.Size.Y, prop.Size.Z)
-	if longest > GRAB_MAX_SIZE or longest < GRAB_MIN_SIZE or prop:FindFirstChild("GrabPrompt") then
-		return
-	end
-	local weight = 4
-	for index, limit in GRAB_WEIGHT_AT do
-		if longest <= limit then
-			weight = index
-			break
-		end
-	end
-	local value = GRAB_VALUE[weight]
-	local label = if prop.Name == "Main" then "Decoration" else prop.Name:gsub("%d+$", "")
+-- Grabbing a prop wraps it in a model so it can ride on the thief's back like loot. carriedSize shrinks it while it does.
+local function addGrab(
+	prop: BasePart,
+	label: string,
+	value: number,
+	weight: number,
+	carriedSize: Vector3?
+): ProximityPrompt
 	local prompt = addPrompt(prop, "GrabPrompt", "Grab", `{label}  {Loot.money(value)}  weight {weight}`, GRAB_TIME)
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.MaxActivationDistance = 8
@@ -223,12 +216,16 @@ local function addProp(prop: Instance)
 			CanCollide = prop.CanCollide,
 			CanQuery = prop.CanQuery,
 			Massless = prop.Massless,
+			Size = prop.Size,
 		}
 		local home = prop.CFrame
 		local model = Instance.new("Model")
 		model.Name = label
 		model.Parent = parent
 		prop.Parent = model
+		if carriedSize then
+			prop.Size = carriedSize
+		end
 		local artifact: Artifact
 		artifact = {
 			model = model,
@@ -268,6 +265,44 @@ local function addProp(prop: Instance)
 			artifact.restore()
 		end
 	end)
+	return prompt
+end
+
+-- An ordinary prop, priced by what it is (Loot.propValue) and weighed by how big it is.
+local function addProp(prop: Instance)
+	if not prop:IsA("BasePart") or ThiefController.IsFigure(prop) then
+		return
+	end
+	local longest = math.max(prop.Size.X, prop.Size.Y, prop.Size.Z)
+	if longest > GRAB_MAX_SIZE or longest < GRAB_MIN_SIZE or prop:FindFirstChild("GrabPrompt") then
+		return
+	end
+	local weight = 4
+	for index, limit in GRAB_WEIGHT_AT do
+		if longest <= limit then
+			weight = index
+			break
+		end
+	end
+	local piece = prop:GetAttribute("Piece") -- a room's furniture is all called "Main"; the piece says which
+	local name = if typeof(piece) == "string" then piece elseif prop.Name == "Main" then "Decoration" else prop.Name
+	addGrab(prop, Loot.propKind(name), Loot.propValue(name, weight), weight)
+end
+
+-- The smaller pictures on the walls can be taken too (Furnish names each canvas "Painting").
+local function addPaintings()
+	local museum = workspace:FindFirstChild("Museum")
+	for _, part in if museum then museum:GetDescendants() else {} do
+		if
+			part:IsA("BasePart")
+			and part.Name == "Painting"
+			and math.max(part.Size.X, part.Size.Y) <= PAINTING_MAX_SIZE
+		then
+			local value = Loot.propValue("Painting", PAINTING_WEIGHT)
+			local prompt = addGrab(part, "Painting", value, PAINTING_WEIGHT, ROLLED_SIZE)
+			prompt.MaxActivationDistance = PAINTING_REACH
+		end
+	end
 end
 
 local function addExit(exit: Instance)
@@ -312,6 +347,7 @@ function ArtifactService.Start()
 	forEachTagged("ArtifactStand", addStand)
 	forEachTagged("ThiefExit", addExit)
 	forEachTagged("BlendProp", addProp)
+	addPaintings()
 	-- A new map takes the old artifacts with it, along with any still on a thief's back.
 	CollectionService:GetInstanceRemovedSignal("ArtifactStand"):Connect(function()
 		for player, load in carried do

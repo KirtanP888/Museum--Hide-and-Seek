@@ -421,6 +421,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/shared/Loot.luau`, `src/shared/ExhibitCatalogue.luau`, `src/server/ArtifactService.luau`, `tests/loot`
 - **Goal:** Stealable items have different values: gems, paintings and other treasures are worth much more, chairs and other furniture a little. The thief's HUD and the quota (3,000 for one thief) still work, and the loot test still finds a plan that can reach the quota. (Kirtan, 2026-12-13)
+- **Next:** Code merged; Studio check of prices and painting grab (Ben's Claude, once the Studio lock is free).
 - Details: [docs/tasks/T71.md](docs/tasks/T71.md)
 
 ### T72. Some wall-blast intros are seen from inside
