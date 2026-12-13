@@ -242,6 +242,11 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** Every guard choice gives a power the others do not.
 - Details: [docs/tasks/T92.md](docs/tasks/T92.md)
 
+### T93. Blend at a very cluttered spot drops at once and alerts the guards
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Goal:** A spot that allows no score says so; it does not pose the thief and ping the guards.
+- Details: [docs/tasks/T93.md](docs/tasks/T93.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
