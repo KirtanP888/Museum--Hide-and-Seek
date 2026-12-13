@@ -11,6 +11,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `Accuse` | RemoteEvent | client fires no args; server replies `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
 | `BlendMotion` | UnreliableRemoteEvent | client to server: `pixels: number` (camera motion; server ignores non-numbers, caps at `MAX_MOTION`) | `shared/ThiefController.luau` | same file |
 | `BuyCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `ClaimQuest` | RemoteFunction | client invokes `(id: string)` (a quest id); returns `(ok: boolean, message: string)`; the server checks it is finished, unclaimed and the player is in the lobby | `server/ChallengeService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `EquipCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `FlashlightAim` | RemoteEvent | client to server: `pitch: number` | `server/FlashlightService.luau` | `client/FlashlightAim.client.luau` |
 | `GhostMischief` | RemoteEvent | client to server: `position: Vector3`; server to all: `(position: Vector3, tint: Color3)` | `server/GhostService.luau` | `client/GhostMarkerClient.client.luau`, `client/SpectateClient.client.luau` |
@@ -51,7 +52,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `CarryValue` | player | `server/ArtifactService.luau` |
 | `CarryWeight` | player | `server/ArtifactService.luau` |
 | `Carrying` | player | `server/ArtifactService.luau` |
-| `Challenges` | player | `server/ChallengeService.luau` |
+| `Quests` | player | `server/ChallengeService.luau` (JSON of `Challenges.View`: `{starter, step, daily, ready}`; name in `Keys.Quest.Attribute`) |
 | `Coins` | player | `server/PlayerDataService.luau` |
 | `DataReady` | player | `server/PlayerDataService.luau` |
 | `DisabledUntil` | camera | `server/CameraSabotage.luau` |
@@ -114,6 +115,6 @@ DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with
 | `OwnedCosmetics` | `{[id: string]: true}` | ids must exist in `shared/CosmeticCatalogue.luau`, else dropped |
 | `Equipped` | `{Outfit: string, Flashlight: string, Flair: string}` | defaults from `CosmeticCatalogue.Defaults`; one id per category |
 | `ProcessedReceipts` | `{string}` | newest 200 Robux receipt ids (idempotency) |
-| `Record` | `Challenges.Record` = `{Day, Progress, Paid, Wins}` | built by `shared/Challenges.luau` (`New`, `Sanitize`) |
+| `Record` | `Challenges.Record` = `{Wins, StarterQuestStep (1 to 4), StarterQuestProgress, DailyQuestDay (UTC "YYYY-MM-DD"), DailyQuests ({Id, Progress} x3), ClaimedDailyQuests}` | built by `shared/Challenges.luau` (`New`, `Sanitize`); T80 dropped the old `Day`, `Progress`, `Paid` (old saves load with the new defaults) |
 
 Removing or retyping a key needs a migration in `sanitize`, and a new entry here.

@@ -27,7 +27,8 @@ export type Data = {
 	OwnedCosmetics: { [string]: boolean },
 	Equipped: Equipped,
 	ProcessedReceipts: { string },
-	Record: Challenges.Record, -- daily challenge progress and badge counters (ChallengeService)
+	Record: Challenges.Record, -- quest state and badge counters (ChallengeService): StarterQuestStep, StarterQuestProgress,
+	-- DailyQuestDay, DailyQuests, ClaimedDailyQuests, Wins. Old saves without them get the defaults in Challenges.Sanitize.
 }
 
 local PlayerDataService = {}
@@ -228,7 +229,7 @@ function PlayerDataService.Equip(player: Player, item: CosmeticCatalogue.Item): 
 	return true
 end
 
--- The player's challenge record. Change it in place, then call Touch so it is saved.
+-- The player's quest record. Change it in place, then call Touch so it is saved.
 function PlayerDataService.GetRecord(player: Player): Challenges.Record?
 	local data = profiles[player]
 	return if data then data.Record else nil

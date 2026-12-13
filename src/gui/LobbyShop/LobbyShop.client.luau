@@ -4,6 +4,8 @@
 -- spectating ghost or the intro cutscene starts. The server checks every purchase again (MonetizationService), so this only
 -- draws the state it reads from the player attributes and sends requests. Sizes are scale-based, with size and text
 -- constraints so buttons stay at least 44 px for a thumb on a phone.
+-- The QUESTS button (with a badge counting finished quests) opens the same panel on its Quests tab: the Starter quest in
+-- progress, then today's three daily quests, each with a progress bar and a CLAIM button. The server decides what pays.
 
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
@@ -13,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
+local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local PANEL = Color3.fromRGB(17, 22, 33)
@@ -31,15 +34,17 @@ local TABS = {
 	{ name = "Flashlights", category = "Flashlight" },
 	{ name = "Ghost Flair", category = "Flair" },
 	{ name = "Passes", category = nil },
-	{ name = "Daily", category = nil },
+	{ name = "Quests", category = nil },
 }
 
 local gui = script.Parent :: ScreenGui
 local player = Players.LocalPlayer
 local buy = ReplicatedStorage:WaitForChild("BuyCosmetic") :: RemoteFunction
 local equip = ReplicatedStorage:WaitForChild("EquipCosmetic") :: RemoteFunction
+local claimQuest = ReplicatedStorage:WaitForChild(Keys.Quest.Remote) :: RemoteFunction
 local openRemote = ReplicatedStorage:WaitForChild("OpenShop") :: RemoteEvent
 
+local QUESTS_TAB = #TABS
 local tab = 1
 local busy = false
 
@@ -89,6 +94,29 @@ toggle.AnchorPoint = Vector2.new(0, 0.5)
 toggle.Position = UDim2.fromScale(0.012, 0.64)
 toggle.Size = UDim2.fromScale(0.09, 0.08)
 toggle.Visible = false
+
+-- The QUESTS button, under SHOP, with a red badge when something is ready to claim
+local questToggle = button(gui, "QUESTS", GREEN)
+questToggle.Name = "QuestToggle"
+questToggle.AnchorPoint = Vector2.new(0, 0.5)
+questToggle.Position = UDim2.fromScale(0.012, 0.74)
+questToggle.Size = UDim2.fromScale(0.09, 0.08)
+questToggle.Visible = false
+local badge = Ui.create("Frame", {
+	Name = "Badge",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(1, 0),
+	Size = UDim2.fromScale(0.32, 0.5),
+	BackgroundColor3 = Color3.fromRGB(215, 60, 60),
+	BorderSizePixel = 0,
+	Visible = false,
+	Parent = questToggle,
+})
+Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = badge })
+Ui.create("UIAspectRatioConstraint", { AspectRatio = 1, Parent = badge })
+Ui.create("UISizeConstraint", { MinSize = Vector2.new(22, 22), Parent = badge })
+local badgeCount =
+	text(badge, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, MaxTextSize = 16 })
 
 -- The panel
 local panel = Ui.create("Frame", {
@@ -302,18 +330,87 @@ local function passesTab()
 	end
 end
 
-local function dailyTab()
-	heading("Today's challenges (new ones at midnight UTC)")
-	local raw = player:GetAttribute("Challenges")
-	local ok, rows = pcall(HttpService.JSONDecode, HttpService, if typeof(raw) == "string" then raw else "[]")
-	for _, entry in if ok then rows else {} do
-		local _, action = row(entry.text, `Pays {entry.reward} Tokens`, GOLD)
+local function getQuests(): any
+	local raw = player:GetAttribute(Keys.Quest.Attribute)
+	local ok, view = pcall(HttpService.JSONDecode, HttpService, if typeof(raw) == "string" then raw else "{}")
+	return if ok and typeof(view) == "table" then view else {}
+end
+
+-- One quest: its text, a progress bar and a button (green CLAIM when finished).
+local function questRow(entry: any)
+	order += 1
+	local frame = Ui.create("Frame", {
+		LayoutOrder = order,
+		Size = UDim2.new(1, -8, 0.3, 0),
+		BackgroundColor3 = ROW,
+		BorderSizePixel = 0,
+		Parent = list,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = frame })
+	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 64), Parent = frame })
+	text(frame, {
+		Position = UDim2.fromScale(0.03, 0.08),
+		Size = UDim2.fromScale(0.66, 0.38),
+		Text = entry.text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local track = Ui.create("Frame", {
+		Position = UDim2.fromScale(0.03, 0.54),
+		Size = UDim2.fromScale(0.5, 0.16),
+		BackgroundColor3 = GREY,
+		BorderSizePixel = 0,
+		Parent = frame,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = track })
+	local fill = Ui.create("Frame", {
+		Size = UDim2.fromScale(math.clamp(entry.progress / entry.goal, 0, 1), 1),
+		BackgroundColor3 = if entry.ready or entry.claimed then GREEN else GOLD,
+		BorderSizePixel = 0,
+		Parent = track,
+	})
+	Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = fill })
+	text(frame, {
+		Position = UDim2.fromScale(0.55, 0.46),
+		Size = UDim2.fromScale(0.15, 0.32),
+		Text = `{entry.progress} / {entry.goal}`,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = MUTED,
+		MaxTextSize = 16,
+	})
+	text(frame, {
+		Position = UDim2.fromScale(0.03, 0.74),
+		Size = UDim2.fromScale(0.6, 0.2),
+		Text = `Reward: {entry.reward} Tokens`,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = GOLD,
+		MaxTextSize = 14,
+	})
+	local action = button(frame, "", GREY)
+	action.AnchorPoint = Vector2.new(1, 0.5)
+	action.Position = UDim2.fromScale(0.985, 0.5)
+	action.Size = UDim2.fromScale(0.25, 0.66)
+	if entry.ready then
+		action.Text, action.BackgroundColor3 = "CLAIM", GREEN
+		action.Activated:Connect(function()
+			request(claimQuest, entry.id)
+		end)
+	else
+		action.Text = if entry.claimed then "Claimed" else "Locked"
 		action.AutoButtonColor = false
-		if entry.done then
-			action.Text, action.BackgroundColor3 = "Done", GREEN
-		else
-			action.Text = `{entry.progress} / {entry.goal}`
-		end
+	end
+end
+
+local function questsTab()
+	local view = getQuests()
+	if view.starter then
+		heading(`Starter quest {view.step} of 3`)
+		questRow(view.starter)
+	else
+		heading("Starter quests complete!")
+	end
+	heading("Daily quests (new ones at midnight UTC)")
+	for _, entry in view.daily or {} do
+		questRow(entry)
 	end
 end
 
@@ -341,8 +438,8 @@ local function render()
 				cosmeticRow(item, owned)
 			end
 		end
-	elseif TABS[tab].name == "Daily" then
-		dailyTab()
+	elseif tab == QUESTS_TAB then
+		questsTab()
 	else
 		passesTab()
 	end
@@ -351,6 +448,10 @@ end
 local function refresh()
 	local allowed = canShop()
 	toggle.Visible = allowed
+	questToggle.Visible = allowed
+	local ready = if allowed then getQuests().ready or 0 else 0
+	badge.Visible = ready > 0
+	badgeCount.Text = tostring(ready)
 	if not allowed then
 		panel.Visible = false
 	elseif panel.Visible then
@@ -358,8 +459,9 @@ local function refresh()
 	end
 end
 
-local function setOpen(open: boolean)
+local function setOpen(open: boolean, openTab: number?)
 	panel.Visible = open and canShop()
+	tab = if panel.Visible and openTab then openTab else tab
 	if panel.Visible then
 		say("")
 		render()
@@ -375,6 +477,9 @@ end
 
 toggle.Activated:Connect(function()
 	setOpen(not panel.Visible)
+end)
+questToggle.Activated:Connect(function()
+	setOpen(not (panel.Visible and tab == QUESTS_TAB), QUESTS_TAB)
 end)
 close.Activated:Connect(function()
 	setOpen(false)
@@ -403,7 +508,7 @@ for _, attribute in
 		"HasVIP",
 		"Has2xCoins",
 		"DataReady",
-		"Challenges",
+		Keys.Quest.Attribute,
 	}
 do
 	player:GetAttributeChangedSignal(attribute):Connect(refresh)

@@ -1,6 +1,10 @@
 --!strict
--- Daily challenges (rules in Challenges) and badges. RoundManager calls RecordRound after a round with a human opponent.
--- Publishes the player attribute "Challenges": JSON list of { text, progress, goal, reward, done } for the lobby shop.
+-- Quests (rules in Challenges): a one-time Starter chain and three daily quests (Thief, Guard, Any). RoundManager reports
+-- what happens (Count for live events such as blending, RecordRound after a round with a human opponent); the player
+-- claims a finished quest with the RemoteFunction "ClaimQuest" (id: string) -> (ok: boolean, message: string). The server
+-- checks everything again: a quest pays once, only when finished, and only from the lobby. Payouts are flat Tokens, so the
+-- 2x Tokens pass does not double them. Also awards badges.
+-- Publishes the player attribute "Quests" (JSON from Challenges.View) for the lobby panel.
 
 local BadgeService = game:GetService("BadgeService")
 local HttpService = game:GetService("HttpService")
@@ -10,6 +14,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Analytics = require(ServerScriptService.Analytics)
 local Challenges = require(ReplicatedStorage.Challenges)
+local Keys = require(ReplicatedStorage.Keys)
 local PlayerDataService = require(ServerScriptService.PlayerDataService)
 local RoundStats = require(ServerScriptService.RoundStats)
 
@@ -23,26 +28,20 @@ local BADGE_IDS = {
 
 local CLOSE_CALL_SECONDS = 2 -- beside a guard, and still free at the end
 local DAY_CHECK = 60 -- seconds between looks for a new day
+local PUBLISH_GAP = 2 -- seconds between live updates for one player
 
 local ChallengeService = {}
+
+local lastPublished: { [Player]: number } = {}
 
 local function publish(player: Player)
 	local record = PlayerDataService.GetRecord(player)
 	if not record then
 		return
 	end
-	Challenges.Roll(record, Challenges.Day(os.time()))
-	local rows = {}
-	for _, challenge in Challenges.List do
-		table.insert(rows, {
-			text = challenge.Text,
-			progress = record.Progress[challenge.Id] or 0,
-			goal = challenge.Goal,
-			reward = challenge.Reward,
-			done = record.Paid[challenge.Id] == true,
-		})
-	end
-	player:SetAttribute("Challenges", HttpService:JSONEncode(rows))
+	Challenges.Roll(record, os.time(), player.UserId)
+	lastPublished[player] = os.clock()
+	player:SetAttribute(Keys.Quest.Attribute, HttpService:JSONEncode(Challenges.View(record)))
 end
 
 local function award(player: Player, name: string)
@@ -58,8 +57,22 @@ local function award(player: Player, name: string)
 	end)
 end
 
--- Counts the round that just ended. Must run while everyone still has their round team.
-function ChallengeService.RecordRound(thievesWon: boolean)
+-- Adds a game event to a player's quests ("Blend" seconds, for one) without waiting for a round to end.
+function ChallengeService.Count(player: Player, event: string, amount: number, role: string)
+	local record = PlayerDataService.GetRecord(player)
+	if not record then
+		return
+	end
+	Challenges.Add(record, os.time(), player.UserId, event, amount, role)
+	PlayerDataService.Touch(player)
+	if os.clock() - (lastPublished[player] or 0) >= PUBLISH_GAP then
+		publish(player)
+	end
+end
+
+-- Counts the round that just ended. Must run while everyone still has their round team. A round the other side walked
+-- out of (`early`) counts neither as played nor as won.
+function ChallengeService.RecordRound(thievesWon: boolean, early: boolean)
 	for _, player in Players:GetPlayers() do
 		local team = player.Team and player.Team.Name
 		local isGuard = team == "Guards"
@@ -68,14 +81,22 @@ function ChallengeService.RecordRound(thievesWon: boolean)
 		if not (record and (isGuard or isThief)) then
 			continue
 		end
-		local survivedClose = team == "Thieves" and RoundStats.Get(player, "ClosestCallSeconds") >= CLOSE_CALL_SECONDS
-		local reward = Challenges.Add(record, Challenges.Day(os.time()), {
-			Smuggle = RoundStats.Get(player, "ArtifactsExtracted"),
-			Catch = RoundStats.Get(player, "ThievesCaught"),
-			CloseCall = if survivedClose then 1 else 0,
-		})
-
+		local role = if isGuard then "Guard" else "Thief"
 		local won = if isGuard then not thievesWon else thievesWon
+		local survivedClose = team == "Thieves" and RoundStats.Get(player, "ClosestCallSeconds") >= CLOSE_CALL_SECONDS
+		local now, userId = os.time(), player.UserId
+		Challenges.Add(record, now, userId, "Steal", RoundStats.Get(player, "ArtifactsExtracted"), role)
+		Challenges.Add(record, now, userId, "Catch", RoundStats.Get(player, "ThievesCaught"), role)
+		if survivedClose then
+			Challenges.Add(record, now, userId, "CloseCall", 1, role)
+		end
+		if not early then
+			Challenges.Add(record, now, userId, "Round", 1, role)
+			if won then
+				Challenges.Add(record, now, userId, "Win", 1, role)
+			end
+		end
+
 		if won then
 			record.Wins += 1
 			award(player, "FirstWin")
@@ -90,18 +111,51 @@ function ChallengeService.RecordRound(thievesWon: boolean)
 			award(player, "FirstCatch")
 		end
 
-		PlayerDataService.AddCoins(player, reward)
-		local balance = PlayerDataService.GetCoins(player)
-		Analytics.Coins(player, reward, balance, Enum.AnalyticsEconomyTransactionType.TimedReward, "Daily")
 		PlayerDataService.Touch(player)
 		publish(player)
 	end
 end
 
+-- The ClaimQuest remote. The client only names a quest; whether it can be paid is decided here.
+local function claim(player: Player, id: unknown): (boolean, string)
+	local record = PlayerDataService.GetRecord(player)
+	if not record then
+		return false, "Your saved data is not loaded"
+	end
+	if player.Team ~= nil or player:GetAttribute("Spectating") == true then
+		return false, "Claim quests in the lobby"
+	end
+	local reward, reply = Challenges.Claim(record, os.time(), player.UserId, id)
+	if not reward then
+		publish(player) -- the panel may be out of date
+		return false, reply
+	end
+	PlayerDataService.AddCoins(player, reward)
+	Analytics.Coins(
+		player,
+		reward,
+		PlayerDataService.GetCoins(player),
+		Enum.AnalyticsEconomyTransactionType.TimedReward,
+		"Quest"
+	)
+	PlayerDataService.Touch(player)
+	publish(player)
+	task.spawn(PlayerDataService.Save, player) -- a claim is worth saving now, not in three minutes
+	return true, reply
+end
+
 function ChallengeService.Start()
+	local remote = ReplicatedStorage:WaitForChild(Keys.Quest.Remote) :: RemoteFunction
+	remote.OnServerInvoke = claim
+
 	local function add(player: Player)
 		player:GetAttributeChangedSignal("DataReady"):Connect(function()
 			publish(player)
+		end)
+		player:GetPropertyChangedSignal("Team"):Connect(function()
+			if player.Team == nil then
+				publish(player) -- back in the lobby: show what the round added
+			end
 		end)
 		publish(player)
 	end
@@ -109,6 +163,9 @@ function ChallengeService.Start()
 	for _, player in Players:GetPlayers() do
 		add(player)
 	end
+	Players.PlayerRemoving:Connect(function(player)
+		lastPublished[player] = nil
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(DAY_CHECK)

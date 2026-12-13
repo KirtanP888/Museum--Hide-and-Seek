@@ -124,3 +124,10 @@ Append one entry per stop, newest last, in the shape defined by `.agents/skills/
 Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 
 (no entries yet)
+
+## 7. T80: quests (starter chain and dailies)
+
+- **Saved** (inside `Record` in `PlayerData_v1`): `StarterQuestStep` (1 to 3, 4 = done), `StarterQuestProgress`, `DailyQuestDay` (UTC `YYYY-MM-DD`), `DailyQuests` (3 `{Id, Progress}`), `ClaimedDailyQuests`. Old saves load with defaults. The old `Day`, `Progress`, `Paid` are dropped.
+- **Remote:** `ClaimQuest` (RemoteFunction, `(id) -> (ok, message)`); **attribute** `Quests` (JSON). Both in `docs/CONTRACTS.md`.
+- **Studio checks (not run yet):** Rojo sync, then in the lobby press QUESTS (under SHOP): panel opens on Quests with the starter quest and three dailies; the button and panel disappear when a round or the intro starts; blend near an exhibit in a practice round for 10 s, return to the lobby and see the red badge and CLAIM (+50 Tokens, Coins attribute goes up, second press does nothing); check on a phone viewport that nothing is under 44 px.
+

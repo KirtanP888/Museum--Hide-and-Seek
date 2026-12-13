@@ -5,6 +5,7 @@
 -- blended in were hiding) replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
 -- who have the player attribute "Spectating" until the round ends.
 
+local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -58,6 +59,7 @@ local COINS = { -- Tokens a round pays each player who took part (doubled with t
 local PAID_TAUNTS = 3 -- a round, so it cannot be farmed
 local TAUNT_SURVIVE_SECONDS = 5
 local CLOSE_CALL_RANGE = 15 -- studs from a guard that count as a close call for a blended thief
+local EXHIBIT_BLEND_RANGE = 30 -- studs from an exhibit's bay that count as blending near it (a quest)
 local REVEAL_SPOTS = 3 -- hiding places shown when a round ends
 local REVEAL_SECONDS = 3 -- on each
 
@@ -301,6 +303,27 @@ local function trackCloseCalls(seconds: number)
 	end
 end
 
+-- Time a blended-in thief spends near an exhibit counts towards their blend quests.
+local function trackBlendNearExhibits(seconds: number)
+	local bays = {}
+	for _, bay in CollectionService:GetTagged("ExhibitBay") do
+		if bay:IsA("Model") and bay:GetAttribute("Exhibit") then
+			table.insert(bays, bay:GetPivot().Position)
+		end
+	end
+	for _, thief in Thieves:GetPlayers() do
+		local root = getRoot(thief)
+		if root and thief:GetAttribute("BlendMode") then
+			for _, position in bays do
+				if (position - root.Position).Magnitude <= EXHIBIT_BLEND_RANGE then
+					ChallengeService.Count(thief, "Blend", seconds, "Thief")
+					break
+				end
+			end
+		end
+	end
+end
+
 -- Where the thieves still blended in are, for the clients' end-of-round reveal.
 local function getHidingSpots()
 	local spots = {}
@@ -393,6 +416,7 @@ local function runRound()
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
 		trackCloseCalls(CHECK_INTERVAL)
+		trackBlendNearExhibits(CHECK_INTERVAL)
 		result, thievesWon = getResult(#guards > 0, bot ~= nil)
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
@@ -418,7 +442,7 @@ local function runRound()
 	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(summary))
 	if #guards > 0 then -- a practice round has no human to play against, so it pays nothing (it could be farmed)
 		awardCoins(thievesWon == true, outcome.early)
-		ChallengeService.RecordRound(thievesWon == true)
+		ChallengeService.RecordRound(thievesWon == true, outcome.early)
 		Analytics.Round({
 			Ending = if not result
 				then "TimeUp"

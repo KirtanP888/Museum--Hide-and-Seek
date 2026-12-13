@@ -47,6 +47,13 @@ Keys.TOUCH = {
 	Help = "?",
 } :: { [string]: string }
 
+-- Names the quest server and the lobby panel share: the RemoteFunction a claim goes through and the player attribute (JSON,
+-- from Challenges.View) the panel draws. The names are not saved, so they can change.
+Keys.Quest = {
+	Remote = "ClaimQuest",
+	Attribute = "Quests",
+}
+
 function Keys.Device(): Device
 	local preferred = UserInputService.PreferredInput
 	return if preferred == Enum.PreferredInput.Touch
