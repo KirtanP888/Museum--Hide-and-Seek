@@ -204,13 +204,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T85.md](docs/tasks/T85.md)
 
 ### T86. The how-to-play card and the goal card cover each other on a phone
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Locks:** src/client/HelpClient.client.luau · since 2026-12-13 10:26 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** At the start of a round on a phone both cards can be read, and the movement stick is not covered.
 - Details: [docs/tasks/T86.md](docs/tasks/T86.md)
 
 ### T87. Lobby shop on a phone: buttons and tabs overlap, and a new tab opens scrolled
-- **Status:** OPEN · **Owner:** · **Files:** `src/gui/LobbyShop/LobbyShop.client.luau`
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Locks:** src/gui/LobbyShop/LobbyShop.client.luau · since 2026-12-13 10:31 (Ben's Claude)
 - **Goal:** SHOP, QUESTS, the tabs, the X and the list do not overlap on a phone, and every tab opens at the top.
 - Details: [docs/tasks/T87.md](docs/tasks/T87.md)
 
