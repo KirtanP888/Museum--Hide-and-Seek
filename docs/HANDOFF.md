@@ -203,3 +203,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** new player attribute `ShopOpen`; see docs/CONTRACTS.md
 - **Studio Sync Needed:** yes: Rojo sync
 - **Left over:** checked only in local copies with an emulated iPhone 13; not on a real phone, portrait or the shared place
+
+### 2026-12-13 · T88 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** Sync T86 and T87 to the shared place; fix T88 found there (DONE)
+- **Files Changed:** src/client/HelpClient.client.luau
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: shared place synced through T88 with Rojo. Not published.
+- **Left over:** not tried on a real phone or portrait
