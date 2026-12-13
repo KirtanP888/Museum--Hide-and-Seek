@@ -399,15 +399,82 @@ end
 local function wallBlastScene(wall: CFrame): Scene
 	local into = wall.RightVector
 	local centre = wall.Position + Vector3.yAxis * 5
-	local blast: Part, crater: Part
+	local blast: Part, crater: Part, shockwave: Part, glow: PointLight
 	local fired = false
 	local liveCleanup: { Instance }
+
+	-- A burst of particles from the blast: made once, emitted by hand.
+	local function burst(parent: Instance, count: number, properties: { [string]: any })
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Rate = 0
+		emitter.Enabled = false
+		for property, value in properties do
+			(emitter :: any)[property] = value
+		end
+		emitter.Parent = parent
+		emitter:Emit(count)
+	end
 
 	local function explode()
 		fired = true
 		blast.Transparency = 0
 		crater.Transparency = 0
-		flash.BackgroundTransparency = 0.2
+		shockwave.Transparency = 0.2
+		glow.Brightness = 12
+		flash.BackgroundTransparency = 0.05
+		-- fire, hot sparks, a ball of dust and long streaks of fragments
+		burst(blast, 60, {
+			Texture = "rbxasset://textures/particles/fire_main.dds",
+			Lifetime = NumberRange.new(0.6, 1.4),
+			Speed = NumberRange.new(20, 55),
+			SpreadAngle = Vector2.new(180, 180),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 7), NumberSequenceKeypoint.new(1, 18) }),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }),
+			Color = ColorSequence.new(Color3.fromRGB(255, 220, 120), Color3.fromRGB(230, 70, 20)),
+			LightEmission = 1,
+		})
+		burst(blast, 90, {
+			Texture = "rbxasset://textures/particles/sparkles_main.dds",
+			Lifetime = NumberRange.new(0.8, 2),
+			Speed = NumberRange.new(40, 110),
+			SpreadAngle = Vector2.new(180, 180),
+			Acceleration = Vector3.new(0, -60, 0),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 0) }),
+			Color = ColorSequence.new(Color3.fromRGB(255, 210, 110)),
+			LightEmission = 1,
+		})
+		burst(crater, 40, {
+			Texture = "rbxasset://textures/particles/smoke_main.dds",
+			Lifetime = NumberRange.new(3, 5),
+			Speed = NumberRange.new(6, 26),
+			SpreadAngle = Vector2.new(180, 180),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 10), NumberSequenceKeypoint.new(1, 34) }),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) }),
+			Color = ColorSequence.new(Color3.fromRGB(70, 66, 62)),
+			Rotation = NumberRange.new(0, 360),
+			RotSpeed = NumberRange.new(-40, 40),
+		})
+		for _ = 1, 14 do -- big slabs of the wall itself
+			local size = Vector3.new(rng:NextNumber(2, 5), rng:NextNumber(2, 4), rng:NextNumber(1, 2.5))
+			local slab = makePart(
+				size,
+				CFrame.new(
+					centre
+						- into * 1.2
+						+ Vector3.new(rng:NextNumber(-2, 2), rng:NextNumber(-4, 4), rng:NextNumber(-4, 4))
+				) * CFrame.Angles(rng:NextNumber(0, 3), rng:NextNumber(0, 3), 0),
+				Color3.fromRGB(196, 186, 168),
+				Enum.Material.Limestone,
+				liveCleanup
+			)
+			slab.Anchored = false
+			slab.CanCollide = true
+			slab.AssemblyLinearVelocity = -into * rng:NextNumber(18, 45)
+				+ Vector3.new(rng:NextNumber(-10, 10), rng:NextNumber(10, 30), rng:NextNumber(-14, 14))
+			slab.AssemblyAngularVelocity =
+				Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(-6, 6), rng:NextNumber(-6, 6))
+			Debris:AddItem(slab, 4)
+		end
 		for _ = 1, 28 do
 			local size = rng:NextNumber(0.6, 2)
 			local chunk = makePart(
@@ -449,6 +516,21 @@ local function wallBlastScene(wall: CFrame): Scene
 			)
 			blast.Shape = Enum.PartType.Ball
 			blast.Transparency = 1
+			glow = Instance.new("PointLight")
+			glow.Color = Color3.fromRGB(255, 170, 70)
+			glow.Range = 80
+			glow.Brightness = 0
+			glow.Parent = blast
+			-- A ring that races out across the ground from the blast
+			shockwave = makePart(
+				Vector3.new(0.6, 2, 2),
+				CFrame.new(centre - into * 1.5 - Vector3.yAxis * 4.5) * CFrame.Angles(0, 0, math.pi / 2),
+				Color3.fromRGB(255, 226, 170),
+				Enum.Material.Neon,
+				cleanup
+			)
+			shockwave.Shape = Enum.PartType.Cylinder
+			shockwave.Transparency = 1
 			-- The hole as seen from outside the wall.
 			crater = makePart(
 				Vector3.new(0.6, 10, 9),
@@ -467,12 +549,16 @@ local function wallBlastScene(wall: CFrame): Scene
 				local age = t - 2.6
 				blast.Size = Vector3.one * (2 + 40 * between(age, 0, 0.5))
 				blast.Transparency = math.clamp(age / 0.8, 0, 1)
-				flash.BackgroundTransparency = math.clamp(0.2 + age / 0.6, 0, 1)
+				flash.BackgroundTransparency = math.clamp(0.05 + age / 0.6, 0, 1)
+				glow.Brightness = 12 * math.exp(-age * 2.2)
+				local reach = 6 + 120 * between(age, 0, 1.1)
+				shockwave.Size = Vector3.new(0.6, reach, reach)
+				shockwave.Transparency = math.clamp(0.2 + age / 1.1, 0, 1)
 			end
 			-- A slow push-in towards the wall from outside, which the blast then rocks.
 			local back = 52 - 14 * between(t, 0, 5.5)
 			local from = centre - into * back + Vector3.yAxis * 6
-			local rock = if fired then 0.9 * math.exp(-(t - 2.6) * 1.2) else 0.05
+			local rock = if fired then 1.8 * math.exp(-(t - 2.6) * 1.1) else 0.05
 			camera.CFrame = shake(CFrame.lookAt(from, centre), rock)
 			return centre
 		end,

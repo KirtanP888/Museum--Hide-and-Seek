@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Assets = require(script.Parent.Assets)
+local Exterior = require(script.Parent.Exterior)
 local Furnish = require(script.Parent.Furnish)
 local Kit = require(script.Parent.Kit)
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
@@ -53,6 +54,7 @@ function Build.Museum()
 		task.wait()
 	end
 	Furnish.Bays(museum)
+	Exterior.Build(museum) -- nothing until the Exterior file is uploaded
 	return museum
 end
 

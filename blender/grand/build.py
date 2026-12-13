@@ -25,7 +25,7 @@ sys.path.insert(0, str(HERE))
 import materials  # noqa: E402
 from kit import Kit, tri_count  # noqa: E402,F401
 
-SOURCES = ["architecture", "furniture", "statues", "centerpiece", "exhibits_a", "exhibits_b", "exhibits_c"]
+SOURCES = ["architecture", "helicopter", "exterior", "furniture", "statues", "centerpiece", "exhibits_a", "exhibits_b", "exhibits_c"]
 
 
 def catalogue():
