@@ -902,14 +902,14 @@ function ThiefController.StartClient()
 		end
 	end)
 
-	-- A line at the bottom of the screen while posed, saying how to get out and what else can be done
+	-- A line under the blend meter while posed, saying how to get out and what else can be done
 	local hintGui = Instance.new("ScreenGui")
 	hintGui.Name = "PoseHint"
 	hintGui.ResetOnSpawn = false
 	hintGui.Enabled = false
 	local hintLabel = Instance.new("TextLabel")
-	hintLabel.AnchorPoint = Vector2.new(0.5, 1)
-	hintLabel.Position = UDim2.new(0.5, 0, 1, -90)
+	hintLabel.AnchorPoint = Vector2.new(0.5, 0)
+	hintLabel.Position = UDim2.fromScale(0.5, 0.28) -- until the meter is there to sit under
 	hintLabel.AutomaticSize = Enum.AutomaticSize.XY
 	hintLabel.BackgroundColor3 = Color3.new(0, 0, 0)
 	hintLabel.BackgroundTransparency = 0.45
@@ -926,6 +926,7 @@ function ThiefController.StartClient()
 
 	local function poseHint(): string
 		local takeover = Players.LocalPlayer:GetAttribute("BlendMode") == "Takeover"
+		local wrongPose = Players.LocalPlayer:GetAttribute("BlendPoseMatch") == false
 		if Keys.Device() == "Touch" then
 			return "<b>STOP</b> steps out" -- the buttons are labelled already
 		end
@@ -934,7 +935,7 @@ function ThiefController.StartClient()
 		local rest = `<b>[{Keys.Get("ThiefInput", "NextPose")}]</b> change pose   `
 			.. `<b>[{Keys.Get("ThiefInput", "TurnLeft")}]</b> <b>[{Keys.Get("ThiefInput", "TurnRight")}]</b> turn   `
 			.. `<b>[{Keys.Get("TauntInput", "Taunt")}]</b> wave`
-		return `{out}   {rest}{if takeover then "\n(a statue needs its own pose)" else ""}`
+		return `{out}   {rest}{if takeover and wrongPose then "\n(a statue needs its own pose)" else ""}`
 	end
 
 	RunService.PreSimulation:Connect(function()
@@ -944,6 +945,11 @@ function ThiefController.StartClient()
 		hintGui.Enabled = input.Enabled and team ~= nil and team.Name == TEAM_NAME
 		if hintGui.Enabled then
 			hintLabel.Text = poseHint()
+			local meter = Players.LocalPlayer.PlayerGui:FindFirstChild("BlendScore")
+			local panel = meter and meter:FindFirstChildOfClass("Frame")
+			if panel then
+				hintLabel.Position = UDim2.new(0.5, 0, 0, panel.AbsolutePosition.Y + panel.AbsoluteSize.Y + 8)
+			end
 		end
 		tauntInput.Enabled = input.Enabled
 		drawPoses()
