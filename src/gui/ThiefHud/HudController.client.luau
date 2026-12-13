@@ -271,10 +271,12 @@ local function watchTools(container: Instance)
 end
 
 local function updateRole()
-	gui.Enabled = player.Team ~= nil and player.Team.Name == "Thieves"
+	local thief = player.Team ~= nil and player.Team.Name == "Thieves"
+	-- The intro cutscene has the screen to itself.
+	gui.Enabled = thief and workspace:GetAttribute("RoundState") ~= "Cutscene"
 	-- Both sit where the health and time panels go.
-	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not gui.Enabled)
-	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, not gui.Enabled)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not thief)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, not thief)
 end
 
 local function addCharacter(character: Model)
@@ -297,6 +299,7 @@ player:GetAttributeChangedSignal("CarryValue"):Connect(updateBag)
 player:GetAttributeChangedSignal("CarryWeight"):Connect(updateBag)
 updateBag()
 player:GetPropertyChangedSignal("Team"):Connect(updateRole)
+workspace:GetAttributeChangedSignal("RoundState"):Connect(updateRole)
 updateStamina()
 updatePose()
 updateObjectives()
