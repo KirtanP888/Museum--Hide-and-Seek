@@ -183,8 +183,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T81.md](docs/tasks/T81.md)
 
 ### T82. Museum light and shadow budget, and hot-loop profile
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- **Locks:** studio/museum/Shell.luau, studio/museum/Furnish.luau, src/server/FlashlightService.luau, src/client/Minimap.client.luau · since 2026-12-13 09:37 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** Run `Build.Museum()` in the shared place, then a 2-player catch and a frame-rate check.
 - **Goal:** Fewer shadow casters, same look at night, and update rates that fit a phone frame budget.
 - Details: [docs/tasks/T82.md](docs/tasks/T82.md)
 

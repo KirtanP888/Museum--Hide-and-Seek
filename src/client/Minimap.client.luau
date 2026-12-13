@@ -57,6 +57,7 @@ local CONFIG = {
 	Font = Enum.Font.GothamBold,
 
 	RefreshTime = 0.25, -- seconds between looking for new stands and exits
+	DrawTime = 1 / 20, -- seconds between redraws; every frame is more than a small map needs
 	StandHome = 8, -- studs; an artifact further than this from its stand has been picked up
 }
 
@@ -528,6 +529,7 @@ end
 ReplicatedStorage:WaitForChild("ThiefPing").OnClientEvent:Connect(showPing)
 
 local lastRefresh = 0
+local lastDraw = 0
 RunService.RenderStepped:Connect(function()
 	local mode = getMode()
 	gui.Enabled = mode ~= nil
@@ -540,6 +542,10 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	local now = os.clock()
+	if now - lastDraw < CONFIG.DrawTime then
+		return
+	end
+	lastDraw = now
 	if now - lastRefresh >= CONFIG.RefreshTime then
 		lastRefresh = now
 		refresh(mode)

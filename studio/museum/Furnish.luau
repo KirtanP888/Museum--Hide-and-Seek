@@ -1430,11 +1430,26 @@ function Furnish.Room(model: Instance, room: any)
 	end
 end
 
+local SMALL_SHADOW = 4 -- studs: a part with no side longer than this casts no shadow, to save frame time on phones
+
+-- Small trim and props stop casting shadows. Figures keep theirs: a thief who takes one over casts a shadow too.
+local function trimShadows(museum: Instance)
+	for _, part in museum:GetDescendants() do
+		if part:IsA("BasePart") and math.max(part.Size.X, part.Size.Y, part.Size.Z) <= SMALL_SHADOW then
+			local model = part:FindFirstAncestorOfClass("Model")
+			if not (model and model.PrimaryPart and model.PrimaryPart:GetAttribute("Statue")) then
+				part.CastShadow = false
+			end
+		end
+	end
+end
+
 function Furnish.Bays(museum: Instance)
 	local hang = { Giants = 70, Court = 66, Discovery = 49.5 }
 	for _, bay in MuseumPlan.Bays do
 		buildBay(museum, bay, hang[bay.Id] or 24)
 	end
+	trimShadows(museum) -- last, so it covers the rooms and the bays
 end
 
 return Furnish
