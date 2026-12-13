@@ -43,7 +43,7 @@ local rng = Random.new()
 local playing = false
 
 -- The helicopter is meshes (ReplicatedStorage.HeliAsset, when the place has it). They are fetched as the player joins:
--- an intro that has to wait for them shows only the lamps, hanging in the sky.
+-- so that the first intro does not have to wait for them.
 task.spawn(function()
 	local asset = ReplicatedStorage:WaitForChild("HeliAsset", 10)
 	if asset then
@@ -254,7 +254,8 @@ local function helicopterScene(entry: CFrame): Scene
 	-- A thief sitting at their seat, legs swinging. `kick` (0 to 1) straightens the legs, to send the ropes out.
 	local function sit(i: number, at: CFrame, t: number, kick: number)
 		local swing = math.sin(t * 3 + i * 1.7) * 10
-		figures[i].Pose(at * HeliModel.Seats[i], 90, lerp(-90 + swing, -5, kick), 25)
+		local seat = HeliModel.Seats[i] * CFrame.new(0, 0, -heli.SeatOut) -- a seat faces out of its door
+		figures[i].Pose(at * seat, 90, lerp(-90 + swing, -5, kick), 25)
 	end
 
 	local function aboard(at: CFrame, t: number, kick: number)
