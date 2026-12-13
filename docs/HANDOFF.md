@@ -339,3 +339,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no (shared place matches `main`; the `.rbxl` snapshot is 10 scripts behind)
 - **Left over:** found: wall-blast intro camera passes through the wall (T3 note); Thinker has no seat (T57). Not run: T50 two guards, frame rates (T9, T67), four-player checks (T7, T11).
+
+### 2026-12-13 18:05 · T94, T63 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T94 solo checks and a T63 flicker attempt (released)
+- **Files Changed:** docs/tasks/T43, T63, T94, TASKS.md, STATUS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** T63 needs a person to walk the rooms; T94 only the join during the cutscene.

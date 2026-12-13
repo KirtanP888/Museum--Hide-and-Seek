@@ -150,7 +150,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T63. Z-fighting, second pass (lobby and museum still flicker)
 - **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** Unlocked screen: walk the lobby and museum with a moving camera (meshes were never scanned).
+- **Next:** A person walks the lobby and rooms with a moving camera and notes what flickers.
 - Details: [docs/tasks/T63.md](docs/tasks/T63.md)
 
 ### T64. Blender helicopter, cooler museum exterior and a bigger wall blast
@@ -250,9 +250,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T93.md](docs/tasks/T93.md)
 
 ### T94. Check the unchecked leftovers of finished tasks
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: docs/tasks/T94.md · since 2026-12-13 17:40 (Ben's Claude)
-- **Next:** Unlocked screen: shop and Quests on a phone, Focus, sensors, Fast Alarm, Quick Hands, a join during the cutscene.
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** Only a client joining during the cutscene is left (needs a third client).
 - Details: [docs/tasks/T94.md](docs/tasks/T94.md)
 
 ## Notes and follow-ups
