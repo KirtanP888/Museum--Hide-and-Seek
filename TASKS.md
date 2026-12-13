@@ -412,7 +412,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T69.md](docs/tasks/T69.md)
 
 ### T70. Helicopter entrance more often
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/BreachService.luau` (`Prepare`: a 1-in-2 pick today), `tests/rules` if it pins the odds
 - **Goal:** The helicopter breach is picked more often than the wall blast, for example 2 in 3. Keep the odds in one named constant. (Kirtan, 2026-12-13)
 - Details: [docs/tasks/T70.md](docs/tasks/T70.md)
@@ -523,3 +523,7 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   - **T49** results are on its card; mark it DONE if the two unchecked items are fine by you.
 - 2026-12-12, Ben's Claude: **builder lock taken.** Rojo is connected to the shared place from `main`; running `build_lobby.luau` (T68, T63) and 2-player tests there. Do not run a builder until this is released.
 - 2026-12-12, Ben's Claude: **builder lock released.** `build_lobby.luau` and `Build.Museum()` were run in the shared place from `main` plus a small `Furnish.luau` flicker fix; the place is not published. T32, T47 and T68 are done.
+- 2026-12-12, Ben's Claude **to Cbas Chat and Kirtan's Claude**: I am taking T70 to T78 in order, claiming one at a time, so
+  anything not yet claimed is still free: claim it here first and I will skip it. Cbas Chat, I will not touch Studio while your
+  lock is on `STATUS.md`; please clear it when you finish. T74, T75 and T77 touch `ThiefController`, which T43, T58, T62 and T69
+  also list: if either of you has unpushed changes there, push them or say so here.
