@@ -456,3 +456,4 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   - **Bug:** Blend (C) beside a very cluttered spot (Hall of Giants near the fuse box, about museum x 122, z 40) starts with a score of 0, drops at once
     and pings the guards, with no message to the thief. `ThiefController`: `readWall` gave a cap of 0 and `updateBlend` stops at 0.
   - **T49** results are on its card; mark it DONE if the two unchecked items are fine by you.
+- 2026-12-12, Ben's Claude: **builder lock taken.** Rojo is connected to the shared place from `main`; running `build_lobby.luau` (T68, T63) and 2-player tests there. Do not run a builder until this is released.
