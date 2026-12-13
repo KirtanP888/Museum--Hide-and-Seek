@@ -236,8 +236,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T91.md](docs/tasks/T91.md)
 
 ### T92. Make the guard gear worth picking
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
 - **Goal:** Every guard choice gives a power the others do not.
+- Locks: src/server/FlashlightService.luau, src/server/MotionSensors.luau, src/server/AlarmService.luau, src/server/RoundManager.luau, src/server/Main.server.luau, src/server/GuardPowers.luau, src/shared/, src/storage/MotionSensor/, src/client/, src/gui/GuardTablet/, studio/build_lobby.luau · since 2026-12-13 (Ben's Claude)
 - Details: [docs/tasks/T92.md](docs/tasks/T92.md)
 
 ## Notes and follow-ups
