@@ -171,6 +171,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Code complete. Fixed in #56. The changed filter passed on the temporary guard and thief clients, including the s…
 - Details: [docs/tasks/T69.md](docs/tasks/T69.md)
 
+### T80. Starter quest chain and role-balanced daily quests, claimed in the lobby
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
+- **Locks:** `src/shared/Challenges.luau`, `src/shared/Keys.luau`, `src/server/PlayerDataService.luau`, `src/server/ChallengeService.luau`, `src/server/RoundManager.luau`, `src/gui/LobbyShop/LobbyShop.client.luau`
+- **Goal:** A new player has an immediate goal and earns enough Tokens to enter the shop loop.
+- Details: [docs/tasks/T80.md](docs/tasks/T80.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
