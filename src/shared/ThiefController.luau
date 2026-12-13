@@ -398,6 +398,11 @@ local function startWallBlend(player: Player)
 		tell(player, "Nothing near you to blend into. Get close to a wall or an object")
 		return
 	end
+	-- A score of 0 would throw them straight out again and ping the guards
+	if math.min(cap, Loot.blendCap(player:GetAttribute("CarryWeight") or 0)) < 1 then
+		tell(player, "Too busy here to blend in. Try a plainer wall")
+		return
+	end
 	begin(player, character, root, "Wall", nil, normal, cap, look, 1)
 end
 

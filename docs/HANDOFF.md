@@ -275,3 +275,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: shared place scripts set to match `main` through T36. Not published.
 - **Left over:** none of it judged by eye (screen locked); T7's four-player round not played
+
+### 2026-12-13 13:26 · T93 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T93 blend at a cluttered spot says so instead of alerting the guards (DONE)
+- **Files Changed:** src/shared/ThiefController.luau
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: set in the shared place to match. Not published.
+- **Left over:** none
