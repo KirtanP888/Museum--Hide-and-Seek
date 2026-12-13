@@ -2,9 +2,9 @@
 -- Every thief enters the museum as the same plain figure, so a guard cannot tell players apart by their avatars and a
 -- pose can really match a statue. `Apply` changes the character the thief already has (R15 only); the player's own
 -- avatar comes back by itself, because `RoundManager.returnToLobby` loads a new character when the round ends.
--- A caught thief has no character left, so there is nothing to restore. The one thing a player can choose is the figure's
--- colour, from the outfits they own (bought in the lobby shop). Nothing marks the figure as a player: no name
--- tag, no health bar, no outline.
+-- A caught thief has no character left, so there is nothing to restore. Every figure is the same grey: an outfit bought
+-- in the lobby shop is not worn in a round, so a dark one can't hide its owner better. Nothing marks the figure as a
+-- player: no name tag, no health bar, no outline.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,7 +13,7 @@ local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 
 -- Every number of the look is here.
 local OUTFIT = {
-	-- The body colour comes from the equipped outfit (CosmeticCatalogue; "Standard" is the neutral grey the blend starts from).
+	-- The body colour is the default outfit's (CosmeticCatalogue), the neutral grey the blend starts from.
 	-- Body proportions: the default R15 figure, the one `Poses` was written for.
 	HeightScale = 1,
 	WidthScale = 1,
@@ -25,10 +25,8 @@ local OUTFIT = {
 
 local ThiefOutfit = {}
 
--- The body colour of the outfit the player equipped in the lobby (see CosmeticCatalogue); the plain grey if none. Only the
--- colour changes: the shape, the missing face and everything else about the figure stay the same for every thief.
-local function buildDescription(player: Player): HumanoidDescription
-	local skin = CosmeticCatalogue.Resolve(player:GetAttribute("EquippedOutfit"), "Outfit").Color
+local function buildDescription(): HumanoidDescription
+	local skin = CosmeticCatalogue.Resolve(nil, "Outfit").Color
 	local description = Instance.new("HumanoidDescription")
 	-- All ids stay 0: no shirt, pants, face, hats, hair or other accessories, the default R15 body parts.
 	for property, value in OUTFIT do
@@ -54,7 +52,7 @@ function ThiefOutfit.Apply(player: Player)
 		return
 	end
 
-	local description = buildDescription(player)
+	local description = buildDescription()
 	local ok, message = pcall(function()
 		humanoid:ApplyDescriptionReset(description)
 	end)

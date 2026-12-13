@@ -323,7 +323,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T55. Hide thief outfit colours during rounds (shop fairness)
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/ThiefOutfit.luau`
 - **Goal:** A paid or earned outfit (a near-black Phantom Tuxedo) may hide a thief better in the dark. Outfits show only in the lobby; every thief looks the same in a round.
 - Details: [docs/tasks/T55.md](docs/tasks/T55.md)

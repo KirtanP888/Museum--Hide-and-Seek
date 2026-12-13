@@ -51,7 +51,7 @@ function DecoyService.Place(player: Player): boolean
 		end
 	end
 	-- The plain figure, whatever look the thief has taken on from a wall
-	local color = CosmeticCatalogue.Resolve(player:GetAttribute("EquippedOutfit"), "Outfit").Color
+	local color = CosmeticCatalogue.Resolve(nil, "Outfit").Color
 	for _, part in decoy:GetChildren() do
 		if part:IsA("BasePart") then
 			part.Color = color
