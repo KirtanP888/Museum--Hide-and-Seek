@@ -150,12 +150,12 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 -- ------------------------------------------------------------------ helicopter
 
--- The body colour of each thief in the round, in the order they are given ropes.
+-- The body colour of each thief in the round (all the same, as they are in the museum; see ThiefOutfit).
 local function thiefColors(): { Color3 }
 	local colors = {}
 	for _, other in Players:GetPlayers() do
 		if other.Team and other.Team.Name == "Thieves" then
-			table.insert(colors, CosmeticCatalogue.Resolve(other:GetAttribute("EquippedOutfit"), "Outfit").Color)
+			table.insert(colors, CosmeticCatalogue.Resolve(nil, "Outfit").Color)
 		end
 	end
 	return colors

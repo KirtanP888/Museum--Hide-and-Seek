@@ -33,7 +33,8 @@ CosmeticCatalogue.Defaults =
 	{ Outfit = "Standard", Flashlight = "StandardIssue", Flair = "PaleMist" } :: { [string]: string }
 
 CosmeticCatalogue.Items = {
-	-- Thief outfits: a body colour for the standard figure (see ThiefOutfit)
+	-- Thief outfits: a body colour for the standard figure. Not worn in rounds: every thief is Standard Grey there (see
+	-- ThiefOutfit).
 	{
 		Id = "Standard",
 		Name = "Standard Grey",
