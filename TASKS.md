@@ -317,9 +317,10 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T53.md](docs/tasks/T53.md)
 
 ### T54. A grand museum exterior for the intro shot
-- **Status:** OPEN · **Owner:** none · **Depends on:** T52 (helicopter shots); rebuilds the museum, so takes the builder lock
+- **Status:** MOSTLY DONE in T64, T65 and T67 · **Owner:** Kirtan's Claude · **Depends on:** T52 (helicopter shots); rebuilds the museum, so takes the builder lock
 - **Files:** new `studio/museum/Exterior.luau`, `studio/museum/Build.luau`, `src/client/IntroCutscene.client.luau`, `studio/MuseumHeist.rbxl`
 - **Goal (Ben, 2026-12-12):** Make the outside of the museum look nice and grand in the intro: columned entrance, finished roofline and dome, grounds and night lighting.
+- **Left:** only a fountain, garden statues and a boundary railing round the forecourt (small, optional).
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T55. Hide thief outfit colours during rounds (shop fairness)
