@@ -495,10 +495,10 @@ noticeCorner.Parent = notice
 local pings = 0
 
 -- `positions` is nil for a thief, who is only warned.
-local function showPing(positions: { Vector3 }?, duration: number)
+local function showPing(positions: { Vector3 }?, duration: number, text: string?)
 	pings += 1
 	local this = pings
-	notice.Text = if positions then "THIEF PING: check the map" else "THE GUARD PINGED YOU"
+	notice.Text = text or (if positions then "THIEF PING: check the map" else "THE GUARD PINGED YOU")
 	notice.Visible = true
 	task.delay(duration + 0.5, function()
 		if this == pings then
@@ -527,6 +527,12 @@ local function showPing(positions: { Vector3 }?, duration: number)
 	end
 end
 ReplicatedStorage:WaitForChild("ThiefPing").OnClientEvent:Connect(showPing)
+-- A motion sensor's sighting goes on the guard's map too, with its name (only those carry one).
+ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(position: Vector3, _, sensor: string?)
+	if sensor then
+		showPing({ position }, 4, `{sensor} tripped: check the map`)
+	end
+end)
 
 local lastRefresh = 0
 local lastDraw = 0

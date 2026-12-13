@@ -1,0 +1,14 @@
+{
+  "ClassName": "InputContext",
+  "Properties": { "Enabled": false },
+  "Children": [
+    {
+      "Name": "Power",
+      "ClassName": "InputAction",
+      "Children": [
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "Q" } },
+        { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "ButtonY" } }
+      ]
+    }
+  ]
+}

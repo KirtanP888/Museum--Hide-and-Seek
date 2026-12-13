@@ -40,7 +40,7 @@ local NOISE_RED = Color3.fromRGB(200, 50, 45)
 local RED = ColorSequence.new(Color3.fromRGB(142, 84, 94), Color3.fromRGB(86, 46, 56))
 
 type Feed = { part: BasePart, room: MuseumPlan.Room }
-type Noise = { position: Vector3, time: number, isThief: boolean }
+type Noise = { position: Vector3, time: number, isThief: boolean, tag: string? }
 
 local gui = script.Parent :: ScreenGui
 local player = Players.LocalPlayer
@@ -764,16 +764,17 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- Kept up to date while the tablet is away too, so the map and feed buttons show what the guard missed.
-ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(position: Vector3, isThief: boolean?)
-	table.insert(noises, 1, { position = position, time = os.clock(), isThief = isThief == true })
-	noises[MAX_NOISES + 1] = nil
+ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent
+	:Connect(function(position: Vector3, isThief: boolean?, tag: string?)
+		table.insert(noises, 1, { position = position, time = os.clock(), isThief = isThief == true, tag = tag })
+		noises[MAX_NOISES + 1] = nil
 
-	local noise = marker(mapPage, NOISE_RED, "!", 22)
-	noise.Position = toPosition(position)
-	local fade = TweenInfo.new(NOISE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	TweenService:Create(noise, fade, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
-	Debris:AddItem(noise, NOISE_TIME)
-end)
+		local noise = marker(mapPage, NOISE_RED, "!", 22)
+		noise.Position = toPosition(position)
+		local fade = TweenInfo.new(NOISE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(noise, fade, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+		Debris:AddItem(noise, NOISE_TIME)
+	end)
 
 -- Roles change between rounds, and old noises are no use in a new museum.
 player:GetPropertyChangedSignal("Team"):Connect(function()
@@ -792,7 +793,7 @@ RunService.Heartbeat:Connect(function()
 		if noise then
 			local age = math.floor(os.clock() - noise.time)
 			local ago = if age < 60 then `{age}s ago` else `{age // 60}m ago`
-			caption = `{if noise.isThief then "THIEF" else "NOISE"}\n{ago}`
+			caption = `{noise.tag or (if noise.isThief then "THIEF" else "NOISE")}\n{ago}`
 		end
 		noiseCaption.Text = caption
 	end

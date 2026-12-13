@@ -237,12 +237,17 @@ local function torch(headSize)
 	end
 end
 station("GUARD EQUIPMENT", "GuardLoadout", -1, {
-	{ Name = "WideBeam", Label = "Wide-Beam", Blurb = "Lights a whole room, but not far", Display = torch(1.6) },
-	{ Name = "Spotlight", Label = "Spotlight", Blurb = "A narrow beam with a long reach", Display = torch(0.8) },
+	{ Name = "WideBeam", Label = "Wide-Beam", Blurb = "Flood: light up everything around you", Display = torch(1.6) },
+	{
+		Name = "Spotlight",
+		Label = "Spotlight",
+		Blurb = "Focus: a long beam that catches at once",
+		Display = torch(0.8),
+	},
 	{
 		Name = "MotionSensor",
 		Label = "Motion Sensor",
-		Blurb = "Two sensors to place. Thieves can see their red light",
+		Blurb = "Three long-range sensors that say which one tripped",
 		Display = function(x, y, z)
 			part(decor, "SensorBase", Vector3.new(1.4, 0.8, 1.4), x, y + 0.4, z, BLACK, Enum.Material.Metal)
 			local lamp =
@@ -254,7 +259,7 @@ station("GUARD EQUIPMENT", "GuardLoadout", -1, {
 	{
 		Name = "FastAlarm",
 		Label = "Fast Alarm",
-		Blurb = "Alarm again after 40 s, but the siren lasts 3 s",
+		Blurb = "Faster alarm that shows movers through walls",
 		Display = function(x, y, z)
 			part(decor, "SirenBase", Vector3.new(1.6, 0.4, 1.6), x, y + 0.2, z, BLACK, Enum.Material.Metal)
 			local dome = part(decor, "SirenDome", Vector3.new(1.4, 1.2, 1.2), x, y + 1, z, CORAL, Enum.Material.Neon)

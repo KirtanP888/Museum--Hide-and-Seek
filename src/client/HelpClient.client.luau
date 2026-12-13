@@ -97,6 +97,10 @@ local function getCards(): { [string]: { string } }
 			"Flashlight: aim with your camera. A thief is caught when the beam stays on them, or at once when you are close.",
 			"Statues and walls can be thieves. Look for a statue that turned, changed or went missing, and for a shape on a wall.",
 			`Sure of one? Face it up close and press {Keys.Get("AccuseInput", "Accuse")} to accuse it: three a round, and a wrong guess puts your flashlight out for 4 seconds.`,
+			`Your lobby choice shows by the ACCUSE button. Flood lights all round you and Focus catches at once: {Keys.Get(
+				"PowerInput",
+				"Power"
+			)}.`,
 			`Tablet (pick it from your toolbar): {key(feed)} next feed, {key(zoom)} zoom, {key(map)} map, {key(alerts)} latest noise.`,
 			`Surprise: the alarm ({key(alarm)} on the tablet) marks every thief who isn't posed, so they have to freeze.`,
 			keyList("Guards"),

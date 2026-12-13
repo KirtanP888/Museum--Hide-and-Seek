@@ -1,6 +1,7 @@
 --!strict
--- The guards' Motion Sensors. A guard may have MAX_SENSORS out at once (a third replaces their oldest). A sensor sends
--- the tablet's alert, as an alarm sighting, when a thief who isn't blended in walks within TRIGGER_RANGE of it.
+-- The guards' Motion Sensors. A guard may have MAX_SENSORS out at once (another replaces their oldest), each with a
+-- "Number" from 1. A sensor sends the tablet's alert, naming itself, when a thief who isn't blended in walks within
+-- TRIGGER_RANGE of it. "SensorsPlaced" on the guard counts theirs.
 -- Each sensor has a small red light, so a careful thief can see it and go round. They live here, not in the tool, so they
 -- keep working when the guard dies and are all cleared when the round ends.
 
@@ -12,8 +13,8 @@ local Teams = game:GetService("Teams")
 local ThiefController = require(ReplicatedStorage.ThiefController)
 local SmokeService = require(ServerScriptService.SmokeService)
 
-local MAX_SENSORS = 2
-local TRIGGER_RANGE = 15 -- studs
+local MAX_SENSORS = 3
+local TRIGGER_RANGE = 25 -- studs
 local ALERT_COOLDOWN = 5 -- seconds before the same sensor alerts again
 local CHECK_INTERVAL = 0.25
 
@@ -62,10 +63,16 @@ end
 function MotionSensors.Place(guard: Player, position: Vector3)
 	local mine = placed[guard] or {}
 	placed[guard] = mine
+	local number = #mine + 1
 	if #mine >= MAX_SENSORS then
-		remove(table.remove(mine, 1) :: BasePart)
+		local oldest = table.remove(mine, 1) :: BasePart
+		number = oldest:GetAttribute("Number") :: number
+		remove(oldest)
 	end
-	table.insert(mine, createSensor(position))
+	local sensor = createSensor(position)
+	sensor:SetAttribute("Number", number)
+	table.insert(mine, sensor)
+	guard:SetAttribute("SensorsPlaced", #mine)
 end
 
 function MotionSensors.Clear(guard: Player?)
@@ -75,6 +82,7 @@ function MotionSensors.Clear(guard: Player?)
 				remove(sensor)
 			end
 			placed[player] = nil
+			player:SetAttribute("SensorsPlaced", nil)
 		end
 	end
 end
@@ -103,7 +111,7 @@ local function check()
 					and now - (lastAlert[sensor] or -ALERT_COOLDOWN) >= ALERT_COOLDOWN
 				then
 					lastAlert[sensor] = now
-					ThiefController.PingGuards(root.Position, true)
+					ThiefController.PingGuards(root.Position, true, `SENSOR {sensor:GetAttribute("Number")}`)
 				end
 			end
 		end
