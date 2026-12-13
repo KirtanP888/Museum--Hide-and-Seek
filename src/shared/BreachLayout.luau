@@ -2,6 +2,7 @@
 -- Numbers the server (BreachService) and the clients (IntroCutscene) must agree on for the helicopter breach: how long
 -- the intro lasts and where the ropes hang. Workspace attributes "BreachType" ("Helicopter" | "WallBlast"), "BreachCFrame"
 -- (the entry point; +X looks into the room for a wall blast) and "BreachStartsAt" (server time) announce a breach.
+-- "BreachInside" is true when this round's wall blast is filmed from inside the room.
 
 export type Rope = { Top: Vector3, Base: Vector3 }
 
@@ -13,6 +14,7 @@ local BreachLayout = {
 	INTRO_TIME = 7, -- seconds the wall blast cutscene lasts
 	HELICOPTER_INTRO_TIME = 14.5, -- the helicopter cutscene: four shots outside, then the slide down the ropes
 	HELICOPTER_HEIGHT = 140, -- above the entry point's floor
+	INSIDE_CAMERA = 28, -- studs into the room the wall blast's inside view starts from; shallower rooms are filmed outside
 }
 
 -- How long the cutscene for a kind of breach ("Helicopter" | "WallBlast") lasts.
