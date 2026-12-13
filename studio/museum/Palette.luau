@@ -9,6 +9,7 @@ return {
 	MarbleAmber = { Material = Enum.Material.Marble, Color = Color3.fromRGB(190, 116, 62), Reflectance = 0.05 },
 	MarbleRose = { Material = Enum.Material.Marble, Color = Color3.fromRGB(158, 84, 74), Reflectance = 0.05 },
 	MarbleGreen = { Material = Enum.Material.Marble, Color = Color3.fromRGB(38, 78, 64), Reflectance = 0.06 },
+	Ruby = { Material = Enum.Material.Glass, Color = Color3.fromRGB(190, 20, 44), Reflectance = 0.15 },
 	MarbleBlack = { Material = Enum.Material.Marble, Color = Color3.fromRGB(34, 32, 36), Reflectance = 0.07 },
 	MarbleBlue = { Material = Enum.Material.Marble, Color = Color3.fromRGB(52, 72, 104), Reflectance = 0.05 },
 	Granite = { Material = Enum.Material.Granite, Color = Color3.fromRGB(112, 106, 104) },

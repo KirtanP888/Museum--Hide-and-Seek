@@ -643,13 +643,32 @@ step(left + 43.5, 29, 4, 15)
 step(left + 34, 31, 4, 17)
 step(left + 23, 28, 8, 17)
 
-part(decor, "IdolPlinth", Vector3.new(2, 3, 2), left + 23, 18.5, 28, BLACK, Enum.Material.Marble)
-part(decor, "IdolBody", Vector3.new(1.8, 2.8, 1.2), left + 23, 21.4, 28, GOLD, Enum.Material.Metal)
-ball(decor, "IdolHead", 1.6, left + 23, 23.6, 28, GOLD, Enum.Material.Metal)
+-- The idol is a Blender piece (blender/grand/course.py, file "Course") when the place has it in ServerStorage.MuseumKit
+-- (Assets.LoadKit({ "Course" })); until then, plain parts.
+local kitIdol = game:GetService("ServerStorage"):FindFirstChild("MuseumKit")
+kitIdol = kitIdol and kitIdol:FindFirstChild("Idol")
 local glow = Instance.new("PointLight")
 glow.Color = Color3.fromRGB(255, 210, 110)
 glow.Range = 18
-glow.Parent = decor.IdolHead
+if kitIdol then
+	local base = ORIGIN * CFrame.new(left + 23, FLOOR + 17, 28) * CFrame.Angles(0, math.rad(-90), 0) -- faces the doorway end
+	for _, original in kitIdol:GetChildren() do
+		local piece = original:Clone()
+		piece:SetAttribute("Material", nil)
+		piece.Name = "Idol"
+		piece.CFrame = base * (original :: BasePart).CFrame
+		piece.Anchored = true
+		piece.Parent = decor
+		if piece.Color.R > 0.8 and piece.Color.B < 0.4 then
+			glow.Parent = piece -- the gold body
+		end
+	end
+else
+	part(decor, "IdolPlinth", Vector3.new(2, 3, 2), left + 23, 18.5, 28, BLACK, Enum.Material.Marble)
+	part(decor, "IdolBody", Vector3.new(1.8, 2.8, 1.2), left + 23, 21.4, 28, GOLD, Enum.Material.Metal)
+	ball(decor, "IdolHead", 1.6, left + 23, 23.6, 28, GOLD, Enum.Material.Metal)
+	glow.Parent = decor.IdolHead
+end
 
 local courseSign = part(decor, "CourseSign", Vector3.new(0.4, 4, 14), east + COURSE_LENGTH / 2 - 0.3, 20, WING_Z, BLACK)
 local courseGui = surface(courseSign, Enum.NormalId.Left)

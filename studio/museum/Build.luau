@@ -21,7 +21,7 @@ local Build = {}
 
 -- Reads the shared pieces into ServerStorage.MuseumKit. Needed once, and after an upload.
 function Build.Kit()
-	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece", "Exterior", "Helicopter", "City" })
+	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece", "Exterior", "Helicopter", "City", "Course" })
 end
 
 -- The intro's helicopter (blender/grand/helicopter.py) as ReplicatedStorage.HeliAsset, in the frame `HeliModel` expects: the
