@@ -425,7 +425,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T71.md](docs/tasks/T71.md)
 
 ### T72. Some wall-blast intros are seen from inside
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/IntroCutscene.client.luau` (`wallBlastScene`), `src/shared/BreachLayout.luau`
 - **Goal:** Not every wall-blast intro is filmed from outside: some of them put the camera inside the museum, looking at the wall from within as it blows in and the thieves run through (Kirtan, 2026-12-13: 'make sure we are not always on the outside'; this reading is a guess, ask Kirtan if unsure). Pick the view at random per round, from the server's attribute or the client's seed, so every player sees the same one.
 - Details: [docs/tasks/T72.md](docs/tasks/T72.md)
