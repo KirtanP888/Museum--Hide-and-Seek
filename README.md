@@ -18,8 +18,7 @@ Also read [CLAUDE.md](CLAUDE.md) for the coding guidelines used on this project.
 | `src/client` | StarterPlayerScripts: round HUD, spectating, noise pings, camera, exhibit curtains and signs |
 | `src/gui` | StarterGui: Guard Tablet, Thief HUD, Blend score meter |
 | `src/storage` | ServerStorage: Tablet and Flashlight tools, artifact models, coin-flip tool |
-| `default.project.json` | Rojo project for the game code (port 34875, place id 92148171243348) |
-| `studio.project.json` | The same plus the museum builder (port 34876); use it to work on the museum |
+| `studio.project.json` | Rojo project: the game code plus the museum builder (port 34876, place id 92148171243348) |
 | `studio/museum` | The builder: creates `Workspace.Museum`, the exhibits and the lighting in Studio |
 | `.claude/skills` | Claude Code skills used on this project (Roblox, Blender). Copies of three third-party repos, each with its own README/licence: AshExplained/roblox-skills, brockmartin/roblox-game-skill, kevinbadi/blender-skills |
 | `studio/MuseumHeist.rbxl` | Snapshot of the Roblox place, exported 2026-12-11 with the grand museum, exhibits and lobby in it. Re-export after changing them in Studio |
@@ -39,7 +38,7 @@ whenever you change those things.
 ```bash
 # install tools (rokit.toml pins rojo 7.7.1, StyLua, selene)
 rokit install
-rojo serve            # then connect the Rojo plugin in Studio
+rojo serve studio.project.json  # then connect the Rojo plugin in Studio
 ```
 
 Open the place: either the Roblox place `92148171243348` (Team Create, owner's account) or, to work offline, open

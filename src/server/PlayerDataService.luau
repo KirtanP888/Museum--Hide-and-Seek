@@ -37,6 +37,12 @@ local store = DataStoreService:GetDataStore(STORE_NAME)
 local profiles: { [Player]: Data } = {}
 local failed: { [Player]: boolean } = {} -- the load failed: never save for these players
 local dirty: { [Player]: boolean } = {}
+local revision: { [Player]: number } = {} -- bumped on every change, so a save knows whether more changed while it wrote
+
+local function markDirty(player: Player)
+	dirty[player] = true
+	revision[player] = (revision[player] or 0) + 1
+end
 
 local function newData(): Data
 	return {
@@ -142,7 +148,7 @@ function PlayerDataService.Save(player: Player): boolean
 	if not data or failed[player] then
 		return true
 	end
-	dirty[player] = nil
+	local saveRevision = revision[player] or 0
 	local ok, result = pcall(function()
 		return store:UpdateAsync(keyOf(player), function(old: any)
 			local receipts = table.clone(data.ProcessedReceipts)
@@ -162,8 +168,12 @@ function PlayerDataService.Save(player: Player): boolean
 			}
 		end)
 	end)
-	if not ok then
-		dirty[player] = true
+	if ok then
+		if (revision[player] or 0) == saveRevision then
+			dirty[player] = nil -- nothing changed during the write; otherwise it stays dirty for the next save
+		end
+	else
+		markDirty(player)
 		warn(`PlayerDataService: saving {player.Name} failed: {result}`)
 	end
 	return ok
@@ -192,7 +202,7 @@ function PlayerDataService.AddCoins(player: Player, amount: number)
 	local data = profiles[player]
 	if data and amount > 0 then
 		data.Coins += math.floor(amount)
-		dirty[player] = true
+		markDirty(player)
 		publish(player)
 	end
 end
@@ -204,7 +214,7 @@ function PlayerDataService.SpendCoins(player: Player, amount: number): boolean
 		return false
 	end
 	data.Coins -= amount
-	dirty[player] = true
+	markDirty(player)
 	publish(player)
 	return true
 end
@@ -213,7 +223,7 @@ function PlayerDataService.Grant(player: Player, id: string)
 	local data = profiles[player]
 	if data and CosmeticCatalogue.Get(id) then
 		data.OwnedCosmetics[id] = true
-		dirty[player] = true
+		markDirty(player)
 		publish(player)
 	end
 end
@@ -224,7 +234,7 @@ function PlayerDataService.Equip(player: Player, item: CosmeticCatalogue.Item): 
 		return false
 	end
 	(data.Equipped :: any)[item.Category] = item.Id
-	dirty[player] = true
+	markDirty(player)
 	publish(player)
 	return true
 end
@@ -237,7 +247,7 @@ end
 
 function PlayerDataService.Touch(player: Player)
 	if profiles[player] then
-		dirty[player] = true
+		markDirty(player)
 	end
 end
 
@@ -250,7 +260,7 @@ function PlayerDataService.AddReceipt(player: Player, receiptId: string)
 	local data = profiles[player]
 	if data then
 		table.insert(data.ProcessedReceipts, receiptId)
-		dirty[player] = true
+		markDirty(player)
 	end
 end
 
@@ -265,7 +275,7 @@ function PlayerDataService.Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		PlayerDataService.Save(player)
-		profiles[player], failed[player], dirty[player] = nil, nil, nil
+		profiles[player], failed[player], dirty[player], revision[player] = nil, nil, nil, nil
 	end)
 
 	task.spawn(function()
