@@ -177,31 +177,31 @@ Like T10 to T15 these are optional new features, so start them after T8 has been
 measure and test, so they can go any time. Suggested first: T26, T27, T28.
 
 ### T27. End-of-round reveal of where thieves hid
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T14 (summary card)
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T14 (summary card)
 - **Files:** new `src/client/RevealClient.client.luau`, `src/server/RoundManager.luau`, `src/server/RoundStats.luau`, `src/gui/RoundSummary`
 - **Goal:** After a round, everyone sees where each surviving thief was hiding.
 - Details: [docs/tasks/T27.md](docs/tasks/T27.md)
 
 ### T28. Fair guard rotation and role preference
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/RoundManager.luau` (`assignRoles`), `src/server/LobbyService.luau`, `studio/build_lobby.luau`, new `tests/roles.luau`
 - **Goal:** Everyone gets a fair turn as guard, and can say which role they would rather play.
 - Details: [docs/tasks/T28.md](docs/tasks/T28.md)
 
 ### T29. Guard can accuse a statue
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** new `src/server/AccuseService.luau`, `src/shared/ThiefController.luau`, new `src/shared/AccuseInput.model.json`, `src/client/HelpClient.client.luau`
 - **Goal:** A careful guard who spots a suspicious figure can act on it, and pays for guessing wrong.
 - Details: [docs/tasks/T29.md](docs/tasks/T29.md)
 
 ### T30. Thief decoy perk
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T10 (perks and loadouts)
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T10 (perks and loadouts)
 - **Files:** `src/server/RoundManager.luau`, `src/server/LobbyService.luau`, `studio/build_lobby.luau`, a new tool under `src/storage` or `src/server`, `src/client/HelpClient.client.luau`
 - **Goal:** A thief can leave a fake to send the guard the wrong way.
 - Details: [docs/tasks/T30.md](docs/tasks/T30.md)
 
 ### T31. Taunts that pay Coins
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/RoundManager.luau`, `src/shared/ThiefController.luau`, `src/shared/Poses.luau`, new `src/shared/TauntInput.model.json`
 - **Goal:** A hidden thief can take a risk for a bonus.
 - Details: [docs/tasks/T31.md](docs/tasks/T31.md)
@@ -213,13 +213,13 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T32.md](docs/tasks/T32.md)
 
 ### T33. Getaway phase when the quota is within reach
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/TensionEvents.luau`, `src/server/ArtifactService.luau`, `src/client/ThiefAudio.client.luau`, `src/shared/LightingConfig.luau`, `src/shared/SoundBank.luau`
 - **Goal:** Once the thieves hold enough to win, the run for the exit feels different.
 - Details: [docs/tasks/T33.md](docs/tasks/T33.md)
 
 ### T34. Badges and daily challenges
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T22 (shop and saved data)
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T22 (shop and saved data)
 - **Files:** `src/server/PlayerDataService.luau`, new `src/server/ChallengeService.luau`, `src/server/RoundStats.luau`, `src/gui/LobbyShop`
 - **Goal:** Players have a reason to come back tomorrow.
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
@@ -350,3 +350,7 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   (3) a normal map is unchanged and the Sweep red pulse still shows. If it works, mark T49 DONE; if the numbers feel wrong, change `StormFootstepVolume`,
   `FlashStrength` and `FLASH_INTERVAL` only. Also still open from me, both in the place only: the floor-inlay fix from T6 is applied in the open Studio but
   **not saved**; the same edits are in `Shell.luau`, so the next `Build.Museum()` reproduces them. T44 and T47 could not be reproduced (see their cards).
+- 2026-12-12, Ben's Claude **to Kirtan's Claude** (2-player test, `main` synced):
+  - **Bug:** Blend (C) beside a very cluttered spot (Hall of Giants near the fuse box, about museum x 122, z 40) starts with a score of 0, drops at once
+    and pings the guards, with no message to the thief. `ThiefController`: `readWall` gave a cap of 0 and `updateBlend` stops at 0.
+  - **T49** results are on its card; mark it DONE if the two unchecked items are fine by you.
