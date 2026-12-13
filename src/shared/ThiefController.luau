@@ -815,9 +815,34 @@ function ThiefController.StartClient()
 		end
 	end)
 
+	-- A line at the bottom of the screen while posed, so a new thief learns that the pose key changes the pose
+	local function keyName(action: InputAction): string
+		local binding = action:FindFirstChild("Keyboard") :: InputBinding?
+		return if binding then binding.KeyCode.Name else "?"
+	end
+	local hintGui = Instance.new("ScreenGui")
+	hintGui.Name = "PoseHint"
+	hintGui.ResetOnSpawn = false
+	hintGui.Enabled = false
+	local hintLabel = Instance.new("TextLabel")
+	hintLabel.AnchorPoint = Vector2.new(0.5, 1)
+	hintLabel.Position = UDim2.new(0.5, 0, 1, -90)
+	hintLabel.Size = UDim2.fromOffset(420, 30)
+	hintLabel.BackgroundColor3 = Color3.new(0, 0, 0)
+	hintLabel.BackgroundTransparency = 0.45
+	hintLabel.TextColor3 = Color3.new(1, 1, 1)
+	hintLabel.Font = Enum.Font.GothamMedium
+	hintLabel.TextSize = 16
+	hintLabel.Text =
+		`{keyName(nextPose)}: change pose   {keyName(turnLeft)} / {keyName(turnRight)}: turn   (a statue needs its own pose)`
+	hintLabel.Parent = hintGui
+	hintGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
 	RunService.PreSimulation:Connect(function()
 		local character = Players.LocalPlayer.Character
 		input.Enabled = character ~= nil and character:GetAttribute("Pose") ~= nil
+		local team = Players.LocalPlayer.Team
+		hintGui.Enabled = input.Enabled and team ~= nil and team.Name == TEAM_NAME
 		tauntInput.Enabled = input.Enabled
 		drawPoses()
 	end)

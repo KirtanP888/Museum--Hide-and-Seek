@@ -42,7 +42,7 @@ Loot.BEAM_WIDEN_PER_WEIGHT = 1.5 -- degrees a flashlight beam reaches further ar
 
 -- Quota -------------------------------------------------------------------------
 Loot.LOOT_BASE, Loot.LOOT_PER_THIEF = 6, 2 -- pieces placed per round (as many as there are spaced spots for)
-Loot.QUOTA_BASE, Loot.QUOTA_PER_THIEF = 2000, 2500 -- money wanted: a lone thief 4,500, two 7,000, four 12,000
+Loot.QUOTA_BASE, Loot.QUOTA_PER_THIEF = 1000, 2000 -- money wanted: a lone thief 3,000, two 5,000, four 9,000
 Loot.QUOTA_OF_PLACED = 0.65 -- the quota is never more than this share of the money placed
 Loot.TRIPS_PER_THIEF = 2 -- full loads each thief is expected to manage in a round; the quota fits in them
 Loot.ROUND_TO = 50
