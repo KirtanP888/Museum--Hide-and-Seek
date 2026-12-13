@@ -254,6 +254,41 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Only a client joining during the cutscene is left (needs a third client).
 - Details: [docs/tasks/T94.md](docs/tasks/T94.md)
 
+### T95. Minimap waypoint caption spills off the left edge on a phone
+- **Status:** OPEN
+- **Goal:** On a phone the caption "LOOT 119 (UPSTAIRS)" stays inside the minimap's frame.
+- Details: [docs/tasks/T95.md](docs/tasks/T95.md) (from T43's notes, 2026-12-13)
+
+### T96. Check the unseen phone layouts for overlaps and sizing
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Goal:** Shop previews, Focus, Sensors and Fast Alarm fit a phone screen without overlapping; checked in code and the emulator.
+- Details: [docs/tasks/T96.md](docs/tasks/T96.md)
+
+### T97. Warn before the shared Studio place is changed or saved
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Goal:** Anyone rebuilding or syncing the place can see whether unsaved work is in it (T67 is one case), so it is not lost.
+- Details: [docs/tasks/T97.md](docs/tasks/T97.md)
+
+### T98. Decide the exit rule for 7 or more players
+- **Status:** OPEN · **Needs:** Kirtan's decision
+- **Goal:** From 7 players, guards can cover all three doors. Decide whether a fourth exit opens for large rounds.
+- Details: [docs/tasks/T98.md](docs/tasks/T98.md) (from T7's notes)
+
+### T99. Delete ServerStorage.LobbyBackup once the new lobby is accepted
+- **Status:** OPEN · **Needs:** Ben to accept the lobby (T42)
+- **Goal:** The old lobby backup is removed from the place.
+- Details: [docs/tasks/T99.md](docs/tasks/T99.md)
+
+### T100. Settle what "tokens" means in T73
+- **Status:** OPEN · **Needs:** Kirtan's answer
+- **Goal:** Confirm that T73's "tokens" are today's saved Coins renamed, not a second currency.
+- Details: [docs/tasks/T100.md](docs/tasks/T100.md)
+
+### T54. Unclaimed task referenced in the notes (take over or close)
+- **Status:** OPEN
+- **Goal:** T54 has a card and an owner, or is closed. T64 may close it when it lands.
+- Details: [docs/tasks/T54.md](docs/tasks/T54.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
