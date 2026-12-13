@@ -5,6 +5,7 @@
 local ORIGIN = CFrame.new(0, 0, 600) -- on the baseplate, well clear of the museum
 local WIDTH, DEPTH, HEIGHT = 96, 72, 22 -- the main hall, inside the walls
 local WING_LENGTH, WING_DEPTH, WING_Z = 56, 48, 12 -- the two side wings: along x, along z, and their centre's z
+local COURSE_LENGTH, COURSE_HEIGHT = 72, 30 -- the east wing is longer and taller, for the climb
 local DOOR_Z0, DOOR_Z1, DOOR_HEIGHT = 12, 28, 14 -- the doorway in each side wall
 local FLOOR = 1 -- floor top
 
@@ -102,15 +103,17 @@ for _, x in { -WIDTH / 2 + 0.1, WIDTH / 2 - 0.1 } do
 		part(shell, "Baseboard", Vector3.new(0.2, 0.8, run[2] - run[1]), x, 0.4, (run[1] + run[2]) / 2, BLACK)
 	end
 end
+local function light(panel, range)
+	local glow = Instance.new("SurfaceLight")
+	glow.Face = Enum.NormalId.Bottom
+	glow.Angle = 140
+	glow.Range = range or 34
+	glow.Brightness = 1.1
+	glow.Color = Color3.fromRGB(255, 244, 225)
+	glow.Parent = panel
+end
 local function ceilingLight(x, z)
-	local panel = part(shell, "LightPanel", Vector3.new(10, 0.2, 3), x, HEIGHT - 0.1, z, CREAM, Enum.Material.Neon)
-	local light = Instance.new("SurfaceLight")
-	light.Face = Enum.NormalId.Bottom
-	light.Angle = 140
-	light.Range = 34
-	light.Brightness = 1.1
-	light.Color = Color3.fromRGB(255, 244, 225)
-	light.Parent = panel
+	light(part(shell, "LightPanel", Vector3.new(10, 0.2, 3), x, HEIGHT - 0.1, z, CREAM, Enum.Material.Neon))
 end
 for _, x in { -36, -12, 12, 36 } do
 	for _, z in { -24, 0, 24 } do
@@ -119,19 +122,27 @@ for _, x in { -36, -12, 12, 36 } do
 end
 
 -- The wings: `side` -1 is west, 1 is east. Returns the x of the wing's centre.
-local function wing(side, floorColor, material, wallColor)
-	local x = side * (WIDTH / 2 + T + WING_LENGTH / 2)
-	part(shell, "Floor", Vector3.new(WING_LENGTH, 1, WING_DEPTH + 2 * T), x, -0.5, WING_Z, floorColor, material)
-	part(shell, "Ceiling", Vector3.new(WING_LENGTH, 1, WING_DEPTH + 2 * T), x, HEIGHT + 0.5, WING_Z, BLACK)
+local function wing(side, length, height, floorColor, material, wallColor)
+	local x = side * (WIDTH / 2 + T + length / 2)
+	part(shell, "Floor", Vector3.new(length, 1, WING_DEPTH + 2 * T), x, -0.5, WING_Z, floorColor, material)
+	part(shell, "Ceiling", Vector3.new(length, 1, WING_DEPTH + 2 * T), x, height + 0.5, WING_Z, BLACK)
 	for _, dz in { -1, 1 } do
 		local z = WING_Z + dz * (WING_DEPTH + T) / 2
-		part(shell, "WingWall", Vector3.new(WING_LENGTH, HEIGHT, T), x, HEIGHT / 2, z, wallColor)
+		part(shell, "WingWall", Vector3.new(length, height, T), x, height / 2, z, wallColor)
 	end
-	local far = x + side * (WING_LENGTH + T) / 2
-	part(shell, "WingWall", Vector3.new(T, HEIGHT, WING_DEPTH + 2 * T), far, HEIGHT / 2, WING_Z, wallColor)
-	for _, dx in { -14, 14 } do
+	local far = x + side * (length + T) / 2
+	part(shell, "WingWall", Vector3.new(T, height, WING_DEPTH + 2 * T), far, height / 2, WING_Z, wallColor)
+	if height > HEIGHT then -- close the gap over the main hall's side wall and ceiling
+		local rise = height - HEIGHT
+		local size = Vector3.new(T, rise, WING_DEPTH + 2 * T)
+		part(shell, "WingWall", size, side * (WIDTH + T) / 2, HEIGHT + 1 + rise / 2, WING_Z, wallColor)
+	end
+	local tall = height > HEIGHT -- more, longer-reaching lights under a higher ceiling
+	for _, dx in if tall then { -24, 0, 24 } else { -14, 14 } do
 		for _, dz in { -12, 12 } do
-			ceilingLight(x + dx, WING_Z + dz)
+			local size = Vector3.new(10, 0.2, 3)
+			local panel = part(shell, "LightPanel", size, x + dx, height - 0.1, WING_Z + dz, CREAM, Enum.Material.Neon)
+			light(panel, if tall then height + 16 else nil)
 		end
 	end
 	return x
@@ -526,7 +537,8 @@ end
 
 -- West wing: statues in the museum's poses, to copy, and the trophy wall
 local Poses = require(game:GetService("ReplicatedStorage").Poses)
-local west = wing(-1, Color3.fromRGB(70, 72, 82), Enum.Material.Marble, Color3.fromRGB(112, 52, 60))
+local west =
+	wing(-1, WING_LENGTH, HEIGHT, Color3.fromRGB(70, 72, 82), Enum.Material.Marble, Color3.fromRGB(112, 52, 60))
 local STONE = Color3.fromRGB(224, 221, 212)
 
 -- A plain blocky figure standing on `base` (its front is the base's -Z), jointed the way a character is.
@@ -603,40 +615,43 @@ for level = 0, 2 do
 end
 
 -- East wing: a climb to the golden idol
-local east = wing(1, Color3.fromRGB(52, 56, 66), Enum.Material.Concrete, Color3.fromRGB(70, 92, 104))
-local left = east - WING_LENGTH / 2 -- the doorway end
+local east = wing(
+	1,
+	COURSE_LENGTH,
+	COURSE_HEIGHT,
+	Color3.fromRGB(52, 56, 66),
+	Enum.Material.Concrete,
+	Color3.fromRGB(70, 92, 104)
+)
+local left = east - COURSE_LENGTH / 2 -- the doorway end
 
 local function step(x, z, width, top)
 	part(decor, "Step", Vector3.new(width, 1, width), x, top - 0.5, z, OAK, Enum.Material.Wood)
 	part(decor, "StepPost", Vector3.new(1.5, top - 1, 1.5), x, (top - 1) / 2, z, BLACK, Enum.Material.Metal)
 end
-step(left + 13, -2, 8, 3)
-step(left + 23, -5, 8, 5)
-step(left + 35, -5, 8, 7)
-step(left + 47, 4, 8, 7)
-part(decor, "Beam", Vector3.new(1.6, 1, 16), left + 47, 6.5, 16, CORAL, Enum.Material.Metal)
-step(left + 47, 28, 8, 9)
-step(left + 36, 30, 6, 11)
-step(left + 23, 28, 10, 13)
+-- Gaps are about 5.5 studs: a jump at walking speed clears about 7.5 while rising 2.
+step(left + 12, -2, 6, 3)
+step(left + 23, -5, 5, 5)
+step(left + 33.5, -5, 5, 7)
+step(left + 44, -5, 5, 9)
+step(left + 54.5, -5, 5, 9)
+step(left + 63, 2, 6, 11)
+part(decor, "Beam", Vector3.new(1, 1, 18), left + 63, 10.5, 14, CORAL, Enum.Material.Metal)
+step(left + 63, 26, 6, 11)
+step(left + 53, 30, 4, 13)
+step(left + 43.5, 29, 4, 15)
+step(left + 34, 31, 4, 17)
+step(left + 23, 28, 8, 17)
 
-part(decor, "IdolPlinth", Vector3.new(2, 2, 2), left + 23, 14, 28, BLACK, Enum.Material.Marble)
-part(decor, "IdolBody", Vector3.new(1.2, 1.8, 0.8), left + 23, 15.9, 28, GOLD, Enum.Material.Metal)
-ball(decor, "IdolHead", 1.1, left + 23, 17.3, 28, GOLD, Enum.Material.Metal)
+part(decor, "IdolPlinth", Vector3.new(2, 3, 2), left + 23, 18.5, 28, BLACK, Enum.Material.Marble)
+part(decor, "IdolBody", Vector3.new(1.8, 2.8, 1.2), left + 23, 21.4, 28, GOLD, Enum.Material.Metal)
+ball(decor, "IdolHead", 1.6, left + 23, 23.6, 28, GOLD, Enum.Material.Metal)
 local glow = Instance.new("PointLight")
 glow.Color = Color3.fromRGB(255, 210, 110)
-glow.Range = 14
+glow.Range = 18
 glow.Parent = decor.IdolHead
 
--- Painted "laser" lines: just for looks, nothing touches them
-for i, x in { left + 18, left + 29, left + 41 } do
-	local laser = part(decor, "Laser", Vector3.new(0.15, 0.15, 20), x, 0.8 + i * 0.4, 12, CORAL, Enum.Material.Neon)
-	laser.CanCollide = false
-	for _, dz in { -10, 10 } do
-		part(decor, "LaserPost", Vector3.new(0.6, 2.6, 0.6), x, 1.3, 12 + dz, BLACK, Enum.Material.Metal)
-	end
-end
-
-local courseSign = part(decor, "CourseSign", Vector3.new(0.4, 4, 14), east + WING_LENGTH / 2 - 0.3, 17, WING_Z, BLACK)
+local courseSign = part(decor, "CourseSign", Vector3.new(0.4, 4, 14), east + COURSE_LENGTH / 2 - 0.3, 20, WING_Z, BLACK)
 local courseGui = surface(courseSign, Enum.NormalId.Left)
 text(courseGui, "Title", "TRAINING COURSE", 0.08, 0.4, GOLD)
 text(courseGui, "Blurb", "Climb to the golden idol", 0.56, 0.3, CREAM)
