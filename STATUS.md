@@ -22,8 +22,8 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Kirtan's Claude | 2026-12-13 | T64/T57 rebuild: `Build.Kit()` + `Build.Museum()` (user said yes) |
-| Museum builder (`Build.Museum()`) | Kirtan's Claude | 2026-12-13 | T57 statues, T64 exterior |
+| Roblox Studio (shared place) | (free) | | |
+| Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
 
