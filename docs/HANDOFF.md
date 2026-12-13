@@ -227,3 +227,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** tag `SmokeCloud`; attributes `Uses`, `ReadyAt`, `Owner`; see docs/CONTRACTS.md
 - **Studio Sync Needed:** yes: Rojo sync (new scripts), then rebuild the lobby for the new perk blurbs
 - **Left over:** tested in a local copy with one player; not two clients, not on a phone
+
+### 2026-12-13 · T91 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** synced T90 and T91 to the shared place (Rojo); fixed the Decoy station blurb (PR 79)
+- **Files Changed:** STATUS.md, docs/HANDOFF.md, studio/build_lobby.luau
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: scripts match main; the five lobby blurbs were set by hand, lobby not rebuilt. Not published.
+- **Left over:** solo smoke bomb check only in the shared place; two-client round still needed for T91
