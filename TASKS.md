@@ -42,7 +42,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T7.md](docs/tasks/T7.md)
 
 ### T8. Full-match test pass on the combined build, then sync and re-export
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or 
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or 
 - **Next:** Re-export studio/MuseumHeist.rbxl with File > Download a Copy (needs a human, or their OK to drive Studio).
 - Details: [docs/tasks/T8.md](docs/tasks/T8.md)
 
@@ -93,7 +93,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T38.md](docs/tasks/T38.md)
 
 ### T42. A much bigger, more interesting lobby
-- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
 - **Next:** Re-export studio/MuseumHeist.rbxl (needs a human, or their OK); then delete ServerStorage.LobbyBackup once Ben accepts the lobby.
 - **Goal:** The lobby is much larger than today's 64 x 48 stud gift shop and has things to do while waiting.
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
