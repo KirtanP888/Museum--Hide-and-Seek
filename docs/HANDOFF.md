@@ -163,3 +163,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync, then re-run `Build.Museum()`
 - **Left over:** builder not run, no frame time or phone numbers, no two-player catch
+
+### 2026-12-13 · T83 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T83 remote audit (handlers done; BLOCKED on sound and product ids)
+- **Files Changed:** src/server/AccuseService.luau, src/server/AlarmService.luau, src/shared/ThiefController.luau
+- **Contract Changes:** `Accuse`, `TriggerAlarm`, `ThiefAction` rows: when the server now refuses
+- **Studio Sync Needed:** yes: Rojo sync
+- **Left over:** 8 sounds and 5 product ids from a person; no two-player check

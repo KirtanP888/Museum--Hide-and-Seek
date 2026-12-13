@@ -49,7 +49,8 @@ local function onTrigger(player: Player)
 	local now = workspace:GetServerTimeNow()
 	local character = player.Character
 	if
-		not (player.Team and player.Team.Name == "Guards")
+		workspace:GetAttribute("RoundState") ~= "InGame" -- guards keep the tablet through the reveal
+		or not (player.Team and player.Team.Name == "Guards")
 		or not (character and character:FindFirstChild("Tablet"))
 		or now < (workspace:GetAttribute("AlarmReadyAt") or 0)
 	then

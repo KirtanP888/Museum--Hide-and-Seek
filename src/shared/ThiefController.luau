@@ -599,7 +599,7 @@ local function onAction(player: Player, action: unknown)
 		lastAction[player] = now
 		if pose then
 			stopPosing(player)
-		else
+		elseif workspace:GetAttribute("RoundState") == "InGame" then -- not while still waiting in the lobby
 			startWallBlend(player)
 		end
 		return
