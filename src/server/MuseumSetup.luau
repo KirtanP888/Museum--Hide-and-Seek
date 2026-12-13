@@ -102,9 +102,22 @@ local function placeLoot(museum: Instance, folder: Folder, thieves: number)
 end
 
 -- Clears away the last round and sets out a new one, with loot and a quota for `thieves` thieves.
+-- The hanger rods of the round skywalk got a collision shape that walls off the walkway itself. The builder no longer
+-- gives them one (studio/museum/Assets), so this only matters until the museum is next rebuilt.
+local function openSkywalk(museum: Instance)
+	for _, part in (museum:FindFirstChild("Room_Discovery") :: Instance):GetChildren() do
+		-- The rods are the one tall mesh that spans the whole ring.
+		if part:IsA("BasePart") and part.Size.X > 60 and part.Size.Y > 20 and part.Size.Z > 60 then
+			part.CanCollide = false
+			part.CanQuery = false -- nor may it stop a flashlight
+		end
+	end
+end
+
 function MuseumSetup.Prepare(thieves: number): Round
 	local museum = workspace:FindFirstChild("Museum")
 	assert(museum, "Workspace.Museum is missing: run studio/museum/Build in Studio first")
+	openSkywalk(museum)
 	local old = museum:FindFirstChild("Round")
 	if old then
 		old:Destroy()
