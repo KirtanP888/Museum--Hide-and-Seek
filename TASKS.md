@@ -389,7 +389,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T65.md](docs/tasks/T65.md)
 
 ### T66. Easier statue takeover: show which way to rotate
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/shared/ThiefController.luau` (client hint and statue prompt), `src/shared/Poses.luau`
 - **Goal:** Taking a statue's place is easier: the game tells the thief which way to turn (a ghost outline of the statue or an arrow, and a line like 'turn left, a little more') until their facing and pose match, instead of leaving them to guess (Kirtan, 2026-12-13).
 - Details: [docs/tasks/T66.md](docs/tasks/T66.md)
