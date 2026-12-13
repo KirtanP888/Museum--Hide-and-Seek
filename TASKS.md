@@ -403,17 +403,17 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T70.md](docs/tasks/T70.md)
 
 ### T71. Loot worth: gems and paintings above chairs
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/shared/Loot.luau`, `src/shared/ExhibitCatalogue.luau`, `src/server/ArtifactService.luau`, `tests/loot`
 - **Goal:** Stealable items have different values: gems, paintings and other treasures are worth much more, chairs and other furniture a little. The thief's HUD and the quota (3,000 for one thief) still work, and the loot test still finds a plan that can reach the quota. (Kirtan, 2026-12-13)
-- **Next:** Code merged; Studio check of prices and painting grab (Ben's Claude, once the Studio lock is free).
+- **Next:** Code merged and tested. Leftover: not seen in the shared place or with two players.
 - Details: [docs/tasks/T71.md](docs/tasks/T71.md)
 
 ### T72. Some wall-blast intros are seen from inside
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/IntroCutscene.client.luau` (`wallBlastScene`), `src/shared/BreachLayout.luau`
 - **Goal:** Not every wall-blast intro is filmed from outside: some of them put the camera inside the museum, looking at the wall from within as it blows in and the thieves run through (Kirtan, 2026-12-13: 'make sure we are not always on the outside'; this reading is a guess, ask Kirtan if unsure). Pick the view at random per round, from the server's attribute or the client's seed, so every player sees the same one.
-- **Next:** Code merged; watch one inside and one outside wall blast (Ben's Claude).
+- **Next:** Code merged and tested. Leftover: look at the outside view and the dust once by eye in the shared place.
 - Details: [docs/tasks/T72.md](docs/tasks/T72.md)
 
 ### T73. Tokens: earned by taunting and winning, spent on cosmetics, and buyable
@@ -423,38 +423,38 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T73.md](docs/tasks/T73.md)
 
 ### T74. Keybinds for every action, and small mobile buttons
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/HelpClient.client.luau`, `src/shared/*Input.model.json`, `src/client/Minimap.client.luau`, `src/shared/ThiefController.luau`, `src/gui/TouchControls`
 - **Goal:** Every action has a key (minimap, blend with C, change pose, taunt, grab, steal, tablet and the rest), listed in the Help screen, and the blend (C) hint is clearer while a thief is blending or posing as a statue. On a phone each action has a small button in a corner or edge position that does not cover the view. (Kirtan, 2026-12-13)
-- **Next:** Code merged; look at the cards, the posed hint and the phone buttons in Studio (Ben's Claude).
+- **Next:** Code merged and tested. Leftover: the phone '?' and touch button labels need a phone or the device emulator.
 - Details: [docs/tasks/T74.md](docs/tasks/T74.md)
 
 ### T75. Guards cannot steal or cut cameras
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/server/ArtifactService.luau`, `src/server/SecurityCameras.server.luau`, `src/shared/ThiefController.luau`, `src/client/*` (the prompts)
 - **Goal:** A guard is never offered the steal or the camera-cut prompt, and the server refuses both if one is sent anyway. Check the Grab prompt too (T69 does the decoration one). (Kirtan, 2026-12-13)
-- **Next:** Code merged; check as a guard that no Cut or Steal prompt shows (Ben's Claude).
+- **Next:** Code merged and tested. Leftover: none in one-player testing.
 - Details: [docs/tasks/T75.md](docs/tasks/T75.md)
 
 ### T76. First person only after roles and their intro
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/*` (first-person lock), `src/server/RoundManager.luau`
 - **Goal:** The game does not put the player in first person until the roles are chosen and the role/breach animation has finished, and it takes them out of first person the instant the round ends (the summary and lobby are third person). (Kirtan, 2026-12-13)
-- **Next:** Code merged; watch a guard's view through a round in Studio (Ben's Claude).
+- **Next:** Code merged and tested. Leftover: skipping the intro and leaving mid-intro were not tried.
 - Details: [docs/tasks/T76.md](docs/tasks/T76.md)
 
 ### T77. Taunt while posing as a figure
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/shared/ThiefController.luau`, `src/server/RoundManager.luau`, `src/shared/Poses.luau`
 - **Goal:** A thief can taunt while in a takeover (for example as the samurai) and the taunt animation or sound works from inside the figure. It stays a risk: it still pings the guards as a taunt does today. (Kirtan, 2026-12-13)
-- **Next:** Code merged; take over a samurai and press F in Studio (Ben's Claude).
+- **Next:** Code merged and tested. Leftover: seen by one client only.
 - Details: [docs/tasks/T77.md](docs/tasks/T77.md)
 
 ### T78. Smoke grenade: much bigger, spreads gradually, gone after about 10 seconds
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/storage/SmokeBomb/Pop.server.luau`, the Smoke Bomb tool, and any other smoke-like item
 - **Goal:** The smoke grenade makes a much larger cloud that spreads out over a few seconds, blocks sight, then fades away about 10 seconds after it pops; other smoke items (the guard's smoke, the blast's smoke) work the same way where they apply. (Kirtan, 2026-12-13)
-- **Next:** Code merged; throw one in Studio (Ben's Claude).
+- **Next:** Code merged and tested. Leftover: phone frame rate, and a guard's beam against a thief inside, were not tried.
 - Details: [docs/tasks/T78.md](docs/tasks/T78.md)
 
 ### T79. A clear-cut win page for the guards or the thieves
