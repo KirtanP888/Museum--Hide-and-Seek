@@ -459,7 +459,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T76.md](docs/tasks/T76.md)
 
 ### T77. Taunt while posing as a figure
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/shared/ThiefController.luau`, `src/server/RoundManager.luau`, `src/shared/Poses.luau`
 - **Goal:** A thief can taunt while in a takeover (for example as the samurai) and the taunt animation or sound works from inside the figure. It stays a risk: it still pings the guards as a taunt does today. (Kirtan, 2026-12-13)
 - Details: [docs/tasks/T77.md](docs/tasks/T77.md)
