@@ -155,3 +155,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** the whole task
+
+### 2026-12-13 · T82 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T82 light and shadow budget (BLOCKED on a rebuild and a two-player check)
+- **Files Changed:** studio/museum/Furnish.luau, src/client/Minimap.client.luau
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync, then re-run `Build.Museum()`
+- **Left over:** builder not run, no frame time or phone numbers, no two-player catch
