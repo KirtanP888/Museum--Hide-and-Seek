@@ -396,12 +396,63 @@ end
 
 -- ------------------------------------------------------------------ wall blast
 
+local BLAST = 3.2 -- seconds into the wall blast intro that the charge goes off
+local RUN = 3.7 -- when the crew starts running in
+
 local function wallBlastScene(wall: CFrame): Scene
 	local into = wall.RightVector
 	local centre = wall.Position + Vector3.yAxis * 5
 	local blast: Part, crater: Part, shockwave: Part, glow: PointLight
 	local fired = false
 	local liveCleanup: { Instance }
+	local along = wall.LookVector
+	local ground = Vector3.new(wall.Position.X, wall.Position.Y, wall.Position.Z)
+
+	-- A thief in black sets a bundle of dynamite against the wall and walks off; after the blast he and the rest of the
+	-- crew run in through the hole.
+	local placer: HeliModel.Figure
+	local crew: { HeliModel.Figure } = {}
+	local dynamite: { Part } = {}
+	local spark: Part
+	local walkFrom = ground - into * 3.6
+	local walkTo = ground - into * 17 + along * 11
+	local away = (walkTo - walkFrom) * Vector3.new(1, 0, 1)
+	local inside = ground + into * 9
+
+	-- A figure on the ground at `feet`, facing `heading` (flat).
+	local function stand(
+		figure: HeliModel.Figure,
+		feet: Vector3,
+		heading: Vector3,
+		hip: number,
+		knee: number,
+		arm: number,
+		stride: number?
+	)
+		local height = HeliModel.RootHeight(hip, knee)
+		local at = feet + Vector3.yAxis * height
+		figure.Pose(CFrame.lookAt(at, at + heading), hip, knee, arm, stride)
+	end
+
+	-- Running in from `from` to the hole and on, `began` seconds in.
+	local function runIn(figure: HeliModel.Figure, from: Vector3, began: number, t: number)
+		local length = (inside - from).Magnitude
+		local travelled = math.clamp((t - began) * 26, 0, length)
+		local heading = ((inside - from) * Vector3.new(1, 0, 1)).Unit
+		local feet = from + (inside - from).Unit * travelled
+		local moving = t >= began and travelled < length
+		local stride = if moving then 55 * math.sin(t * 15) else 0
+		stand(
+			figure,
+			feet,
+			heading,
+			if moving then 25 else 0,
+			if moving then -45 else 0,
+			if moving then 70 else 0,
+			stride
+		)
+		return not moving and travelled >= length
+	end
 
 	-- A burst of particles from the blast: made once, emitted by hand.
 	local function burst(parent: Instance, count: number, properties: { [string]: any })
@@ -504,9 +555,46 @@ local function wallBlastScene(wall: CFrame): Scene
 	end
 
 	return {
-		beats = { { at = 0, fov = 64 }, { at = 2.6, fov = 56 }, { at = 4.2, fov = 52 } },
+		beats = { { at = 0, fov = 64 }, { at = BLAST, fov = 56 }, { at = 4.6, fov = 52 } },
 		setup = function(cleanup)
 			liveCleanup = cleanup
+			local colors = thiefColors()
+			local plain = CosmeticCatalogue.Resolve(nil, "Outfit").Color
+			placer = HeliModel.Figure(Color3.fromRGB(16, 16, 20)) -- all in black
+			table.insert(cleanup, placer.Model)
+			for i = 1, math.clamp(#colors - 1, 2, 3) do
+				crew[i] = HeliModel.Figure(colors[i] or plain)
+				table.insert(cleanup, crew[i].Model)
+			end
+			local at = ground - into * 1.5 + Vector3.yAxis * 1.4 + along * 0.5
+			for i = -1, 1 do
+				local stick = makePart(
+					Vector3.new(2.4, 0.55, 0.55),
+					CFrame.lookAt(at + along * i * 0.6, at + along * i * 0.6 + along)
+						* CFrame.Angles(0, 0, 0)
+						* CFrame.Angles(0, 0, math.pi / 2),
+					Color3.fromRGB(190, 30, 28),
+					Enum.Material.SmoothPlastic,
+					cleanup
+				)
+				stick.Shape = Enum.PartType.Cylinder
+				stick.Transparency = 1
+				table.insert(dynamite, stick)
+			end
+			spark = makePart(
+				Vector3.one * 0.5,
+				CFrame.new(at + Vector3.yAxis * 1.5),
+				Color3.fromRGB(255, 190, 70),
+				Enum.Material.Neon,
+				cleanup
+			)
+			spark.Shape = Enum.PartType.Ball
+			spark.Transparency = 1
+			local fuse = Instance.new("PointLight")
+			fuse.Color = Color3.fromRGB(255, 170, 60)
+			fuse.Range = 10
+			fuse.Brightness = 2
+			fuse.Parent = spark
 			blast = makePart(
 				Vector3.one * 2,
 				CFrame.new(centre - into),
@@ -542,11 +630,11 @@ local function wallBlastScene(wall: CFrame): Scene
 			crater.Transparency = 1
 		end,
 		frame = function(t: number)
-			if t >= 2.6 and not fired then
+			if t >= BLAST and not fired then
 				explode()
 			end
 			if fired then
-				local age = t - 2.6
+				local age = t - BLAST
 				blast.Size = Vector3.one * (2 + 40 * between(age, 0, 0.5))
 				blast.Transparency = math.clamp(age / 0.8, 0, 1)
 				flash.BackgroundTransparency = math.clamp(0.05 + age / 0.6, 0, 1)
@@ -555,10 +643,42 @@ local function wallBlastScene(wall: CFrame): Scene
 				shockwave.Size = Vector3.new(0.6, reach, reach)
 				shockwave.Transparency = math.clamp(0.2 + age / 1.1, 0, 1)
 			end
+			-- The thief in black: crouches to set the dynamite, walks away, watches, then runs in with the others.
+			local crouch = between(t, 0.35, 0.8) * (1 - between(t, 1.3, 1.65))
+			local walk = between(t, 1.65, 3.0)
+			local feet = walkFrom + away * walk
+			for _, stick in dynamite do
+				stick.Transparency = if t >= 0.8 and not fired then 0 else 1
+			end
+			spark.Transparency = if t >= 1.3 and not fired and t % 0.16 < 0.1 then 0 else 1
+			local toWall = into
+			local heading = if t < 1.65 then toWall else away.Unit:Lerp(toWall, between(t, 2.95, 3.3)).Unit
+			local walking = t >= 1.65 and t < 3.0
+			if t < RUN then
+				stand(
+					placer,
+					feet,
+					heading,
+					70 * crouch,
+					-120 * crouch,
+					60 * crouch,
+					if walking then 35 * math.sin(t * 11) else 0
+				)
+			else
+				runIn(placer, walkTo, RUN, t)
+			end
+			for i, figure in crew do
+				local from = ground - into * (30 + 4 * i) + along * ((i - 1.5) * 7)
+				if t < RUN - 0.3 then
+					stand(figure, from - Vector3.yAxis * 500, into, 0, 0, 0) -- not in shot until it runs
+				else
+					runIn(figure, from, RUN + 0.25 * i, t)
+				end
+			end
 			-- A slow push-in towards the wall from outside, which the blast then rocks.
 			local back = 52 - 14 * between(t, 0, 5.5)
 			local from = centre - into * back + Vector3.yAxis * 6
-			local rock = if fired then 1.8 * math.exp(-(t - 2.6) * 1.1) else 0.05
+			local rock = if fired then 1.8 * math.exp(-(t - BLAST) * 1.1) else 0.05
 			camera.CFrame = shake(CFrame.lookAt(from, centre), rock)
 			return centre
 		end,

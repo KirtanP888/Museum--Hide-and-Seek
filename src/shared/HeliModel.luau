@@ -18,8 +18,9 @@ export type Heli = {
 
 export type Figure = {
 	Model: Model,
-	-- `root` is the middle of the torso; the angles are in degrees and positive swings the limb forwards.
-	Pose: (root: CFrame, hip: number, knee: number, arm: number) -> (),
+	-- `root` is the middle of the torso; the angles are in degrees and positive swings the limb forwards. `stride` swings
+	-- the legs the opposite way to each other, and the arms against them, as in a walk or a run.
+	Pose: (root: CFrame, hip: number, knee: number, arm: number, stride: number?) -> (),
 }
 
 -- Where the figures sit in the cabin: the first four in the two doors, with their legs hanging out.
@@ -310,15 +311,20 @@ function HeliModel.Figure(color: Color3): Figure
 
 	return {
 		Model = model,
-		Pose = function(root: CFrame, hip: number, knee: number, arm: number)
+		Pose = function(root: CFrame, hip: number, knee: number, arm: number, stride: number?)
 			torso.CFrame = root
 			head.CFrame = root * CFrame.new(0, 1.6, 0)
+			local swing = stride or 0
 			for _, limb in limbs do
-				local top = root * CFrame.new(limb.side * 0.5, -1, 0) * CFrame.Angles(math.rad(hip), 0, 0)
+				local top = root
+					* CFrame.new(limb.side * 0.5, -1, 0)
+					* CFrame.Angles(math.rad(hip + swing * limb.side), 0, 0)
 				limb.thigh.CFrame = top * CFrame.new(0, -LEG / 2, 0)
 				local bend = top * CFrame.new(0, -LEG, 0) * CFrame.Angles(math.rad(knee), 0, 0)
 				limb.shin.CFrame = bend * CFrame.new(0, -LEG / 2, 0)
-				local shoulder = root * CFrame.new(limb.side * 1.45, 0.8, 0) * CFrame.Angles(math.rad(arm), 0, 0)
+				local shoulder = root
+					* CFrame.new(limb.side * 1.45, 0.8, 0)
+					* CFrame.Angles(math.rad(arm - swing * limb.side), 0, 0)
 				limb.arm.CFrame = shoulder * CFrame.new(0, -0.8, 0)
 			end
 		end,
