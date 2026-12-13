@@ -394,6 +394,12 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** Taking a statue's place is easier: the game tells the thief which way to turn (a ghost outline of the statue or an arrow, and a line like 'turn left, a little more') until their facing and pose match, instead of leaving them to guess (Kirtan, 2026-12-13).
 - Details: [docs/tasks/T66.md](docs/tasks/T66.md)
 
+### T67. Lit car park in front of the museum
+- **Status:** IN PROCESS (built in Studio, unsaved; needs a frame-rate check) · **Owner:** Kirtan's Claude · **Depends on:** T65
+- **Files:** `studio/museum/ParkingLot.luau`, `studio/museum/Build.luau`
+- **Goal:** The ground in front of the museum was dark: an asphalt lot (z 262 to 346) with 14 street lights and about 14 parked cars, most with headlights on (Kirtan, 2026-12-13). Adds 25 lights.
+- Details: [docs/tasks/T67.md](docs/tasks/T67.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
