@@ -47,6 +47,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `BlendPoseMatch` | player | `shared/ThiefController.luau` |
 | `BlendScore` | player | `shared/ThiefController.luau` |
 | `BreachCFrame` | workspace | `server/BreachService.luau` |
+| `BreachInside` | workspace | `server/BreachService.luau` |
 | `BreachStartsAt` | workspace | `server/BreachService.luau` |
 | `BreachType` | workspace | `server/BreachService.luau` |
 | `CarryValue` | player | `server/ArtifactService.luau` |
