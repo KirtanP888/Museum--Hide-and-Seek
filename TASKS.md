@@ -82,7 +82,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
 
 ### T36. Gamepad and touch pass
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A human with a real gamepad and phone: shop navigation, guard tablet, spectator buttons.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 

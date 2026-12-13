@@ -44,7 +44,7 @@ style(answer)
 local function update()
 	local left = localPlayer:GetAttribute("Accusations")
 	local guarding = typeof(left) == "number" and workspace:GetAttribute("RoundState") == "InGame"
-	gui.Enabled = guarding
+	gui.Enabled = guarding and not localPlayer:GetAttribute("TabletOpen") -- it would cover the tablet's room list
 	input.Enabled = guarding and not localPlayer:GetAttribute("TabletOpen") -- B is the tablet's alarm
 	if guarding then
 		local keys = UserInputService.PreferredInput
