@@ -26,6 +26,9 @@ export type Look = {
 	-- Lights placed in the museum (room lamps, exhibit spots). 1 = as built, 0 = all off.
 	-- The guard's flashlight is not in the museum, so it is never scaled.
 	RoomLightScale: number?,
+	-- No museum lamp counts as brighter than this before RoomLightScale: it tones down the brightest exhibit rooms (spots of
+	-- 4 to 7) and leaves ordinary lamps (about 1 to 3) alone. Default: no cap.
+	RoomLightCap: number?,
 	-- How much the Sweep's red pulse and the storm's lightning show for this role (1 = full ambient swing).
 	PulseStrength: number?,
 	-- How much a lightning flash (storm only) lights the scene for this role. The guards' advantage in a storm.
@@ -70,6 +73,7 @@ local LightingConfig = {
 			AtmosphereColor = Color3.fromRGB(90, 106, 142),
 			AtmosphereDecay = Color3.fromRGB(44, 52, 80),
 			RoomLightScale = 0.35,
+			RoomLightCap = 2.5,
 			PulseStrength = 0.25,
 			FlashStrength = 1,
 		} :: Look,

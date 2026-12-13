@@ -44,6 +44,7 @@ local asBuilt: Look = {
 	AtmosphereColor = atmosphere.Color,
 	AtmosphereDecay = atmosphere.Decay,
 	RoomLightScale = 1,
+	RoomLightCap = 1000,
 	PulseStrength = 1,
 	FlashStrength = 1,
 }
@@ -82,18 +83,23 @@ end
 -- Lamps and exhibit spots in the museum. The guard's flashlight lives on the character, so it is never scaled.
 local baseBrightness: { [Light]: number } = setmetatable({}, { __mode = "k" }) :: any
 local lightScale = 1
+local lightCap = 1000 -- a lamp is never brighter than this before scaling: it keeps the bright exhibit rooms in check
+
+local function effective(light: Light): number
+	return math.min(baseBrightness[light], lightCap) * lightScale
+end
 
 local function trackLight(light: Light)
 	if baseBrightness[light] then
 		return
 	end
 	baseBrightness[light] = light.Brightness / math.max(lightScale, 0.001) -- already scaled if it was added late
-	light.Brightness = baseBrightness[light] * lightScale
+	light.Brightness = effective(light)
 	light:GetPropertyChangedSignal("Brightness"):Connect(function()
 		-- The server changes some lights itself (exhibit spots): its value is the new unscaled one.
-		if math.abs(light.Brightness - baseBrightness[light] * lightScale) > 0.001 then
+		if math.abs(light.Brightness - effective(light)) > 0.001 then
 			baseBrightness[light] = light.Brightness
-			light.Brightness = light.Brightness * lightScale
+			light.Brightness = effective(light)
 		end
 	end)
 end
@@ -103,13 +109,14 @@ local function isMuseumLight(instance: Instance): boolean
 	return instance:IsA("Light") and museum ~= nil and instance:IsDescendantOf(museum)
 end
 
-local function setLightScale(scale: number)
-	if math.abs(scale - lightScale) < 0.002 then
+local function setLightScale(scale: number, cap: number)
+	if math.abs(scale - lightScale) < 0.002 and math.abs(cap - lightCap) < 0.01 then
 		return
 	end
 	lightScale = scale
-	for light, base in baseBrightness do
-		light.Brightness = base * scale
+	lightCap = cap
+	for light in baseBrightness do
+		light.Brightness = effective(light)
 	end
 end
 
@@ -172,5 +179,5 @@ RunService.RenderStepped:Connect(function()
 	atmosphere.Haze = look.AtmosphereHaze
 	atmosphere.Color = look.AtmosphereColor
 	atmosphere.Decay = look.AtmosphereDecay
-	setLightScale(look.RoomLightScale)
+	setLightScale(look.RoomLightScale, look.RoomLightCap)
 end)

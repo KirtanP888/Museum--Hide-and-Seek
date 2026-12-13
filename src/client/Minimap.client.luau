@@ -4,7 +4,7 @@
 -- go back to following you), you as an arrow that turns with the camera, and one waypoint:
 --   Thief: the nearest artifact still on its stand, or the nearest exit while carrying one. Also all exits.
 --   Guard: the artifact stands they protect. Exits stay hidden from the guard (so does the breach, see ExitMarkerClient).
--- Tap or click the map (or press the MapInput key, the only way for a guard, whose mouse is locked) for a large one. On
+-- Tap or click the map (hold Left Alt to free the mouse in first person, or press the MapInput key) for a large one. On
 -- the large map a tap drops your own pin, which takes over the waypoint until you tap it again or the round ends. The pin
 -- is only on your screen.
 -- The only other players it ever draws are the thieves on a guard's map, for the moment a ping lasts (see PingService).
@@ -434,6 +434,34 @@ map.Activated:Connect(function(input: InputObject)
 		groundY + shownStorey() * MuseumPlan.Storey + 3,
 		share.Y * planHeight - half.Y
 	)
+end)
+
+-- In first person the mouse is locked to the screen's centre, so the small map cannot be clicked. Holding the key below
+-- frees the cursor (an invisible Modal button does it, like the large map's close button) so the map, its floor button
+-- and the pin can be clicked, and releasing it locks the mouse again.
+local FREE_CURSOR_KEY = Enum.KeyCode.LeftAlt
+local cursorFree = Instance.new("TextButton")
+cursorFree.Name = "FreeCursor"
+cursorFree.Size = UDim2.fromOffset(1, 1)
+cursorFree.BackgroundTransparency = 1
+cursorFree.Text = ""
+cursorFree.Modal = true
+cursorFree.Visible = false
+cursorFree.Parent = gui
+UserInputService.InputBegan:Connect(function(input: InputObject)
+	if input.KeyCode == FREE_CURSOR_KEY and gui.Enabled then
+		cursorFree.Visible = true
+	end
+end)
+UserInputService.InputEnded:Connect(function(input: InputObject)
+	if input.KeyCode == FREE_CURSOR_KEY then
+		cursorFree.Visible = false
+	end
+end)
+gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+	if not gui.Enabled then
+		cursorFree.Visible = false
+	end
 end)
 
 toggleAction.Pressed:Connect(function()
