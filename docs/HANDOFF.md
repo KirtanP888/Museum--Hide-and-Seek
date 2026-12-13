@@ -243,3 +243,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** Remote `GuardPower`, context `PowerInput`, third arg on `NoisePing`, attributes `Number`, `PowerEndsAt`, `PowerReadyAt`, `SensorsPlaced`; see docs/CONTRACTS.md
 - **Studio Sync Needed:** yes: Rojo sync (new scripts), then lobby blurbs for WideBeam, Spotlight, MotionSensor, FastAlarm
 - **Left over:** one player and a dummy thief in a local copy; not two clients, phone or gamepad. One test round showed dark red translucent shapes around the view; a fresh round did not, cause unknown
+
+### 2026-12-13 · T92 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** synced T92 to the shared place (Rojo) and set the four guard lobby blurbs
+- **Files Changed:** STATUS.md, TASKS.md, docs/HANDOFF.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: scripts match main; blurbs set by hand, lobby not rebuilt. Not published.
+- **Left over:** solo start-up check only in the shared place (player was a thief); two-client round still needed for T91 and T92

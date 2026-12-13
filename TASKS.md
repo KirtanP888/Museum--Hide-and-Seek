@@ -237,7 +237,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T92. Make the guard gear worth picking
 - **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** a real two-player round, a Rojo sync and the four guard lobby blurbs in the shared place.
+- **Next:** a real two-player round (the shared place is synced).
 - **Goal:** Every guard choice gives a power the others do not.
 - Details: [docs/tasks/T92.md](docs/tasks/T92.md)
 
