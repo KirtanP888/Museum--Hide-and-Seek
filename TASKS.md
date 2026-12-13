@@ -219,7 +219,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T88.md](docs/tasks/T88.md)
 
 ### T89. Call the currency Gems instead of Tokens
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
 - **Goal:** Players see Gems everywhere; saved balances are kept.
 - Details: [docs/tasks/T89.md](docs/tasks/T89.md)
 
