@@ -68,6 +68,16 @@ function DecoyService.Place(player: Player): boolean
 	decoy:SetAttribute("Pose", character:GetAttribute("Pose") or "Standing")
 	decoy.Parent = workspace
 	CollectionService:AddTag(decoy, TAG)
+	-- The same face as a real thief: the smile is an animation, which the copy's lost scripts no longer play.
+	local animate = character:FindFirstChild("Animate")
+	local mood = animate and animate:FindFirstChild("mood")
+	local smile = mood and mood:FindFirstChildOfClass("Animation")
+	local animator = decoy:FindFirstChildWhichIsA("Animator", true)
+	if smile and animator then
+		local track = animator:LoadAnimation(smile)
+		track.Looped = true
+		track:Play()
+	end
 	return true
 end
 
