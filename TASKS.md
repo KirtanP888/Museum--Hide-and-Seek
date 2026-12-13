@@ -87,12 +87,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 
 ### T38. Make the guard's view brighter
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** Ben: is a still, well-posed thief hard enough to spot with the brighter view?
 - **Goal:** The guard can see rooms and figures outside the flashlight beam, while the beam stays the brightest thing.
 - Details: [docs/tasks/T38.md](docs/tasks/T38.md)
 
 ### T42. A much bigger, more interesting lobby
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** Re-export studio/MuseumHeist.rbxl (needs a human, or their OK); then delete ServerStorage.LobbyBackup once Ben accepts the lobby.
 - **Goal:** The lobby is much larger than today's 64 x 48 stud gift shop and has things to do while waiting.
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
 
