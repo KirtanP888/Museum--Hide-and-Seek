@@ -11,7 +11,7 @@ local ROPE_TOP_SQUEEZE = 0.3 -- the ropes fan out from the oculus down to the fl
 
 local BreachLayout = {
 	INTRO_TIME = 7, -- seconds the wall blast cutscene lasts
-	HELICOPTER_INTRO_TIME = 14.5, -- the helicopter cutscene: the museum from outside, the fly-over, then the drop in
+	HELICOPTER_INTRO_TIME = 14.5, -- the helicopter cutscene: four shots outside, then the slide down the ropes
 	HELICOPTER_HEIGHT = 140, -- above the entry point's floor
 }
 

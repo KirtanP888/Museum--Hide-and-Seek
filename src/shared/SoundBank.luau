@@ -97,6 +97,16 @@ SoundBank.Defs = {
 		MaxDistance = 35,
 	},
 
+	-- The thieves' helicopter in the intro (IntroCutscene), heard from the camera
+	HeliRotor = {
+		Id = TODO,
+		Volume = 0.8,
+		Pitch = NumberRange.new(1, 1),
+		Looped = true,
+		MinDistance = 30,
+		MaxDistance = 600,
+	},
+
 	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
 	Getaway = { -- heard by everyone, everywhere, while the thieves hold enough to win
 		Id = "rbxassetid://131824351927349",
