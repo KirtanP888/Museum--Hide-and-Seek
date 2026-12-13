@@ -452,7 +452,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T75.md](docs/tasks/T75.md)
 
 ### T76. First person only after roles and their intro
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/*` (first-person lock), `src/server/RoundManager.luau`
 - **Goal:** The game does not put the player in first person until the roles are chosen and the role/breach animation has finished, and it takes them out of first person the instant the round ends (the summary and lobby are third person). (Kirtan, 2026-12-13)
 - Details: [docs/tasks/T76.md](docs/tasks/T76.md)
