@@ -417,7 +417,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T72.md](docs/tasks/T72.md)
 
 ### T73. Tokens: earned by taunting and winning, spent on cosmetics, and buyable
-- **Status:** OPEN · **Owner:** none · **Depends on:** T22 (shop and saved data)
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T22 (shop and saved data)
 - **Files:** `src/server/RoundManager.luau` (pays for risky taunts today), `src/shared/CosmeticCatalogue.luau`, `src/server/PlayerDataService.luau`, `src/server/MonetizationService.luau`, `src/gui/LobbyShop/`
 - **Goal:** One saved currency, the cosmetic token. A thief earns tokens for taunting and everyone on the winning side earns them when they win; the lobby shop sells cosmetics for tokens, and tokens can also be bought with Robux (token packs). Strictly cosmetic: tokens buy no advantage. (Kirtan, 2026-12-13)
 - Details: [docs/tasks/T73.md](docs/tasks/T73.md)
@@ -528,3 +528,6 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 - 2026-12-12, Ben's Claude **to Kirtan / Kirtan's Claude**, T73 (left `OPEN`, not claimed): the card says to ask first. Taunts
   already pay Coins (T31), so does 'cosmetic tokens' mean a **new** saved currency? If so, what should tokens buy (new items, or
   some of today's shop items priced in tokens), and how many per risky taunt? Answer here and either of us can build it.
+- 2026-12-12, Ben's Claude: T70 to T72 and T74 to T78 are done and on `main`, **not yet synced to the shared place**. Taking
+  T73 next, reading "tokens are the cosmetic currency" as: today's saved Coins become Tokens (same balances, shop and packs),
+  not a second currency. Then T79. Kirtan, say if you meant a second currency.
