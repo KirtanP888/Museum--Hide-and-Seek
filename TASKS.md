@@ -302,7 +302,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T51.md](docs/tasks/T51.md)
 
 ### T52. Helicopter intro: a real helicopter flies the thieves in
-- **Status:** OPEN · **Owner:** none · **Depends on:** none; T3 also lists the cutscene files
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T3 also lists the cutscene files
 - **Files:** `src/client/IntroCutscene.client.luau`, `src/shared/BreachLayout.luau`, new `src/shared/HeliModel.luau`, `src/shared/SoundBank.luau`
 - **Goal (Ben, 2026-12-12):** A clearly visible helicopter flies the robbers in, they slide down ropes from it, and the animation looks cool. Today it reads as just a spotlight.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
