@@ -383,7 +383,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T64.md](docs/tasks/T64.md)
 
 ### T65. Low-poly city around the museum, so the helicopter does not fly over empty space
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T64 (exterior)
+- **Status:** IN PROCESS (built; needs a flight-path and frame-rate check) · **Owner:** Kirtan's Claude · **Depends on:** T64 (exterior)
 - **Files:** new `blender/grand/city.py`, new `studio/museum/Surroundings.luau`, `studio/museum/Build.luau`, `studio/museum/AssetIds.luau`
 - **Goal:** A night-time, low-detail city (towers with lit windows, low blocks, trees and bamboo) fills the distance around the museum, so the helicopter's flight and the exterior shots are not over black emptiness (Kirtan, 2026-12-13, with a photo of a lit museum garden with bamboo and a pool).
 - Details: [docs/tasks/T65.md](docs/tasks/T65.md)
