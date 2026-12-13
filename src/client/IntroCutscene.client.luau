@@ -4,8 +4,9 @@
 -- Space (or the button) votes to skip it, and it ends for everyone once a majority of players have voted (BreachService
 -- counts them). Everything drawn here is local to this client and removed when it ends; the server
 -- builds the real ropes or hole at the same moment.
--- The helicopter breach plays as three shots: the museum from outside at night, the helicopter flying in over it, then a
--- white cut to the atrium floor as it drops in through the glass and the ropes unroll.
+-- The helicopter breach plays as five shots: the museum from outside at night, the helicopter roaring past, the thieves
+-- sitting in its open door, the hover that bursts the glass, then a white cut to the atrium floor as they slide down the
+-- ropes. The aircraft and the figures aboard come from HeliModel.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Debris = game:GetService("Debris")
@@ -16,6 +17,9 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local BreachLayout = require(ReplicatedStorage:WaitForChild("BreachLayout"))
+local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
+local HeliModel = require(ReplicatedStorage:WaitForChild("HeliModel"))
+local SoundBank = require(ReplicatedStorage:WaitForChild("SoundBank"))
 local MuseumPlan = require(ReplicatedStorage:WaitForChild("MuseumPlan"))
 
 local ACTION = "IntroCutscene"
@@ -25,8 +29,11 @@ local BARS_IN = 0.6 -- seconds the letterbox takes to slide in (it slides out du
 local GAME_FOV = 70 -- the field of view gameplay uses
 local FAR_BLUR = 0.35 -- depth of field behind the focal point, only while the cutscene plays
 local SWOOP, SWOOP_SKIPPED = 1.2, 0.6 -- seconds of the final move to behind the player's character
-local OUTSIDE = 7.5 -- seconds of the helicopter cutscene spent outside, before the drop in
-local DROP_HEIGHT = 120 -- studs above its hover that the helicopter starts the drop
+-- When the helicopter cutscene's shots start, in seconds (the first starts at 0).
+local FLY_PAST, AT_THE_DOOR, HOVER = 3, 6, 8.5
+local GLASS_BREAKS = 9.7
+local OUTSIDE = 10.5 -- the cut to the atrium floor
+local SLIDE_TIME = 2 -- seconds a thief takes down a rope
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera :: Camera
@@ -143,173 +150,247 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 -- ------------------------------------------------------------------ helicopter
 
-local function helicopterScene(entry: CFrame): Scene
-	local oculus = MuseumPlan.Origin * CFrame.new(0, 124, 0) -- the glass
-	local ropes = BreachLayout.GetRopes(entry, MuseumPlan.Origin)
-	local height = BreachLayout.HELICOPTER_HEIGHT
-	local body: Part, tail: Part, fin: Part, rotor: Part, rotor2: Part, beam: Part, spot: SpotLight
-	local ropeParts: { Part } = {}
-
-	local function setup(cleanup: { Instance })
-		local dark, metal = Color3.fromRGB(38, 42, 48), Enum.Material.Metal
-		body = makePart(Vector3.new(7, 6, 12), CFrame.identity, dark, metal, cleanup)
-		body.Shape = Enum.PartType.Ball
-		tail = makePart(Vector3.new(1.2, 1.2, 12), CFrame.identity, dark, metal, cleanup)
-		fin = makePart(Vector3.new(0.4, 4, 2), CFrame.identity, dark, metal, cleanup)
-		rotor = makePart(Vector3.new(30, 0.15, 1.4), CFrame.identity, Color3.fromRGB(20, 20, 20), metal, cleanup)
-		rotor2 = makePart(Vector3.new(1.4, 0.15, 30), CFrame.identity, Color3.fromRGB(20, 20, 20), metal, cleanup)
-		-- The searchlight: a faint cone of light under the helicopter, and a real light on whatever it shines on.
-		beam = makePart(
-			Vector3.new(270, 34, 34),
-			CFrame.identity,
-			Color3.fromRGB(255, 238, 190),
-			Enum.Material.Neon,
-			cleanup
-		)
-		beam.Shape = Enum.PartType.Cylinder
-		beam.Transparency = 1
-		spot = Instance.new("SpotLight")
-		spot.Face = Enum.NormalId.Bottom
-		spot.Angle = 40
-		spot.Range = 320
-		spot.Brightness = 6
-		spot.Color = Color3.fromRGB(255, 238, 190)
-		spot.Shadows = false
-		spot.Parent = body
-		for i = 1, #ropes do
-			ropeParts[i] = makePart(
-				Vector3.new(0.3, 0.3, 0.1),
-				CFrame.identity,
-				Color3.fromRGB(176, 150, 98),
-				Enum.Material.Fabric,
-				cleanup
-			)
+-- The body colour of each thief in the round, in the order they are given ropes.
+local function thiefColors(): { Color3 }
+	local colors = {}
+	for _, other in Players:GetPlayers() do
+		if other.Team and other.Team.Name == "Thieves" then
+			table.insert(colors, CosmeticCatalogue.Resolve(other:GetAttribute("EquippedOutfit"), "Outfit").Color)
 		end
 	end
+	return colors
+end
 
-	-- The helicopter is built round `body`; its other parts are placed from it each frame.
-	local function place(at: CFrame, t: number)
-		body.CFrame = at
-		tail.CFrame = at * CFrame.new(0, 0.6, 9)
-		fin.CFrame = at * CFrame.new(0, 2.6, 14.5)
-		local spin = at * CFrame.new(0, 4, 0) * CFrame.Angles(0, t * 40, 0)
-		rotor.CFrame = spin
-		rotor2.CFrame = spin
+local function lerp(a: number, b: number, alpha: number): number
+	return a + (b - a) * alpha
+end
+
+-- A thin part from one point to another; nothing when they are (nearly) the same.
+local function stretch(rope: Part, from: Vector3, to: Vector3)
+	local length = (to - from).Magnitude
+	rope.Transparency = if length < 0.2 then 1 else 0
+	if length >= 0.2 then
+		rope.Size = Vector3.new(0.25, 0.25, length)
+		rope.CFrame = CFrame.lookAt((from + to) / 2, to)
+	end
+end
+
+local function helicopterScene(entry: CFrame): Scene
+	local origin = MuseumPlan.Origin.Position
+	local function over(x: number, y: number, z: number): Vector3
+		return origin + Vector3.new(x, y, z)
+	end
+	local oculus = MuseumPlan.Origin * CFrame.new(0, 124, 0) -- the glass
+	local ropes = BreachLayout.GetRopes(entry, MuseumPlan.Origin)
+	local hover = over(0, BreachLayout.HELICOPTER_HEIGHT, 0)
+	local east = CFrame.Angles(0, math.rad(-90), 0) -- the way it flies in: a door each to the north and south
+	-- Where each rope leaves the helicopter.
+	local anchors = {
+		Vector3.new(-3.7, -3.1, 1.3),
+		Vector3.new(-3.7, -3.1, -0.9),
+		Vector3.new(3.7, -3.1, -0.9),
+		Vector3.new(3.7, -3.1, 1.3),
+	}
+
+	local heli: HeliModel.Heli
+	local figures: { HeliModel.Figure } = {}
+	local upper: { Part }, lower: { Part } = {}, {} -- each rope above and below the glass
+	local liveCleanup: { Instance }
+
+	local function setup(cleanup: { Instance })
+		liveCleanup = cleanup
+		heli = HeliModel.Create()
+		table.insert(cleanup, heli.Model)
+		for i, color in thiefColors() do
+			if i > #HeliModel.Seats then
+				break -- no more room aboard
+			end
+			figures[i] = HeliModel.Figure(color)
+			table.insert(cleanup, figures[i].Model)
+		end
+		local hemp = Color3.fromRGB(176, 150, 98)
+		for i = 1, #ropes do
+			for _, list in { upper, lower } do
+				list[i] = makePart(Vector3.one * 0.1, CFrame.identity, hemp, Enum.Material.Fabric, cleanup)
+				list[i].Transparency = 1
+			end
+		end
+		SoundBank.Create("HeliRotor", heli.Body):Play()
 	end
 
 	local broke = false
-	local function breakGlass(cleanup: { Instance })
+	local function breakGlass()
 		broke = true
-		flash.BackgroundTransparency = 0
-		for _ = 1, 70 do
+		for _ = 1, 90 do
 			local angle = rng:NextNumber(0, math.pi * 2)
 			local radius = rng:NextNumber(0, 11)
-			local size = rng:NextNumber(0.4, 1.4)
+			local size = rng:NextNumber(0.4, 1.6)
 			local shard = makePart(
 				Vector3.new(size, size * 0.2, size * rng:NextNumber(0.6, 1.2)),
 				oculus * CFrame.new(math.cos(angle) * radius, 0, math.sin(angle) * radius),
 				Color3.fromRGB(190, 225, 240),
 				Enum.Material.Glass,
-				cleanup
+				liveCleanup
 			)
-			shard.Transparency = 0.4
+			shard.Transparency = 0.3
 			shard.Anchored = false
 			shard.AssemblyLinearVelocity =
-				Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(-20, 0), rng:NextNumber(-8, 8))
+				Vector3.new(rng:NextNumber(-14, 14), rng:NextNumber(-20, 18), rng:NextNumber(-14, 14))
 			shard.AssemblyAngularVelocity = Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(-6, 6), 0)
 			Debris:AddItem(shard, 3.5)
 		end
 	end
 
-	local liveCleanup: { Instance }
-
-	-- Shot 1 and 2, from outside: the museum at night, then the helicopter flying in over it. Ends over the glass, where
-	-- the drop in begins.
-	local from = Vector3.new(-340, 38, 335)
-	local to = Vector3.new(-300, 64, 322)
-	local domeLook = MuseumPlan.Origin.Position + Vector3.new(0, 92, 0)
-	local arrive = MuseumPlan.Origin.Position + Vector3.yAxis * (height + DROP_HEIGHT)
-	local depart = Vector3.new(-720, 330, -220) -- far off to the left, a speck with a light
-	local flyDirection = (arrive - depart).Unit
-
-	local function outside(t: number): Vector3
-		local flown = math.clamp(t / OUTSIDE, 0, 1)
-		local eased = 1 - (1 - flown) ^ 1.7 -- fast at first, then slowing down over the glass
-		local bob = Vector3.new(0, math.sin(t * 2.1) * 1.2, 0) * flown
-		local position = depart:Lerp(arrive, eased) + bob
-		local bank = CFrame.Angles(0, 0, -0.28 * (1 - flown) * (1 - flown))
-		place(CFrame.lookAt(position, position + flyDirection) * bank, t)
-		beam.Transparency = 0.9
-		beam.CFrame = body.CFrame * CFrame.new(0, -135, 0) * CFrame.Angles(0, 0, math.rad(90))
-		spot.Enabled = true
-
-		caption.TextTransparency = 1 - math.min(between(t, 0.5, 1.4), 1 - between(t, 3, 3.9))
-		flash.BackgroundTransparency = 1 - between(t, OUTSIDE - 0.45, OUTSIDE)
-		for _, part in ropeParts do
-			part.Size = Vector3.new(0.3, 0.3, 0.1)
-			part.CFrame = CFrame.new(0, -500, 0)
-		end
-
-		local camera_ = from:Lerp(to, between(t, 0, OUTSIDE))
-		local look = domeLook:Lerp(position, between(t, 2.4, 5.4))
-		camera.CFrame = shake(CFrame.lookAt(camera_, look), 0.04 + 0.12 * flown * flown)
-		return look
+	-- A thief sitting at their seat, legs swinging. `kick` (0 to 1) straightens the legs, to send the ropes out.
+	local function sit(i: number, at: CFrame, t: number, kick: number)
+		local swing = math.sin(t * 3 + i * 1.7) * 10
+		figures[i].Pose(at * HeliModel.Seats[i], 90, lerp(-90 + swing, -5, kick), 25)
 	end
 
-	-- Shot 3, from the atrium floor: the helicopter drops through the glass and the ropes unroll.
-	local function inside(t: number, since: number): Vector3
-		local hover = MuseumPlan.Origin.Position + Vector3.yAxis * height -- over the oculus
-		local descent = between(t, 1.4, 3.4)
-		local at = CFrame.new(hover + Vector3.yAxis * DROP_HEIGHT * (1 - descent)) * CFrame.Angles(0, since * 0.15, 0)
-		place(at, since)
-		beam.Transparency = 1 -- the cone would wash out the view up through the well
-		spot.Enabled = false
-		caption.TextTransparency = 1
-		if t >= 1.4 and not broke then
-			breakGlass(liveCleanup)
+	local function aboard(at: CFrame, t: number, kick: number)
+		for i = 1, #figures do
+			sit(i, at, t, if i == 1 then kick else 0)
 		end
-		flash.BackgroundTransparency = if t < 1.4 then between(t, 0, 0.35) else math.clamp((t - 1.4) / 0.5, 0, 1)
+	end
 
-		local unroll = between(t, 3.4, 5.4)
-		for i, rope in ropes do
-			local tip = rope.Top:Lerp(rope.Base, unroll)
-			local part = ropeParts[i]
-			part.Size = Vector3.new(0.3, 0.3, math.max(0.1, (rope.Top - tip).Magnitude))
-			part.CFrame = CFrame.lookAt((rope.Top + tip) / 2, tip)
+	-- Ropes hanging from the doors, `length` studs long.
+	local function dangle(at: CFrame, length: number, t: number)
+		for i = 1, #ropes do
+			local top = at * anchors[i]
+			local sway = Vector3.new(math.sin(t * 3 + i) * 0.04, 0, math.cos(t * 2.4 + i) * 0.04) * length
+			stretch(upper[i], top, top - Vector3.yAxis * math.max(0, length) + sway)
+			stretch(lower[i], top, top)
 		end
+	end
 
-		-- From the floor looking up through the well, then down to where the ropes land.
-		local eye = Vector3.new(0, 10, 40) + MuseumPlan.Origin.Position
-		local lookUp = MuseumPlan.Origin.Position + Vector3.new(0, 105, 0)
-		local lookDown = entry.Position + Vector3.new(0, 6, 0)
-		local look = lookUp:Lerp(lookDown, between(t, 4.6, 6.4))
-		local rumble = if t > 1.2 and t < 3.6 then 0.5 else 0.05
+	-- Puts the camera at `eye` looking at `look`, and returns `look` for the focus.
+	local function shoot(eye: Vector3, look: Vector3, fov: number, rumble: number): Vector3
+		camera.FieldOfView = fov
 		camera.CFrame = shake(CFrame.lookAt(eye, look), rumble)
 		return look
 	end
 
-	local function frame(t: number)
-		if t < OUTSIDE then
-			return outside(t)
+	-- 1: the museum at night, and a light coming.
+	local function approach(t: number): Vector3
+		local s = t / FLY_PAST
+		local position = over(-60, 205, -130):Lerp(over(-100, 185, -20), s)
+		heli.Place(CFrame.lookAt(position, position + Vector3.new(-40, -20, 110)), t)
+		heli.Aim(position + Vector3.new(30, -60, 30))
+		aboard(heli.Model:GetPivot(), t, 0)
+		caption.TextTransparency = 1 - math.min(between(t, 0.3, 1), 1 - between(t, 2.3, 2.9))
+		return shoot(over(-330, 40, 335):Lerp(over(-305, 56, 322), smooth(s)), over(0, 90, 0), lerp(56, 48, s), 0.03)
+	end
+
+	-- 2: it roars past, close enough to fill the screen.
+	local function flyPast(t: number): Vector3
+		local s = (t - FLY_PAST) / (AT_THE_DOOR - FLY_PAST)
+		local u = s + 0.08 * math.sin(math.pi * 2 * s) -- lingers as it passes
+		local eye = over(-70, 150, 95)
+		local p0 = eye + Vector3.new(-130, 30, -60)
+		local p1 = eye + Vector3.new(-8, 6, -24)
+		local p2 = eye + Vector3.new(110, 16, -30)
+		local position = p0:Lerp(p1, u):Lerp(p1:Lerp(p2, u), u)
+		local ahead = (p1 - p0):Lerp(p2 - p1, u)
+		local bank = 0.45 * math.sin(math.pi * u)
+		heli.Place(CFrame.lookAt(position, position + ahead) * CFrame.Angles(-0.08, 0, bank), t)
+		heli.Aim(position + ahead.Unit * 30 + Vector3.new(0, -45, 0))
+		aboard(heli.Model:GetPivot(), t, 0)
+		local near = math.clamp(1 - ((position - eye).Magnitude - 30) / 90, 0, 1)
+		return shoot(eye, position, 58, 0.05 + 0.6 * near * near)
+	end
+
+	-- 3: at the open door, over the roof. A thief kicks the ropes out.
+	local function atTheDoor(t: number): Vector3
+		local s = (t - AT_THE_DOOR) / (HOVER - AT_THE_DOOR)
+		local position = over(-130, 176, 36):Lerp(over(-55, 170, 10), s) + Vector3.yAxis * math.sin(t * 4) * 0.4
+		local at = CFrame.new(position) * east * CFrame.Angles(-0.06, 0, math.sin(t * 2.2) * 0.04)
+		heli.Place(at, t)
+		heli.Aim(position + Vector3.new(45, -50, -10))
+		aboard(at, t, between(t, 7.3, 7.6) - between(t, 7.8, 8.2))
+		dangle(at, 34 * between(t, 7.5, 8.3), t)
+		local eye = at * Vector3.new(21, 6, -9):Lerp(Vector3.new(15, 3.5, -4.5), smooth(s))
+		return shoot(eye, at * Vector3.new(0, -3, 0.2), 55, 0.07)
+	end
+
+	-- 4: it flares, stops over the glass and breaks it.
+	local function overTheGlass(t: number): Vector3
+		local a = math.clamp((t - HOVER) / 1.4, 0, 1)
+		local position = over(-55, 170, 10):Lerp(hover, 1 - (1 - a) * (1 - a)) + Vector3.yAxis * math.sin(t * 4) * 0.4
+		local flare = 0.3 * math.sin(math.pi * a) -- nose up to brake
+		local at = CFrame.new(position) * east * CFrame.Angles(flare, 0, math.sin(t * 2.2) * 0.04)
+		heli.Place(at, t)
+		heli.Aim(Vector3.new(position.X + 8, oculus.Position.Y, position.Z))
+		aboard(at, t, 0)
+		dangle(at, math.min(34, position.Y - oculus.Position.Y - 3), t)
+		if t >= GLASS_BREAKS and not broke then
+			breakGlass()
 		end
-		return inside(t - OUTSIDE, t)
+		flash.BackgroundTransparency = 1 - between(t, OUTSIDE - 0.3, OUTSIDE)
+		local rumble = if broke then 0.5 else 0.05 + 0.2 * a
+		return shoot(over(30, 147, 38), over(0, 135, 0), lerp(56, 48, between(t, HOVER, OUTSIDE)), rumble)
+	end
+
+	-- 5: from the atrium floor, the thieves come down the ropes.
+	local function slideDown(t: number): Vector3
+		-- Held back a little from the middle, so that it shows through the glass from where the camera stands.
+		local position = hover + Vector3.new(0, math.sin(t * 1.7) * 0.5, -7)
+		local at = CFrame.new(position) * east
+		heli.Place(at, t)
+		heli.Aim(Vector3.new(entry.Position.X, origin.Y, entry.Position.Z)) -- a shaft of light down the well
+		flash.BackgroundTransparency = between(t, OUTSIDE, OUTSIDE + 0.5)
+
+		local unroll = between(t, OUTSIDE, OUTSIDE + 0.7)
+		for i, rope in ropes do
+			stretch(upper[i], at * anchors[i], rope.Top)
+			stretch(lower[i], rope.Top, rope.Top:Lerp(rope.Base, unroll))
+		end
+
+		local stagger = math.min(0.25, 0.9 / math.max(#figures - 1, 1))
+		for i, figure in figures do
+			local began = OUTSIDE + 0.5 + (i - 1) * stagger
+			if t < began then
+				sit(i, at, t, 0)
+				continue
+			end
+			local rope = ropes[(i - 1) % #ropes + 1]
+			local down = smooth(math.clamp((t - began) / SLIDE_TIME, 0, 1))
+			local landed = began + SLIDE_TIME
+			local crouch = between(t, landed - 0.15, landed + 0.1)
+			local stand = between(t, landed + 0.25, landed + 0.55)
+			local hip = lerp(lerp(25, 70, crouch), 0, stand)
+			local knee = lerp(lerp(-45, -120, crouch), 0, stand)
+			local arm = lerp(lerp(165, 45, crouch), 0, stand)
+			local feet = rope.Top:Lerp(rope.Base, down) + Vector3.new(0, 0, 0.8 * (1 - crouch))
+			-- They face as the real characters will when the round puts them here.
+			figure.Pose(CFrame.new(feet + Vector3.yAxis * HeliModel.RootHeight(hip, knee)), hip, knee, arm)
+		end
+
+		local tilt = between(t, OUTSIDE + 0.8, OUTSIDE + 2.3)
+		local look = position:Lerp(entry.Position + Vector3.new(0, 4, 0), tilt)
+		local rumble = if t < OUTSIDE + 0.7 then 0.35 else 0.04
+		return shoot(over(0, 8, 46), look, lerp(34, 60, tilt), rumble)
 	end
 
 	return {
-		beats = {
-			{ at = 0, fov = 56 },
-			{ at = 2.4, fov = 48 },
-			{ at = 4.4, fov = 38 }, -- a long lens on the helicopter
-			{ at = OUTSIDE, fov = 64 },
-			{ at = OUTSIDE + 1.4, fov = 56 },
-			{ at = OUTSIDE + 3.4, fov = 60 },
-			{ at = OUTSIDE + 4.6, fov = 52 },
-		},
-		setup = function(cleanup)
-			liveCleanup = cleanup
-			setup(cleanup)
+		beats = {}, -- each shot sets its own field of view, so that the cuts are clean
+		setup = setup,
+		frame = function(t: number)
+			if t < OUTSIDE then
+				flash.BackgroundTransparency = 1
+			end
+			if t < FLY_PAST then
+				return approach(t)
+			end
+			caption.TextTransparency = 1
+			if t < AT_THE_DOOR then
+				return flyPast(t)
+			elseif t < HOVER then
+				return atTheDoor(t)
+			elseif t < OUTSIDE then
+				return overTheGlass(t)
+			end
+			return slideDown(t)
 		end,
-		frame = frame,
 	}
 end
 
