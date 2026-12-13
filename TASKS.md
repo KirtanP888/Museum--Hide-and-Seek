@@ -207,10 +207,10 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T31.md](docs/tasks/T31.md)
 
 ### T32. Security obstacles: fuse box power cut, then laser tripwires
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T16 (role lighting)
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T16 (role lighting)
 - **Files:** new `src/server/PowerCut.luau`, `src/server/MuseumSetup.luau`, `src/shared/LightingConfig.luau`, `src/client/RoleLighting.client.luau`, `studio/museum` (fuse box spots)
 - **Goal:** The museum gives both roles more to play with than walls and statues.
-- **Next:** Both stages built; needs a 2-player round (laser tablet alert, guard hunting in a cut wing) after a Rojo sync.
+- **Next:** Nothing required; a guard hunting a dark wing freely would be a fair balance check.
 - Details: [docs/tasks/T32.md](docs/tasks/T32.md)
 
 ### T33. Getaway phase when the quota is within reach
@@ -226,9 +226,10 @@ measure and test, so they can go any time. Suggested first: T26, T27, T28.
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
 
 ### T36. Gamepad and touch pass
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; T9 covers phone frame rate, this is controls
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** none; T9 covers phone frame rate, this is controls
 - **Files:** `src/shared/*Input.model.json`, `src/client/HelpClient.client.luau`, `src/client/Minimap.client.luau`, `src/gui`
 - **Goal:** Every action can be done on keyboard, gamepad and touch.
+- **Next:** A human with a real gamepad and phone: shop navigation, guard tablet, spectator buttons.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 
 ## Playtest feedback (added 2026-12-12, from Ben)
@@ -269,9 +270,10 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T45.md](docs/tasks/T45.md)
 
 ### T47. One small green spiral staircase is rotated too far, so its exit goes into the walls
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/museum/Shell.luau`
 - **Goal:** Every small spiral staircase lets you off onto open floor, not into a wall.
+- **Next:** Publish the place so players get it.
 - Details: [docs/tasks/T47.md](docs/tasks/T47.md)
 
 ### T48. Models for the guard's held items, so the inventory slots look better
@@ -307,7 +309,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** none; T3 also lists the cutscene files
 - **Files:** `src/client/IntroCutscene.client.luau`, `src/shared/BreachLayout.luau`, new `src/shared/HeliModel.luau`, `src/shared/SoundBank.luau`
 - **Goal (Ben, 2026-12-12):** A clearly visible helicopter flies the robbers in, they slide down ropes from it, and the animation looks cool. Today it reads as just a spotlight.
-- **Next:** Built. Needs a human to watch it at full speed in a 2-player round (motion, rope timing, phone screen).
+- **Next:** Watch one helicopter intro from 6 to 10 s (two screenshots there showed only the lights); check a phone.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
 
 ### T53. Guard tablet: a simpler camera tab that helps more
@@ -365,7 +367,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T62.md](docs/tasks/T62.md)
 
 ### T63. Z-fighting, second pass (lobby and museum still flicker)
-- **Status:** BLOCKED (builders fixed; needs `Build.Museum()` and the lobby build in the shared place, then a look) · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** BLOCKED (built in the shared place; needs a look by eye) · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/build_lobby.luau`, `studio/museum/Shell.luau`, `studio/diagnostics/Sweep.luau`
 - **Goal:** Kirtan still sees flickering surfaces in the lobby and the museum after T6.
 - Details: [docs/tasks/T63.md](docs/tasks/T63.md)
@@ -395,9 +397,10 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T67.md](docs/tasks/T67.md)
 
 ### T68. Lobby training course: remove the lasers, make it harder and larger
-- **Status:** BLOCKED (built in the script; needs `build_lobby.luau` run in the shared place and a climb) · **Owner:** Ben's Claude · **Depends on:** none
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/build_lobby.luau` (east wing, 'a climb to the golden idol'), then re-run it in Studio (Edit mode) so the lobby in the place updates
 - **Goal:** Remove the painted laser lines (the three coral neon `Laser` bars and their `LaserPost`s) from the lobby's training course, and make the course a little harder and larger: a longer wing, more and farther-apart steps, a moving or narrower section, and a taller idol (Kirtan, 2026-12-13).
+- **Next:** Publish the place so players get it.
 - Details: [docs/tasks/T68.md](docs/tasks/T68.md)
 
 ## Notes and follow-ups
@@ -457,3 +460,4 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
     and pings the guards, with no message to the thief. `ThiefController`: `readWall` gave a cap of 0 and `updateBlend` stops at 0.
   - **T49** results are on its card; mark it DONE if the two unchecked items are fine by you.
 - 2026-12-12, Ben's Claude: **builder lock taken.** Rojo is connected to the shared place from `main`; running `build_lobby.luau` (T68, T63) and 2-player tests there. Do not run a builder until this is released.
+- 2026-12-12, Ben's Claude: **builder lock released.** `build_lobby.luau` and `Build.Museum()` were run in the shared place from `main` plus a small `Furnish.luau` flicker fix; the place is not published. T32, T47 and T68 are done.
