@@ -98,13 +98,13 @@ local function accuse(guard: Player): string?
 	if left <= 0 then
 		return "No accusations left this round"
 	end
+	ready[guard] = os.clock() + CONFIG.Cooldown -- a miss waits too: the search is the costly part
 	local found, thief, decoy = findFigure(character, root)
 	if not found then
 		return "Nothing to accuse here. Face a figure up close"
 	end
 	guard:SetAttribute("Accusations", left - 1)
 	if thief then
-		ready[guard] = os.clock() + CONFIG.Cooldown
 		caught:Fire(guard, thief)
 		return `Caught! {thief.DisplayName} was hiding there`
 	end

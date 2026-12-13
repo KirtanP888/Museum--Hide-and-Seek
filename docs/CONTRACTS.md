@@ -8,7 +8,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 
 | Remote | Class | Direction and arguments | Server side | Client side |
 |---|---|---|---|---|
-| `Accuse` | RemoteEvent | client fires no args; server replies `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
+| `Accuse` | RemoteEvent | client fires no args (guard, `InGame`, 1 s between tries); server replies `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
 | `BlendMotion` | UnreliableRemoteEvent | client to server: `pixels: number` (camera motion; server ignores non-numbers, caps at `MAX_MOTION`) | `shared/ThiefController.luau` | same file |
 | `BuyCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `ClaimQuest` | RemoteFunction | client invokes `(id: string)` (a quest id); returns `(ok: boolean, message: string)`; the server checks it is finished, unclaimed and the player is in the lobby | `server/ChallengeService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
@@ -19,9 +19,9 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `IntroSkipVote` | RemoteEvent | client fires no args | `server/BreachService.luau` | `client/IntroCutscene.client.luau` |
 | `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean)` | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
 | `OpenShop` | RemoteEvent | server to client, no args | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
-| `ThiefAction` | RemoteEvent | client to server: action string `"Taunt"`, `"NextPose"`, `"SprintStart"`, `"SprintStop"`, `"Camouflage"`, `"TurnLeft"`, `"TurnRight"` | `shared/ThiefController.luau` | same file |
+| `ThiefAction` | RemoteEvent | client to server: action string `"Taunt"`, `"NextPose"`, `"SprintStart"`, `"SprintStop"`, `"Camouflage"`, `"TurnLeft"`, `"TurnRight"` (`"Camouflage"` starts a blend in `InGame` only) | `shared/ThiefController.luau` | same file |
 | `ThiefPing` | RemoteEvent | server to client: `(positions: {Vector3}?, duration: number)`; thieves get `nil`, guards get the list | `server/PingService.luau` | `client/Minimap.client.luau` |
-| `TriggerAlarm` | RemoteEvent | client fires no args; the server decides cooldown (`AlarmReadyAt`) | `server/AlarmService.luau` | `gui/GuardTablet/CameraController.client.luau` |
+| `TriggerAlarm` | RemoteEvent | client fires no args; guard holding the tablet, `InGame` only; the server decides cooldown (`AlarmReadyAt`) | `server/AlarmService.luau` | `gui/GuardTablet/CameraController.client.luau` |
 
 ## 2. Input contexts (`src/shared/*Input.model.json`, `MapInput`)
 
