@@ -1,5 +1,5 @@
 --!strict
--- The lobby's cosmetic shop: outfits, flashlight skins, ghost flair, game passes and Coin Packs (see CosmeticCatalogue).
+-- The lobby's cosmetic shop: outfits, flashlight skins, ghost flair, game passes and Gem Packs (see CosmeticCatalogue).
 -- It only exists in the lobby: the SHOP button hides, and the panel closes, as soon as the player is on a team, is a
 -- spectating ghost or the intro cutscene starts. The server checks every purchase again (MonetizationService), so this only
 -- draws the state it reads from the player attributes and sends requests. Sizes are scale-based, with size and text
@@ -337,9 +337,9 @@ local function passesTab()
 			end)
 		end
 	end
-	heading("Token Packs")
+	heading("Gem Packs")
 	for _, pack in CosmeticCatalogue.CoinPacks do
-		local _, action = row(pack.Name, `{pack.Coins} Tokens`, Previews.Pack(pack.Key))
+		local _, action = row(pack.Name, `{pack.Coins} Gems`, Previews.Pack(pack.Key))
 		if pack.ProductId == 0 then
 			action.Text = "Soon"
 		else
@@ -401,7 +401,7 @@ local function questRow(entry: any)
 	text(frame, {
 		Position = UDim2.fromScale(0.03, 0.74),
 		Size = UDim2.fromScale(0.6, 0.2),
-		Text = `Reward: {entry.reward} Tokens`,
+		Text = `Reward: {entry.reward} Gems`,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = GOLD,
 		MaxTextSize = 14,
@@ -442,7 +442,7 @@ local function render()
 		end
 	end
 	order = 0
-	coins.Text = `Tokens: {player:GetAttribute("Coins") or 0}`
+	coins.Text = `💎 Gems: {player:GetAttribute("Coins") or 0}`
 	for i, tabButton in tabButtons do
 		tabButton.BackgroundColor3 = if i == tab then GOLD else GREY
 		tabButton.TextColor3 = if i == tab then Color3.fromRGB(20, 20, 24) else Color3.new(1, 1, 1)

@@ -121,7 +121,7 @@ went out when it breaks a decoy (`server/FlashlightService.luau`).
 ## 4. Saved player data (`server/PlayerDataService.luau`)
 
 DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with `UpdateAsync`. A failed load sets `DataReady = false` and nothing is ever saved for that player.
-`Coins` is called Tokens on screen (T73); the saved key name stays `Coins`.
+`Coins` is called Gems on screen (T89); the saved key and player attribute names stay `Coins`.
 
 | Key | Type | Notes |
 |---|---|---|

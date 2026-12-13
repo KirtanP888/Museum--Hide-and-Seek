@@ -2,8 +2,8 @@
 -- Quests (rules in Challenges): a one-time Starter chain and three daily quests (Thief, Guard, Any). RoundManager reports
 -- what happens (Count for live events such as blending, RecordRound after a round with a human opponent); the player
 -- claims a finished quest with the RemoteFunction "ClaimQuest" (id: string) -> (ok: boolean, message: string). The server
--- checks everything again: a quest pays once, only when finished, and only from the lobby. Payouts are flat Tokens, so the
--- 2x Tokens pass does not double them. Also awards badges.
+-- checks everything again: a quest pays once, only when finished, and only from the lobby. Payouts are flat Gems, so the
+-- 2x Gems pass does not double them. Also awards badges.
 -- Publishes the player attribute "Quests" (JSON from Challenges.View) for the lobby panel.
 
 local BadgeService = game:GetService("BadgeService")

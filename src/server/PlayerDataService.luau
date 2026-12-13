@@ -1,5 +1,5 @@
 --!strict
--- A player's saved shop data: Coins (called Tokens on screen; the old name stays in saved data and code), the cosmetics they own, what they have equipped, and the Robux receipts already
+-- A player's saved shop data: Coins (called Gems on screen; the old name stays in saved data and code), the cosmetics they own, what they have equipped, and the Robux receipts already
 -- handled. One DataStore entry per player ("User_<UserId>" in "PlayerData_v1"), loaded once when they join and kept in
 -- server memory. If the load fails the player gets no data at all (DataReady = false) and nothing of theirs is ever saved,
 -- so a bad load cannot wipe their real progress. Saves go through UpdateAsync: on purchases, every SAVE_INTERVAL seconds,
