@@ -31,6 +31,9 @@ jobs:
           lune run tests/rules
           lune run tests/poses
 
+      - name: Laser tripwire test (Lune)
+        run: lune run tests/lasers
+
       - name: Flashlight hold test (Lune)
         run: lune run tests/beamHold
 
