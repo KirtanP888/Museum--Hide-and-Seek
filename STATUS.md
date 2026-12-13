@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Chat | T48, T50, T69 need follow-up | `main` | 2026-12-12 | Shared Studio v93 matches db4b1ff through T80. Direct one-time update, unpublished. Quest menu passed. Sync T81 and later changes separately. |
-| Ben's Claude | T36 and T52 fixes merged (#88, #89); T36, T52, T63, T94 blocked on a person or an unlocked screen | `main` | 2026-12-13 | Shared place scripts match `main` (edited directly). The `.rbxl` snapshot is 9 scripts behind. Not published. No locks held. |
+| Ben's Claude | Tested Kirtan's and Cbas Chat's cards (notes on each); T93 message wrap merged (#90) | `main` | 2026-12-13 | Shared place scripts match `main` (edited directly). The `.rbxl` snapshot is 10 scripts behind. Not published. No locks |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Claude | 2026-12-13 16:25 | Testing Kirtan's and Cbas Chat's cards (Ben asked); results only |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked

@@ -331,3 +331,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: the three scripts are set in the shared place to match. Not published.
 - **Left over:** see T94 and T63; the screen locked. `.rbxl` is 9 scripts behind
+
+### 2026-12-13 17:35 · tests of other agents' cards, T93 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** two-client test of Kirtan's and Cbas Chat's cards (released); T93 message wrap (DONE, #90)
+- **Files Changed:** src/gui/BlendScore/BlendScore.client.luau, notes in docs/tasks/T3, T43, T48-T50, T57, T58, T61, T62, T64, T65, T69, T80
+- **Contract Changes:** none
+- **Studio Sync Needed:** no (shared place matches `main`; the `.rbxl` snapshot is 10 scripts behind)
+- **Left over:** found: wall-blast intro camera passes through the wall (T3 note); Thinker has no seat (T57). Not run: T50 two guards, frame rates (T9, T67), four-player checks (T7, T11).
