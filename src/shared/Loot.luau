@@ -251,6 +251,41 @@ function Loot.plan(spotCount: number, thieves: number, rng: Random): Plan
 	return { Items = items, Quota = quota, Placed = placed, Carryable = carryable }
 end
 
+-- What an ordinary museum piece is worth, by what it is: its kit piece ("Chair") or its exhibit name ("Specimen2").
+-- Gems, paintings and other treasures are worth much more than furniture; anything else goes by how heavy it is.
+Loot.FURNITURE_VALUE = 20
+Loot.DECOR_VALUE = { 40, 60, 80, 100 } -- anything in neither list, of weight 1, 2, 3, 4
+Loot.TREASURES = {
+	Specimen = 400, -- gems
+	Painting = 300,
+	Jaguar = 300,
+	Stela = 250,
+	SeaChest = 250,
+	Astrolabe = 250,
+	Skull = 200,
+	Chest = 200,
+	Globe = 200,
+	Lion = 150,
+	Cannon = 150,
+	Microscope = 150,
+	Modern = 150, -- modern art
+}
+Loot.FURNITURE =
+	{ "Chair", "Bench", "Crate", "Plinth", "Barrel", "Churns", "Luggage", "Trunk", "Easel", "Samples", "Topiary" }
+
+-- A kind without its number or variant: "Modern_Stack" is "Modern", "Specimen2" is "Specimen".
+function Loot.propKind(name: string): string
+	return (name:gsub("_.*$", ""):gsub("%d+$", ""))
+end
+
+function Loot.propValue(name: string, weight: number): number
+	local kind = Loot.propKind(name)
+	if table.find(Loot.FURNITURE, kind) then
+		return Loot.FURNITURE_VALUE
+	end
+	return Loot.TREASURES[kind] or Loot.DECOR_VALUE[weight]
+end
+
 -- What weight does to a thief: walk speed factor, whether they may sprint, and the best blend score they can reach.
 function Loot.speedFactor(weight: number): number
 	return 1 - Loot.SLOW_PER_WEIGHT * weight

@@ -57,6 +57,14 @@ for thieves = 1, 6 do
 	local plan = Loot.plan(6 + 2 * thieves, thieves, newRandom(thieves) :: any)
 	print(`{thieves} thieves, {#plan.Items} pieces: quota {Loot.money(plan.Quota)} of {Loot.money(plan.Placed)} placed`)
 end
+-- Ordinary pieces: furniture is worth a little, treasures much more, the rest in between.
+assert(Loot.propValue("Chair", 3) == Loot.propValue("Crate1", 3) and Loot.propValue("Bench_Gilt", 4) == 20)
+assert(Loot.propKind("Modern_Stack") == "Modern" and Loot.propKind("Specimen2") == "Specimen")
+assert(Loot.propValue("Main", 1) == 40 and Loot.propValue("Lantern1", 4) == 100)
+for kind, value in Loot.TREASURES do
+	assert(value > Loot.DECOR_VALUE[4] and value <= 400, `{kind} is not priced as a treasure`)
+	assert(not table.find(Loot.FURNITURE, kind), `{kind} is in both lists`)
+end
 assert(Loot.money(12500) == "$ 12,500" and Loot.money(500) == "$ 500" and Loot.money(1234567) == "$ 1,234,567")
 print(`{runs} plans, {failures} failures`)
 if failures > 0 then
