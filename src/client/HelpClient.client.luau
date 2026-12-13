@@ -251,6 +251,7 @@ Instance.new("UICorner", openButton).CornerRadius = UDim.new(0, 10)
 
 local shown: string? -- the role whose card is open
 local shownAt = 0
+local openedInRound = false -- read at round end, when the team is already gone
 local bannerId = 0 -- each banner shown or closed invalidates the earlier one's fade timer
 
 local function nameHelpKey()
@@ -292,6 +293,7 @@ local function show(role: string)
 	switchButton.Text = if role == "Thieves" then "Show the guard card" else "Show the thief card"
 	shown = role
 	shownAt = os.clock()
+	openedInRound = localPlayer.Team ~= nil
 	-- A phone has no room for the card beside the movement stick, or for the goal banner on top of the card.
 	local touch = Keys.Device() == "Touch"
 	card.AnchorPoint = Vector2.new(if touch then 0.5 else 0, 0.5)
@@ -398,7 +400,7 @@ workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 	if workspace:GetAttribute("RoundState") ~= "InGame" then
 		banner.Visible = false
 		bannerId += 1
-		if localPlayer.Team then
+		if openedInRound then
 			hide() -- an in-round card isn't wanted in the next lobby
 		end
 	else
