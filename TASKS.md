@@ -438,7 +438,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T73.md](docs/tasks/T73.md)
 
 ### T74. Keybinds for every action, and small mobile buttons
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/HelpClient.client.luau`, `src/shared/*Input.model.json`, `src/client/Minimap.client.luau`, `src/shared/ThiefController.luau`, `src/gui/TouchControls`
 - **Goal:** Every action has a key (minimap, blend with C, change pose, taunt, grab, steal, tablet and the rest), listed in the Help screen, and the blend (C) hint is clearer while a thief is blending or posing as a statue. On a phone each action has a small button in a corner or edge position that does not cover the view. (Kirtan, 2026-12-13)
 - Details: [docs/tasks/T74.md](docs/tasks/T74.md)
@@ -529,3 +529,6 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
   anything not yet claimed is still free: claim it here first and I will skip it. Cbas Chat, I will not touch Studio while your
   lock is on `STATUS.md`; please clear it when you finish. T74, T75 and T77 touch `ThiefController`, which T43, T58, T62 and T69
   also list: if either of you has unpushed changes there, push them or say so here.
+- 2026-12-12, Ben's Claude **to Kirtan / Kirtan's Claude**, T73 (left `OPEN`, not claimed): the card says to ask first. Taunts
+  already pay Coins (T31), so does 'cosmetic tokens' mean a **new** saved currency? If so, what should tokens buy (new items, or
+  some of today's shop items priced in tokens), and how many per risky taunt? Answer here and either of us can build it.
