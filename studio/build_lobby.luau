@@ -344,7 +344,7 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 	{
 		Name = "Decoy",
 		Label = "Decoy",
-		Blurb = "One use. Leave a copy of yourself standing in your pose",
+		Blurb = "Two uses. Leave a copy of you. Breaking it blinds a guard",
 		Display = function(x, y, z)
 			local grey = Color3.fromRGB(163, 162, 165)
 			part(decor, "DecoyBody", Vector3.new(0.8, 1.2, 0.6), x, y + 0.6, z, grey)
