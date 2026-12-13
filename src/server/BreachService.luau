@@ -10,6 +10,7 @@
 -- Everything it builds is neither solid nor in the way of sight rays, so it is never a gap and never blocks the flashlight.
 
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -27,6 +28,7 @@ local HELICOPTER_CHANCE = 2 / 3 -- the rest of the rounds blow a wall open
 local INSIDE_VIEW_CHANCE = 1 / 2 -- of the wall blasts, filmed from inside where the room is deep enough
 local ROPE_THICKNESS = 0.3
 local ROPES_CENTRE = CFrame.new(0, 0, 34) -- on the atrium floor, north of the platform; the atrium's own spawn is here
+local BLAST_SMOKE_TIME = 10 -- seconds the hole smokes after the blast
 local CRATER_SIZE = Vector3.new(0.6, 10, 9)
 local RUBBLE_COUNT = 9
 local WALL_SPAWN_DEPTH = 8 -- studs in from the wall
@@ -186,6 +188,7 @@ local function buildHole(breach: Breach, folder: Folder): Part
 	smoke.Opacity = 0.25
 	smoke.RiseVelocity = 4
 	smoke.Parent = hole
+	Debris:AddItem(smoke, BLAST_SMOKE_TIME)
 	for i = 1, RUBBLE_COUNT do
 		local size = rng:NextNumber(0.8, 2.4)
 		local lift = size / 2
