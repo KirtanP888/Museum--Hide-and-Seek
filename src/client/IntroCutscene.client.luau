@@ -414,7 +414,7 @@ local function wallBlastScene(wall: CFrame): Scene
 	local crew: { HeliModel.Figure } = {}
 	local dynamite: { Part } = {}
 	local spark: Part
-	local walkFrom = ground - into * 3.6
+	local walkFrom = ground - into * 5.6
 	local walkTo = ground - into * 17 + along * 11
 	local away = (walkTo - walkFrom) * Vector3.new(1, 0, 1)
 	local inside = ground + into * 9
@@ -466,10 +466,68 @@ local function wallBlastScene(wall: CFrame): Scene
 		emitter:Emit(count)
 	end
 
+	-- The hole itself: the wall (and the facade's lower bay over it) is cut open for the scene, so the thieves really do
+	-- run in through a gap. Local only, and undone with the scene; the round's own wall is untouched.
+	local HOLE_WIDTH, HOLE_HEIGHT = 9, 10
+	local function openHole()
+		local hidden: { [BasePart]: number } = {}
+		local space = wall * CFrame.new(0, HOLE_HEIGHT / 2, 0)
+		local parts = workspace:GetPartBoundsInBox(space, Vector3.new(8, HOLE_HEIGHT, HOLE_WIDTH))
+		for _, part in parts do
+			if not part:IsDescendantOf(workspace.Terrain) and not part:IsA("Terrain") and part.Anchored then
+				local exterior = part:FindFirstAncestor("Exterior") ~= nil
+				local lower = wall:PointToObjectSpace(part.Position).Y < 25
+				if exterior and lower then
+					hidden[part] = part.Transparency
+					part.Transparency = 1
+				elseif part.Name == "Wall" and part.ClassName == "Part" then
+					-- Cut the block in wall space: left and right of the hole, and the piece over it.
+					local at = wall:ToObjectSpace(part.CFrame)
+					local size = (at.Rotation * part.Size)
+					local sx, sy, sz = math.abs(size.X), math.abs(size.Y), math.abs(size.Z)
+					local lo = Vector3.new(at.X - sx / 2, at.Y - sy / 2, at.Z - sz / 2)
+					local hi = Vector3.new(at.X + sx / 2, at.Y + sy / 2, at.Z + sz / 2)
+					local halfHole = HOLE_WIDTH / 2
+					local function piece(a: Vector3, b: Vector3)
+						if b.X - a.X < 0.05 or b.Y - a.Y < 0.05 or b.Z - a.Z < 0.05 then
+							return
+						end
+						local copy = part:Clone()
+						for _, child in copy:GetChildren() do
+							child:Destroy()
+						end
+						copy.Size = b - a
+						copy.CFrame = wall * CFrame.new((a + b) / 2)
+						copy.CanCollide = false
+						copy.Parent = workspace
+						table.insert(liveCleanup, copy)
+					end
+					piece(lo, Vector3.new(hi.X, hi.Y, math.min(hi.Z, -halfHole)))
+					piece(Vector3.new(lo.X, lo.Y, math.max(lo.Z, halfHole)), hi)
+					piece(
+						Vector3.new(lo.X, math.max(lo.Y, HOLE_HEIGHT), math.max(lo.Z, -halfHole)),
+						Vector3.new(hi.X, hi.Y, math.min(hi.Z, halfHole))
+					)
+					hidden[part] = part.Transparency
+					part.Transparency = 1
+				end
+			end
+		end
+		local restore = Instance.new("Folder")
+		restore.Name = "HoleRestore"
+		restore.Parent = workspace
+		restore.Destroying:Connect(function()
+			for part, transparency in hidden do
+				part.Transparency = transparency
+			end
+		end)
+		table.insert(liveCleanup, restore)
+	end
+
 	local function explode()
 		fired = true
 		blast.Transparency = 0
-		crater.Transparency = 0
+		openHole()
 		shockwave.Transparency = 0.2
 		glow.Brightness = 12
 		flash.BackgroundTransparency = 0.05
@@ -566,7 +624,7 @@ local function wallBlastScene(wall: CFrame): Scene
 				crew[i] = HeliModel.Figure(colors[i] or plain)
 				table.insert(cleanup, crew[i].Model)
 			end
-			local at = ground - into * 1.5 + Vector3.yAxis * 1.4 + along * 0.5
+			local at = ground - into * 3.6 + Vector3.yAxis * 0.4 + along * 0.5
 			for i = -1, 1 do
 				local stick = makePart(
 					Vector3.new(2.4, 0.55, 0.55),
