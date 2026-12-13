@@ -62,7 +62,10 @@ local function update()
 	if gui.Enabled then
 		button.Text = caption()
 		-- Beside the accuse button (AccuseClient): above it is the minimap on a short screen.
-		button.Position = if Keys.Device() == "Touch" then UDim2.new(1, -348, 1, -70) else UDim2.new(1, -174, 1, -150)
+		-- On a touch screen it sits 8 px past the accuse button's 150 px: 348 px from the right on a phone, 414 on a tablet.
+		local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
+		local right = if math.min(viewport.X, viewport.Y) <= 500 then 348 else 414
+		button.Position = if Keys.Device() == "Touch" then UDim2.new(1, -right, 1, -70) else UDim2.new(1, -174, 1, -150)
 	end
 end
 

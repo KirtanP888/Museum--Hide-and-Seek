@@ -58,9 +58,12 @@ local function update()
 		button.Text = `ACCUSE{hint}\n{left} left`
 		button.TextTransparency = if left == 0 then 0.5 else 0
 		-- On a phone the usual place is under the minimap: move beside the touch RUN button (TouchControls).
+		-- The RUN button sits 124 px from the right edge on a phone and 190 px on a tablet (TouchControls), 66 px wide step.
 		local touch = keys == Enum.PreferredInput.Touch
-		button.Position = if touch then UDim2.new(1, -190, 1, -70) else UDim2.new(1, -16, 1, -150)
-		answer.Position = if touch then UDim2.new(1, -190, 1, -126) else UDim2.new(1, -16, 1, -202)
+		local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
+		local right = if math.min(viewport.X, viewport.Y) <= 500 then 190 else 256
+		button.Position = if touch then UDim2.new(1, -right, 1, -70) else UDim2.new(1, -16, 1, -150)
+		answer.Position = if touch then UDim2.new(1, -right, 1, -126) else UDim2.new(1, -16, 1, -202)
 	end
 end
 

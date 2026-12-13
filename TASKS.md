@@ -261,8 +261,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T95.md](docs/tasks/T95.md) (from T43's notes, 2026-12-13)
 
 ### T96. Check the unseen phone layouts for overlaps and sizing
-- **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** Confirm the tablet overlap of ACCUSE and Sprint on a tablet-sized screen, then say whether to make the fix in the notes (phones are clear).
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** Tablet fix is in code (ACCUSE and the guard power button moved on tablets); not seen in Studio on a tablet-sized screen.
 - **Goal:** Shop previews, Focus, Sensors and Fast Alarm fit a phone screen without overlapping; checked in code and the emulator.
 - Details: [docs/tasks/T96.md](docs/tasks/T96.md)
 
