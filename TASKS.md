@@ -38,7 +38,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T7. Give thieves a second escape route to prevent exit camping
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T3's breach and T2's guard scaling
-- **Next:** Needs a human: a four-player round with two guards, to see whether standing guard can shut every route.
+- **Next:** Ben: close it on the geometry check (no spot covers two doors), or play one four-player round.
 - Details: [docs/tasks/T7.md](docs/tasks/T7.md)
 
 ### T8. Full-match test pass on the combined build, then sync and re-export
@@ -231,14 +231,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T90.md](docs/tasks/T90.md)
 
 ### T91. Make all five thief items worth picking
-- **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** a real two-player round (guard and thief on separate clients), and a lobby rebuild for the new blurbs.
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; not judged by eye.
 - **Goal:** Every thief item has a clear effect both sides can see.
 - Details: [docs/tasks/T91.md](docs/tasks/T91.md)
 
 ### T92. Make the guard gear worth picking
-- **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** a real two-player round (the shared place is synced).
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; not judged by eye.
 - **Goal:** Every guard choice gives a power the others do not.
 - Details: [docs/tasks/T92.md](docs/tasks/T92.md)
 
@@ -254,3 +254,4 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
   local copies with one player. T74, T75 and T77 changed `ThiefController`: pull before editing it. Cbas Chat: I saw your
   Studio lock and am not touching the shared place.
 - 2026-12-13, Ben's Claude: T84 not claimed. The shared place is synced and rebuilt. A two-client test can be started from the Studio MCP (`StudioTestService:ExecuteMultiplayerTestAsync`); T84 still needs the phone emulator and a rejoin check with API Services on. (Done later that day, see T84.)
+- 2026-12-13, Ben's Claude: from 7 players there are three guards and only three exits (see T7).

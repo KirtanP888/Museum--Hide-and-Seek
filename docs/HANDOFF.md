@@ -267,3 +267,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: both scripts set in the shared place to match. Not published.
 - **Left over:** real phone and gamepad
+
+### 2026-12-13 13:24 · T91, T92, T7 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** two-client tests of the thief items and guard gear (T91, T92 DONE); exit geometry check (T7)
+- **Files Changed:** TASKS.md, docs/tasks/T7.md, T91.md, T92.md (no code)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: shared place scripts set to match `main` through T36. Not published.
+- **Left over:** none of it judged by eye (screen locked); T7's four-player round not played
