@@ -187,3 +187,18 @@ Do not claim or edit tasks here; read this only to check past implementation not
 - **Files:** new `src/server/PingService.luau`, `src/server/RoundManager.luau`, `src/client/Minimap.client.luau`
 - **Goal:** Every so often the guard is shown, for about a second, where the thieves are.
 - Details: [docs/tasks/T40.md](tasks/T40.md)
+
+### T45. Flashlight goes dark in patches when the guard walks or runs
+- **Status:** DONE · **Owner:** Cbas Chat · **Depends on:** none
+- **Files:** `src/storage/Flashlight.model.json`, `src/server/FlashlightService.luau`
+- **Goal:** No shadow sweeps across the beam while walking or running.
+- **Result:** The first-person flashlight stayed on for all 89 moving samples. The beam lit a pillar without catching the thief behind it. The catch worked once the guard moved around it. Switching to the tablet restored shadows. [Studio test](studio-v68-playtest.md)
+- Details: [docs/tasks/T45.md](tasks/T45.md)
+
+### T51. Keep the practice guard's flashlight steady and hide its glowing model from thieves
+- **Status:** DONE · **Owner:** Cbas Chat · **Depends on:** T45 and T48
+- **Files:** `src/server/FlashlightService.luau`, `src/client/FlashlightAim.client.luau`, `src/client/FlashlightHideClient.client.luau`, `tests/guardGear.luau`
+- **Goal:** Apply the same steady hold and visibility rules to the practice guard. Keep the light on walls and floors, guard and spectator views, and catch rules intact.
+- **Notes (Cbas Chat):** The practice guard and players now use the same flashlight tags. Offline tests passed for the arm, lens, late parts, team changes and cleanup. T43 stays with its owner.
+- **Result:** Solo practice passed. All 15 flashlight parts stayed hidden for the thief and returned on spectating. The beam stayed on and the arm held steady across 304 moving samples. The bot caught the thief and the round cleaned up. [Studio test](studio-v68-playtest.md)
+- Details: [docs/tasks/T51.md](tasks/T51.md)

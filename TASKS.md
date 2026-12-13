@@ -262,13 +262,6 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Result:** Fixed in the server script, no rebuild needed. Synced to the shared place and walked there; not yet published.
 - Details: [docs/tasks/T44.md](docs/tasks/T44.md)
 
-### T45. Flashlight goes dark in patches when the guard walks or runs
-- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none
-- **Files:** `src/storage/Flashlight.model.json`, `src/server/FlashlightService.luau`
-- **Goal:** No shadow sweeps across the beam while walking or running.
-- **Next:** Code complete in #35. The offline build passed 576 first-person and observer poses, aim and shadow cleanup checks (#40, #41). Needs a synced two-player test for the steady arm while sprinting, wall shadows, switching tools and catching a thief.
-- Details: [docs/tasks/T45.md](docs/tasks/T45.md)
-
 ### T47. One small green spiral staircase is rotated too far, so its exit goes into the walls
 - **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/museum/Shell.luau`
@@ -280,7 +273,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** none; T45 also changes `src/storage/Flashlight.model.json`
 - **Files:** `src/storage/Flashlight.model.json`, `src/storage/Tablet.model.json`, `src/storage/MotionSensor/`
 - **Goal:** The flashlight, tablet and motion sensor each have a real model, and their inventory slots show a picture of it.
-- **Next:** Code complete in #36. Needs a synced two-player test of all three icons, flashlight skins, tablet and sensor placement. PNGs are in `GameAssets/GuardIcons`.
+- **Next:** Code complete. The three icons loaded in Studio. Equipping the tools, using the tablet, placing sensors and switching back to the flashlight passed. Check the actual hotbar pictures visually and change skins after sync. [Studio results](docs/studio-v68-playtest.md)
 - **Notes:** Roblox approved all three images. Offline checks passed for the three distinct icon IDs, 47 welded details and the flashlight beam (#40, #41).
 - Details: [docs/tasks/T48.md](docs/tasks/T48.md)
 
@@ -294,16 +287,8 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Files:** `src/server/FlashlightService.luau`, `src/server/BeamHold.luau`, `tests/beamHold.luau`, `.github/workflows/ci.yml`
 - **Goal:** Require one continuous beam per guard and target. Keep close catches immediate. A crossing beam must not steal another guard's catch or finish breaking a decoy.
 - **Notes (Cbas Chat):** Each guard now needs an uninterrupted hold on the same target. Switching tools and dazzle clear the timer.
-- **Next:** Code complete in #39. Lune regression tests passed. Needs a synced two-guard test of beam handoffs, catch credit and decoys.
+- **Next:** Code complete. A short beam left a decoy intact. After switching tools it took a new two-second hold to break it. Four players are needed for the live two-guard handoff and catch credit test. [Studio results](docs/studio-v68-playtest.md)
 - Details: [docs/tasks/T50.md](docs/tasks/T50.md)
-
-### T51. Keep the practice guard's flashlight steady and hide its glowing model from thieves
-- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** T45 and T48
-- **Files:** `src/server/FlashlightService.luau`, `src/client/FlashlightAim.client.luau`, `src/client/FlashlightHideClient.client.luau`, `tests/guardGear.luau`
-- **Goal:** Apply the same steady hold and visibility rules to the practice guard. Keep the light on walls and floors, guard and spectator views, and catch rules intact.
-- **Notes (Cbas Chat):** The practice guard and players now use the same flashlight tags. Offline tests passed for the arm, lens, late parts, team changes and cleanup. T43 stays with its owner.
-- **Next:** Code complete in #41. Needs a synced solo round and two-player check of light on walls, hidden torch and cone for thieves, and visibility for spectators.
-- Details: [docs/tasks/T51.md](docs/tasks/T51.md)
 
 ### T52. Helicopter intro: a real helicopter flies the thieves in
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** none; T3 also lists the cutscene files
@@ -408,7 +393,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Files:** `src/shared/ThiefController.luau`
 - **Goal:** Only thieves see the Grab prompt on ordinary loot. Other interactions still work after teams swap.
 - **Notes (Cbas Chat):** Reproduced in a two-client Studio round. The guard saw Grab for a $200 decoration, including on the tablet, and received no loot on holding E. Only the prompt list shared with T43 and T66 needs changing. Their ownership stays unchanged.
-- **Next:** Code complete. After sync, check Grab stays hidden for the guard, reappears when that player becomes a thief, and lobby prompts still work.
+- **Next:** Code complete. Fixed in #56. The changed filter passed on the temporary guard and thief clients, including the same player collecting the same decoration after swapping roles. Repeat once the complete script syncs. [Studio results](docs/studio-v68-playtest.md)
 - Details: [docs/tasks/T69.md](docs/tasks/T69.md)
 
 ### T70. Helicopter entrance more often
