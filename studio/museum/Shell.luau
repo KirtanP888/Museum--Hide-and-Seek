@@ -13,6 +13,7 @@ local SPRING = 10 -- where an arch starts to curve
 local ROOF = 50 -- underside of the first floor's ceilings
 local UPPER_FLOOR_FINISH = 0.08 -- keep the floor surface above ground-floor wall tops
 local INLAY_LIFT = 0.08 -- floor borders and grid lines stand this far above the floor: 0.03 flickered at a distance
+local TIE = 0.05 -- studs: two faces this far apart no longer flicker
 
 local Shell = {}
 
@@ -24,6 +25,15 @@ end
 
 local function turn(degrees: number): CFrame
 	return CFrame.Angles(0, math.rad(degrees), 0)
+end
+
+-- A ceiling or upper floor, stopping just short of the building's outer faces: flush with the walls' it flickered.
+local function slabSpan(parent: Instance, material: string, a: Vector3, b: Vector3, options: any)
+	local edge = MuseumPlan.HalfSize - Vector2.one * TIE
+	local function held(p: Vector3): Vector3
+		return v(math.clamp(p.X, -edge.X, edge.X), p.Y, math.clamp(p.Z, -edge.Y, edge.Y))
+	end
+	Kit.span(parent, material, held(a), held(b), options)
 end
 
 -- A wall with arches and doors. frame: its start on the floor, X along it, Z into the room. Returns nothing.
@@ -60,14 +70,14 @@ local function wall(
 			Kit.block(
 				parent,
 				style.Dado,
-				v(width, top, 0.24),
-				frame * CFrame.new(middle, top / 2, thick + 0.12),
+				v(width - TIE * 4, top - TIE, 0.24), -- not level with the baseboard's underside or ends
+				frame * CFrame.new(middle, (top + TIE) / 2, thick + 0.12),
 				{ Theme = theme, CanCollide = false }
 			)
 			Kit.block(
 				parent,
 				"Trim",
-				v(width, 0.45, 0.5),
+				v(width - TIE * 2, 0.45, 0.5),
 				frame * CFrame.new(middle, top + 0.2, thick + 0.25),
 				{ Theme = theme, CanCollide = false, CastShadow = false }
 			)
@@ -88,7 +98,7 @@ local function wall(
 			Kit.block(
 				parent,
 				"Trim",
-				v(width, 1.3, 0.42),
+				v(width - TIE * 2, 1.3, 0.42), -- ends short of the outer face of the wall it runs into
 				frame * CFrame.new(middle, 0.65, thick + 0.21),
 				{ Theme = theme, CanCollide = false, CastShadow = false }
 			)
@@ -111,8 +121,8 @@ local function wall(
 				Kit.block(
 					parent,
 					"Wall",
-					v(opening.Width, height - CLEAR, thick),
-					frame * CFrame.new(opening.At, (height + CLEAR) / 2, thick / 2),
+					v(opening.Width, height - CLEAR - TIE, thick), -- short of the floor above
+					frame * CFrame.new(opening.At, (height + CLEAR - TIE) / 2, thick / 2),
 					{ Theme = theme }
 				)
 			end
@@ -123,8 +133,8 @@ local function wall(
 			Kit.block(
 				parent,
 				"Wall",
-				v(opening.Width, height - SPRING, thick),
-				frame * CFrame.new(opening.At, (height + SPRING) / 2, thick / 2),
+				v(opening.Width, height - SPRING - TIE, thick), -- short of the floor above
+				frame * CFrame.new(opening.At, (height + SPRING - TIE) / 2, thick / 2),
 				{ Theme = theme }
 			)
 			if not style.Plain then
@@ -178,7 +188,7 @@ local function layFloor(parent: Instance, style: { [string]: any }, room: any, y
 	local x0, x1, z0, z1 = room.X0 + 1, room.X1 - 1, room.Z0 + 1, room.Z1 - 1
 	local theme = style.Theme
 	local surfaceY = if room.Storey > 0 then y + UPPER_FLOOR_FINISH else y
-	Kit.span(parent, style.Floor, v(room.X0, y - 1, room.Z0), v(room.X1, surfaceY, room.Z1), { Theme = theme })
+	slabSpan(parent, style.Floor, v(room.X0, y - 1, room.Z0), v(room.X1, surfaceY, room.Z1), { Theme = theme })
 	if style.Border then
 		local inset, wide, top = 3, 1.6, surfaceY + INLAY_LIFT
 		local bottom = surfaceY - 0.1
@@ -229,13 +239,14 @@ local function layCeiling(parent: Instance, style: { [string]: any }, room: any,
 	local w, d = room.X1 - room.X0 - 2, room.Z1 - room.Z0 - 2
 	local cx, cz = (room.X0 + room.X1) / 2, (room.Z0 + room.Z1) / 2
 	local kind = style.Ceiling
+	local under = y + TIE -- the lintels over the arches start at y
 	if kind == "Laylight" then
 		local gx, gz = w * 0.34, d * 0.3 -- half the glass
 		local top = { Theme = theme }
-		Kit.span(parent, "Ceiling", v(cx - w / 2 - 1, y, cz - d / 2 - 1), v(cx + w / 2 + 1, y + 1, cz - gz), top)
-		Kit.span(parent, "Ceiling", v(cx - w / 2 - 1, y, cz + gz), v(cx + w / 2 + 1, y + 1, cz + d / 2 + 1), top)
-		Kit.span(parent, "Ceiling", v(cx - w / 2 - 1, y, cz - gz), v(cx - gx, y + 1, cz + gz), top)
-		Kit.span(parent, "Ceiling", v(cx + gx, y, cz - gz), v(cx + w / 2 + 1, y + 1, cz + gz), top)
+		slabSpan(parent, "Ceiling", v(cx - w / 2 - 1, under, cz - d / 2 - 1), v(cx + w / 2 + 1, y + 1, cz - gz), top)
+		slabSpan(parent, "Ceiling", v(cx - w / 2 - 1, under, cz + gz), v(cx + w / 2 + 1, y + 1, cz + d / 2 + 1), top)
+		slabSpan(parent, "Ceiling", v(cx - w / 2 - 1, under, cz - gz), v(cx - gx, y + 1, cz + gz), top)
+		slabSpan(parent, "Ceiling", v(cx + gx, under, cz - gz), v(cx + w / 2 + 1, y + 1, cz + gz), top)
 		Kit.span(parent, "GlassSky", v(cx - gx, y + 1.4, cz - gz), v(cx + gx, y + 1.6, cz + gz))
 		local bars = { CanCollide = false }
 		for i = 0, 8 do
@@ -249,7 +260,7 @@ local function layCeiling(parent: Instance, style: { [string]: any }, room: any,
 		return
 	end
 
-	Kit.span(parent, "Ceiling", v(room.X0, y, room.Z0), v(room.X1, y + 0.95, room.Z1), { Theme = theme })
+	slabSpan(parent, "Ceiling", v(room.X0, under, room.Z0), v(room.X1, y + 0.95, room.Z1), { Theme = theme })
 	if kind == "Coffers" then
 		local nx, nz = math.round(w / 14), math.round(d / 14)
 		for i = 1, nx do
@@ -446,9 +457,10 @@ local function buildLobby(parent: Instance, quarters: number, toDome: boolean)
 	triangle(corner, corner, legs, 0, 1, "MarbleBlack")
 	local hole = 58.2 -- the stair fills the corner beyond this
 	local function holedFloor(y: number)
-		triangle(corner, hole, corner + hole - edge, y, 1.9, "MarbleBlack")
-		slab(edge - hole, hole, hole, corner, y, 1.9, "MarbleBlack")
-		triangle(edge - hole, corner, edge - hole - (edge - corner), y, 1.9, "MarbleBlack")
+		local far = corner - TIE -- short of the wall's far face
+		triangle(far, hole, corner + hole - edge, y, 1.9, "MarbleBlack")
+		slab(edge - hole, hole, hole, far, y, 1.9, "MarbleBlack")
+		triangle(edge - hole, far, edge - hole - (edge - corner), y, 1.9, "MarbleBlack")
 	end
 	holedFloor(STOREY)
 	if toDome then
@@ -588,7 +600,7 @@ function Shell.BuildAtrium(parent: Instance)
 				parent,
 				"MarbleCream",
 				v(6.2, 1.6, 22),
-				place * CFrame.new(APOTHEM + 3.1, STOREY - 0.72, 0),
+				place * CFrame.new(APOTHEM + 3.1 - TIE, STOREY - 0.72, 0), -- proud of the lintel under it
 				{ Theme = theme }
 			)
 		end
@@ -624,10 +636,10 @@ function Shell.BuildEye(parent: Instance, room: any)
 	local theme = Styles[room.Id].Theme
 	local cx, cz = (room.X0 + room.X1) / 2, (room.Z0 + room.Z1) / 2
 	local half = 46
-	local y0, y1 = ROOF, ROOF + 1
+	local y0, y1 = ROOF + TIE, ROOF + 1
 	local solid = { Theme = theme }
-	Kit.span(parent, "Ceiling", v(room.X0, y0, room.Z0), v(cx - half, y1, room.Z1), solid)
-	Kit.span(parent, "Ceiling", v(cx + half, y0, room.Z0), v(room.X1, y1, room.Z1), solid)
+	slabSpan(parent, "Ceiling", v(room.X0, y0, room.Z0), v(cx - half, y1, room.Z1), solid)
+	slabSpan(parent, "Ceiling", v(cx + half, y0, room.Z0), v(room.X1, y1, room.Z1), solid)
 	for k = 0, 7 do
 		local apothem, reach = 30.3, 22
 		Kit.block(

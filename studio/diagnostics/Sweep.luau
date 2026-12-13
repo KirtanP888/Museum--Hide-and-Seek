@@ -2,6 +2,7 @@
 -- READ-ONLY scanners for T6 (z-fighting) and the invisible-wall bugs (T44 and others). Changes nothing in the place.
 -- Run in Studio (Edit mode is enough) with execute_luau: paste this file, then call `return Sweep.ZFight()` or
 -- `return Sweep.Invisible()`. Each returns a text report; fix what it finds in the builder (studio/museum), not by hand.
+-- For the lobby: `return Sweep.ZFight(nil, workspace.Lobby)`.
 
 local Sweep = {}
 
@@ -14,10 +15,7 @@ end
 
 -- Faces of a block-shaped part whose axes line up with the world. Returns { axis, sign, d, u0, u1, v0, v1 }.
 local function faces(part: BasePart): { { number } }?
-	if part:IsA("MeshPart") or part:IsA("UnionOperation") then
-		return nil
-	end
-	if (part :: Part).Shape ~= Enum.PartType.Block then
+	if not part:IsA("Part") or part.Shape ~= Enum.PartType.Block then
 		return nil
 	end
 	local c = part.CFrame
@@ -60,11 +58,72 @@ local function faces(part: BasePart): { { number } }?
 	return out
 end
 
+-- Every block that is drawn, in cells of CELL studs, so "is this point inside something?" is quick.
+local CELL = 16
+
+local function solidGrid(root: Instance): { [string]: { Part } }
+	local grid: { [string]: { Part } } = {}
+	for _, part in root:GetDescendants() do
+		if not (part:IsA("Part") and part.Shape == Enum.PartType.Block and part.Transparency < 0.1) then
+			continue
+		end
+		local c, half = part.CFrame, part.Size / 2
+		local reach = Vector3.new(
+			math.abs(c.RightVector.X) * half.X + math.abs(c.UpVector.X) * half.Y + math.abs(c.LookVector.X) * half.Z,
+			math.abs(c.RightVector.Y) * half.X + math.abs(c.UpVector.Y) * half.Y + math.abs(c.LookVector.Y) * half.Z,
+			math.abs(c.RightVector.Z) * half.X + math.abs(c.UpVector.Z) * half.Y + math.abs(c.LookVector.Z) * half.Z
+		)
+		local low, high = (part.Position - reach) // CELL, (part.Position + reach) // CELL
+		for x = low.X, high.X do
+			for y = low.Y, high.Y do
+				for z = low.Z, high.Z do
+					local key = `{x},{y},{z}`
+					grid[key] = grid[key] or {}
+					table.insert(grid[key], part)
+				end
+			end
+		end
+	end
+	return grid
+end
+
+local function buried(grid: { [string]: { Part } }, point: Vector3): boolean
+	local cell = point // CELL
+	for _, part in grid[`{cell.X},{cell.Y},{cell.Z}`] or {} do
+		local at, half = part.CFrame:PointToObjectSpace(point), part.Size / 2
+		if math.abs(at.X) < half.X and math.abs(at.Y) < half.Y and math.abs(at.Z) < half.Z then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether any of the overlap of two faces is in open air: a flicker behind a wall or under a floor is never seen.
+local function exposed(grid: { [string]: { Part } }, a: { number }, b: { number }): boolean
+	local axis, sign = a[1], a[2]
+	local o1, o2 = (axis % 3) + 1, ((axis + 1) % 3) + 1
+	local u0, u1 = math.max(a[4], b[4]), math.min(a[5], b[5])
+	local v0, v1 = math.max(a[6], b[6]), math.min(a[7], b[7])
+	-- Off centre: a sample dead on the seam between two blocks counted as open air.
+	for i = 0, 6 do
+		for j = 0, 6 do
+			local at = { 0, 0, 0 }
+			at[axis] = math.max(a[3] * sign, b[3] * sign) * sign + sign * 0.03
+			at[o1] = u0 + (u1 - u0) * (i + 0.47) / 7
+			at[o2] = v0 + (v1 - v0) * (j + 0.53) / 7
+			if not buried(grid, Vector3.new(at[1], at[2], at[3])) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Pairs of visible faces that point the same way, sit within STEP of one plane and overlap: they flicker.
-function Sweep.ZFight(limit: number?): string
+function Sweep.ZFight(limit: number?, root: Instance?): string
 	local buckets: { [string]: { { any } } } = {}
 	local count = 0
-	for _, part in museum():GetDescendants() do
+	for _, part in (root or museum()):GetDescendants() do
 		if part:IsA("BasePart") and part.Transparency < SKIP_BELOW and part.Name ~= "Collision" then
 			local list = faces(part)
 			if list then
@@ -78,6 +137,7 @@ function Sweep.ZFight(limit: number?): string
 		end
 	end
 	local found = {}
+	local grid = solidGrid(root or museum())
 	for key, list in buckets do
 		local axis, sign, cell = table.unpack(string.split(key, ":"))
 		local neighbours = { list, buckets[`{axis}:{sign}:{tonumber(cell) :: number + 1}`] }
@@ -89,7 +149,7 @@ function Sweep.ZFight(limit: number?): string
 						if math.abs(fa[3] - fb[3]) < STEP then
 							local du = math.min(fa[5], fb[5]) - math.max(fa[4], fb[4])
 							local dv = math.min(fa[7], fb[7]) - math.max(fa[6], fb[6])
-							if du > 0.05 and dv > 0.05 then
+							if du > 0.05 and dv > 0.05 and exposed(grid, fa, fb) then
 								local pa, pb = a[1] :: BasePart, b[1] :: BasePart
 								if pa.Parent ~= pb.Parent or pa.Material ~= pb.Material or pa.Color ~= pb.Color then
 									local name = string.sub("XYZ", fa[1], fa[1])
