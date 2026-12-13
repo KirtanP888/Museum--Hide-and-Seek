@@ -251,6 +251,7 @@ Instance.new("UICorner", openButton).CornerRadius = UDim.new(0, 10)
 
 local shown: string? -- the role whose card is open
 local shownAt = 0
+local bannerId = 0 -- each banner shown or closed invalidates the earlier one's fade timer
 
 local function nameHelpKey()
 	local small = localPlayer.Team ~= nil -- in a round: a small "?" for touch screens, which have no Help key
@@ -290,11 +291,17 @@ local function show(role: string)
 	switchButton.Text = if role == "Thieves" then "Show the guard card" else "Show the thief card"
 	shown = role
 	shownAt = os.clock()
+	-- A phone has no room for the card beside the movement stick, or for the goal banner on top of the card.
+	local touch = Keys.Device() == "Touch"
+	card.AnchorPoint = Vector2.new(if touch then 0.5 else 0, 0.5)
+	card.Position = if touch then UDim2.fromScale(0.5, 0.5) else UDim2.new(0, 12, 0.5, 0)
+	if touch then
+		banner.Visible = false
+		bannerId += 1
+	end
 	card.Visible = true
 	openButton.Visible = false
 end
-
-local bannerId = 0 -- each banner shown or closed invalidates the earlier one's fade timer
 
 local function hideBanner(seconds: number)
 	bannerId += 1
@@ -321,6 +328,9 @@ local function showBanner()
 	end
 	if localPlayer.Team ~= team or workspace:GetAttribute("RoundState") ~= "InGame" then
 		return
+	end
+	if shown and Keys.Device() == "Touch" then
+		return -- the open card already says the goal
 	end
 	bannerTitle.Text = if team.Name == "Thieves" then "YOUR GOAL: STEAL" else "YOUR GOAL: CATCH"
 	bannerText.Text = OBJECTIVES[team.Name]
