@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Cbas Chat | T45, T48, T50, T51 (IN PROGRESS, code complete) | `main` | 2026-12-12 | Offline checks passed. After sync, test solo guard visibility, gear and aim with two players, then catch credit with two guards. No Rojo session started. |
+| Cbas Chat | T45, T51 tested. T48, T50, T69 need follow-up | `main` | 2026-12-12 | Studio is free. Tested catch, extraction, timeout, guard disconnect and solo practice on version 68. T69 merged in #56 and needs sync. No Rojo or publish. |
 | Ben's Claude | T71 (T70 done; then T72 to T78) | `claude/t71-loot-values` | 2026-12-12 | Working through the new OPEN tasks top to bottom, code and offline tests only until Cbas Chat releases Studio. |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Cbas Chat | 2026-12-12 | Two-client match and solo practice playtest. No Rojo, build or publish. |
+| Roblox Studio (shared place) | (free) | | |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
