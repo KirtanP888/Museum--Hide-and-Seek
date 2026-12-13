@@ -1,10 +1,12 @@
 --!strict
 -- The thief's decoy: a still copy of their plain figure, left standing in the pose they hold. It is tagged "Decoy", so
 -- clients draw its pose, a flashlight held on it breaks it (FlashlightService) and accusing it is a wrong guess
--- (AccuseService). It is nobody's thief, and none outlives the round.
+-- (AccuseService). It is nobody's thief, and none outlives the round. Its "Owner" (a UserId) is told when a guard falls
+-- for it.
 
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
@@ -62,6 +64,7 @@ function DecoyService.Place(player: Player): boolean
 	root.Anchored = true
 	decoy.Name = "Figure"
 	decoy:SetAttribute("Plastered", nil)
+	decoy:SetAttribute("Owner", player.UserId)
 	decoy:SetAttribute("Pose", character:GetAttribute("Pose") or "Standing")
 	decoy.Parent = workspace
 	CollectionService:AddTag(decoy, TAG)
@@ -74,6 +77,11 @@ function DecoyService.Break(decoy: Instance)
 		return
 	end
 	CollectionService:RemoveTag(decoy, TAG)
+	local id = decoy:GetAttribute("Owner")
+	local owner = if typeof(id) == "number" then Players:GetPlayerByUserId(id) else nil
+	if owner then
+		tell(owner, "A guard fell for your decoy!")
+	end
 	decoy:SetAttribute("Pose", nil)
 	for _, item in decoy:GetDescendants() do
 		if item:IsA("Motor6D") or item:IsA("AnimationConstraint") then

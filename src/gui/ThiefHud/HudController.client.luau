@@ -83,7 +83,7 @@ local function pointedPanel(
 	})
 end
 
-local topLeft = anchored(0, 0, Vector2.new(360, 140))
+local topLeft = anchored(0, 0, Vector2.new(360, 200))
 local artifacts = pointedPanel(topLeft, 24, 12, 300, 50, "Right")
 local bag = Ui.box(topLeft, 24, 72, 66, 54, PANEL)
 Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = bag })
@@ -104,9 +104,10 @@ local bagText = Ui.create("TextLabel", { -- what the thief carries: its value, a
 	Parent = topLeft,
 })
 
+local perkText = pointedPanel(topLeft, 24, 138, 300, 50, "Right") -- the lobby perk: uses left, or what it does
+
 local topRight = anchored(1, 0, Vector2.new(400, 140))
-local health = pointedPanel(topRight, 56, 12, 320, 50, "Left")
-local timeRemaining = pointedPanel(topRight, 36, 72, 340, 50, "Left")
+local timeRemaining = pointedPanel(topRight, 36, 12, 340, 50, "Left")
 
 local bottom = anchored(0.5, 1, Vector2.new(700, 286))
 local staminaText = pointedPanel(bottom, 0, 206, 350, 50, "Left")
@@ -256,6 +257,34 @@ local function updateBag()
 	bagText.Text = `{Loot.money(value)}  <font color="{ACCENT}">{weight}/{Loot.MAX_CARRY}</font>{heavy}`
 end
 
+-- The thief's perk. An item is a tool named after it, with the attribute "Uses" or "ReadyAt"; a used-up one is destroyed.
+local function perkStatus(): string
+	local perk = player:GetAttribute("ThiefPerk") or "SilentFootsteps"
+	if perk == "SilentFootsteps" then
+		return "SILENT: walk past sensors"
+	elseif perk == "QuickHands" then
+		return "QUICK HANDS: 4x grab"
+	end
+	local backpack, character = player:FindFirstChildOfClass("Backpack"), player.Character
+	local tool = (backpack and backpack:FindFirstChild(perk)) or (character and character:FindFirstChild(perk))
+	if perk == "CoinFlip" then
+		local ready = tool and tool:GetAttribute("ReadyAt") or 0
+		local wait = math.ceil(ready - workspace:GetServerTimeNow())
+		return `COIN: <font color="{ACCENT}">{if wait > 0 then `{wait}s` else "READY"}</font>`
+	end
+	local name = if perk == "SmokeBomb" then "SMOKE BOMB" else "DECOY"
+	return `{name}: <font color="{ACCENT}">{tool and tool:GetAttribute("Uses") or 0} left</font>`
+end
+
+task.spawn(function()
+	while true do
+		if gui.Enabled then
+			perkText.Text = perkStatus()
+		end
+		task.wait(0.2)
+	end
+end)
+
 -- Roblox's tool hotbar takes the bottom centre of the screen while the thief has a tool.
 local function updateLift()
 	local backpack, character = player:FindFirstChildOfClass("Backpack"), player.Character
@@ -274,22 +303,18 @@ local function updateRole()
 	local thief = player.Team ~= nil and player.Team.Name == "Thieves"
 	-- The intro cutscene has the screen to itself.
 	gui.Enabled = thief and workspace:GetAttribute("RoundState") ~= "Cutscene"
-	-- Both sit where the health and time panels go.
+	-- The player list sits where the time panel goes.
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not thief)
-	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, not thief)
 end
 
 local function addCharacter(character: Model)
 	character:GetAttributeChangedSignal("Pose"):Connect(updatePose)
 	updatePose()
 	watchTools(character)
-	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
-	local function updateHealth()
-		health.Text = `HEALTH: {math.ceil(humanoid.Health)}`
-	end
-	humanoid.HealthChanged:Connect(updateHealth)
-	updateHealth()
 end
+
+-- Nothing in the game does damage, so nobody gets a health bar, in any role.
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 
 player:GetAttributeChangedSignal("Stamina"):Connect(updateStamina)
 for _, attribute in { "MoneyEscaped", "MoneyNeeded", "TimeRemaining" } do

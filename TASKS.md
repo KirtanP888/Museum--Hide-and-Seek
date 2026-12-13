@@ -224,15 +224,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T89.md](docs/tasks/T89.md)
 
 ### T90. Remove the health bar
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; not looked at on the phone emulator.
 - **Goal:** No health display anywhere; nothing does damage.
-- Locks: src/gui/ThiefHud/HudController.client.luau · since 2026-12-13 (Ben's Claude)
 - Details: [docs/tasks/T90.md](docs/tasks/T90.md)
 
 ### T91. Make all five thief items worth picking
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Next:** a real two-player round (guard and thief on separate clients), and a lobby rebuild for the new blurbs.
 - **Goal:** Every thief item has a clear effect both sides can see.
-- Locks: src/storage/SmokeBomb/, src/storage/CoinFlip/, src/storage/Decoy/, src/server/DecoyService.luau, src/server/FlashlightService.luau, src/server/AccuseService.luau, src/server/MotionSensors.luau, src/server/ArtifactService.luau, src/server/RoundManager.luau, src/shared/ThiefController.luau, src/client/, studio/build_lobby.luau · since 2026-12-13 (Ben's Claude)
 - Details: [docs/tasks/T91.md](docs/tasks/T91.md)
 
 ### T92. Make the guard gear worth picking

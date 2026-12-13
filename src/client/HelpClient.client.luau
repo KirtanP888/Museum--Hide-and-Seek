@@ -88,7 +88,7 @@ local function getCards(): { [string]: { string } }
 			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
 			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
 			`Feeling bold? While posed, press {Keys.Get("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Tokens (three a round). The beam catches you mid-wave.`,
-			"Decoy perk: hold it and click to leave a copy of yourself in your pose, then slip away. A beam held on it shows it up.",
+			"Your lobby perk shows top left. Smoke bombs, decoys and coins: hold it and click. Smoke and decoys work twice.",
 			"Surprise: moving your camera while posed wears the disguise down. Stay still.",
 			keyList("Thieves"),
 		},

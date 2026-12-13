@@ -266,7 +266,7 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 	{
 		Name = "SilentFootsteps",
 		Label = "Silent Footsteps",
-		Blurb = "Nobody hears you run",
+		Blurb = "Nobody hears you run, and sensors miss you walking",
 		Display = function(x, y, z)
 			for _, dz in { -0.5, 0.5 } do
 				part(decor, "ShoeSole", Vector3.new(2, 0.2, 0.8), x, y + 0.1, z + dz, CREAM)
@@ -296,7 +296,7 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 	{
 		Name = "CoinFlip",
 		Label = "Coin Flip",
-		Blurb = "Toss a coin to distract the guard",
+		Blurb = "Toss a coin: guards think they see you there",
 		Display = function(x, y, z)
 			local coin = part(decor, "Coin", Vector3.new(0.2, 1.8, 1.8), x, y + 0.9, z, GOLD, Enum.Material.Metal)
 			coin.Shape = Enum.PartType.Cylinder
@@ -305,7 +305,7 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 	{
 		Name = "SmokeBomb",
 		Label = "Smoke Bomb",
-		Blurb = "One use. Guards can't see through it, but the pop is heard",
+		Blurb = "Two uses. Blinds guards inside, but the pop is heard",
 		Display = function(x, y, z)
 			local bomb = part(
 				decor,
@@ -324,7 +324,7 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 	{
 		Name = "QuickHands",
 		Label = "Quick Hands",
-		Blurb = "Steal and smuggle in half the time, but sprinting tires you faster",
+		Blurb = "Grab, steal and smuggle four times as fast",
 		Display = function(x, y, z)
 			for _, dz in { -0.6, 0.6 } do
 				part(decor, "GlovePalm", Vector3.new(0.9, 0.5, 0.8), x, y + 0.4, z + dz, CORAL, Enum.Material.Fabric)

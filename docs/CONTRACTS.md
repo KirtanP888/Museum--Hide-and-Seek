@@ -53,6 +53,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `CarryValue` | player | `server/ArtifactService.luau` |
 | `CarryWeight` | player | `server/ArtifactService.luau` |
 | `Carrying` | player | `server/ArtifactService.luau` |
+| `Owner` | decoy (thief's UserId) | `server/DecoyService.luau` |
 | `Quests` | player | `server/ChallengeService.luau` (JSON of `Challenges.View`: `{starter, step, daily, ready}`; name in `Keys.Quest.Attribute`) |
 | `Coins` | player | `server/PlayerDataService.luau` |
 | `DataReady` | player | `server/PlayerDataService.luau` |
@@ -78,6 +79,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `Plastered` | character, decoy | `server/DecoyService.luau`, `shared/ThiefController.luau` |
 | `Pose` | character, decoy | `server/DecoyService.luau`, `server/LobbyService.luau`, `shared/ThiefController.luau` |
 | `PowerCut` | light | `server/PowerCut.luau` |
+| `ReadyAt` | CoinFlip tool (server time) | `storage/CoinFlip/CoinThrow.server.luau` |
 | `Revealing` | localPlayer | `client/RevealClient.client.luau` |
 | `Room` | camera | `server/SecurityCameras.server.luau` |
 | `RoundCoins` | player | `server/RoundManager.luau` |
@@ -100,11 +102,16 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `Thickness` | path | `shared/Ui.luau` |
 | `ThiefDrainMultiplier` | workspace | `server/TensionEvents.luau` |
 | `TimeRemaining` | workspace | `server/RoundManager.luau` |
+| `Uses` | SmokeBomb, Decoy tool | `storage/SmokeBomb/Pop.server.luau`, `storage/Decoy/Place.server.luau` |
 | `Value` | stand | `server/MuseumSetup.luau` |
 | `Weight` | stand | `server/MuseumSetup.luau` |
 
 Other readers are found with `Grep`. The saved-data attributes (`Coins`, `OwnedCosmetics`, `EquippedOutfit`, `EquippedFlashlight`, `EquippedFlair`, `DataReady`)
 mirror section 4 and are read by the shop and the round code.
+
+CollectionService tag `SmokeCloud`: a smoke bomb's cloud (a ball), added by `storage/SmokeBomb/Pop.server.luau`, read by
+`server/SmokeService.luau` and `client/SmokeClient.client.luau`. The `Accuse` remote also tells a guard why their flashlight
+went out when it breaks a decoy (`server/FlashlightService.luau`).
 
 ## 4. Saved player data (`server/PlayerDataService.luau`)
 

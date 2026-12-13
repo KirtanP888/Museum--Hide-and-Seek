@@ -2,6 +2,6 @@
   "className": "Tool",
   "properties": {
     "CanBeDropped": false,
-    "ToolTip": "Decoy: one use. Leave a copy of yourself, standing as you stand, to fool a guard"
+    "ToolTip": "Decoy: two uses. A copy of you in your pose. A guard who breaks it is blinded"
   }
 }

@@ -18,7 +18,7 @@ local RoundStats = require(ServerScriptService.RoundStats)
 
 local TEAM_NAME = "Thieves"
 local STEAL_TIME, ESCAPE_TIME = 1.5, 1
-local QUICK_HANDS_HOLD_FACTOR = 0.5 -- the Quick Hands perk steals and smuggles in half the time (QuickHands.client does the same on screen)
+local QUICK_HANDS_HOLD_FACTOR = 0.25 -- Quick Hands grabs, steals and smuggles in a quarter of the time (as QuickHands.client)
 local HOLD_SLACK = 0.3 -- seconds a hold may fall short of its time, for network delay
 local GRAB_TIME = 2 -- seconds to grab an ordinary prop
 local GRAB_MAX_SIZE = 7 -- studs; a prop longer than this is part of the building, not something to carry
@@ -96,6 +96,9 @@ local function carry(player: Player, artifact: Artifact)
 	table.insert(load, artifact)
 	artifact.prompt.Enabled = false
 	publish(player)
+	if player:GetAttribute("ThiefPerk") == "QuickHands" then
+		ThiefController.Tell(player, "Snatched!")
+	end
 
 	local torso = (character:FindFirstChild("UpperTorso") or humanoid.RootPart) :: BasePart
 	local _, size = artifact.model:GetBoundingBox()

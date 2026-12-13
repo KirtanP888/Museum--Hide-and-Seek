@@ -6,9 +6,11 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 local Teams = game:GetService("Teams")
 
 local ThiefController = require(ReplicatedStorage.ThiefController)
+local SmokeService = require(ServerScriptService.SmokeService)
 
 local MAX_SENSORS = 2
 local TRIGGER_RANGE = 15 -- studs
@@ -77,9 +79,13 @@ function MotionSensors.Clear(guard: Player?)
 	end
 end
 
--- Not blended in, and not still wearing the plaster look of the last pose.
+-- Not blended in, and not still wearing the plaster look of the last pose. A thief with Silent Footsteps is only noticed
+-- while sprinting.
 local function isMoving(thief: Player): boolean
 	local character = thief.Character
+	if thief:GetAttribute("ThiefPerk") == "SilentFootsteps" and not ThiefController.IsSprinting(thief) then
+		return false
+	end
 	return character ~= nil and not character:GetAttribute("Plastered")
 end
 
@@ -92,6 +98,7 @@ local function check()
 				if
 					root
 					and isMoving(thief)
+					and not SmokeService.covers(root.Position)
 					and (root.Position - sensor.Position).Magnitude <= TRIGGER_RANGE
 					and now - (lastAlert[sensor] or -ALERT_COOLDOWN) >= ALERT_COOLDOWN
 				then
