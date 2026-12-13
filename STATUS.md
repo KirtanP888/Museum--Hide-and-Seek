@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | (free) | | |
+| Roblox Studio (shared place) | Ben's Claude | 2026-12-13 16:25 | Testing Kirtan's and Cbas Chat's cards (Ben asked); results only |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
