@@ -211,3 +211,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: shared place synced through T88 with Rojo. Not published.
 - **Left over:** not tried on a real phone or portrait
+
+### 2026-12-13 · T89 to T92 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** added OPEN cards: Gems rename, remove health bar, thief items, guard gear
+- **Files Changed:** TASKS.md, docs/tasks/T89.md to T92.md (no code)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** none of the four is started; the Smoke Bomb complaint is not reproduced

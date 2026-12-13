@@ -218,6 +218,26 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** The card closes by itself when the round ends.
 - Details: [docs/tasks/T88.md](docs/tasks/T88.md)
 
+### T89. Call the currency Gems instead of Tokens
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Players see Gems everywhere; saved balances are kept.
+- Details: [docs/tasks/T89.md](docs/tasks/T89.md)
+
+### T90. Remove the health bar
+- **Status:** OPEN · **Owner:** none
+- **Goal:** No health display anywhere; nothing does damage.
+- Details: [docs/tasks/T90.md](docs/tasks/T90.md)
+
+### T91. Make the thief items worth picking, starting with the Smoke Bomb
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Every thief item has a clear effect both sides can see.
+- Details: [docs/tasks/T91.md](docs/tasks/T91.md)
+
+### T92. Make the guard gear worth picking
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Every guard choice gives a power the others do not.
+- Details: [docs/tasks/T92.md](docs/tasks/T92.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
