@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Chat | T45, T48, T50, T51 (IN PROGRESS, code complete) | `main` | 2026-12-12 | Offline checks passed. After sync, test solo guard visibility, gear and aim with two players, then catch credit with two guards. No Rojo session started. |
-| Ben's Claude | 2-player tests run | `main` | 2026-12-12 | T27-T31 and T33 done; T34 needs badge ids. Left: T32 checks and lasers, T36 on real devices, T38 and T42 need Ben. Shared place scripts match `main`, lobby rebuilt, not published |
+| Ben's Claude | none | `main` | 2026-12-12 | T32 lasers (needs 2 players), T53 and T63 merged; T55 (#50) and T56 (#51) wait on Ben. T63 still needs the museum and lobby rebuilt in the shared place. T54 not claimed: T64 is building that exterior. |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T2, T4, T5 (all merged, DONE) | `codex/*` | 2026-12-11 | **Paused.** T6 handed to Kirtan's Claude; see the GitHub issue "Handover: Ben's Codex paused" |
 
