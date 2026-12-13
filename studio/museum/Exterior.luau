@@ -82,7 +82,8 @@ function Exterior.Build(museum: Instance)
 
 	if kit:FindFirstChild("Facade") then
 		local function bay(x: number, z: number, facing: number, outX: number, outZ: number)
-			put(model, "Facade", x, z, facing)
+			put(model, "Facade", x, z, facing) -- the walls are 52 studs tall: a bay for each storey
+			put(model, "Facade", x, z, facing, 26)
 			light(lamps, Vector3.new(x + outX * 5, 1.4, z + outZ * 5) + MuseumPlan.Origin.Position, 34, 80, 2.4)
 		end
 		for _, side in { -1, 1 } do
