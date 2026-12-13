@@ -243,7 +243,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T92.md](docs/tasks/T92.md)
 
 ### T93. Blend at a very cluttered spot drops at once and alerts the guards
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** A spot that allows no score says so; it does not pose the thief and ping the guards.
 - Details: [docs/tasks/T93.md](docs/tasks/T93.md)
 
