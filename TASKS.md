@@ -177,6 +177,30 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** A new player has an immediate goal and earns enough Tokens to enter the shop loop.
 - Details: [docs/tasks/T80.md](docs/tasks/T80.md)
 
+### T81. DataStore revision fix and README sync
+- **Status:** OPEN · **Owner:** Unclaimed
+- **Locks:** src/server/PlayerDataService.luau, README.md
+- **Goal:** A save clears `dirty` only if the revision it saved is still the current one; README names `studio.project.json`.
+- Details: [docs/tasks/T81.md](docs/tasks/T81.md)
+
+### T82. Museum light and shadow budget, and hot-loop profile
+- **Status:** OPEN · **Owner:** Unclaimed
+- **Locks:** studio/museum/Shell.luau, studio/museum/Furnish.luau, src/server/FlashlightService.luau, src/client/Minimap.client.luau
+- **Goal:** Fewer shadow casters, same look at night, and update rates that fit a phone frame budget.
+- Details: [docs/tasks/T82.md](docs/tasks/T82.md)
+
+### T83. Remote validation audit, SoundBank and catalogue IDs
+- **Status:** OPEN · **Owner:** Unclaimed
+- **Locks:** src/shared/SoundBank.luau, src/shared/CosmeticCatalogue.luau
+- **Goal:** Each handler in `docs/CONTRACTS.md` section 1 is audited and fixed or noted; no empty `TODO` sound id is left; the pass and …
+- Details: [docs/tasks/T83.md](docs/tasks/T83.md)
+
+### T84. Mobile device emulator and multi-player stress test
+- **Status:** OPEN · **Owner:** Unclaimed
+- **Locks:** docs/HANDOFF.md
+- **Goal:** Three rounds with 2 or more players pass with no console errors, and the result is logged.
+- Details: [docs/tasks/T84.md](docs/tasks/T84.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
