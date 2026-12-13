@@ -24,6 +24,7 @@ export type Breach = {
 }
 
 local HELICOPTER_CHANCE = 2 / 3 -- the rest of the rounds blow a wall open
+local INSIDE_VIEW_CHANCE = 1 / 2 -- of the wall blasts, filmed from inside where the room is deep enough
 local ROPE_THICKNESS = 0.3
 local ROPES_CENTRE = CFrame.new(0, 0, 34) -- on the atrium floor, north of the platform; the atrium's own spawn is here
 local CRATER_SIZE = Vector3.new(0.6, 10, 9)
@@ -91,6 +92,15 @@ local function canSee(from: Vector3, exit: CFrame): boolean
 	return workspace:Raycast(from + eye, to - from, params) == nil
 end
 
+-- Whether there is room for the cutscene's camera inside the wall being blown open.
+local function deepEnough(wall: CFrame): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Museum }
+	local from = wall.Position + wall.RightVector + Vector3.yAxis * 9
+	return workspace:Raycast(from, wall.RightVector * (BreachLayout.INSIDE_CAMERA + 2), params) == nil
+end
+
 -- A random exit spot far from the breach (and from `other`, a way out already picked), one the breach has no sightline
 -- to if there is one.
 local function pickEscape(exits: { CFrame }, entry: Vector3, other: CFrame?): CFrame?
@@ -117,7 +127,15 @@ end
 -- Picks how thieves get in this round. exits are the museum's exit spots, +X into the room.
 function BreachService.Prepare(exits: { CFrame }): Breach
 	for _, name in
-		{ "BreachType", "BreachCFrame", "BreachStartsAt", "IntroSkipVotes", "IntroSkipNeeded", "IntroSkipped" }
+		{
+			"BreachType",
+			"BreachCFrame",
+			"BreachInside",
+			"BreachStartsAt",
+			"IntroSkipVotes",
+			"IntroSkipNeeded",
+			"IntroSkipped",
+		}
 	do
 		workspace:SetAttribute(name, nil)
 	end
@@ -223,6 +241,10 @@ function BreachService.Play(breach: Breach, folder: Folder)
 	local stopVotes = collectSkipVotes()
 	workspace:SetAttribute("BreachType", breach.Type)
 	workspace:SetAttribute("BreachCFrame", breach.CFrame)
+	workspace:SetAttribute(
+		"BreachInside",
+		breach.Type == "WallBlast" and rng:NextNumber() < INSIDE_VIEW_CHANCE and deepEnough(breach.CFrame)
+	)
 	workspace:SetAttribute("BreachStartsAt", workspace:GetServerTimeNow()) -- last: clients start on this
 	local startedAt = workspace:GetServerTimeNow()
 	while

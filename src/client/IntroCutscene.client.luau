@@ -399,8 +399,10 @@ end
 local BLAST = 3.2 -- seconds into the wall blast intro that the charge goes off
 local RUN = 3.7 -- when the crew starts running in
 
-local function wallBlastScene(wall: CFrame): Scene
+-- Filmed from outside, or with `fromInside` from in the room, watching the wall burst inwards and the crew run at the camera.
+local function wallBlastScene(wall: CFrame, fromInside: boolean): Scene
 	local into = wall.RightVector
+	local push = if fromInside then into else -into -- the side of the wall the camera is on, and the debris flies to
 	local centre = wall.Position + Vector3.yAxis * 5
 	local blast: Part, crater: Part, shockwave: Part, glow: PointLight
 	local fired = false
@@ -569,7 +571,7 @@ local function wallBlastScene(wall: CFrame): Scene
 				size,
 				CFrame.new(
 					centre
-						- into * 1.2
+						+ push * 1.2
 						+ Vector3.new(rng:NextNumber(-2, 2), rng:NextNumber(-4, 4), rng:NextNumber(-4, 4))
 				) * CFrame.Angles(rng:NextNumber(0, 3), rng:NextNumber(0, 3), 0),
 				Color3.fromRGB(196, 186, 168),
@@ -578,7 +580,7 @@ local function wallBlastScene(wall: CFrame): Scene
 			)
 			slab.Anchored = false
 			slab.CanCollide = true
-			slab.AssemblyLinearVelocity = -into * rng:NextNumber(18, 45)
+			slab.AssemblyLinearVelocity = push * rng:NextNumber(18, 45)
 				+ Vector3.new(rng:NextNumber(-10, 10), rng:NextNumber(10, 30), rng:NextNumber(-14, 14))
 			slab.AssemblyAngularVelocity =
 				Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(-6, 6), rng:NextNumber(-6, 6))
@@ -590,7 +592,7 @@ local function wallBlastScene(wall: CFrame): Scene
 				Vector3.one * size,
 				CFrame.new(
 					centre
-						- into * 1.5
+						+ push * 1.5
 						+ Vector3.new(rng:NextNumber(-3, 3), rng:NextNumber(-3, 3), rng:NextNumber(-3, 3))
 				) * CFrame.Angles(rng:NextNumber(0, 3), rng:NextNumber(0, 3), 0),
 				Color3.fromRGB(110, 106, 100),
@@ -599,7 +601,7 @@ local function wallBlastScene(wall: CFrame): Scene
 			)
 			chunk.Anchored = false
 			chunk.CanCollide = true
-			chunk.AssemblyLinearVelocity = -into * rng:NextNumber(30, 65)
+			chunk.AssemblyLinearVelocity = push * rng:NextNumber(30, 65)
 				+ Vector3.new(rng:NextNumber(-12, 12), rng:NextNumber(8, 28), rng:NextNumber(-12, 12))
 			chunk.AssemblyAngularVelocity =
 				Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(-8, 8), rng:NextNumber(-8, 8))
@@ -655,7 +657,7 @@ local function wallBlastScene(wall: CFrame): Scene
 			fuse.Parent = spark
 			blast = makePart(
 				Vector3.one * 2,
-				CFrame.new(centre - into),
+				CFrame.new(centre + push),
 				Color3.fromRGB(255, 160, 40),
 				Enum.Material.Neon,
 				cleanup
@@ -670,22 +672,37 @@ local function wallBlastScene(wall: CFrame): Scene
 			-- A ring that races out across the ground from the blast
 			shockwave = makePart(
 				Vector3.new(0.6, 2, 2),
-				CFrame.new(centre - into * 1.5 - Vector3.yAxis * 4.5) * CFrame.Angles(0, 0, math.pi / 2),
+				CFrame.new(centre + push * 1.5 - Vector3.yAxis * 4.5) * CFrame.Angles(0, 0, math.pi / 2),
 				Color3.fromRGB(255, 226, 170),
 				Enum.Material.Neon,
 				cleanup
 			)
 			shockwave.Shape = Enum.PartType.Cylinder
 			shockwave.Transparency = 1
-			-- The hole as seen from outside the wall.
+			-- The hole as seen from the camera's side of the wall.
 			crater = makePart(
 				Vector3.new(0.6, 10, 9),
-				wall * CFrame.new(-0.4, 5, 0),
+				wall * CFrame.new(if fromInside then 0.4 else -0.4, 5, 0),
 				Color3.fromRGB(22, 20, 20),
 				Enum.Material.Slate,
 				cleanup
 			)
 			crater.Transparency = 1
+			if fromInside then -- a soft light, so the room shows before the blast even in a guard's darkness
+				local lamp = makePart(
+					Vector3.one * 0.2,
+					CFrame.new(centre + into * 14 + Vector3.yAxis * 8),
+					Color3.new(),
+					Enum.Material.SmoothPlastic,
+					cleanup
+				)
+				lamp.Transparency = 1
+				local light = Instance.new("PointLight")
+				light.Color = Color3.fromRGB(170, 190, 225)
+				light.Range = 36
+				light.Brightness = 1
+				light.Parent = lamp
+			end
 		end,
 		frame = function(t: number)
 			if t >= BLAST and not fired then
@@ -733,9 +750,10 @@ local function wallBlastScene(wall: CFrame): Scene
 					runIn(figure, from, RUN + 0.25 * i, t)
 				end
 			end
-			-- A slow push-in towards the wall from outside, which the blast then rocks.
-			local back = 52 - 14 * between(t, 0, 5.5)
-			local from = centre - into * back + Vector3.yAxis * 6
+			-- A slow push-in towards the wall, which the blast then rocks.
+			local far = if fromInside then BreachLayout.INSIDE_CAMERA else 52
+			local back = far - (if fromInside then 8 else 14) * between(t, 0, 5.5)
+			local from = centre + push * back + Vector3.yAxis * (if fromInside then 4 else 6)
 			local rock = if fired then 1.8 * math.exp(-(t - BLAST) * 1.1) else 0.05
 			camera.CFrame = shake(CFrame.lookAt(from, centre), rock)
 			return centre
@@ -788,7 +806,9 @@ local function swoopBehindCharacter(seconds: number)
 end
 
 local function play(kind: string, entry: CFrame)
-	local scene = if kind == "Helicopter" then helicopterScene(entry) else wallBlastScene(entry)
+	local scene = if kind == "Helicopter"
+		then helicopterScene(entry)
+		else wallBlastScene(entry, workspace:GetAttribute("BreachInside") == true)
 	local cleanup: { Instance } = {}
 	local skipped = workspace:GetAttribute("IntroSkipped") == true -- set by the server once a majority has voted
 	local voted = false

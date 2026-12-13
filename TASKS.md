@@ -428,6 +428,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `src/client/IntroCutscene.client.luau` (`wallBlastScene`), `src/shared/BreachLayout.luau`
 - **Goal:** Not every wall-blast intro is filmed from outside: some of them put the camera inside the museum, looking at the wall from within as it blows in and the thieves run through (Kirtan, 2026-12-13: 'make sure we are not always on the outside'; this reading is a guess, ask Kirtan if unsure). Pick the view at random per round, from the server's attribute or the client's seed, so every player sees the same one.
+- **Next:** Code merged; watch one inside and one outside wall blast (Ben's Claude).
 - Details: [docs/tasks/T72.md](docs/tasks/T72.md)
 
 ### T73. Taunt rewards cosmetic tokens
