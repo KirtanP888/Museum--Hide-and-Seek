@@ -243,6 +243,15 @@ function HeliModel.Create(): Heli
 	beam.Segments = 1
 	beam.Parent = searchlight
 
+	-- At low graphics quality the hull is black against the night sky; a warm edge keeps its shape readable.
+	local edge = Instance.new("Highlight")
+	edge.FillColor = Color3.fromRGB(255, 190, 130)
+	edge.FillTransparency = 0.88
+	edge.OutlineColor = Color3.fromRGB(255, 200, 140)
+	edge.OutlineTransparency = 0.45
+	edge.DepthMode = Enum.HighlightDepthMode.Occluded
+	edge.Parent = model
+
 	model.WorldPivot = CFrame.identity
 	model.Parent = workspace
 
