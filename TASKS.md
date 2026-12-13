@@ -459,9 +459,10 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T78.md](docs/tasks/T78.md)
 
 ### T79. A clear-cut win page for the guards or the thieves
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none; touches `src/gui/RoundSummary/` that T22 and T73 also use
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** none; touches `src/gui/RoundSummary/` that T22 and T73 also use
 - **Files:** `src/gui/RoundSummary/SummaryController.client.luau`, `src/server/RoundManager.luau` (the summary data)
 - **Goal:** When a round ends, one full-screen page says plainly which side won ("THIEVES WIN" or "GUARDS WIN") in that side's colours, with the reason in one line (quota stolen and escaped, everyone caught, or time ran out), then the stats, and the tokens earned (T73). A player on the winning side sees a win, one on the losing side a loss, and a draw or an early end has its own wording. (Kirtan, 2026-12-13)
+- **Next:** Code merged and tested solo. Leftover: two-player and phone check.
 - Details: [docs/tasks/T79.md](docs/tasks/T79.md)
 
 ## Notes and follow-ups

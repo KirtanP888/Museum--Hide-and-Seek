@@ -32,6 +32,27 @@ function RoundRules.Result(state: State, money: (number) -> string): (string?, b
 	return nil, nil
 end
 
+export type Outcome = { winner: string?, draw: boolean, early: boolean }
+
+-- Who won a finished round. `early` is a win for want of an opponent, which pays no win bonus; with both sides gone it is
+-- a draw. `guards` and `thieves` are how many are still in it, `caught` how many thieves were caught.
+function RoundRules.Outcome(
+	thievesWon: boolean,
+	hadGuards: boolean,
+	guards: number,
+	thieves: number,
+	caught: number
+): Outcome
+	local guardsLeft = hadGuards and guards == 0
+	local draw = guardsLeft and thieves == 0
+	local early = draw or (if thievesWon then guardsLeft else thieves == 0 and caught == 0)
+	local winner: string? = nil
+	if not draw then
+		winner = if thievesWon then "Thieves" else "Guards"
+	end
+	return { winner = winner, draw = draw, early = early }
+end
+
 function RoundRules.TimeUpResult(escaped: number, needed: number, money: (number) -> string): string
 	return `Time's up: {money(escaped)} of {money(needed)} got out. Guards win!`
 end

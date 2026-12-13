@@ -1,6 +1,6 @@
 --!strict
--- The end-of-round card: whether you won, who won and why, how long it took, what each thief and guard did, and the
--- round's awards.
+-- The end-of-round page, over the whole screen in the winning side's colour: who won and why, whether you won, how you
+-- did and the Tokens you earned, then what each thief and guard did and the round's awards.
 -- The server sends it once as JSON in the workspace attribute "RoundSummary" and clears it when the next round starts.
 -- It shows during PostGame only, after the reveal of the hiding places if there is one (RevealClient sets the player
 -- attribute "Revealing"), and the close button hides it until the next round ends.
@@ -12,26 +12,35 @@ local gui = script.Parent :: ScreenGui
 local localPlayer = Players.LocalPlayer
 
 local CONFIG = {
-	Width = 360, -- studs of screen, at most (it is 90% of a narrow phone screen)
+	Width = 460, -- of the column of text, at most (it is 90% of a narrow phone screen)
 	ListHeight = 0.55, -- of the screen: the lists scroll past this
-	RestHeight = 200, -- what the rest of the card takes, so the lists also leave room for it on a short screen
+	RestHeight = 330, -- what the rest of the page takes, so the lists also leave room for it on a short screen
 	ThievesColor = Color3.fromRGB(110, 190, 255),
 	GuardsColor = Color3.fromRGB(255, 190, 90),
 	WinColor = Color3.fromRGB(90, 230, 120),
 	LoseColor = Color3.fromRGB(255, 80, 80),
 	TextColor = Color3.fromRGB(240, 240, 245),
 	DimColor = Color3.fromRGB(160, 165, 178),
+	TokenColor = Color3.fromRGB(255, 215, 90),
+	ThievesPage = Color3.fromRGB(10, 22, 40),
+	GuardsPage = Color3.fromRGB(38, 26, 10),
+	DrawPage = Color3.fromRGB(20, 22, 28),
 	AwardColor = "#e0a36a",
 }
+
+local page = Instance.new("Frame")
+page.Size = UDim2.fromScale(1, 1)
+page.BackgroundTransparency = 0.08
+page.BorderSizePixel = 0
+page.Active = true -- clicks and taps don't go through to the game
+page.Parent = gui
 
 local card = Instance.new("Frame")
 card.AnchorPoint = Vector2.new(0.5, 0.5)
 card.Position = UDim2.fromScale(0.5, 0.5)
 card.Size = UDim2.fromScale(0.9, 0)
-card.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
-card.BackgroundTransparency = 0.1
-card.Parent = gui
-Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
+card.BackgroundTransparency = 1
+card.Parent = page
 local limit = Instance.new("UISizeConstraint")
 limit.MaxSize = Vector2.new(CONFIG.Width, math.huge)
 limit.Parent = card
@@ -64,18 +73,23 @@ local function createText(parent: Instance, order: number, size: number, font: E
 	return label
 end
 
-local verdict = createText(card, 0, 52, Enum.Font.GothamBlack) -- "YOU WIN" or "YOU LOSE"
-verdict.TextXAlignment = Enum.TextXAlignment.Center
-local headline = createText(card, 1, 26, Enum.Font.GothamBold)
-headline.TextXAlignment = Enum.TextXAlignment.Center
-local reason = createText(card, 2, 15, Enum.Font.Gotham)
-reason.TextXAlignment = Enum.TextXAlignment.Center
-local duration = createText(card, 3, 14, Enum.Font.Gotham)
-duration.TextXAlignment = Enum.TextXAlignment.Center
+local function createCentred(order: number, size: number, font: Enum.Font): TextLabel
+	local label = createText(card, order, size, font)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	return label
+end
+
+local headline = createCentred(0, 54, Enum.Font.GothamBlack) -- "THIEVES WIN", "GUARDS WIN" or "DRAW"
+local verdict = createCentred(1, 30, Enum.Font.GothamBlack) -- "YOU WIN" or "YOU LOSE"
+local reason = createCentred(2, 17, Enum.Font.Gotham)
+local own = createCentred(3, 17, Enum.Font.GothamMedium) -- how you did
+local tokens = createCentred(4, 24, Enum.Font.GothamBold)
+tokens.TextColor3 = CONFIG.TokenColor
+local duration = createCentred(5, 14, Enum.Font.Gotham)
 duration.TextColor3 = CONFIG.DimColor
 
 local list = Instance.new("ScrollingFrame")
-list.LayoutOrder = 4
+list.LayoutOrder = 6
 list.Size = UDim2.fromScale(1, 0)
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.CanvasSize = UDim2.new()
@@ -96,7 +110,7 @@ end
 listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(sizeList)
 
 local close = Instance.new("TextButton")
-close.LayoutOrder = 5
+close.LayoutOrder = 7
 close.Size = UDim2.new(1, 0, 0, 34)
 close.BackgroundColor3 = Color3.fromRGB(45, 50, 62)
 close.Font = Enum.Font.GothamMedium
@@ -141,6 +155,24 @@ end
 localPlayer:GetPropertyChangedSignal("Team"):Connect(rememberSide)
 rememberSide()
 
+local function thiefResult(thief: any): string
+	if thief.caughtAt then
+		local by = if thief.caughtBy then ` by {escape(thief.caughtBy)}` else ""
+		local result = `caught after {formatTime(thief.caughtAt)}{by}`
+		if thief.artifacts > 0 then
+			result ..= `, {plural(thief.artifacts, "artifact")} got out first`
+		end
+		return result
+	elseif thief.artifacts > 0 then
+		return `escaped with {plural(thief.artifacts, "artifact")}`
+	end
+	return "still free"
+end
+
+local function guardResult(guard: any): string
+	return if guard.catches == 1 then "1 catch" else `{guard.catches} catches`
+end
+
 local function fill(summary: any)
 	for _, child in list:GetChildren() do
 		if child:IsA("TextLabel") then
@@ -153,38 +185,55 @@ local function fill(summary: any)
 	local height = if gui.AbsoluteSize.Y > 0 then gui.AbsoluteSize.Y elseif camera then camera.ViewportSize.Y else 600
 	listMax = math.max(40, math.min(height * CONFIG.ListHeight, height - CONFIG.RestHeight))
 
+	if summary.draw then
+		headline.Text = "DRAW"
+		headline.TextColor3 = CONFIG.TextColor
+		page.BackgroundColor3 = CONFIG.DrawPage
+	else
+		local thieves = summary.winner == "Thieves"
+		headline.Text = if thieves then "THIEVES WIN" else "GUARDS WIN"
+		headline.TextColor3 = if thieves then CONFIG.ThievesColor else CONFIG.GuardsColor
+		page.BackgroundColor3 = if thieves then CONFIG.ThievesPage else CONFIG.GuardsPage
+	end
 	-- Someone who joined during the round had no side, so they only see who won.
 	verdict.Visible = side ~= nil
-	if side then
-		local won = (side == "Thieves") == summary.thievesWon
+	if summary.draw then
+		verdict.Text = "Nobody wins this one"
+		verdict.TextColor3 = CONFIG.DimColor
+	elseif side then
+		local won = side == summary.winner
 		verdict.Text = if won then "YOU WIN!" else "YOU LOSE"
 		verdict.TextColor3 = if won then CONFIG.WinColor else CONFIG.LoseColor
 	end
-	headline.Text = if summary.thievesWon then "THIEVES WIN" else "GUARDS WIN"
-	headline.TextColor3 = if summary.thievesWon then CONFIG.ThievesColor else CONFIG.GuardsColor
-	reason.Text = escape(summary.reason)
+	reason.Text = if summary.draw
+		then "Everyone left before the round was over."
+		elseif summary.early then `Ended early, no win bonus. {escape(summary.reason)}`
+		else escape(summary.reason)
+	local mine: string? = nil
+	for _, thief in summary.thieves do
+		if thief.userId == localPlayer.UserId then
+			mine = thiefResult(thief)
+		end
+	end
+	for _, guard in summary.guards do
+		if guard.userId == localPlayer.UserId then
+			mine = guardResult(guard)
+		end
+	end
+	own.Visible = mine ~= nil
+	own.Text = `You: {mine or ""}`
+	local earned = localPlayer:GetAttribute("RoundCoins") -- unset in a practice round, which pays nothing
+	tokens.Visible = earned ~= nil
+	tokens.Text = `+{earned or 0} Tokens`
 	duration.Text = `Round time {formatTime(summary.seconds)}`
 
 	addLine("THIEVES", true, CONFIG.ThievesColor)
 	for _, thief in summary.thieves do
-		local result
-		if thief.caughtAt then
-			local by = if thief.caughtBy then ` by {escape(thief.caughtBy)}` else ""
-			result = `caught after {formatTime(thief.caughtAt)}{by}`
-			if thief.artifacts > 0 then
-				result ..= `, {plural(thief.artifacts, "artifact")} got out first`
-			end
-		elseif thief.artifacts > 0 then
-			result = `escaped with {plural(thief.artifacts, "artifact")}`
-		else
-			result = "still free"
-		end
-		addLine(`<b>{escape(thief.name)}</b>  {result}`)
+		addLine(`<b>{escape(thief.name)}</b>  {thiefResult(thief)}`)
 	end
 	addLine("GUARDS", true, CONFIG.GuardsColor)
 	for _, guard in summary.guards do
-		local catches = if guard.catches == 1 then "1 catch" else `{guard.catches} catches`
-		addLine(`<b>{escape(guard.name)}</b>  {catches}`)
+		addLine(`<b>{escape(guard.name)}</b>  {guardResult(guard)}`)
 	end
 	if #summary.awards > 0 then
 		addLine("HIGHLIGHTS", true, CONFIG.DimColor)
@@ -227,4 +276,5 @@ workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 end)
 workspace:GetAttributeChangedSignal("RoundSummary"):Connect(update)
 localPlayer:GetAttributeChangedSignal("Revealing"):Connect(update)
+localPlayer:GetAttributeChangedSignal("RoundCoins"):Connect(update) -- paid just after the summary is sent
 update()

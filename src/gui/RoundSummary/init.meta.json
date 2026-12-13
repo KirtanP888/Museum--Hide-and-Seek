@@ -1,4 +1,4 @@
 {
   "className": "ScreenGui",
-  "properties": { "Enabled": false, "ResetOnSpawn": false, "ZIndexBehavior": "Sibling" }
+  "properties": { "Enabled": false, "ResetOnSpawn": false, "IgnoreGuiInset": true, "DisplayOrder": 5, "ZIndexBehavior": "Sibling" }
 }
