@@ -295,6 +295,8 @@ local function show(role: string)
 	scroller.CanvasPosition = Vector2.zero
 	switchButton.Visible = localPlayer.Team == nil -- in the lobby you can read the other role's card
 	switchButton.Text = if role == "Thieves" then "Show the guard card" else "Show the thief card"
+	-- A guard's mouse is locked in first person, so the button has to name its key.
+	closeButton.Text = if Keys.Device() == "Touch" then "Got it" else `Got it  [{Keys.Get("HelpInput", "Help")}]`
 	shown = role
 	shownAt = os.clock()
 	openedInRound = localPlayer.Team ~= nil
@@ -421,7 +423,11 @@ localPlayer:GetPropertyChangedSignal("Team"):Connect(function()
 end)
 
 RunService.Heartbeat:Connect(function()
-	if shown and localPlayer.Team and os.clock() - shownAt > SHOW_TIME then -- a card opened in the lobby stays
+	local tablet = localPlayer:GetAttribute("TabletOpen") -- the cards would draw over it
+	if tablet then
+		banner.Visible = false
+	end
+	if shown and (tablet or (localPlayer.Team and os.clock() - shownAt > SHOW_TIME)) then -- a lobby card stays
 		hide()
 	elseif not shown then
 		placeOpenButton()
