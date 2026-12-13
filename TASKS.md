@@ -403,6 +403,13 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Next:** Publish the place so players get it.
 - Details: [docs/tasks/T68.md](docs/tasks/T68.md)
 
+### T69. Hide the decoration Grab prompt from guards
+- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** T43
+- **Files:** `src/shared/ThiefController.luau`
+- **Goal:** Only thieves see the Grab prompt on ordinary loot. Other interactions still work after teams swap.
+- **Notes (Cbas Chat):** Reproduced in a two-client Studio round. The guard saw Grab for a $200 decoration, including on the tablet, and received no loot on holding E. Only the prompt list shared with T43 and T66 needs changing. Their ownership stays unchanged.
+- Details: [docs/tasks/T69.md](docs/tasks/T69.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
