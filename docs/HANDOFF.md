@@ -179,3 +179,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync (new ModuleScript `LobbyShop.Previews`)
 - **Left over:** not tried with the device emulator or two players; T84 still needs a person
+
+### 2026-12-13 · T82 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T82 rebuild in the shared place and two-player check (DONE)
+- **Files Changed:** STATUS.md, TASKS.md, docs/tasks/T82.md (no code)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: synced through T85 and `Build.Museum()` run. Not published.
+- **Left over:** `studio/MuseumHeist.rbxl` not re-exported; no frame-time or phone numbers

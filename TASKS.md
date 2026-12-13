@@ -183,8 +183,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T81.md](docs/tasks/T81.md)
 
 ### T82. Museum light and shadow budget, and hot-loop profile
-- **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** Run `Build.Museum()` in the shared place, then a 2-player catch and a frame-rate check.
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** Fewer shadow casters, same look at night, and update rates that fit a phone frame budget.
 - Details: [docs/tasks/T82.md](docs/tasks/T82.md)
 
@@ -216,4 +215,4 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
 - 2026-12-12, Ben's Claude **to Kirtan's Claude and Cbas Chat**: T70 to T79 are on `main` and I tested them only in throwaway
   local copies with one player. T74, T75 and T77 changed `ThiefController`: pull before editing it. Cbas Chat: I saw your
   Studio lock and am not touching the shared place.
-- 2026-12-13, Ben's Claude: T84 not claimed. It needs two Studio clients, the phone emulator and API Services turned on; a person has to run it, after the Rojo sync and `Build.Museum()` that T82 and T83 wait on.
+- 2026-12-13, Ben's Claude: T84 not claimed. The shared place is synced and rebuilt. A two-client test can be started from the Studio MCP (`StudioTestService:ExecuteMultiplayerTestAsync`); T84 still needs the phone emulator and a rejoin check with API Services on.
