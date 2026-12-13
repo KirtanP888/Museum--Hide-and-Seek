@@ -56,7 +56,7 @@ local function buy(player: Player, id: unknown): (boolean, string)
 	elseif item.VipOnly and not player:GetAttribute("HasVIP") then
 		return false, "VIP only"
 	elseif not PlayerDataService.SpendCoins(player, item.Price) then
-		return false, "Not enough Coins"
+		return false, "Not enough Tokens"
 	end
 	PlayerDataService.Grant(player, item.Id)
 	Analytics.Coins(

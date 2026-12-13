@@ -288,9 +288,9 @@ local function passesTab()
 			end)
 		end
 	end
-	heading("Coin Packs")
+	heading("Token Packs")
 	for _, pack in CosmeticCatalogue.CoinPacks do
-		local _, action = row(pack.Name, `{pack.Coins} Coins`, GOLD)
+		local _, action = row(pack.Name, `{pack.Coins} Tokens`, GOLD)
 		if pack.ProductId == 0 then
 			action.Text = "Soon"
 		else
@@ -307,7 +307,7 @@ local function dailyTab()
 	local raw = player:GetAttribute("Challenges")
 	local ok, rows = pcall(HttpService.JSONDecode, HttpService, if typeof(raw) == "string" then raw else "[]")
 	for _, entry in if ok then rows else {} do
-		local _, action = row(entry.text, `Pays {entry.reward} Coins`, GOLD)
+		local _, action = row(entry.text, `Pays {entry.reward} Tokens`, GOLD)
 		action.AutoButtonColor = false
 		if entry.done then
 			action.Text, action.BackgroundColor3 = "Done", GREEN
@@ -324,7 +324,7 @@ local function render()
 		end
 	end
 	order = 0
-	coins.Text = `Coins: {player:GetAttribute("Coins") or 0}`
+	coins.Text = `Tokens: {player:GetAttribute("Coins") or 0}`
 	for i, tabButton in tabButtons do
 		tabButton.BackgroundColor3 = if i == tab then GOLD else GREY
 		tabButton.TextColor3 = if i == tab then Color3.fromRGB(20, 20, 24) else Color3.new(1, 1, 1)

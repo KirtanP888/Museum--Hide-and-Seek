@@ -47,8 +47,9 @@ local DURATION: { [State]: number } = {
 	PostGame = 15, -- long enough to read the summary card
 }
 local CHECK_INTERVAL = 0.25
-local COINS = { -- what a round pays each player who took part (doubled with the 2x Coins pass)
+local COINS = { -- Tokens a round pays each player who took part (doubled with the 2x Tokens pass)
 	Played = 10,
+	Won = 25, -- on the winning side, unless the other side walked out
 	ThiefSurvived = 20, -- still free at the end
 	PerArtifact = 15, -- smuggled out
 	PerCatch = 25, -- a guard's catch
@@ -236,8 +237,14 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 	thief:WaitForChild("Backpack"):ClearAllChildren()
 end
 
--- Pays Coins for the round that just ended. Must run before `returnToLobby`, which clears teams and the spectating flag.
-local function awardCoins()
+-- Pays Tokens for the round that just ended. Must run before `returnToLobby`, which clears teams and the spectating flag.
+local function awardCoins(thievesWon: boolean)
+	local caught = 0
+	for _, guard in Guards:GetPlayers() do
+		caught += RoundStats.Get(guard, "ThievesCaught")
+	end
+	-- A side that simply left the game hands nobody a win bonus.
+	local walkover = if thievesWon then #Guards:GetPlayers() == 0 else #Thieves:GetPlayers() == 0 and caught == 0
 	for _, player in Players:GetPlayers() do
 		local isThief = player.Team == Thieves or player:GetAttribute("Spectating") == true
 		if player.Team == Guards or isThief then
@@ -247,6 +254,9 @@ local function awardCoins()
 			coins += RoundStats.Get(player, "PaidTaunts") * COINS.PerTaunt
 			if player.Team == Thieves then
 				coins += COINS.ThiefSurvived
+			end
+			if isThief == thievesWon and not walkover then
+				coins += COINS.Won
 			end
 			player:SetAttribute("RoundCoins", MonetizationService.GrantRoundCoins(player, coins))
 		end
@@ -338,7 +348,7 @@ local function onTaunt(thief: Player)
 			and RoundStats.Get(thief, "PaidTaunts") < PAID_TAUNTS
 		then
 			RoundStats.Add(thief, "PaidTaunts", 1)
-			ThiefController.Tell(thief, `Nerve! +{COINS.PerTaunt} Coins when the round ends`)
+			ThiefController.Tell(thief, `Nerve! +{COINS.PerTaunt} Tokens when the round ends`)
 		end
 	end)
 end
@@ -406,7 +416,7 @@ local function runRound()
 	end
 	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(summary))
 	if #guards > 0 then -- a practice round has no human to play against, so it pays nothing (it could be farmed)
-		awardCoins()
+		awardCoins(thievesWon == true)
 		ChallengeService.RecordRound(thievesWon == true)
 		Analytics.Round({
 			Ending = if not result
