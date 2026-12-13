@@ -13,6 +13,7 @@ local Teams = game:GetService("Teams")
 
 local BeamHold = require(script.Parent.BeamHold)
 local DecoyService = require(script.Parent.DecoyService)
+local GuardPowers = require(script.Parent.GuardPowers)
 local SmokeService = require(script.Parent.SmokeService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local Loot = require(ReplicatedStorage.Loot)
@@ -84,8 +85,9 @@ local function getExposedThieves(): { [Player]: boolean }
 end
 
 -- True if the thief's head or torso is inside the beam with nothing in the way. Only targets inside the beam cost a ray,
--- so a ray is never longer than the light's range however far the room stretches.
-local function isLit(beam: Attachment, thief: Model, params: RaycastParams, widen: number): boolean
+-- so a ray is never longer than the light's range however far the room stretches. `flood` is the reach of a Flood, which
+-- lights all round the guard instead.
+local function isLit(beam: Attachment, thief: Model, params: RaycastParams, widen: number, flood: number?): boolean
 	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
 	local origin = (beam.Parent :: BasePart).Position -- the guard's body, as the beam itself can poke through a wall
 	local halfAngle = math.rad(light.Angle / 2 + widen)
@@ -97,7 +99,9 @@ local function isLit(beam: Attachment, thief: Model, params: RaycastParams, wide
 		local target = thief:FindFirstChild(name) :: BasePart?
 		if target then
 			local offset = target.Position - beam.WorldPosition
-			local inBeam = offset.Magnitude <= light.Range and beam.WorldCFrame.LookVector:Angle(offset) <= halfAngle
+			local inBeam = if flood
+				then offset.Magnitude <= flood
+				else offset.Magnitude <= light.Range and beam.WorldCFrame.LookVector:Angle(offset) <= halfAngle
 			local hit = inBeam and workspace:Raycast(origin, target.Position - origin, params)
 			if hit and hit.Instance:IsDescendantOf(thief) then
 				return true
@@ -124,23 +128,26 @@ local function scan()
 		local beam = root and root:FindFirstChild("Beam") :: Attachment?
 		if character and beam and not SmokeService.covers((root :: BasePart).Position) then
 			params.FilterDescendantsInstances = { character }
+			local player = if guard:IsA("Player") then guard else nil
+			local flood = if player and GuardPowers.Flooding(player) then GuardPowers.FLOOD_RANGE else nil
+			local focused = player ~= nil and GuardPowers.Focused(player)
 			for _, thief in Teams.Thieves:GetPlayers() do
 				local target = thief.Character
 				local widen = Loot.BEAM_WIDEN_PER_WEIGHT * (thief:GetAttribute("CarryWeight") or 0)
-				if target and isLit(beam, target, params, widen) then
+				if target and isLit(beam, target, params, widen, flood) then
 					local distance = (target:GetPivot().Position - character:GetPivot().Position).Magnitude
 					local onSpotted = bots[guard :: any]
 					if onSpotted and exposed[thief] then
 						onSpotted(thief)
 					end
-					local seconds = if distance <= CLOSE_RANGE then 0 else HOLD_TIME
+					local seconds = if focused or distance <= CLOSE_RANGE then 0 else HOLD_TIME
 					if BeamHold.ready(previousScan, current, beam, target, seconds, exposed[thief] == true) then
 						detected:Fire(if guard:IsA("Player") then guard else nil, thief)
 					end
 				end
 			end
 			for _, decoy in CollectionService:GetTagged(DecoyService.TAG) do
-				if decoy:IsA("Model") and isLit(beam, decoy, params, 0) then
+				if decoy:IsA("Model") and isLit(beam, decoy, params, 0, flood) then
 					if BeamHold.ready(previousScan, current, beam, decoy, DECOY_HOLD_TIME, true) then
 						DecoyService.Break(decoy)
 						if guard:IsA("Player") then

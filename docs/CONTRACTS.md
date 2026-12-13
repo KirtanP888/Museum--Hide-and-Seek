@@ -16,8 +16,9 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `FlashlightAim` | RemoteEvent | client to server: `pitch: number` | `server/FlashlightService.luau` | `client/FlashlightAim.client.luau` |
 | `GhostMischief` | RemoteEvent | client to server: `position: Vector3`; server to all: `(position: Vector3, tint: Color3)` | `server/GhostService.luau` | `client/GhostMarkerClient.client.luau`, `client/SpectateClient.client.luau` |
 | `GhostPing` | RemoteEvent | client to server: `position: Vector3`; server to thieves: `(position: Vector3)` | `server/GhostService.luau` | `client/GhostMarkerClient.client.luau`, `client/SpectateClient.client.luau` |
+| `GuardPower` | RemoteEvent | client fires no args (guard, `InGame`, flashlight held); server to one Fast Alarm guard: `(marked: {Model}, seconds: number)` | `server/GuardPowers.luau` | `client/GuardPowerClient.client.luau` |
 | `IntroSkipVote` | RemoteEvent | client fires no args | `server/BreachService.luau` | `client/IntroCutscene.client.luau` |
-| `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean)` | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
+| `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean, tag: string?)` (`tag` names a motion sensor) | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `client/Minimap.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
 | `OpenShop` | RemoteEvent | server to client, no args | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `ThiefAction` | RemoteEvent | client to server: action string `"Taunt"`, `"NextPose"`, `"SprintStart"`, `"SprintStop"`, `"Camouflage"`, `"TurnLeft"`, `"TurnRight"` (`"Camouflage"` starts a blend in `InGame` only) | `shared/ThiefController.luau` | same file |
 | `ThiefPing` | RemoteEvent | server to client: `(positions: {Vector3}?, duration: number)`; thieves get `nil`, guards get the list | `server/PingService.luau` | `client/Minimap.client.luau` |
@@ -25,7 +26,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 
 ## 2. Input contexts (`src/shared/*Input.model.json`, `MapInput`)
 
-`AccuseInput`, `HelpInput`, `MapInput`, `MovementInput`, `SpectateInput`, `TabletInput`, `TauntInput`, `ThiefInput` are `InputContext`s with one
+`AccuseInput`, `HelpInput`, `MapInput`, `MovementInput`, `PowerInput`, `SpectateInput`, `TabletInput`, `TauntInput`, `ThiefInput` are `InputContext`s with one
 `InputAction` per action, each with a `Keyboard` and a `Gamepad` `InputBinding`. Touch has no binding; `Keys.TOUCH` in `src/shared/Keys.luau`
 gives each action's on-screen button text, and `Keys.Get(contextName, actionName)` reads the binding for the device in use. A new action needs a
 `Keys.TOUCH` entry.
@@ -53,7 +54,10 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `CarryValue` | player | `server/ArtifactService.luau` |
 | `CarryWeight` | player | `server/ArtifactService.luau` |
 | `Carrying` | player | `server/ArtifactService.luau` |
+| `Number` | motion sensor part | `server/MotionSensors.luau` |
 | `Owner` | decoy (thief's UserId) | `server/DecoyService.luau` |
+| `PowerEndsAt` | guard, player (server time) | `server/GuardPowers.luau` |
+| `PowerReadyAt` | guard, player (server time) | `server/GuardPowers.luau` |
 | `Quests` | player | `server/ChallengeService.luau` (JSON of `Challenges.View`: `{starter, step, daily, ready}`; name in `Keys.Quest.Attribute`) |
 | `Coins` | player | `server/PlayerDataService.luau` |
 | `DataReady` | player | `server/PlayerDataService.luau` |
@@ -89,6 +93,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `RoundReveal` | workspace | `server/RoundManager.luau` |
 | `RoundState` | workspace | `server/RoundManager.luau` |
 | `RoundSummary` | workspace | `server/RoundManager.luau` |
+| `SensorsPlaced` | guard, player | `server/MotionSensors.luau` |
 | `ShopOpen` | player | `gui/LobbyShop/LobbyShop.client.luau` |
 | `Spectating` | player, thief | `server/RoundManager.luau` |
 | `SpeedMultiplier` | guard | `server/TensionEvents.luau` |

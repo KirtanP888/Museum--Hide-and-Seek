@@ -34,6 +34,7 @@ Keys.TOUCH = {
 	Camouflage = "BLEND",
 	Taunt = "WAVE",
 	Accuse = "ACCUSE",
+	Power = "POWER",
 	SwitchFeed = "SWITCH",
 	Zoom = "ZOOM",
 	Map = "MAP",

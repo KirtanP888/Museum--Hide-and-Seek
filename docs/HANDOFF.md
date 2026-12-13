@@ -235,3 +235,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: scripts match main; the five lobby blurbs were set by hand, lobby not rebuilt. Not published.
 - **Left over:** solo smoke bomb check only in the shared place; two-client round still needed for T91
+
+### 2026-12-13 · T92 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T92 guard gear: Flood, Focus, three numbered sensors, Fast Alarm outlines (BLOCKED on a two-player round)
+- **Files Changed:** src/server/ (GuardPowers new), src/client/ (GuardPowerClient new), src/shared/, src/gui/GuardTablet/, src/storage/MotionSensor/, studio/build_lobby.luau
+- **Contract Changes:** Remote `GuardPower`, context `PowerInput`, third arg on `NoisePing`, attributes `Number`, `PowerEndsAt`, `PowerReadyAt`, `SensorsPlaced`; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync (new scripts), then lobby blurbs for WideBeam, Spotlight, MotionSensor, FastAlarm
+- **Left over:** one player and a dummy thief in a local copy; not two clients, phone or gamepad. One test round showed dark red translucent shapes around the view; a fresh round did not, cause unknown

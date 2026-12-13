@@ -222,11 +222,11 @@ function ThiefController.IsSprinting(player: Player): boolean
 end
 
 -- Shows every guard where a noise came from, or where the alarm spotted a thief.
-function ThiefController.PingGuards(position: Vector3, isThief: boolean?)
+function ThiefController.PingGuards(position: Vector3, isThief: boolean?, tag: string?)
 	noise:Fire(position)
 	for _, player in Players:GetPlayers() do
 		if player.Team and player.Team.Name == "Guards" then
-			ReplicatedStorage.NoisePing:FireClient(player, position, isThief)
+			ReplicatedStorage.NoisePing:FireClient(player, position, isThief, tag)
 		end
 	end
 end

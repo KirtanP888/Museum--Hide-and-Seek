@@ -6,13 +6,16 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 local ThiefController = require(ReplicatedStorage.ThiefController)
+local GuardPowers = require(ServerScriptService.GuardPowers)
 
 -- By the triggering guard's "GuardLoadout". SirenTime is the seconds thieves have to blend in, and Cooldown the seconds
--- from one alarm to the next. A Fast Alarm guard can sound it more often, but thieves have less time to blend in.
+-- from one alarm to the next. A Fast Alarm guard can sound it more often, thieves have less time to
+-- blend in, and the guard sees the ones who didn't through walls (GuardPowers).
 local ALARMS = {
 	Default = { SirenTime = 5, Cooldown = 60 },
 	FastAlarm = { SirenTime = 3, Cooldown = 40 },
@@ -66,6 +69,9 @@ local function onTrigger(player: Player)
 		(siren.Parent :: Instance):Destroy()
 	end
 	markThieves()
+	if workspace:GetAttribute("RoundState") == "InGame" and player:GetAttribute("GuardLoadout") == "FastAlarm" then
+		GuardPowers.Mark(player)
+	end
 end
 
 function AlarmService.Start()
