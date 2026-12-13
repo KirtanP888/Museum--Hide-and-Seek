@@ -400,6 +400,12 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal:** The ground in front of the museum was dark: an asphalt lot (z 262 to 346) with 14 street lights and about 14 parked cars, most with headlights on (Kirtan, 2026-12-13). Adds 25 lights.
 - Details: [docs/tasks/T67.md](docs/tasks/T67.md)
 
+### T68. Lobby training course: remove the lasers, make it harder and larger
+- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Files:** `studio/build_lobby.luau` (east wing, 'a climb to the golden idol'), then re-run it in Studio (Edit mode) so the lobby in the place updates
+- **Goal:** Remove the painted laser lines (the three coral neon `Laser` bars and their `LaserPost`s) from the lobby's training course, and make the course a little harder and larger: a longer wing, more and farther-apart steps, a moving or narrower section, and a taller idol (Kirtan, 2026-12-13).
+- Details: [docs/tasks/T68.md](docs/tasks/T68.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;
