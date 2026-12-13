@@ -254,7 +254,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - Details: [docs/tasks/T43.md](docs/tasks/T43.md)
 
 ### T44. Invisible wall on the circular skywalk (second floor)
-- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** none
 - **Files:** `studio/museum/Assets.luau`, `src/server/MuseumSetup.luau`
 - **Goal:** Players can walk all the way round the circular skywalk; no invisible wall blocks the way.
 - **Next (Ben, 2026-12-12: still blocked in the game):** the builder is fixed but the museum was never rebuilt. Either rebuild from an account that can load the meshes, or switch that one mesh's collision off when the server starts.
