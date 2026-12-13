@@ -89,7 +89,7 @@ function People.Statue(parent: Instance, name: string, base: CFrame, scale: numb
 	hitbox.CastShadow = false
 	hitbox.Material = Enum.Material.Marble -- a thief who takes over blends in with these
 	hitbox.Color = MARBLE
-	hitbox:SetAttribute("Facing", 180) -- measured from the part: the figure's front is the piece's +Z
+	hitbox:SetAttribute("Facing", 0) -- measured from the part, whose own -Z is the figure's front (origin is already turned)
 	hitbox:SetAttribute("Piece", `Statue_{name}`)
 	hitbox:SetAttribute("Statue", name)
 	hitbox.Parent = model

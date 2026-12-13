@@ -48,7 +48,7 @@ local function glow(parts: { BasePart })
 	for _, part in parts do
 		if part.Name == "Windows" or part.Name == "Glow" then
 			part.Material = Enum.Material.Neon
-			part.Color = Color3.fromRGB(255, 176, 84)
+			part.Color = Color3.fromRGB(255, 150, 60)
 			part.Transparency = 0
 			part.CastShadow = false
 		end
@@ -77,7 +77,7 @@ function Exterior.Build(museum: Instance)
 
 	put(model, "Portico", 0, FRONT_Z, 0)
 	for _, x in { -26, -9, 9, 26 } do -- a wash of light on the columns, as in a floodlit museum
-		light(lamps, Vector3.new(x, 1.4, FRONT_Z + 24.5) + MuseumPlan.Origin.Position, 48, 70, 3)
+		light(lamps, Vector3.new(x, 1.4, FRONT_Z + 24.5) + MuseumPlan.Origin.Position, 60, 75, 7)
 	end
 
 	if kit:FindFirstChild("Facade") then
