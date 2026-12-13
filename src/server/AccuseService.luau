@@ -11,6 +11,7 @@ local Teams = game:GetService("Teams")
 
 local DecoyService = require(ServerScriptService.DecoyService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
+local SmokeService = require(ServerScriptService.SmokeService)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 
 local CONFIG = { -- the guard's help card (HelpClient) says these numbers too
@@ -97,6 +98,9 @@ local function accuse(guard: Player): string?
 	end
 	if left <= 0 then
 		return "No accusations left this round"
+	end
+	if SmokeService.covers(root.Position) then
+		return "You can't see anything in the smoke"
 	end
 	ready[guard] = os.clock() + CONFIG.Cooldown -- a miss waits too: the search is the costly part
 	local found, thief, decoy = findFigure(character, root)

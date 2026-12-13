@@ -219,3 +219,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** none of the four is started; the Smoke Bomb complaint is not reproduced
+
+### 2026-12-13 · T90, T91 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T90 health bar removed (DONE); T91 all five thief items reworked (BLOCKED on a two-player round)
+- **Files Changed:** src/gui/ThiefHud/, src/storage/{SmokeBomb,CoinFlip,Decoy}/, src/server/ (SmokeService new), src/client/ (SmokeClient new), src/shared/ThiefController.luau, studio/build_lobby.luau
+- **Contract Changes:** tag `SmokeCloud`; attributes `Uses`, `ReadyAt`, `Owner`; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync (new scripts), then rebuild the lobby for the new perk blurbs
+- **Left over:** tested in a local copy with one player; not two clients, not on a phone

@@ -13,6 +13,7 @@ local Teams = game:GetService("Teams")
 
 local BeamHold = require(script.Parent.BeamHold)
 local DecoyService = require(script.Parent.DecoyService)
+local SmokeService = require(script.Parent.SmokeService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local Loot = require(ReplicatedStorage.Loot)
 local SoundBank = require(ReplicatedStorage.SoundBank)
@@ -23,6 +24,7 @@ local TURN_TOLERANCE = math.rad(1)
 local HOLD_TIME = 0.5 -- seconds the beam must stay on a thief before it can catch them
 local CLOSE_RANGE = 10 -- studs within which it catches them at once
 local DECOY_HOLD_TIME = 2 -- seconds in the beam that show a thief's decoy up
+local DECOY_DAZZLE = 4 -- seconds without a flashlight for the guard who shows one up
 local EXPOSED_BELOW = 30 -- blend score under which a still, disguised thief can be caught (see ThiefController)
 local MAX_PITCH = math.rad(80)
 local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range the engine allows
@@ -120,7 +122,7 @@ local function scan()
 	for guard, character in guards do
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local beam = root and root:FindFirstChild("Beam") :: Attachment?
-		if character and beam then
+		if character and beam and not SmokeService.covers((root :: BasePart).Position) then
 			params.FilterDescendantsInstances = { character }
 			for _, thief in Teams.Thieves:GetPlayers() do
 				local target = thief.Character
@@ -141,6 +143,11 @@ local function scan()
 				if decoy:IsA("Model") and isLit(beam, decoy, params, 0) then
 					if BeamHold.ready(previousScan, current, beam, decoy, DECOY_HOLD_TIME, true) then
 						DecoyService.Break(decoy)
+						if guard:IsA("Player") then
+							FlashlightService.Dazzle(guard, DECOY_DAZZLE)
+							local message = `That was a decoy. Flashlight out for {DECOY_DAZZLE} s`
+							ReplicatedStorage.Accuse:FireClient(guard, message)
+						end
 					end
 				end
 			end

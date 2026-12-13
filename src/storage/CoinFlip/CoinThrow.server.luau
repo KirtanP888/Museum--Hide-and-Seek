@@ -1,14 +1,17 @@
 --!strict
--- Throws a physical coin the way the thief faces. It rings on every bounce, louder the harder it lands,
--- and where it first lands it gives the guard the same noise marker as a broken disguise.
+-- Throws a physical coin the way the thief faces. It rings on every bounce, louder the harder it lands. Where it first
+-- lands it flashes a gold ring and fools the guards' gear: the tablet and the marker treat it as a thief, PINGS times.
 
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local ThiefController = require(ReplicatedStorage.ThiefController)
 
-local COOLDOWN = 6
+local COOLDOWN = 10
+local PINGS, PING_GAP = 3, 1.5 -- "thief" sightings where it lands, and the seconds between them
 local LIFETIME = 8
 local FORWARD_SPEED, UP_SPEED = 65, 50
 local MIN_IMPACT = 4 -- studs per second; softer hits are silent
@@ -18,6 +21,25 @@ local tool = script.Parent :: Tool
 local handle = tool:WaitForChild("Handle") :: BasePart
 local lastThrow = -COOLDOWN
 
+-- A flat gold ring that spreads out, so the thief can see where the guards are being sent.
+local function flare(position: Vector3)
+	local ring = Instance.new("Part")
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Size = Vector3.new(0.15, 2, 2)
+	ring.CFrame = CFrame.new(position) * CFrame.Angles(0, 0, math.pi / 2)
+	ring.Color = Color3.fromRGB(255, 205, 70)
+	ring.Material = Enum.Material.Neon
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.CastShadow = false
+	ring.Parent = workspace
+	local grow = TweenInfo.new(PINGS * PING_GAP, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(ring, grow, { Size = Vector3.new(0.15, 18, 18), Transparency = 1 }):Play()
+	Debris:AddItem(ring, PINGS * PING_GAP)
+end
+
 tool.Activated:Connect(function()
 	local character = tool.Parent :: Model
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -26,6 +48,7 @@ tool.Activated:Connect(function()
 		return
 	end
 	lastThrow = os.clock()
+	tool:SetAttribute("ReadyAt", workspace:GetServerTimeNow() + COOLDOWN) -- the thief HUD counts down to it
 
 	local coin = handle:Clone()
 	coin.Name = "Coin"
@@ -38,7 +61,7 @@ tool.Activated:Connect(function()
 	local ring = Instance.new("Sound")
 	ring.SoundId = "rbxasset://sounds/electronicpingshort.wav"
 	ring.PlaybackSpeed = 1.6
-	ring.RollOffMaxDistance = 120
+	ring.RollOffMaxDistance = 250
 	ring.Parent = coin
 
 	-- A bounce is read from the coin's own motion, not from Touched: the museum's parts have CanTouch off, so Touched
@@ -62,7 +85,18 @@ tool.Activated:Connect(function()
 		ring:Play()
 		if not landed then
 			landed = true
-			ThiefController.PingGuards(coin.Position)
+			local at = coin.Position
+			flare(at)
+			local player = Players:GetPlayerFromCharacter(character)
+			if player then
+				ThiefController.Tell(player, "The guards think a thief is over there")
+			end
+			task.spawn(function()
+				for _ = 1, PINGS do
+					ThiefController.PingGuards(at, true)
+					task.wait(PING_GAP)
+				end
+			end)
 		end
 	end)
 

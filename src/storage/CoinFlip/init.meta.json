@@ -2,6 +2,6 @@
   "className": "Tool",
   "properties": {
     "CanBeDropped": false,
-    "ToolTip": "Coin Flip: throw a coin to distract the guard"
+    "ToolTip": "Coin Flip: where it lands, the guards think they see a thief"
   }
 }
