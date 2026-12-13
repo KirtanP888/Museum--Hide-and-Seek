@@ -87,6 +87,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `RoundReveal` | workspace | `server/RoundManager.luau` |
 | `RoundState` | workspace | `server/RoundManager.luau` |
 | `RoundSummary` | workspace | `server/RoundManager.luau` |
+| `ShopOpen` | player | `gui/LobbyShop/LobbyShop.client.luau` |
 | `Spectating` | player, thief | `server/RoundManager.luau` |
 | `SpeedMultiplier` | guard | `server/TensionEvents.luau` |
 | `Stamina` | player | `shared/ThiefController.luau` |
