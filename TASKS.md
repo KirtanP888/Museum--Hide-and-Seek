@@ -408,6 +408,7 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Files:** `src/shared/ThiefController.luau`
 - **Goal:** Only thieves see the Grab prompt on ordinary loot. Other interactions still work after teams swap.
 - **Notes (Cbas Chat):** Reproduced in a two-client Studio round. The guard saw Grab for a $200 decoration, including on the tablet, and received no loot on holding E. Only the prompt list shared with T43 and T66 needs changing. Their ownership stays unchanged.
+- **Next:** Code complete. After sync, check Grab stays hidden for the guard, reappears when that player becomes a thief, and lobby prompts still work.
 - Details: [docs/tasks/T69.md](docs/tasks/T69.md)
 
 ### T70. Helicopter entrance more often

@@ -28,7 +28,7 @@ local SoundBank = require(ReplicatedStorage.SoundBank)
 local Poses = require(ReplicatedStorage.Poses)
 
 local TEAM_NAME = "Thieves"
-local THIEF_PROMPTS = { TakeoverPrompt = true, StealPrompt = true, EscapePrompt = true }
+local THIEF_PROMPTS = { TakeoverPrompt = true, StealPrompt = true, GrabPrompt = true, EscapePrompt = true }
 local TICK = 0.1
 local MAX_STAMINA = 100
 local MIN_STAMINA_TO_POSE = 10
