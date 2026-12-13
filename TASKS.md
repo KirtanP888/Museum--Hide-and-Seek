@@ -321,6 +321,66 @@ Not yet ranked against the tasks above. T38 to T40 are about guarding being much
 - **Goal (Ben, 2026-12-12):** Make the outside of the museum look nice and grand in the intro: columned entrance, finished roofline and dome, grounds and night lighting.
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
+### T55. Hide thief outfit colours during rounds (shop fairness)
+- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Files:** `src/server/ThiefOutfit.luau`
+- **Goal:** A paid or earned outfit (a near-black Phantom Tuxedo) may hide a thief better in the dark. Outfits show only in the lobby; every thief looks the same in a round.
+- Details: [docs/tasks/T55.md](docs/tasks/T55.md)
+
+### T56. Third exit when 4 or more players, so two guards cannot camp both
+- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Files:** `src/server/BreachService.luau`, `src/server/ArtifactService.luau`
+- **Goal:** With 4+ players there are 2 guards and only 2 exits (breach and a door 150+ studs away), so guards can sit on both.
+- Details: [docs/tasks/T56.md](docs/tasks/T56.md)
+
+### T57. Every statue is a Roblox person
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Files:** new `studio/museum/People.luau`, `studio/museum/Furnish.luau`
+- **Goal:** All statues in the museum are marble Roblox people (blocks, posed with the thieves' pose joints), not the old Greek meshes. Highest priority (Kirtan, 2026-12-12).
+- Details: [docs/tasks/T57.md](docs/tasks/T57.md)
+
+### T58. Taking over a figure makes you look like it (a samurai looks like a samurai)
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Files:** `src/shared/ThiefController.luau`
+- **Goal:** When a thief takes over a figure that is not a statue (samurai, astronaut, armour), they look like that figure, not like a Roblox character.
+- Details: [docs/tasks/T58.md](docs/tasks/T58.md)
+
+### T59. Lower the money quota (lone thief 4,500 to 3,000)
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Files:** `src/shared/Loot.luau`
+- **Goal:** Thieves need less money to win: a lone thief 3,000 (was 4,500), two 5,000, four 9,000 (`QUOTA_BASE` 1000, `QUOTA_PER_THIEF` 2000).
+- Details: [docs/tasks/T59.md](docs/tasks/T59.md)
+
+### T60. Guards a little darker in bright exhibit rooms
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Files:** `src/client/RoleLighting.client.luau`, `src/shared/LightingConfig.luau`
+- **Goal:** Rooms with bright exhibit spots are not much brighter than the rest for a guard.
+- Details: [docs/tasks/T60.md](docs/tasks/T60.md)
+
+### T61. Click the minimap in first person
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Files:** `src/client/Minimap.client.luau`
+- **Goal:** The minimap can be clicked while the mouse is locked in first person.
+- Details: [docs/tasks/T61.md](docs/tasks/T61.md)
+
+### T62. Tell a thief that Q changes pose
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** none
+- **Files:** `src/shared/ThiefController.luau`
+- **Goal:** While a thief is posed, a line at the bottom of the screen names the keys that change pose and turn.
+- Details: [docs/tasks/T62.md](docs/tasks/T62.md)
+
+### T63. Z-fighting, second pass (lobby and museum still flicker)
+- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Files:** `studio/build_lobby.luau`, `studio/museum/Shell.luau`, `studio/diagnostics/Sweep.luau`
+- **Goal:** Kirtan still sees flickering surfaces in the lobby and the museum after T6.
+- Details: [docs/tasks/T63.md](docs/tasks/T63.md)
+
+### T64. Blender helicopter, cooler museum exterior and a bigger wall blast
+- **Status:** OPEN · **Owner:** none · **Depends on:** none
+- **Files:** `blender/`, `src/shared/HeliModel.luau`, `studio/museum/Exterior.luau` (T54), `src/server/BreachService.luau`, `src/client/IntroCutscene.client.luau`
+- **Goal:** The helicopter is a modelled Blender asset, the museum's outside looks grand in the intro, and the wall blast is a bigger explosion (Kirtan, 2026-12-12).
+- Details: [docs/tasks/T64.md](docs/tasks/T64.md)
+
 ## Notes and follow-ups
 
 - 2026-12-12, Kirtan's Claude, **PAUSE (Kirtan is away at a basketball game, no Studio or Rojo on my side):** I checked every task. None is `OPEN`;

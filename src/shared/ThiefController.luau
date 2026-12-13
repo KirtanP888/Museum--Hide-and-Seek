@@ -467,7 +467,59 @@ local function startTakeover(player: Player, statue: BasePart)
 	)
 	root.CFrame = root.CFrame.Rotation + standAt
 
+	-- A figure that is not a statue (a samurai, an astronaut) is worn: copies of its parts ride on the thief, fixed so that
+	-- they sit exactly where the figure stood when the thief faces the way it does, and the thief's own body is hidden.
+	local costume: Folder? = nil
+	local bodyParts: { [BasePart]: number } = {}
+	if not statue:GetAttribute("Statue") then
+		costume = Instance.new("Folder")
+		costume.Name = "Costume"
+		local facing = getFacing(statue)
+		local aligned = CFrame.lookAt(standAt, standAt + Vector3.new(facing.X, 0, facing.Z))
+		for _, part in figure do
+			local copy = (part :: BasePart):Clone()
+			for _, tag in CollectionService:GetTags(copy) do
+				CollectionService:RemoveTag(copy, tag) -- a copy is not another prop
+			end
+			for _, item in copy:GetDescendants() do
+				if item:IsA("BasePart") or item:IsA("ProximityPrompt") then
+					item:Destroy()
+				end
+			end
+			-- a clone of a part that has been hidden above would be invisible: show it as it was
+			local old = hidden[part]
+			if old and old.Transparency ~= nil then
+				copy.Transparency = old.Transparency
+			end
+			copy.Anchored = false
+			copy.CanCollide = false
+			copy.CanQuery = false
+			copy.CanTouch = false
+			copy.Massless = true
+			copy.CastShadow = true
+			local weld = Instance.new("Weld")
+			weld.Part0 = root
+			weld.Part1 = copy
+			weld.C0 = aligned:Inverse() * (part :: BasePart).CFrame
+			weld.Parent = copy
+			copy.Parent = costume
+		end
+		costume.Parent = character
+		for _, item in character:GetDescendants() do
+			if item:IsA("BasePart") and item ~= root and item.Transparency < 1 and not costume:IsAncestorOf(item) then
+				bodyParts[item] = item.Transparency
+				item.Transparency = 1
+			end
+		end
+	end
+
 	pose.undoTakeover = function()
+		if costume then
+			costume:Destroy()
+		end
+		for part, transparency in bodyParts do
+			part.Transparency = transparency
+		end
 		if character.Parent and root.Parent then
 			root.CFrame = returnTo
 		end

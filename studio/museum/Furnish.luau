@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Figures = require(script.Parent.Figures) :: { [string]: { { any } } }
 local Kit = require(script.Parent.Kit)
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
+local People = require(script.Parent.People)
 local Pictures = require(script.Parent.Pictures) :: { [string]: { string } }
 local Shell = require(script.Parent.Shell)
 local Styles = require(script.Parent.Styles) :: { [string]: { [string]: any } }
@@ -170,9 +171,14 @@ local function screen(p: Place, x: number, z: number, along: number, width: numb
 	)
 end
 
+-- A marble Roblox person (see People) standing `y` above the room's floor
+local function person(p: Place, name: string, x: number, z: number, facing: number, y: number, scale: number?)
+	People.Statue(p.Parent, name, CFrame.new(x, p.Y + y, z) * turn(facing), scale)
+end
+
 local function statue(p: Place, name: string, x: number, z: number, facing: number, round: boolean?)
 	put(p, if round then "Plinth_Round" else "Plinth", x, z, facing)
-	put(p, `Statue_{name}`, x, z, facing, if round then 4.3 else 3.6)
+	person(p, name, x, z, facing, if round then 4.3 else 3.6)
 end
 
 -- The name of the gallery beyond an arch, on a plate over it. at: middle of the wall's face.
@@ -1102,7 +1108,7 @@ end
 
 function rooms.Casts(p)
 	put(p, "Plinth_Round", 129, 78, NORTH, 0, v(1.6, 0.7, 1.6))
-	put(p, "Statue_Victory", 129, 78, NORTH, 3, v(1.25, 1.25, 1.25))
+	person(p, "Victory", 129, 78, NORTH, 3, 1.25)
 	local figures = { "Venus", "Athlete", "Orator", "Muse", "Warrior", "Thinker" }
 	for i, name in figures do
 		local x = 84 + 14 * ((i - 1) % 3) + (if i > 3 then 62 else 0)
@@ -1142,7 +1148,7 @@ function rooms.Studio(p)
 			CFrame.new(rough[1], p.Y + rough[3] / 2, rough[2]) * turn(rough[1] * 7)
 		)
 	end
-	put(p, "Statue_Bust", 112, 128, NORTH, 8.5)
+	person(p, "Bust", 112, 128, NORTH, 8.5)
 	put(p, "StoreShelf", 120, 147.6, NORTH)
 	put(p, "StoreShelf", 108, 147.6, NORTH)
 	put(p, "ReadingTable", 84, 120, SOUTH)
@@ -1169,7 +1175,7 @@ function rooms.Echo(p)
 		local size = 15 - 3 * i
 		Kit.block(p.Parent, "MarbleBlue", v(size, 1, size), CFrame.new(157.5, p.Y + 0.5 + i, 133))
 	end
-	put(p, "Statue_Victory", 157.5, 133, NORTH, 3, v(1.7, 1.7, 1.7))
+	person(p, "Victory", 157.5, 133, NORTH, 3, 1.7)
 	Kit.spot(
 		p.Parent,
 		v(150, p.Y + 22, 116),
