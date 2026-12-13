@@ -251,3 +251,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: scripts match main; blurbs set by hand, lobby not rebuilt. Not published.
 - **Left over:** solo start-up check only in the shared place (player was a thief); two-client round still needed for T91 and T92
+
+### 2026-12-13 13:10 · T89 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T89 Tokens renamed to Gems (DONE)
+- **Files Changed:** src/shared/, src/server/, src/gui/LobbyShop/, src/gui/RoundSummary/, src/client/HelpClient.client.luau
+- **Contract Changes:** none (note in docs/CONTRACTS.md: `Coins` is shown as Gems)
+- **Studio Sync Needed:** yes: Rojo sync
+- **Left over:** gem previews and icons not looked at by eye (screen locked)
