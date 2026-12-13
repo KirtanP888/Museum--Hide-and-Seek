@@ -299,3 +299,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: the four scripts are set in the shared place to match. Not published.
 - **Left over:** `studio/MuseumHeist.rbxl` is 4 scripts behind; phone view and Quick Hands' take not looked at
+
+### 2026-12-13 15:17 · T52, T63 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T52 helicopter meshes preloaded; T63 overlap scan rerun (both released, BLOCKED)
+- **Files Changed:** src/client/IntroCutscene.client.luau, cards, TASKS.md, STATUS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: the script is set in the shared place to match. Not published.
+- **Left over:** first intro on a fresh client, door shot, flicker by eye, phone; `.rbxl` is 5 scripts behind

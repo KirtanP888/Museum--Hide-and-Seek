@@ -8,6 +8,7 @@
 -- sitting in its open door, the hover that bursts the glass, then a white cut to the atrium floor as they slide down the
 -- ropes. The aircraft and the figures aboard come from HeliModel.
 
+local ContentProvider = game:GetService("ContentProvider")
 local ContextActionService = game:GetService("ContextActionService")
 local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
@@ -40,6 +41,15 @@ local camera = workspace.CurrentCamera :: Camera
 
 local rng = Random.new()
 local playing = false
+
+-- The helicopter is meshes (ReplicatedStorage.HeliAsset, when the place has it). They are fetched as the player joins:
+-- an intro that has to wait for them shows only the lamps, hanging in the sky.
+task.spawn(function()
+	local asset = ReplicatedStorage:WaitForChild("HeliAsset", 10)
+	if asset then
+		ContentProvider:PreloadAsync(asset:GetChildren())
+	end
+end)
 
 -- At `at` seconds the field of view eases to `fov`, taking until the next beat.
 type Beat = { at: number, fov: number }
