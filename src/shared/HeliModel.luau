@@ -3,6 +3,8 @@
 -- on the client that plays the scene, touches nothing and casts no shadow; destroy a `Model` to remove it.
 -- The helicopter's forward is -Z, its side doors are open, and the origin is the middle of the cabin.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local HeliModel = {}
 
 export type Heli = {
@@ -102,60 +104,88 @@ function HeliModel.Create(): Heli
 	local body = part(model, Vector3.one, CFrame.identity, DARK)
 	body.Transparency = 1
 
-	-- The cabin: a floor and a roof with the doors open between them, rounded off front and back.
-	part(model, Vector3.new(7.2, 0.6, 8), CFrame.new(0, -2.9, 0.2), DARK)
-	part(model, Vector3.new(7.2, 0.6, 8.4), CFrame.new(0, 2.9, 0.2), PAINT)
-	ellipsoid(model, Vector3.new(6.2, 3.2, 11), CFrame.new(0, 3.5, 1), PAINT)
-	-- The belly glows a little: from the atrium floor it is all there is to see, and no light reaches it that far off.
-	ellipsoid(model, Vector3.new(7.4, 3, 12), CFrame.new(0, -2.9, -0.4), Color3.fromRGB(46, 56, 84), Enum.Material.Neon)
-	part(model, Vector3.new(7.2, 5.6, 2.6), CFrame.new(0, 0, 3.6), PAINT)
-	ellipsoid(model, Vector3.new(6.8, 6, 7), CFrame.new(0, 0.1, 5), PAINT)
-	ellipsoid(model, Vector3.new(7.2, 6.2, 7), CFrame.new(0, -0.1, -4.9), PAINT)
-	local cockpit = ellipsoid(
-		model,
-		Vector3.new(6.2, 3.6, 4.8),
-		CFrame.new(0, 0.8, -6.4),
-		Color3.fromRGB(96, 160, 200),
-		Enum.Material.Neon
-	)
-	cockpit.Transparency = 0.35
-	for _, side in { -1, 1 } do
-		part(model, Vector3.new(0.4, 5.2, 0.5), CFrame.new(side * 3.45, 0, -2.3), DARK)
-		part(model, Vector3.new(0.2, 4.8, 3.2), CFrame.new(side * 3.8, 0, 4), DARK) -- the door, slid back
-		part(model, Vector3.new(0.1, 0.35, 6), CFrame.new(side * 3.65, -2.2, 1), Color3.fromRGB(190, 60, 50))
-		tube(model, 11, 0.5, Vector3.new(side * 3.4, -5.4, -0.4), DARK) -- skid
-		for _, z in { -2.8, 2.4 } do
-			part(model, Vector3.new(0.35, 2.2, 0.35), CFrame.new(side * 3.1, -4.3, z), DARK)
-		end
-	end
-
-	-- The tail.
-	tube(model, 9, 2.4, Vector3.new(0, 0.6, 11.5), PAINT)
-	tube(model, 8, 1.4, Vector3.new(0, 0.9, 19), PAINT)
-	part(model, Vector3.new(0.4, 5.4, 2.2), CFrame.new(0, 2.6, 23) * CFrame.Angles(math.rad(30), 0, 0), PAINT)
-	part(model, Vector3.new(6.4, 0.3, 1.6), CFrame.new(0, 0.9, 19.5), PAINT)
-
-	-- The rotors.
-	part(model, Vector3.new(0.9, 1.8, 0.9), CFrame.new(0, 5.4, 1), DARK)
+	-- Hull and rotors: the modelled helicopter (Build.HeliAsset, from Blender) when the place has it, else drawn from parts.
+	local asset = ReplicatedStorage:FindFirstChild("HeliAsset")
 	local hub = CFrame.new(0, 6.3, 1)
-	local blades = {
-		part(model, Vector3.new(34, 0.15, 1.2), hub, BLADE),
-		part(model, Vector3.new(1.2, 0.15, 34), hub, BLADE),
-	}
-	local disc = part(
-		model,
-		Vector3.new(0.05, 34, 34),
-		hub * CFrame.Angles(0, 0, math.rad(90)),
-		Color3.fromRGB(190, 200, 215),
-		Enum.Material.SmoothPlastic
-	)
-	disc.Shape = Enum.PartType.Cylinder
-	disc.Transparency = 0.93
 	local tailHub = CFrame.new(0.95, 1.6, 23)
-	local tailBlades = {
-		part(model, Vector3.new(0.15, 6, 0.6), tailHub, BLADE),
-		part(model, Vector3.new(0.15, 0.6, 6), tailHub, BLADE),
-	}
+	local blades: { BasePart } = {}
+	local tailBlades: { BasePart } = {}
+	local spinners: { { Part: BasePart, Rest: CFrame, Hub: CFrame, Axis: Vector3, Speed: number } } = {}
+	if asset then
+		for _, original in asset:GetChildren() do
+			local copy = original:Clone() :: BasePart
+			copy.Parent = model
+			local hubPoint = copy:GetAttribute("SpinHub")
+			if typeof(hubPoint) == "Vector3" then
+				table.insert(spinners, {
+					Part = copy,
+					Rest = copy.CFrame,
+					Hub = CFrame.new(hubPoint),
+					Axis = copy:GetAttribute("SpinAxis") :: Vector3,
+					Speed = math.rad(copy:GetAttribute("SpinSpeed") :: number) * 0.6,
+				})
+			end
+		end
+	else
+		-- The cabin: a floor and a roof with the doors open between them, rounded off front and back.
+		part(model, Vector3.new(7.2, 0.6, 8), CFrame.new(0, -2.9, 0.2), DARK)
+		part(model, Vector3.new(7.2, 0.6, 8.4), CFrame.new(0, 2.9, 0.2), PAINT)
+		ellipsoid(model, Vector3.new(6.2, 3.2, 11), CFrame.new(0, 3.5, 1), PAINT)
+		-- The belly glows a little: from the atrium floor it is all there is to see, and no light reaches it that far off.
+		ellipsoid(
+			model,
+			Vector3.new(7.4, 3, 12),
+			CFrame.new(0, -2.9, -0.4),
+			Color3.fromRGB(46, 56, 84),
+			Enum.Material.Neon
+		)
+		part(model, Vector3.new(7.2, 5.6, 2.6), CFrame.new(0, 0, 3.6), PAINT)
+		ellipsoid(model, Vector3.new(6.8, 6, 7), CFrame.new(0, 0.1, 5), PAINT)
+		ellipsoid(model, Vector3.new(7.2, 6.2, 7), CFrame.new(0, -0.1, -4.9), PAINT)
+		local cockpit = ellipsoid(
+			model,
+			Vector3.new(6.2, 3.6, 4.8),
+			CFrame.new(0, 0.8, -6.4),
+			Color3.fromRGB(96, 160, 200),
+			Enum.Material.Neon
+		)
+		cockpit.Transparency = 0.35
+		for _, side in { -1, 1 } do
+			part(model, Vector3.new(0.4, 5.2, 0.5), CFrame.new(side * 3.45, 0, -2.3), DARK)
+			part(model, Vector3.new(0.2, 4.8, 3.2), CFrame.new(side * 3.8, 0, 4), DARK) -- the door, slid back
+			part(model, Vector3.new(0.1, 0.35, 6), CFrame.new(side * 3.65, -2.2, 1), Color3.fromRGB(190, 60, 50))
+			tube(model, 11, 0.5, Vector3.new(side * 3.4, -5.4, -0.4), DARK) -- skid
+			for _, z in { -2.8, 2.4 } do
+				part(model, Vector3.new(0.35, 2.2, 0.35), CFrame.new(side * 3.1, -4.3, z), DARK)
+			end
+		end
+
+		-- The tail.
+		tube(model, 9, 2.4, Vector3.new(0, 0.6, 11.5), PAINT)
+		tube(model, 8, 1.4, Vector3.new(0, 0.9, 19), PAINT)
+		part(model, Vector3.new(0.4, 5.4, 2.2), CFrame.new(0, 2.6, 23) * CFrame.Angles(math.rad(30), 0, 0), PAINT)
+		part(model, Vector3.new(6.4, 0.3, 1.6), CFrame.new(0, 0.9, 19.5), PAINT)
+
+		-- The rotors.
+		part(model, Vector3.new(0.9, 1.8, 0.9), CFrame.new(0, 5.4, 1), DARK)
+		blades = {
+			part(model, Vector3.new(34, 0.15, 1.2), hub, BLADE),
+			part(model, Vector3.new(1.2, 0.15, 34), hub, BLADE),
+		}
+		local disc = part(
+			model,
+			Vector3.new(0.05, 34, 34),
+			hub * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(190, 200, 215),
+			Enum.Material.SmoothPlastic
+		)
+		disc.Shape = Enum.PartType.Cylinder
+		disc.Transparency = 0.93
+		tailBlades = {
+			part(model, Vector3.new(0.15, 6, 0.6), tailHub, BLADE),
+			part(model, Vector3.new(0.15, 0.6, 6), tailHub, BLADE),
+		}
+	end
 
 	-- Lights: red and green on the sides, a white strobe on the tail, a red beacon under the belly.
 	lamp(model, Vector3.new(-3.9, -1.4, -3.4), Color3.fromRGB(255, 40, 40))
@@ -177,7 +207,13 @@ function HeliModel.Create(): Heli
 	end
 
 	-- The searchlight under the nose: a narrow cone, short enough not to outshine the aircraft.
-	local searchlight = part(model, Vector3.one * 0.9, CFrame.new(0, -3.8, -6), BEAM, Enum.Material.Neon)
+	local searchlight = part(
+		model,
+		Vector3.one * 0.9,
+		if asset then CFrame.new(0, -4.1, -11) else CFrame.new(0, -3.8, -6),
+		BEAM,
+		Enum.Material.Neon
+	)
 	searchlight.Shape = Enum.PartType.Ball
 	local spot = Instance.new("SpotLight")
 	spot.Face = Enum.NormalId.Front
@@ -215,6 +251,13 @@ function HeliModel.Create(): Heli
 			local spin = at * hub * CFrame.Angles(0, t * 23, 0)
 			for _, blade in blades do
 				blade.CFrame = spin
+			end
+			for _, rotor in spinners do
+				rotor.Part.CFrame = at
+					* rotor.Hub
+					* CFrame.fromAxisAngle(rotor.Axis, t * rotor.Speed)
+					* rotor.Hub:Inverse()
+					* rotor.Rest
 			end
 			local tailSpin = at * tailHub * CFrame.Angles(t * 29, 0, 0)
 			for _, blade in tailBlades do

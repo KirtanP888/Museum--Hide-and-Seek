@@ -19,7 +19,50 @@ local Build = {}
 
 -- Reads the shared pieces into ServerStorage.MuseumKit. Needed once, and after an upload.
 function Build.Kit()
-	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece", "Exterior" })
+	Assets.LoadKit({ "Architecture", "Roofs", "Furniture", "Statues", "Centerpiece", "Exterior", "Helicopter" })
+end
+
+-- The intro's helicopter (blender/grand/helicopter.py) as ReplicatedStorage.HeliAsset, in the frame `HeliModel` expects: the
+-- middle of the cabin at the origin, the nose towards -Z (a kit piece's front is +Z, so it is turned half a way round). The
+-- rotors carry the attributes SpinHub (a point in the model), SpinAxis and SpinSpeed (degrees a second). `HeliModel.Create`
+-- uses it when it exists and draws its own helicopter when not. Run after `Build.Kit()`.
+function Build.HeliAsset()
+	local piece = ServerStorage.MuseumKit:FindFirstChild("Helicopter")
+	assert(piece, "run Build.Kit() first: the kit has no Helicopter")
+	local old = ReplicatedStorage:FindFirstChild("HeliAsset")
+	if old then
+		old:Destroy()
+	end
+	local cabin = Vector3.new(0, 4.5, -1.5) -- the middle of the open door, in the piece's own frame
+	local turn = CFrame.Angles(0, math.pi, 0)
+	local model = Instance.new("Model")
+	model.Name = "HeliAsset"
+	for _, original in piece:GetChildren() do
+		local part = original:Clone() :: BasePart
+		part:SetAttribute("Material", nil)
+		part.CFrame = turn * CFrame.new(-cabin) * (original :: BasePart).CFrame
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		local centre = original:GetAttribute("SpinCenter")
+		if typeof(centre) == "Vector3" then
+			part:SetAttribute("SpinHub", turn:PointToWorldSpace(centre - cabin))
+			part:SetAttribute("SpinAxis", turn:VectorToWorldSpace(original:GetAttribute("SpinAxis") :: Vector3))
+		end
+		for _, name in { "SpinCenter", "SpinRest", "SpinSwing" } do
+			part:SetAttribute(name, nil)
+		end
+		if part.Color == Color3.new(0.92549, 0.690196, 0.360784) then -- the lit cabin windows
+			part.Material = Enum.Material.Neon
+			part.Transparency = 0
+		end
+		part.Parent = model
+	end
+	model.WorldPivot = CFrame.identity
+	model.Parent = ReplicatedStorage
+	return model
 end
 
 function Build.Museum()
