@@ -17,8 +17,10 @@ local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local WIDE_FOV, ZOOM_FOV = 105, 60 -- of the whole viewport; the window shows a bit under half of it
 local SCREEN = Rect.new(0, 0, 810, 560)
-local WINDOW = Rect.new(52, 43, 710, 396)
-local STRIP = Rect.new(52, 404, 710, 552) -- a button for every feed, under the window
+-- A phone's screen is short: there the window stops higher, so the room buttons are tall enough for a finger.
+local TOUCH = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+local WINDOW = Rect.new(52, 43, 710, if TOUCH then 328 else 396)
+local STRIP = Rect.new(52, WINDOW.Max.Y + 8, 710, 552) -- a button for every feed, under the window
 local STRIP_COLUMNS, STRIP_GAP = 6, 4
 local PAGE = Rect.new(52, 43, 710, 552) -- everything the window and strip cover
 local PLAN_SCALE = 0.84 -- pixels per stud on the map
@@ -557,7 +559,7 @@ local function drawStrip()
 			),
 			Size = UDim2.fromOffset(width, height),
 			FontFace = FONT,
-			TextSize = 11,
+			TextSize = if TOUCH then 15 else 11,
 			TextWrapped = true,
 			Parent = tablet,
 		})
@@ -614,7 +616,7 @@ end
 drawHints()
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(drawHints)
 
-Ui.fit(gui, tablet, Vector2.new(960, 720))
+Ui.fit(gui, tablet, if TOUCH then Vector2.new(880, 630) else Vector2.new(960, 720))
 
 -- Points the camera so that what the CameraPart faces is centred in the window, not in the viewport.
 local function aim()
