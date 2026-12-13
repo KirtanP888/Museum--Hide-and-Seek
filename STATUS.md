@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | (free) | | |
+| Roblox Studio (shared place) | Kirtan's Claude | 2026-12-13 | One solo Play test of the rebuilt museum and the helicopter intro (no edits) |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
