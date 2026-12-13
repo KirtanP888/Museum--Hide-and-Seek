@@ -1,0 +1,208 @@
+--!strict
+-- The small 3D picture beside each shop entry: a ViewportFrame holding a model built from parts here. Outfits show the
+-- thief figure in the item's colour, flashlights their casing and beam, ghost flair its mist, and each pass and Token
+-- pack a simple object.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
+local HeliModel = require(ReplicatedStorage:WaitForChild("HeliModel"))
+
+local GOLD = Color3.fromRGB(212, 160, 52)
+local RUBY = Color3.fromRGB(190, 40, 60)
+local WOOD = Color3.fromRGB(108, 68, 40)
+local SACK = Color3.fromRGB(156, 122, 78)
+local UPRIGHT = CFrame.Angles(0, 0, math.pi / 2) -- a cylinder's axis is X: this stands it up
+local FIELD_OF_VIEW = 30
+
+local Previews = {}
+
+local function add(
+	model: Model,
+	size: Vector3,
+	cframe: CFrame,
+	color: Color3,
+	material: Enum.Material?,
+	shape: Enum.PartType?
+): Part
+	local part = Instance.new("Part")
+	part.Shape = shape or Enum.PartType.Block
+	part.Size = size
+	part.CFrame = cframe
+	part.Color = color
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Anchored = true
+	part.Parent = model
+	return part
+end
+
+local function coin(model: Model, x: number, y: number, z: number)
+	add(
+		model,
+		Vector3.new(0.18, 1, 1),
+		CFrame.new(x, y, z) * UPRIGHT,
+		GOLD,
+		Enum.Material.Metal,
+		Enum.PartType.Cylinder
+	)
+end
+
+local function stack(model: Model, x: number, z: number, count: number)
+	for i = 1, count do
+		coin(model, x, i * 0.2, z)
+	end
+end
+
+local function flashlight(model: Model, item: CosmeticCatalogue.Item)
+	local case = item.Handle or item.Color
+	local round = Enum.PartType.Cylinder
+	add(model, Vector3.new(1.7, 0.85, 0.85), CFrame.new(), case, Enum.Material.Metal, round)
+	add(model, Vector3.new(0.7, 1.4, 1.4), CFrame.new(1.15, 0, 0), case, Enum.Material.Metal, round)
+	add(model, Vector3.new(0.12, 1.2, 1.2), CFrame.new(1.55, 0, 0), item.Color, Enum.Material.Neon, round)
+	add(model, Vector3.new(0.4, 0.15, 0.3), CFrame.new(0.2, 0.45, 0), GOLD, Enum.Material.Metal) -- the switch
+	for i = 1, 2 do
+		local width = 1.2 + i * 0.35
+		local beam = add(
+			model,
+			Vector3.new(0.35, width, width),
+			CFrame.new(1.45 + i * 0.35, 0, 0),
+			item.Color,
+			Enum.Material.Neon,
+			round
+		)
+		beam.Transparency = 0.5 + i * 0.18
+	end
+end
+
+local function mist(model: Model, color: Color3)
+	local puffs = {
+		{ 0, 0, 0, 1.7 },
+		{ -0.9, -0.3, 0.2, 1.1 },
+		{ 0.95, -0.25, -0.1, 1.2 },
+		{ 0.35, 0.85, 0.15, 1 },
+		{ -0.5, 0.75, -0.3, 0.8 },
+		{ 1.3, 0.7, 0.2, 0.45 },
+		{ -1.35, 0.6, 0, 0.35 },
+		{ 0.1, 1.55, 0, 0.3 },
+	}
+	for _, p in puffs do
+		local puff =
+			add(model, Vector3.one * p[4], CFrame.new(p[1], p[2], p[3]), color, Enum.Material.Neon, Enum.PartType.Ball)
+		puff.Transparency = if p[4] > 0.6 then 0.55 else 0.15
+	end
+end
+
+local function crown(model: Model)
+	add(model, Vector3.new(2.2, 0.5, 2.2), CFrame.new(), GOLD, Enum.Material.Metal)
+	for _, x in { -0.9, 0, 0.9 } do
+		for _, z in { -0.9, 0.9 } do
+			add(model, Vector3.new(0.3, 0.9, 0.3), CFrame.new(x, 0.65, z), GOLD, Enum.Material.Metal)
+			add(model, Vector3.one * 0.4, CFrame.new(x, 1.25, z), RUBY, Enum.Material.Glass, Enum.PartType.Ball)
+		end
+	end
+	add(model, Vector3.one * 0.5, CFrame.new(0, 0, -1.15), RUBY, Enum.Material.Glass, Enum.PartType.Ball)
+end
+
+local packs: { [string]: (Model) -> () } = {
+	Small = function(model)
+		stack(model, -0.55, 0, 3)
+		stack(model, 0.55, -0.2, 2)
+		stack(model, 0.1, 0.7, 1)
+	end,
+	Medium = function(model)
+		add(model, Vector3.one * 2, CFrame.new(0, 1, 0), SACK, Enum.Material.Fabric, Enum.PartType.Ball)
+		add(
+			model,
+			Vector3.new(0.6, 0.8, 0.8),
+			CFrame.new(0, 2.15, 0) * UPRIGHT,
+			SACK,
+			Enum.Material.Fabric,
+			Enum.PartType.Cylinder
+		)
+		add(
+			model,
+			Vector3.new(0.15, 0.95, 0.95),
+			CFrame.new(0, 2, 0) * UPRIGHT,
+			RUBY,
+			Enum.Material.Fabric,
+			Enum.PartType.Cylinder
+		)
+		stack(model, 1.4, -0.4, 3)
+		stack(model, -1.3, -0.6, 2)
+	end,
+	Large = function(model)
+		add(model, Vector3.new(3, 1.3, 1.8), CFrame.new(0, 0.65, 0), WOOD, Enum.Material.Wood)
+		-- The lid stands open behind the gold
+		add(
+			model,
+			Vector3.new(3, 1.5, 0.3),
+			CFrame.new(0, 1.85, 1.15) * CFrame.Angles(math.rad(20), 0, 0),
+			WOOD,
+			Enum.Material.Wood
+		)
+		for _, x in { -1.1, 1.1 } do
+			add(model, Vector3.new(0.25, 1.35, 1.85), CFrame.new(x, 0.65, 0), GOLD, Enum.Material.Metal)
+		end
+		for x = -2, 2 do
+			coin(model, x * 0.55, 1.4 + (2 - math.abs(x)) * 0.18, 0)
+			coin(model, x * 0.45, 1.4, -0.45)
+		end
+	end,
+}
+
+-- A frame showing `model`, seen from `from` (a direction) and filled by it.
+local function frame(model: Model, from: Vector3): ViewportFrame
+	local view = Instance.new("ViewportFrame")
+	view.BackgroundColor3 = Color3.fromRGB(92, 104, 132) -- light enough for the black tuxedo
+	view.BorderSizePixel = 0
+	view.Ambient = Color3.fromRGB(150, 150, 160)
+	view.LightColor = Color3.new(1, 1, 1)
+	view.LightDirection = -from
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = view
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = FIELD_OF_VIEW
+	local middle, size = model:GetBoundingBox()
+	-- Far enough that the longest side fills most of the square
+	local reach = math.max(size.X, size.Y, size.Z) * 0.62 / math.tan(math.rad(FIELD_OF_VIEW / 2))
+	camera.CFrame = CFrame.lookAt(middle.Position + from.Unit * reach, middle.Position)
+	camera.Parent = view
+	view.CurrentCamera = camera
+	model.Parent = view
+	return view
+end
+
+function Previews.Item(item: CosmeticCatalogue.Item): ViewportFrame
+	if item.Category == "Outfit" then
+		local figure = HeliModel.Figure(item.Color)
+		figure.Pose(CFrame.new(), 0, 0, 0)
+		return frame(figure.Model, Vector3.new(0.45, 0.2, -1))
+	end
+	local model = Instance.new("Model")
+	if item.Category == "Flashlight" then
+		flashlight(model, item)
+		return frame(model, Vector3.new(0.75, 0.45, 1))
+	end
+	mist(model, item.Color)
+	return frame(model, Vector3.new(0, 0.15, 1))
+end
+
+function Previews.Pass(key: string): ViewportFrame
+	local model = Instance.new("Model")
+	if key == "VIP" then
+		crown(model)
+	else -- 2x Tokens: two stacks
+		stack(model, -0.6, 0, 6)
+		stack(model, 0.6, 0, 6)
+	end
+	return frame(model, Vector3.new(0.35, 0.5, -1))
+end
+
+function Previews.Pack(key: string): ViewportFrame
+	local model = Instance.new("Model")
+	packs[key](model)
+	return frame(model, Vector3.new(0.35, 0.55, -1))
+end
+
+return Previews
