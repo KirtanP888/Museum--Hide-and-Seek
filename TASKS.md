@@ -99,6 +99,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T63. Z-fighting, second pass (lobby and museum still flicker)
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person walks the lobby and rooms with a moving camera and notes what flickers.
+- **Notes:** Ben's Codex · T141 found a visible coplanar pair on the west-facing Modern canvas at x -167, z 66 and will adjust its seed. Original owner retained.
 - Details: [docs/tasks/T63.md](docs/tasks/T63.md)
 
 ### T64. Blender helicopter, cooler museum exterior and a bigger wall blast
@@ -225,6 +226,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** After the ids exist: the Robux and rejoin lines. A real controller.
 - **Notes:** [T140](docs/tasks/T140.md) · Checked the chest shelf and two rejoin balances. Shutdown regression tests passed. No purchase attempted.
 - **Notes:** T141 covers approved product IDs and Royal eligibility. Owner unchanged.
+- **Notes:** Ben's Codex · T141 will record release IDs and test status. Original owner retained.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
 ### T134. Telemetry review checklist and round dashboard
@@ -261,7 +263,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T141. Museum and paid shop release
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- Locks: docs/tasks/T141.md, src/server/MonetizationService.luau, src/shared/CosmeticCatalogue.luau, src/shared/ChestCatalogue.luau, tests/receipts.luau, .github/workflows/ci.yml, graphify-out/ · since 2026-12-14 16:35 (Ben's Codex)
+- Locks: docs/tasks/T141.md, studio/museum/Furnish.luau, docs/RELEASE_NOTES.md, src/server/MonetizationService.luau, src/shared/CosmeticCatalogue.luau, src/shared/ChestCatalogue.luau, tests/receipts.luau, .github/workflows/ci.yml, graphify-out/ · since 2026-12-14 16:35 (Ben's Codex)
 - **Notes:** Ben confirmed clearance to back up, rebuild and publish including T64 exterior and T67 lot (marked unsaved). One Studio and builder reservation for this release only. Existing owners unchanged.
 - Details: [docs/tasks/T141.md](docs/tasks/T141.md)
 
