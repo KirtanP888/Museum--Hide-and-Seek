@@ -151,7 +151,7 @@ skipButton.Size = UDim2.fromOffset(190, 34)
 skipButton.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
 skipButton.BackgroundTransparency = 0.7
 skipButton.Font = Enum.Font.GothamMedium
-skipButton.Text = "[Space / Tap to Skip]"
+skipButton.Text = "[Space / A / Tap to Skip]"
 skipButton.TextTransparency = 0.4
 skipButton.TextColor3 = Color3.fromRGB(240, 240, 245)
 skipButton.TextSize = 16
@@ -832,7 +832,7 @@ local function play(kind: string, entry: CFrame)
 	local function refreshButton()
 		local needed = workspace:GetAttribute("IntroSkipNeeded") or 1
 		local count = if needed > 1 then ` {workspace:GetAttribute("IntroSkipVotes") or 0}/{needed}` else ""
-		skipButton.Text = (if voted then "Voted to skip" else "[Space / Tap to Skip]") .. count
+		skipButton.Text = (if voted then "Voted to skip" else "[Space / A / Tap to Skip]") .. count
 	end
 	local function vote()
 		if not voted then

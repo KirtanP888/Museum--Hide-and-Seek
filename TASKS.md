@@ -304,8 +304,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T36
-- **Locks:** docs/tasks/T106.md, src/client/TouchControls.client.luau, src/client/ThiefClient.client.luau · since 2026-12-13 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T36
+- **Next:** Checklist is in docs/tasks/T106.md (every row marked). Needs one phone-emulator and one real-gamepad pass per action; Quests gamepad and the large-map pin gap are open.
 - **Next:** Audit checklist of every action, touch and gamepad.
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 

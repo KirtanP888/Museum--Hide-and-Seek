@@ -379,3 +379,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** `AfkNotice` RemoteEvent added (row in docs/CONTRACTS.md)
 - **Studio Sync Needed:** yes: Rojo sync (no museum rebuild). Not run in Studio.
 - **Left over:** T133 two-client test (moving player never warned, idle player warned then kicked); T125 to T132 OPEN, not started (T128 to T131 wait on the settings store)
+
+### 2026-12-13 21:00 · T106 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T106 action checklist written, intro skip hint names A (BLOCKED on device checks)
+- **Files Changed:** docs/tasks/T106.md, src/client/IntroCutscene.client.luau, TASKS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for IntroCutscene (no museum rebuild). Not run in Studio.
+- **Left over:** phone and gamepad pass per action; large-map pin has no gamepad control; quests gamepad not checked
