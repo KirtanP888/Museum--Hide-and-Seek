@@ -22,6 +22,8 @@ jobs:
         run: lune run tests/loot
       - name: Shop catalogue test (Lune)
         run: lune run tests/catalogue
+      - name: Purchase receipt and chest eligibility test (Lune)
+        run: lune run tests/receipts
       - name: Guard rotation test (Lune)
         run: lune run tests/roles
 

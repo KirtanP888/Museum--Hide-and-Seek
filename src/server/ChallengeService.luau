@@ -18,12 +18,12 @@ local Keys = require(ReplicatedStorage.Keys)
 local PlayerDataService = require(ServerScriptService.PlayerDataService)
 local RoundStats = require(ServerScriptService.RoundStats)
 
--- Paste the ids of badges made on the Creator Hub. A 0 is skipped.
+-- Enabled badges for Night at the Museum. Skip local test players.
 local BADGE_IDS = {
-	FirstWin = 0, -- won a round, as either role
-	FirstHeist = 0, -- won as a thief
-	FirstCatch = 0, -- caught a thief
-	TenWins = 0,
+	FirstWin = 1869648991145871, -- won a round, as either role
+	FirstHeist = 2206975323588446, -- won as a thief
+	FirstCatch = 2083468617792624, -- caught a thief
+	TenWins = 1906624266672853,
 }
 
 local CLOSE_CALL_SECONDS = 2 -- beside a guard, and still free at the end
@@ -46,7 +46,7 @@ end
 
 local function award(player: Player, name: string)
 	local id = (BADGE_IDS :: any)[name]
-	if id == 0 then
+	if id == 0 or player.UserId <= 0 then
 		return
 	end
 	task.spawn(function()
