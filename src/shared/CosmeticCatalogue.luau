@@ -7,12 +7,14 @@
 -- An id of 0 means "not for sale yet": the shop shows the button greyed out and nothing is ever prompted.
 
 export type Category = "Outfit" | "Flashlight" | "Flair"
+export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"
 
 export type Item = {
 	Id: string,
 	Name: string,
 	Category: Category,
 	Price: number, -- Coins; 0 for the free default of a category
+	Rarity: Rarity?, -- every item but the free defaults has one (docs/SHOP_DESIGN.md)
 	Default: boolean?, -- owned by everyone from the start
 	VipOnly: boolean?, -- can only be bought (with Coins) by owners of the VIP pass
 	Color: Color3, -- Outfit: the figure's body colour. Flashlight: the beam's tint. Flair: the ghost mist's tint.
@@ -22,6 +24,16 @@ export type Item = {
 
 export type Pass = { Key: string, Name: string, GamePassId: number, Description: string }
 export type CoinPack = { Key: string, Name: string, ProductId: number, Coins: number }
+-- Several items sold together. StartsAt and EndsAt (UTC seconds) make it a limited offer.
+export type Bundle = {
+	Id: string,
+	Name: string,
+	ItemIds: { string },
+	ProductId: number,
+	GemPrice: number?,
+	StartsAt: number?,
+	EndsAt: number?,
+}
 
 local CosmeticCatalogue = {}
 
@@ -49,6 +61,7 @@ CosmeticCatalogue.Items = {
 		Name = "Phantom Tuxedo",
 		Category = "Outfit",
 		Price = 400,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(30, 30, 38),
 		Description = "Black tie for a night's work",
 	},
@@ -57,6 +70,7 @@ CosmeticCatalogue.Items = {
 		Name = "Midnight Streetwear",
 		Category = "Outfit",
 		Price = 250,
+		Rarity = "Common",
 		Color = Color3.fromRGB(28, 40, 82),
 		Description = "Deep navy, easy to move in",
 	},
@@ -65,6 +79,7 @@ CosmeticCatalogue.Items = {
 		Name = "Royal Gold",
 		Category = "Outfit",
 		Price = 900,
+		Rarity = "Epic",
 		VipOnly = true,
 		Color = Color3.fromRGB(212, 175, 85),
 		Description = "VIP only. Fit for the Royal Treasury",
@@ -86,6 +101,7 @@ CosmeticCatalogue.Items = {
 		Name = "Brass Vintage",
 		Category = "Flashlight",
 		Price = 300,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(255, 214, 140),
 		Handle = Color3.fromRGB(181, 140, 70),
 		Description = "A warm amber beam in a brass case",
@@ -95,6 +111,7 @@ CosmeticCatalogue.Items = {
 		Name = "UV Violet Beam",
 		Category = "Flashlight",
 		Price = 350,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(176, 120, 255),
 		Handle = Color3.fromRGB(46, 30, 78),
 		Description = "A violet glow",
@@ -104,6 +121,7 @@ CosmeticCatalogue.Items = {
 		Name = "Emerald Night-Vision",
 		Category = "Flashlight",
 		Price = 350,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(120, 255, 160),
 		Handle = Color3.fromRGB(20, 54, 36),
 		Description = "A green beam, for looks only",
@@ -113,6 +131,7 @@ CosmeticCatalogue.Items = {
 		Name = "Solar Gold",
 		Category = "Flashlight",
 		Price = 900,
+		Rarity = "Epic",
 		VipOnly = true,
 		Color = Color3.fromRGB(255, 208, 96),
 		Handle = Color3.fromRGB(212, 175, 85),
@@ -134,6 +153,7 @@ CosmeticCatalogue.Items = {
 		Name = "Ember Glow",
 		Category = "Flair",
 		Price = 200,
+		Rarity = "Common",
 		Color = Color3.fromRGB(255, 150, 80),
 		Description = "Smouldering orange",
 	},
@@ -142,6 +162,7 @@ CosmeticCatalogue.Items = {
 		Name = "Violet Haunt",
 		Category = "Flair",
 		Price = 200,
+		Rarity = "Common",
 		Color = Color3.fromRGB(190, 140, 255),
 		Description = "A purple haze",
 	},
@@ -150,6 +171,7 @@ CosmeticCatalogue.Items = {
 		Name = "Spectral Green",
 		Category = "Flair",
 		Price = 250,
+		Rarity = "Common",
 		Color = Color3.fromRGB(140, 255, 190),
 		Description = "The classic ghostly green",
 	},
@@ -158,6 +180,7 @@ CosmeticCatalogue.Items = {
 		Name = "Gold Dust",
 		Category = "Flair",
 		Price = 600,
+		Rarity = "Rare",
 		VipOnly = true,
 		Color = Color3.fromRGB(255, 215, 110),
 		Description = "VIP only. A glittering cloud",
@@ -186,6 +209,14 @@ CosmeticCatalogue.CoinPacks = {
 	{ Key = "Medium", Name = "Bag of Gems", ProductId = 0, Coins = 1500 }, -- PASTE ID: the medium pack's product id
 	{ Key = "Large", Name = "Chest of Gems", ProductId = 0, Coins = 4000 }, -- PASTE ID: the large pack's product id
 } :: { CoinPack }
+
+-- None on sale yet.
+CosmeticCatalogue.Bundles = {} :: { Bundle }
+
+-- Whether an offer is on at `now` (UTC seconds). The server asks with os.time(); a client only draws the countdown.
+function CosmeticCatalogue.IsOpen(offer: { StartsAt: number?, EndsAt: number? }, now: number): boolean
+	return now >= (offer.StartsAt or 0) and now < (offer.EndsAt or math.huge)
+end
 
 local itemsById: { [string]: Item } = {}
 for _, item in CosmeticCatalogue.Items do

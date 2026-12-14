@@ -20,6 +20,8 @@ jobs:
         run: stylua --check src/ studio/ tests/
       - name: Loot quota test (Lune)
         run: lune run tests/loot
+      - name: Shop catalogue test (Lune)
+        run: lune run tests/catalogue
       - name: Guard rotation test (Lune)
         run: lune run tests/roles
 
