@@ -467,7 +467,7 @@ local function showBanner()
 	if localPlayer.Team ~= team or workspace:GetAttribute("RoundState") ~= "InGame" then
 		return
 	end
-	if shown or localPlayer:GetAttribute("BlendMode") then
+	if shown or localPlayer:GetAttribute("BlendMode") or localPlayer:GetAttribute("IntroPlaying") then
 		return -- the open card already says the goal
 	end
 	bannerTitle.Text = if team.Name == "Thieves" then "YOUR GOAL: STEAL" else "YOUR GOAL: CATCH"
@@ -497,6 +497,7 @@ local function showFirstTime()
 	if
 		team
 		and workspace:GetAttribute("RoundState") == "InGame"
+		and not localPlayer:GetAttribute("IntroPlaying")
 		and not localPlayer:GetAttribute(`HelpSeen{team.Name}`)
 	then
 		localPlayer:SetAttribute(`HelpSeen{team.Name}`, true) -- kept for this session only
@@ -505,7 +506,7 @@ local function showFirstTime()
 end
 
 local function toggle()
-	if localPlayer:GetAttribute("TabletOpen") then
+	if localPlayer:GetAttribute("TabletOpen") or localPlayer:GetAttribute("IntroPlaying") then
 		return -- D-pad down is the tablet's alerts
 	end
 	if shown then
@@ -550,6 +551,8 @@ UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
 end)
 placeOpenButton()
 
+-- InGame can arrive while the last camera move and Skip button are still on screen.
+localPlayer:GetAttributeChangedSignal("IntroPlaying"):Connect(showFirstTime)
 workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 	if workspace:GetAttribute("RoundState") ~= "InGame" then
 		banner.Visible = false

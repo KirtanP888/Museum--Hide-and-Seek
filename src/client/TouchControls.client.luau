@@ -63,6 +63,7 @@ add("SpectateInput", "Mischief", "Spectate", 1, 0)
 RunService.Heartbeat:Connect(function()
 	gui.Enabled = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		and not localPlayer:GetAttribute("TabletOpen")
+		and not localPlayer:GetAttribute("IntroPlaying")
 		and not localPlayer:GetAttribute("Revealing")
 	if not gui.Enabled then
 		return

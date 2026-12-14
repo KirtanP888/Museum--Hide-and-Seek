@@ -26,9 +26,16 @@ local player = Players.LocalPlayer
 
 local panel = Ui.box(gui, 0, 0, 420, 92, PANEL, 8)
 panel.AnchorPoint = Vector2.new(0.5, 0)
+gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+local panelScale = Instance.new("UIScale")
+panelScale.Parent = panel
 local function positionPanel()
+	local size = gui.AbsoluteSize
+	-- In portrait the meter has its own row, so use the width below the corner panels.
+	local portrait = size.X < size.Y
+	panelScale.Scale = if portrait then math.min(size.X / 540, 1) else math.min(size.X / 1408, size.Y / 710)
 	-- Clear the fixed-height round clock on small screens.
-	panel.Position = UDim2.new(0.5, 0, 0, math.max(62, gui.AbsoluteSize.Y * 0.11))
+	panel.Position = UDim2.new(0.5, 0, 0, math.max(62, size.Y * 0.11, if portrait then size.X * 0.18 else 0))
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionPanel)
 positionPanel()
@@ -46,10 +53,11 @@ local function label(y: number, size: number): TextLabel
 	})
 end
 local title, hint = label(8, 22), label(64, 17)
+hint.TextScaled = true
+hint.TextWrapped = false
+Instance.new("UITextSizeConstraint", hint).MaxTextSize = 17
 local track = Ui.box(panel, 14, 40, BAR_WIDTH, 18, EMPTY, 5)
 local fill = Ui.box(track, 0, 0, BAR_WIDTH, 18, GOOD, 5)
-
-Ui.fit(gui, panel, Vector2.new(1408, 710))
 
 -- A faint outline of the thief's own character, only on their own screen: Highlights are local to the client that
 -- creates them. Present only while posed and well blended in during a round.
@@ -129,7 +137,7 @@ local function update()
 	elseif mode == "Wall" and (player:GetAttribute("BlendCap") or 100) < BUSY_WALL then
 		hint.Text = "Busy wall: you can only blend in so well here"
 	elseif player:GetAttribute("CarryWeight") then
-		hint.Text = "Aligned. The loot on your back gives you away a little"
+		hint.Text = "Aligned. Loot makes you easier to spot."
 	else
 		hint.Text = "Aligned. Keep your camera still"
 	end

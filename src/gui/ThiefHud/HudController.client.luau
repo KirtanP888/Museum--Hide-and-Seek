@@ -198,10 +198,11 @@ local limbs: { Limb } = {
 	},
 }
 
-local DESIGN = Vector2.new(1408, 710)
-Ui.fit(gui, topLeft, DESIGN)
-Ui.fit(gui, topRight, DESIGN)
-Ui.fit(gui, bottom, DESIGN / 0.7) -- smaller than the mockup, so the thief can see their own pose
+-- Leave the middle 38% for the clock. In portrait the dial can span half the width
+-- below the touch buttons. The height limits keep landscape and desktop framing.
+Ui.fit(gui, topLeft, Vector2.new(1100, 710))
+Ui.fit(gui, topRight, Vector2.new(1250, 710))
+Ui.fit(gui, bottom, Vector2.new(1408, 710 / 0.7))
 
 -- State ----------------------------------------------------------------------
 
