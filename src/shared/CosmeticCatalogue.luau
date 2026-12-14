@@ -6,31 +6,72 @@
 -- PLACE OWNER: paste the real ids from the Creator Dashboard (Monetization) into the three places marked `PASTE ID`.
 -- An id of 0 means "not for sale yet": the shop shows the button greyed out and nothing is ever prompted.
 
-export type Category = "Outfit" | "Flashlight" | "Flair"
+export type Category = "Outfit" | "Flashlight" | "Flair" | "Hat" | "Trail" | "Emote"
+export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"
 
 export type Item = {
 	Id: string,
 	Name: string,
 	Category: Category,
-	Price: number, -- Coins; 0 for the free default of a category
+	Price: number, -- Coins; 0 for the free default of a category, and for an item sold for Robux only
+	ProductId: number?, -- the developer product that sells it for Robux
+	Exclusive: boolean?, -- never drops from a Gem chest
+	StartsAt: number?, -- UTC seconds; with EndsAt, a limited-time item
+	EndsAt: number?,
+	Rarity: Rarity?, -- every item but the free defaults has one (docs/SHOP_DESIGN.md)
 	Default: boolean?, -- owned by everyone from the start
 	VipOnly: boolean?, -- can only be bought (with Coins) by owners of the VIP pass
 	Color: Color3, -- Outfit: the figure's body colour. Flashlight: the beam's tint. Flair: the ghost mist's tint.
-	Handle: Color3?, -- Flashlight only: the torch's casing
+	Handle: Color3?, -- Flashlight: the torch's casing. Trail: the colour it fades to.
+	Shape: string?, -- Hat only: a shape in HatModel
+	Move: string?, -- Emote only: a move in Emotes
 	Description: string,
 }
 
 export type Pass = { Key: string, Name: string, GamePassId: number, Description: string }
 export type CoinPack = { Key: string, Name: string, ProductId: number, Coins: number }
+-- Several items sold together. StartsAt and EndsAt (UTC seconds) make it a limited offer.
+export type Bundle = {
+	Id: string,
+	Name: string,
+	ItemIds: { string },
+	ProductId: number,
+	GemPrice: number?,
+	StartsAt: number?,
+	EndsAt: number?,
+}
 
 local CosmeticCatalogue = {}
 
-CosmeticCatalogue.Categories = { "Outfit", "Flashlight", "Flair" } :: { Category }
-CosmeticCatalogue.CategoryTitles = { Outfit = "Outfits", Flashlight = "Flashlights", Flair = "Ghost Flair" }
+-- Hats, trails and emotes are lobby wear: a round takes them off (see LobbyCosmetics), so they cannot change how it is won.
+CosmeticCatalogue.Categories = { "Outfit", "Flashlight", "Flair", "Hat", "Trail", "Emote" } :: { Category }
+CosmeticCatalogue.CategoryTitles = {
+	Outfit = "Outfits",
+	Flashlight = "Flashlights",
+	Flair = "Ghost Flair",
+	Hat = "Lobby Hats",
+	Trail = "Lobby Trails",
+	Emote = "Emotes",
+}
+
+-- Lowest first. `Duplicate` is the Gems paid for getting an item a player already owns.
+CosmeticCatalogue.Rarities = {
+	{ Name = "Common", Color = Color3.fromRGB(168, 173, 183), Duplicate = 50 },
+	{ Name = "Uncommon", Color = Color3.fromRGB(95, 191, 106), Duplicate = 90 },
+	{ Name = "Rare", Color = Color3.fromRGB(76, 155, 232), Duplicate = 150 },
+	{ Name = "Epic", Color = Color3.fromRGB(166, 107, 224), Duplicate = 250 },
+	{ Name = "Legendary", Color = Color3.fromRGB(232, 180, 76), Duplicate = 500 },
+}
 
 -- The default of each category, used when nothing (or something unknown) is equipped.
-CosmeticCatalogue.Defaults =
-	{ Outfit = "Standard", Flashlight = "StandardIssue", Flair = "PaleMist" } :: { [string]: string }
+CosmeticCatalogue.Defaults = {
+	Outfit = "Standard",
+	Flashlight = "StandardIssue",
+	Flair = "PaleMist",
+	Hat = "BareHead",
+	Trail = "NoTrail",
+	Emote = "Wave",
+} :: { [string]: string }
 
 CosmeticCatalogue.Items = {
 	-- Thief outfits: a body colour for the standard figure. Not worn in rounds: every thief is Standard Grey there (see
@@ -49,6 +90,7 @@ CosmeticCatalogue.Items = {
 		Name = "Phantom Tuxedo",
 		Category = "Outfit",
 		Price = 400,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(30, 30, 38),
 		Description = "Black tie for a night's work",
 	},
@@ -57,6 +99,7 @@ CosmeticCatalogue.Items = {
 		Name = "Midnight Streetwear",
 		Category = "Outfit",
 		Price = 250,
+		Rarity = "Common",
 		Color = Color3.fromRGB(28, 40, 82),
 		Description = "Deep navy, easy to move in",
 	},
@@ -65,6 +108,7 @@ CosmeticCatalogue.Items = {
 		Name = "Royal Gold",
 		Category = "Outfit",
 		Price = 900,
+		Rarity = "Epic",
 		VipOnly = true,
 		Color = Color3.fromRGB(212, 175, 85),
 		Description = "VIP only. Fit for the Royal Treasury",
@@ -86,6 +130,7 @@ CosmeticCatalogue.Items = {
 		Name = "Brass Vintage",
 		Category = "Flashlight",
 		Price = 300,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(255, 214, 140),
 		Handle = Color3.fromRGB(181, 140, 70),
 		Description = "A warm amber beam in a brass case",
@@ -95,6 +140,7 @@ CosmeticCatalogue.Items = {
 		Name = "UV Violet Beam",
 		Category = "Flashlight",
 		Price = 350,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(176, 120, 255),
 		Handle = Color3.fromRGB(46, 30, 78),
 		Description = "A violet glow",
@@ -104,6 +150,7 @@ CosmeticCatalogue.Items = {
 		Name = "Emerald Night-Vision",
 		Category = "Flashlight",
 		Price = 350,
+		Rarity = "Uncommon",
 		Color = Color3.fromRGB(120, 255, 160),
 		Handle = Color3.fromRGB(20, 54, 36),
 		Description = "A green beam, for looks only",
@@ -113,6 +160,7 @@ CosmeticCatalogue.Items = {
 		Name = "Solar Gold",
 		Category = "Flashlight",
 		Price = 900,
+		Rarity = "Epic",
 		VipOnly = true,
 		Color = Color3.fromRGB(255, 208, 96),
 		Handle = Color3.fromRGB(212, 175, 85),
@@ -134,6 +182,7 @@ CosmeticCatalogue.Items = {
 		Name = "Ember Glow",
 		Category = "Flair",
 		Price = 200,
+		Rarity = "Common",
 		Color = Color3.fromRGB(255, 150, 80),
 		Description = "Smouldering orange",
 	},
@@ -142,6 +191,7 @@ CosmeticCatalogue.Items = {
 		Name = "Violet Haunt",
 		Category = "Flair",
 		Price = 200,
+		Rarity = "Common",
 		Color = Color3.fromRGB(190, 140, 255),
 		Description = "A purple haze",
 	},
@@ -150,6 +200,7 @@ CosmeticCatalogue.Items = {
 		Name = "Spectral Green",
 		Category = "Flair",
 		Price = 250,
+		Rarity = "Common",
 		Color = Color3.fromRGB(140, 255, 190),
 		Description = "The classic ghostly green",
 	},
@@ -158,9 +209,229 @@ CosmeticCatalogue.Items = {
 		Name = "Gold Dust",
 		Category = "Flair",
 		Price = 600,
+		Rarity = "Rare",
 		VipOnly = true,
 		Color = Color3.fromRGB(255, 215, 110),
 		Description = "VIP only. A glittering cloud",
+	},
+
+	-- Lobby hats
+	{
+		Id = "BareHead",
+		Name = "Bare Head",
+		Category = "Hat",
+		Price = 0,
+		Default = true,
+		Shape = "None",
+		Color = Color3.fromRGB(150, 154, 162),
+		Description = "No hat at all",
+	},
+	{
+		Id = "CuratorsBeret",
+		Name = "Curator's Beret",
+		Category = "Hat",
+		Price = 200,
+		Rarity = "Common",
+		Shape = "Beret",
+		Color = Color3.fromRGB(150, 40, 52),
+		Description = "Very artistic",
+	},
+	{
+		Id = "TopHat",
+		Name = "Top Hat",
+		Category = "Hat",
+		Price = 350,
+		Rarity = "Uncommon",
+		Shape = "Top",
+		Color = Color3.fromRGB(28, 28, 34),
+		Description = "For an evening opening",
+	},
+	{
+		Id = "NightCap",
+		Name = "Night Watch Cap",
+		Category = "Hat",
+		Price = 600,
+		Rarity = "Rare",
+		Shape = "Cap",
+		Color = Color3.fromRGB(36, 58, 110),
+		Description = "Borrowed from the night shift",
+	},
+	{
+		Id = "PithHelmet",
+		Name = "Pith Helmet",
+		Category = "Hat",
+		Price = 600,
+		Rarity = "Rare",
+		Shape = "Pith",
+		Color = Color3.fromRGB(196, 170, 120),
+		Description = "Straight from the Explorers wing",
+	},
+	{
+		Id = "PharaohBand",
+		Name = "Pharaoh's Band",
+		Category = "Hat",
+		Price = 950,
+		Rarity = "Epic",
+		Shape = "Band",
+		Color = Color3.fromRGB(230, 186, 70),
+		Description = "Not on loan",
+	},
+	{
+		Id = "GildedLaurel",
+		Name = "Gilded Laurel",
+		Category = "Hat",
+		Price = 2000,
+		Rarity = "Legendary",
+		Shape = "Laurel",
+		Color = Color3.fromRGB(236, 196, 84),
+		Description = "Leaves of gold",
+	},
+	{
+		Id = "CuratorsCrown",
+		Name = "Curator's Crown",
+		Category = "Hat",
+		Price = 0,
+		Rarity = "Legendary",
+		Shape = "Crown",
+		ProductId = 0,
+		Exclusive = true,
+		Color = Color3.fromRGB(240, 200, 90),
+		Description = "The whole collection, on your head",
+	},
+
+	-- Lobby trails
+	{
+		Id = "NoTrail",
+		Name = "No Trail",
+		Category = "Trail",
+		Price = 0,
+		Default = true,
+		Color = Color3.fromRGB(150, 154, 162),
+		Description = "Leave no trace",
+	},
+	{
+		Id = "ChalkTrail",
+		Name = "Chalk Line",
+		Category = "Trail",
+		Price = 200,
+		Rarity = "Common",
+		Handle = Color3.fromRGB(150, 146, 136),
+		Color = Color3.fromRGB(236, 232, 220),
+		Description = "A chalky line behind you",
+	},
+	{
+		Id = "BrassSparks",
+		Name = "Brass Sparks",
+		Category = "Trail",
+		Price = 350,
+		Rarity = "Uncommon",
+		Handle = Color3.fromRGB(120, 84, 36),
+		Color = Color3.fromRGB(212, 166, 76),
+		Description = "Polished to a shine",
+	},
+	{
+		Id = "MarbleDust",
+		Name = "Marble Dust",
+		Category = "Trail",
+		Price = 600,
+		Rarity = "Rare",
+		Handle = Color3.fromRGB(110, 150, 190),
+		Color = Color3.fromRGB(224, 221, 212),
+		Description = "Fresh from the sculptor",
+	},
+	{
+		Id = "LaserRed",
+		Name = "Tripwire Red",
+		Category = "Trail",
+		Price = 950,
+		Rarity = "Epic",
+		Handle = Color3.fromRGB(90, 10, 20),
+		Color = Color3.fromRGB(230, 60, 70),
+		Description = "Looks dangerous, is not",
+	},
+	{
+		Id = "RoyalSapphire",
+		Name = "Royal Sapphire",
+		Category = "Trail",
+		Price = 2000,
+		Rarity = "Legendary",
+		Handle = Color3.fromRGB(236, 196, 84),
+		Color = Color3.fromRGB(60, 110, 235),
+		Description = "Deep jewel blue",
+	},
+
+	-- Emotes (the lobby)
+	{
+		Id = "Wave",
+		Name = "Wave",
+		Category = "Emote",
+		Price = 0,
+		Default = true,
+		Move = "Wave",
+		Color = Color3.fromRGB(150, 154, 162),
+		Description = "A friendly hello",
+	},
+	{
+		Id = "Salute",
+		Name = "Guard Salute",
+		Category = "Emote",
+		Price = 200,
+		Rarity = "Common",
+		Move = "Salute",
+		Color = Color3.fromRGB(96, 130, 190),
+		Description = "All quiet, sir",
+	},
+	{
+		Id = "Bow",
+		Name = "Curator's Bow",
+		Category = "Emote",
+		Price = 600,
+		Rarity = "Rare",
+		Move = "Bow",
+		Color = Color3.fromRGB(150, 40, 52),
+		Description = "Thank you for visiting",
+	},
+	{
+		Id = "Cheer",
+		Name = "Victory Cheer",
+		Category = "Emote",
+		Price = 950,
+		Rarity = "Epic",
+		Move = "Cheer",
+		Color = Color3.fromRGB(230, 186, 70),
+		Description = "The loot is out",
+	},
+	{
+		Id = "HeistDance",
+		Name = "Grand Heist Dance",
+		Category = "Emote",
+		Price = 2000,
+		Rarity = "Legendary",
+		Move = "Dance",
+		Color = Color3.fromRGB(232, 180, 76),
+		Description = "You earned it",
+	},
+
+	-- Top-rarity beams
+	{
+		Id = "AuroraBeam",
+		Name = "Aurora Beam",
+		Category = "Flashlight",
+		Price = 950,
+		Rarity = "Epic",
+		Handle = Color3.fromRGB(30, 60, 90),
+		Color = Color3.fromRGB(110, 230, 220),
+		Description = "Northern light in a torch",
+	},
+	{
+		Id = "CrownJewel",
+		Name = "Crown Jewel",
+		Category = "Flashlight",
+		Price = 2000,
+		Rarity = "Legendary",
+		Handle = Color3.fromRGB(236, 196, 84),
+		Color = Color3.fromRGB(255, 120, 160),
+		Description = "A ruby-set torch",
 	},
 } :: { Item }
 
@@ -178,6 +449,12 @@ CosmeticCatalogue.Passes = {
 		GamePassId = 0, -- PASTE ID: the 2x Coins game pass id
 		Description = "Double Gems from every round",
 	},
+	{
+		Key = "RoleGuarantee",
+		Name = "Role Guarantee",
+		GamePassId = 0, -- PASTE ID: the Role Guarantee game pass id
+		Description = "Choose to guard or steal: guaranteed when there is room",
+	},
 } :: { Pass }
 
 -- Robux developer products that give Gems (`Coins` in code). Handled by the one ProcessReceipt in MonetizationService.
@@ -186,6 +463,21 @@ CosmeticCatalogue.CoinPacks = {
 	{ Key = "Medium", Name = "Bag of Gems", ProductId = 0, Coins = 1500 }, -- PASTE ID: the medium pack's product id
 	{ Key = "Large", Name = "Chest of Gems", ProductId = 0, Coins = 4000 }, -- PASTE ID: the large pack's product id
 } :: { CoinPack }
+
+CosmeticCatalogue.Bundles = {
+	{
+		Id = "NightShift",
+		Name = "Night Shift",
+		ItemIds = { "NightCap", "ChalkTrail", "Salute" },
+		ProductId = 0, -- PASTE ID: the Night Shift bundle's product id
+		GemPrice = 700,
+	},
+} :: { Bundle }
+
+-- Whether an offer is on at `now` (UTC seconds). The server asks with os.time(); a client only draws the countdown.
+function CosmeticCatalogue.IsOpen(offer: { StartsAt: number?, EndsAt: number? }, now: number): boolean
+	return now >= (offer.StartsAt or 0) and now < (offer.EndsAt or math.huge)
+end
 
 local itemsById: { [string]: Item } = {}
 for _, item in CosmeticCatalogue.Items do
@@ -204,6 +496,30 @@ function CosmeticCatalogue.Resolve(id: unknown, category: Category): Item
 		return item
 	end
 	return itemsById[CosmeticCatalogue.Defaults[category]]
+end
+
+function CosmeticCatalogue.Rarity(name: string?): { Name: string, Color: Color3, Duplicate: number }?
+	for _, rarity in CosmeticCatalogue.Rarities do
+		if rarity.Name == name then
+			return rarity
+		end
+	end
+	return nil
+end
+
+-- The Gems paid for getting `item` a second time.
+function CosmeticCatalogue.DuplicateValue(item: Item): number
+	local rarity = CosmeticCatalogue.Rarity(item.Rarity)
+	return if rarity then rarity.Duplicate else 0
+end
+
+function CosmeticCatalogue.GetBundle(id: unknown): Bundle?
+	for _, bundle in CosmeticCatalogue.Bundles do
+		if bundle.Id == id then
+			return bundle
+		end
+	end
+	return nil
 end
 
 function CosmeticCatalogue.GetPack(productId: number): CoinPack?

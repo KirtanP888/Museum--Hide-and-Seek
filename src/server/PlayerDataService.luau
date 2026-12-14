@@ -5,7 +5,7 @@
 -- so a bad load cannot wipe their real progress. Saves go through UpdateAsync: on purchases, every SAVE_INTERVAL seconds,
 -- when the player leaves and when the server shuts down.
 -- Player attributes (for the shop and the other services): "DataReady", "Coins", "OwnedCosmetics" (JSON list of ids) and
--- "EquippedOutfit", "EquippedFlashlight", "EquippedFlair", and "TutorialSeen" once the first-time tutorial is done. The
+-- one "Equipped<Category>" for each category in the catalogue, and "TutorialSeen" once the first-time tutorial is done. The
 -- server owns them; the only things a client can ask for are that its own tutorial is marked seen (remote "TutorialDone")
 -- and that one of its own settings is turned on or off (remote "SetSetting"; the attributes are named in Keys.SETTINGS).
 
@@ -24,7 +24,7 @@ local LOAD_ATTEMPTS = 4
 local SHUTDOWN_WAIT = 25 -- seconds BindToClose waits for the saves
 local MAX_RECEIPTS = 200 -- the newest receipt ids kept for the idempotency check
 
-export type Equipped = { Outfit: string, Flashlight: string, Flair: string }
+export type Equipped = { [string]: string } -- item id by category; a category added later loads as its default
 export type Data = {
 	Coins: number,
 	OwnedCosmetics: { [string]: boolean },
@@ -116,9 +116,9 @@ local function publish(player: Player)
 	end
 	player:SetAttribute("Coins", data.Coins)
 	player:SetAttribute("OwnedCosmetics", HttpService:JSONEncode(owned))
-	player:SetAttribute("EquippedOutfit", data.Equipped.Outfit)
-	player:SetAttribute("EquippedFlashlight", data.Equipped.Flashlight)
-	player:SetAttribute("EquippedFlair", data.Equipped.Flair)
+	for _, category in CosmeticCatalogue.Categories do
+		player:SetAttribute(`Equipped{category}`, data.Equipped[category])
+	end
 	player:SetAttribute("TutorialSeen", if data.TutorialSeen then true else nil)
 	for _, setting in Keys.SETTINGS do
 		player:SetAttribute(setting.name, data.Settings[setting.name])

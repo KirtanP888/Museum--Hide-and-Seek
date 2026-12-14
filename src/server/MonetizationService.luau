@@ -1,19 +1,25 @@
 --!strict
--- The lobby shop's server side: buying and equipping cosmetics with Coins, the Robux game passes, and Coin Packs.
+-- The lobby shop's server side: buying and equipping cosmetics, bundles and chests, the Robux game passes and products.
 -- Everything here is checked on the server: the player must own or be able to afford the item, and must be in the lobby
 -- (no team, not a spectating ghost), so nobody can swap outfits or beams in the middle of a round.
 -- The ONE `MarketplaceService.ProcessReceipt` of the game is here. Never set it anywhere else, or one of them silently
 -- replaces the other and Robux purchases go unpaid.
--- Player attributes "HasVIP" and "Has2xCoins" say which passes a player owns. RemoteFunctions "BuyCosmetic" and
--- "EquipCosmetic" take an item id and return (success: boolean, message: string); RemoteEvent "OpenShop" tells a client to
--- open the shop (from the lobby kiosk's prompt).
+-- Player attributes "HasVIP", "Has2xCoins" and "HasRoleGuarantee" say which passes a player owns. RemoteFunctions
+-- "BuyCosmetic", "BuyBundle" and "EquipCosmetic" take an id and return (success: boolean, message: string); "OpenChest"
+-- takes a chest id and returns (success, message, result: {ItemId, Duplicate, Gems}?). RemoteEvent "ChestResult" sends the
+-- same result after a Robux chest; "OpenShop" tells a client to open the shop (from the lobby kiosk's prompt).
+-- "ChestsAllowed" is false where the law or Roblox policy rules out paid random items (every chest is one, as Gems can be
+-- bought), and until that has been checked.
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PolicyService = game:GetService("PolicyService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Analytics = require(ServerScriptService.Analytics)
+local ChestCatalogue = require(ReplicatedStorage.ChestCatalogue)
+local ChestService = require(ServerScriptService.ChestService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local PlayerDataService = require(ServerScriptService.PlayerDataService)
 
@@ -30,48 +36,107 @@ local function inLobby(player: Player): boolean
 end
 
 -- Common checks for every shop request. Returns an error message, or nil if the request may go ahead.
-local function reject(player: Player, id: unknown): (string?, CosmeticCatalogue.Item?)
+local function reject(player: Player): string?
 	local now = os.clock()
 	if now - (lastRequest[player] or -math.huge) < REQUEST_GAP then
-		return "Slow down", nil
+		return "Slow down"
 	end
 	lastRequest[player] = now
-	local item = CosmeticCatalogue.Get(id)
-	if not item then
-		return "Unknown item", nil
-	elseif not PlayerDataService.IsReady(player) then
-		return "Your saved data isn't available right now", nil
+	if not PlayerDataService.IsReady(player) then
+		return "Your saved data isn't available right now"
 	elseif not inLobby(player) then
-		return "The shop is only open in the lobby", nil
+		return "The shop is only open in the lobby"
 	end
-	return nil, item
+	return nil
+end
+
+-- Takes the price and records it, if the player has it.
+local function spend(player: Player, price: number, what: string): boolean
+	if not PlayerDataService.SpendCoins(player, price) then
+		return false
+	end
+	local balance = PlayerDataService.GetCoins(player)
+	Analytics.Coins(player, -price, balance, Enum.AnalyticsEconomyTransactionType.Shop, what)
+	return true
+end
+
+-- Gives every item of a bundle; one already owned pays its duplicate value in Gems instead.
+local function grantBundle(player: Player, bundle: CosmeticCatalogue.Bundle)
+	for _, id in bundle.ItemIds do
+		ChestService.Award(player, CosmeticCatalogue.Get(id) :: CosmeticCatalogue.Item)
+	end
 end
 
 local function buy(player: Player, id: unknown): (boolean, string)
-	local problem, item = reject(player, id)
+	local problem = reject(player)
+	local item = CosmeticCatalogue.Get(id)
 	if problem or not item then
 		return false, problem or "Unknown item"
 	elseif PlayerDataService.Owns(player, item.Id) then
 		return false, "You already own this"
+	elseif item.Price <= 0 then
+		return false, "Sold for Robux only"
+	elseif not CosmeticCatalogue.IsOpen(item, os.time()) then
+		return false, "This offer is not on"
 	elseif item.VipOnly and not player:GetAttribute("HasVIP") then
 		return false, "VIP only"
-	elseif not PlayerDataService.SpendCoins(player, item.Price) then
+	elseif not spend(player, item.Price, item.Id) then
 		return false, "Not enough Gems"
 	end
 	PlayerDataService.Grant(player, item.Id)
-	Analytics.Coins(
-		player,
-		-item.Price,
-		PlayerDataService.GetCoins(player),
-		Enum.AnalyticsEconomyTransactionType.Shop,
-		item.Id
-	)
 	PlayerDataService.Save(player) -- a failed save is retried with the periodic one
 	return true, `Bought {item.Name}`
 end
 
+local function buyBundle(player: Player, id: unknown): (boolean, string)
+	local problem = reject(player)
+	local bundle = CosmeticCatalogue.GetBundle(id)
+	if problem or not bundle then
+		return false, problem or "Unknown bundle"
+	end
+	local missing = false
+	for _, itemId in bundle.ItemIds do
+		missing = missing or not PlayerDataService.Owns(player, itemId)
+	end
+	if not missing then
+		return false, "You already own all of it"
+	elseif not bundle.GemPrice then
+		return false, "Sold for Robux only"
+	elseif not CosmeticCatalogue.IsOpen(bundle, os.time()) then
+		return false, "This offer is not on"
+	elseif not spend(player, bundle.GemPrice, bundle.Id) then
+		return false, "Not enough Gems"
+	end
+	grantBundle(player, bundle)
+	PlayerDataService.Save(player)
+	return true, `Bought {bundle.Name}`
+end
+
+local function openChest(player: Player, id: unknown): (boolean, string, ChestService.Result?)
+	local problem = reject(player)
+	local chest = ChestCatalogue.Get(id)
+	if problem or not chest then
+		return false, problem or "Unknown chest", nil
+	elseif not player:GetAttribute("ChestsAllowed") then
+		return false, "Chests are not available to you", nil
+	elseif chest.Price <= 0 then
+		return false, "Sold for Robux only", nil
+	elseif not spend(player, chest.Price, chest.Id) then
+		return false, "Not enough Gems", nil
+	end
+	-- Nothing is rolled until the payment is saved
+	if not PlayerDataService.Save(player) then
+		PlayerDataService.AddCoins(player, chest.Price)
+		return false, "Could not save, so nothing was taken. Try again", nil
+	end
+	local result = ChestService.Open(player, chest)
+	PlayerDataService.Save(player) -- if this fails the reward stays in memory and is retried with the periodic save
+	return true, `Opened the {chest.Name}`, result
+end
+
 local function equip(player: Player, id: unknown): (boolean, string)
-	local problem, item = reject(player, id)
+	local problem = reject(player)
+	local item = CosmeticCatalogue.Get(id)
 	if problem or not item then
 		return false, problem or "Unknown item"
 	elseif not PlayerDataService.Equip(player, item) then
@@ -138,14 +203,54 @@ local function checkPasses(player: Player)
 	end
 end
 
+-- What a developer product gives: a name and the grant itself. Nil for a product this game does not sell.
+local function findProduct(productId: number): (string?, ((player: Player) -> ())?)
+	local pack = CosmeticCatalogue.GetPack(productId)
+	if pack then
+		return pack.Name,
+			function(player)
+				PlayerDataService.AddCoins(player, pack.Coins)
+				local balance = PlayerDataService.GetCoins(player)
+				Analytics.Coins(player, pack.Coins, balance, Enum.AnalyticsEconomyTransactionType.IAP, pack.Name)
+			end
+	end
+	if productId == 0 then
+		return nil, nil
+	end
+	for _, item in CosmeticCatalogue.Items do
+		if item.ProductId == productId then
+			return item.Name, function(player)
+				ChestService.Award(player, item)
+			end
+		end
+	end
+	for _, bundle in CosmeticCatalogue.Bundles do
+		if bundle.ProductId == productId then
+			return bundle.Name, function(player)
+				grantBundle(player, bundle)
+			end
+		end
+	end
+	for _, chest in ChestCatalogue.Chests do
+		if chest.ProductId == productId then
+			return chest.Name,
+				function(player)
+					local result = ChestService.Open(player, chest)
+					ReplicatedStorage.ChestResult:FireClient(player, chest.Id, result)
+				end
+		end
+	end
+	return nil, nil
+end
+
 local function onReceipt(info: { [string]: any }): Enum.ProductPurchaseDecision
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	if not player then
 		return Enum.ProductPurchaseDecision.NotProcessedYet -- Roblox asks again when they rejoin
 	end
-	local pack = CosmeticCatalogue.GetPack(info.ProductId)
-	if not pack then
-		warn(`MonetizationService: no Coin Pack has product id {info.ProductId}`)
+	local name, grant = findProduct(info.ProductId)
+	if not (name and grant) then
+		warn(`MonetizationService: nothing is sold with product id {info.ProductId}`)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local started = os.clock()
@@ -158,12 +263,11 @@ local function onReceipt(info: { [string]: any }): Enum.ProductPurchaseDecision
 
 	local receiptId = tostring(info.PurchaseId)
 	if not PlayerDataService.HasReceipt(player, receiptId) then
-		PlayerDataService.AddCoins(player, pack.Coins)
+		-- The receipt goes in first, in the same step as the grant (neither yields), so a repeated call cannot roll twice
 		PlayerDataService.AddReceipt(player, receiptId)
-		local balance = PlayerDataService.GetCoins(player)
-		Analytics.Coins(player, pack.Coins, balance, Enum.AnalyticsEconomyTransactionType.IAP, pack.Name)
+		grant(player)
 	end
-	-- Only say it's granted once the Coins and the receipt are saved, so a crash can't lose either
+	-- Only say it's granted once the reward and the receipt are saved, so a crash can't lose either
 	if PlayerDataService.Save(player) then
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
@@ -172,6 +276,8 @@ end
 
 function MonetizationService.Start()
 	ReplicatedStorage.BuyCosmetic.OnServerInvoke = buy
+	ReplicatedStorage.BuyBundle.OnServerInvoke = buyBundle
+	ReplicatedStorage.OpenChest.OnServerInvoke = openChest
 	ReplicatedStorage.EquipCosmetic.OnServerInvoke = equip
 	MarketplaceService.ProcessReceipt = onReceipt
 
@@ -186,8 +292,14 @@ function MonetizationService.Start()
 		end
 	end)
 
+	local function checkPolicy(player: Player)
+		local ok, policy = pcall(PolicyService.GetPolicyInfoForPlayerAsync, PolicyService, player)
+		player:SetAttribute("ChestsAllowed", ok and not policy.ArePaidRandomItemsRestricted)
+	end
+
 	local function addPlayer(player: Player)
 		task.spawn(checkPasses, player)
+		task.spawn(checkPolicy, player)
 		player.CharacterAdded:Connect(function()
 			task.defer(updateVipTag, player)
 		end)

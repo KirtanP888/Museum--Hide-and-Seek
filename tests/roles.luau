@@ -82,4 +82,58 @@ local candidates = {
 }
 assert(RolePicker.Pick(candidates, 1, nextRandom)[1] == 2, "a newcomer went ahead of someone waiting")
 
+-- The Role Guarantee pass. Plays rounds as RoundManager does and returns who guarded each one.
+local function guaranteed(players: { { guarantee: string?, preference: string? } }, guardCount: number): { { number } }
+	local waited, paid, rounds = {}, {}, {}
+	for i in players do
+		waited[i], paid[i] = 0, 0
+	end
+	for round = 1, ROUNDS do
+		local list = {}
+		for i, p in players do
+			list[i] = { waited = waited[i], paid = paid[i], guarantee = p.guarantee, preference = p.preference }
+		end
+		local picked, paying = RolePicker.Pick(list, guardCount, nextRandom)
+		assert(#picked == guardCount, "wrong number of guards")
+		rounds[round] = picked
+		for i in players do
+			waited[i] = if table.find(picked, i) then 0 else waited[i] + 1
+			paid[i] = if paying[i] then paid[i] + 1 else 0
+			assert(paid[i] <= 2, "someone paid for a pass three rounds running")
+		end
+	end
+	return rounds
+end
+
+local function share(rounds: { { number } }, index: number): number
+	local count = 0
+	for _, picked in rounds do
+		if table.find(picked, index) then
+			count += 1
+		end
+	end
+	return count / #rounds
+end
+
+-- One holder who wants to guard: guards most rounds, but the other still gets a turn
+local rounds = guaranteed({ { guarantee = "Guard" }, {} }, 1)
+assert(share(rounds, 1) > 0.6 and share(rounds, 2) > 0.2, `guard holder {share(rounds, 1)}`)
+-- One holder who wants to steal: guards only now and then, to spare the other
+rounds = guaranteed({ { guarantee = "Thief" }, {} }, 1)
+assert(share(rounds, 1) < 0.4 and share(rounds, 1) > 0.2, `thief holder {share(rounds, 1)}`)
+-- Two holders for one place take turns
+rounds = guaranteed({ { guarantee = "Guard" }, { guarantee = "Guard" }, {}, {} }, 1)
+assert(share(rounds, 1) > 0.25 and share(rounds, 2) > 0.25, "one guard holder was left out")
+assert(share(rounds, 3) + share(rounds, 4) > 0.15, "players without the pass never guard")
+-- Everyone holds it and wants to steal: the turn still goes round
+rounds = guaranteed({ { guarantee = "Thief" }, { guarantee = "Thief" }, { guarantee = "Thief" } }, 1)
+for i = 1, 3 do
+	assert(share(rounds, i) > 0.3, `holder {i} guarded {share(rounds, i)} of the time`)
+end
+-- With no pass in the game nobody is ever marked as paying
+for _ = 1, 50 do
+	local _, paying = RolePicker.Pick({ { waited = 0 }, { waited = 1 }, { waited = 2 } }, 1, nextRandom)
+	assert(next(paying) == nil)
+end
+
 print("Guard rotation is fair")
