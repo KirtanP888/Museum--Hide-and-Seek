@@ -16,11 +16,15 @@ local stored: any = {
 local writes = 0
 local duringWrite: (() -> ())? = nil
 
+local pauseBeforeCommit = false
 local store = {}
 function store:GetAsync()
 	return stored
 end
 function store:UpdateAsync(_, transform)
+	if pauseBeforeCommit then
+		coroutine.yield()
+	end
 	local value = transform(stored)
 	stored = table.clone(value)
 	writes += 1
@@ -32,7 +36,6 @@ function store:UpdateAsync(_, transform)
 	return value
 end
 
-local signal = { Connect = function() end }
 local attributes: { [string]: any } = {}
 local player = {
 	UserId = 1,
@@ -42,9 +45,21 @@ local player = {
 		attributes[name] = value
 	end,
 }
-local Players = { PlayerAdded = signal, PlayerRemoving = signal }
+local added, removing, close
+local Players = {
+	PlayerAdded = {
+		Connect = function(_, callback)
+			added = callback
+		end,
+	},
+	PlayerRemoving = {
+		Connect = function(_, callback)
+			removing = callback
+		end,
+	},
+}
 function Players:GetPlayers()
-	return { player }
+	return if player.Parent == Players then { player } else {}
 end
 player.Parent = Players
 
@@ -79,7 +94,9 @@ environment = {
 		GetService = function(_, name)
 			return services[name]
 		end,
-		BindToClose = function() end,
+		BindToClose = function(_, callback)
+			close = callback
+		end,
 	},
 	task = {
 		spawn = function(callback, ...)
@@ -136,3 +153,34 @@ autosavePass()
 assert(writes == 2, `unchanged data was saved again: {writes} writes`)
 
 print("Old saves load whole, and saves keep changes made while writing")
+
+-- The last player has left the player list but their UpdateAsync hasn't returned yet.
+PlayerDataService.AddCoins(player, 60)
+pauseBeforeCommit = true
+local leave = coroutine.create(removing)
+assert(coroutine.resume(leave, player))
+player.Parent = nil
+assert(coroutine.status(leave) == "suspended" and stored.Coins == 1249)
+local shutdown = coroutine.create(close)
+assert(coroutine.resume(shutdown))
+assert(coroutine.status(shutdown) == "suspended", "shutdown returned before the departing player saved")
+assert(coroutine.resume(leave))
+assert(coroutine.resume(shutdown))
+assert(coroutine.status(shutdown) == "dead" and writes == 3 and stored.Coins == 1309)
+print("Shutdown waits for the last player's pending round reward")
+
+-- If shutdown wins the race, PlayerRemoving must not start another write.
+player.Parent = Players
+added(player)
+assert(attributes.Coins == 1309, "the last reward was missing on rejoin")
+PlayerDataService.AddCoins(player, 10)
+shutdown = coroutine.create(close)
+assert(coroutine.resume(shutdown))
+local saving = threads[#threads]
+assert(coroutine.status(saving) == "suspended")
+player.Parent = nil
+removing(player)
+assert(coroutine.resume(saving))
+assert(coroutine.resume(shutdown))
+assert(coroutine.status(shutdown) == "dead" and writes == 4 and stored.Coins == 1319)
+print("The rejoin kept the reward and overlapping exit hooks wrote once")
