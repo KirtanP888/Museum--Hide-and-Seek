@@ -401,7 +401,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T125. Guard radio: spotted guards call for backup
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13
-- **Next:** Code in: a human guard who sees a thief sends the 2 nearest other guards the spot for 3 s (5 s cooldown). Needs a two-client test in Studio (a second guard sees the spot).
+- **Next:** Two-client test passed for the radio: the other guard got the spot (1 position, 3 s). Not yet played: a real beam sighting that triggers it (the `FlashlightService` call).
 - Details: [docs/tasks/T125.md](docs/tasks/T125.md)
 
 ### T126. Thief distraction item

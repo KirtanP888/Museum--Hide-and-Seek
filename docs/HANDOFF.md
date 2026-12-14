@@ -395,3 +395,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none (reuses `ThiefPing`)
 - **Studio Sync Needed:** yes: Rojo sync for the two server scripts (no museum rebuild). Not run in Studio.
 - **Left over:** two-client test: second guard sees the dot within 3 s; the cooldown and the 2-guard count are my choice, Kirtan to confirm
+
+### 2026-12-13 22:30 · T125 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T125 two-client test of the radio path passed (BLOCKED until a real beam sighting is played)
+- **Files Changed:** TASKS.md, docs/tasks/T125.md, docs/HANDOFF.md. Shared place: temp test scripts added and removed, nothing saved.
+- **Contract Changes:** none
+- **Studio Sync Needed:** no further sync for T125 (the place already had the new PingService after the Rojo sync). Note: a user named bendito0060 joined the live editing session during the test.
+- **Left over:** play a real flashlight sighting and check the other guard's map
