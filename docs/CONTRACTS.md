@@ -84,7 +84,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `Plastered` | character, decoy | `server/DecoyService.luau`, `shared/ThiefController.luau` |
 | `Pose` | character, decoy | `server/DecoyService.luau`, `server/LobbyService.luau`, `shared/ThiefController.luau` |
 | `PowerCut` | light | `server/PowerCut.luau` |
-| `ReadyAt` | CoinFlip tool (server time) | `storage/CoinFlip/CoinThrow.server.luau` |
+| `ReadyAt` | CoinFlip and Distraction tool (server time) | `storage/CoinFlip/CoinThrow.server.luau`, `storage/Distraction/Throw.server.luau` |
 | `Revealing` | localPlayer | `client/RevealClient.client.luau` |
 | `Room` | camera | `server/SecurityCameras.server.luau` |
 | `RoundCoins` | player | `server/RoundManager.luau` |

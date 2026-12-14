@@ -1,0 +1,7 @@
+{
+  "className": "Tool",
+  "properties": {
+    "CanBeDropped": false,
+    "ToolTip": "Noise Canister: where it pops, guards are drawn to the bang"
+  }
+}

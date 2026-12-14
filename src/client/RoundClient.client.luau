@@ -20,6 +20,7 @@ local LOADOUT_NAMES = {
 	Spotlight = "Spotlight",
 	SilentFootsteps = "Silent Footsteps",
 	CoinFlip = "Coin Flip",
+	Distraction = "Noise Canister",
 	SmokeBomb = "Smoke Bomb",
 	QuickHands = "Quick Hands",
 	MotionSensor = "Motion Sensor",

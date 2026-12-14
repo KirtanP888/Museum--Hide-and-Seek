@@ -268,10 +268,11 @@ local function perkStatus(): string
 	end
 	local backpack, character = player:FindFirstChildOfClass("Backpack"), player.Character
 	local tool = (backpack and backpack:FindFirstChild(perk)) or (character and character:FindFirstChild(perk))
-	if perk == "CoinFlip" then
+	if perk == "CoinFlip" or perk == "Distraction" then
 		local ready = tool and tool:GetAttribute("ReadyAt") or 0
 		local wait = math.ceil(ready - workspace:GetServerTimeNow())
-		return `COIN: <font color="{ACCENT}">{if wait > 0 then `{wait}s` else "READY"}</font>`
+		local name = if perk == "CoinFlip" then "COIN" else "NOISE"
+		return `{name}: <font color="{ACCENT}">{if wait > 0 then `{wait}s` else "READY"}</font>`
 	end
 	local name = if perk == "SmokeBomb" then "SMOKE BOMB" else "DECOY"
 	return `{name}: <font color="{ACCENT}">{tool and tool:GetAttribute("Uses") or 0} left</font>`

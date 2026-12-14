@@ -403,3 +403,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no further sync for T125 (the place already had the new PingService after the Rojo sync). Note: a user named bendito0060 joined the live editing session during the test.
 - **Left over:** play a real flashlight sighting and check the other guard's map
+
+### 2026-12-13 · T126 · Claude (Code)
+- **Agent:** Claude (Code, this session)
+- **Task:** T126 Noise Canister thief item, code only (BLOCKED on a lobby plinth and a Studio check)
+- **Files Changed:** src/storage/Distraction/ (new), src/server/RoundManager.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, docs/CONTRACTS.md, docs/tasks/T126.md, TASKS.md
+- **Contract Changes:** `ReadyAt` row now also lists the Distraction tool
+- **Studio Sync Needed:** yes: Rojo sync for the new storage tool and the three scripts (no museum rebuild). Lobby plinth needs a `studio/build_lobby.luau` rebuild once it exists. Not run in Studio.
+- **Left over:** lobby plinth; two-client check that a guard walks to the bang and the blend does not drop
