@@ -18,6 +18,17 @@ local Previews = require(script.Parent:WaitForChild("Previews"))
 local Theme = require(script.Parent:WaitForChild("Theme"))
 
 local SHAKE_SECONDS = { Common = 1.6, Uncommon = 1.8, Rare = 2.2, Epic = 2.8, Legendary = 3.6 } :: { [string]: number }
+-- A rarer item rattles and lands on a higher note
+local PITCH = { Common = 0.9, Uncommon = 1, Rare = 1.1, Epic = 1.25, Legendary = 1.4 } :: { [string]: number }
+
+local function play(name: string, pitch: number)
+	local sound = SoundBank.Create(name, SoundService)
+	sound.PlaybackSpeed *= pitch
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	sound:Play()
+end
 
 local ChestOpening = {}
 
@@ -148,7 +159,7 @@ function ChestOpening.Play(
 		end
 		if done * 6 > rattled then
 			rattled += 1
-			SoundBank.PlayOnce("FlashlightClick", SoundService)
+			play("FlashlightClick", PITCH[item.Rarity or "Common"])
 		end
 	end)
 	if closed then
@@ -214,7 +225,7 @@ function ChestOpening.Play(
 		MaxTextSize = 20,
 	})
 	TweenService:Create(card, TweenInfo.new(0.2), { Size = UDim2.fromScale(0.8, 1.05) }):Play()
-	SoundBank.PlayOnce("PoseSettle", SoundService)
+	play("PoseSettle", PITCH[item.Rarity or "Common"])
 	skip:Destroy()
 
 	Theme.text(overlay, {
