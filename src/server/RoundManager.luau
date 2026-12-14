@@ -260,6 +260,7 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 			Analytics.Catch(thief, root.Position, thief:GetAttribute("BlendMode"), seconds)
 		end
 	end
+	ArtifactService.Drop(thief) -- detach loot before the character and its welds disappear
 	thief.ReplicationFocus = thief.RespawnLocation -- keeps the museum and its players loaded for them
 	thief:SetAttribute("Spectating", true)
 	thief.Team = nil
@@ -442,7 +443,13 @@ local function runRound()
 	RoundStats.Begin(Thieves:GetPlayers(), guards)
 	openedAt, humanRound = workspace:GetServerTimeNow(), #guards > 0
 	local result, thievesWon
+	local special = round.Special
 	repeat
+		if special then
+			-- Both maps track the same piece through pickup and drop, even outside streaming range.
+			local position = if special:IsDescendantOf(workspace) then special.Position else nil
+			workspace:SetAttribute("SpecialLootPosition", position)
+		end
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
 		trackCloseCalls(CHECK_INTERVAL)
@@ -450,6 +457,7 @@ local function runRound()
 		result, thievesWon = getResult(#guards > 0, bot ~= nil)
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
+	workspace:SetAttribute("SpecialLootPosition", nil)
 
 	endsAt = setState("PostGame")
 	-- Give the reveal its usual time, but never let a failed summary or a yielding

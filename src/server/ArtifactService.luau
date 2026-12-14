@@ -191,7 +191,21 @@ local function addStand(stand: Instance)
 	local value, weight = stand:GetAttribute("Value") or 0, stand:GetAttribute("Weight") or 1
 	local text = `{model.Name}  {Loot.money(value)}  weight {weight}`
 	local prompt = addPrompt(stand, "StealPrompt", "Steal", text, STEAL_TIME)
-	local artifact = { model = model, home = model:GetPivot(), prompt = prompt, value = value, weight = weight }
+	local artifact: Artifact = { model = model, home = model:GetPivot(), prompt = prompt, value = value, weight = weight }
+	if stand:GetAttribute("SpecialLoot") then
+		model.Destroying:Once(function()
+			prompt.Enabled = false
+			-- If a carried crown is lost, remove just its weight and value. Other loot stays on the thief.
+			for player, load in carried do
+				local index = table.find(load, artifact)
+				if index then
+					table.remove(load, index)
+					publish(player)
+					break
+				end
+			end
+		end)
+	end
 	prompt.Triggered:Connect(function(player)
 		if heldLongEnough(prompt, player) then
 			carry(player, artifact)
@@ -389,6 +403,9 @@ local function addExit(exit: Instance)
 		end
 		local value, count = 0, 0
 		for _, artifact in release(player) do
+			if not artifact.model.Parent then
+				continue
+			end
 			if artifact.restore then -- an ordinary prop: out of the museum until the next round
 				for _, weld in artifact.model:GetDescendants() do
 					if weld:IsA("WeldConstraint") then

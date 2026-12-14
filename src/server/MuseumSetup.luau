@@ -6,13 +6,14 @@
 local CollectionService = game:GetService("CollectionService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Loot = require(ReplicatedStorage.Loot)
 local BreachService = require(ServerScriptService.BreachService)
 
 -- What the round added, where the guard can start, and how the thieves get in (they start at its Spawns).
-export type Round = { Folder: Folder, Spawns: { CFrame }, Breach: BreachService.Breach }
+export type Round = { Folder: Folder, Spawns: { CFrame }, Breach: BreachService.Breach, Special: BasePart? }
 
 local MIN_LOOT_SPOTS = 3
 local ARTIFACT_SPACING = 70 -- studs between loot stands, so one guard can't stand by two
@@ -74,9 +75,13 @@ local function makeModel(item: Loot.Item): Model
 	return model
 end
 
-local function placeLoot(museum: Instance, folder: Folder, thieves: number)
-	local spots = pickSpots(museum, "Artifact", Loot.LOOT_BASE + Loot.LOOT_PER_THIEF * thieves, ARTIFACT_SPACING)
-	local plan = Loot.plan(#spots, thieves, rng)
+local function placeLoot(museum: Instance, folder: Folder, thieves: number): BasePart?
+	local force = if RunService:IsStudio() then workspace:GetAttribute("ForceSpecialRound") else nil
+	local special = if typeof(force) == "boolean" then force else Loot.rollSpecial(rng)
+	local count = Loot.LOOT_BASE + Loot.LOOT_PER_THIEF * thieves
+	local spots = pickSpots(museum, "Artifact", count + (if special then 1 else 0), ARTIFACT_SPACING)
+	local plan = Loot.plan(#spots, thieves, rng, special)
+	local tracker: BasePart? = nil
 	for i, spot in spots do
 		local item = plan.Items[i]
 		local stand = Instance.new("Part")
@@ -93,12 +98,23 @@ local function placeLoot(museum: Instance, folder: Folder, thieves: number)
 		local artifact = makeModel(item)
 		artifact.Name = item.Name
 		artifact:PivotTo(stand.CFrame * CFrame.new(0, (STAND_SIZE.Y + artifact:GetExtentsSize().Y) / 2, 0))
+		if i == plan.SpecialIndex then
+			stand:SetAttribute("SpecialLoot", true)
+			-- A part moves with the carrier even when the model pivot stays at the stand.
+			tracker = artifact:FindFirstChildWhichIsA("BasePart")
+			local glow = Instance.new("PointLight")
+			glow.Color = Color3.fromRGB(72, 243, 255)
+			glow.Brightness = 1.5
+			glow.Range = 9
+			glow.Parent = tracker
+		end
 		artifact.Parent = stand
 		CollectionService:AddTag(stand, "ArtifactStand")
 		stand.Parent = folder
 	end
 	workspace:SetAttribute("MoneyNeeded", plan.Quota)
 	workspace:SetAttribute("MoneyEscaped", 0)
+	return tracker
 end
 
 -- Clears away the last round and sets out a new one, with loot and a quota for `thieves` thieves.
@@ -125,7 +141,7 @@ function MuseumSetup.Prepare(thieves: number): Round
 	local folder = Instance.new("Folder")
 	folder.Name = "Round"
 	folder.Parent = museum
-	placeLoot(museum, folder, thieves)
+	local special = placeLoot(museum, folder, thieves)
 	local breach = BreachService.Prepare(getSpots(museum, "Exit"))
 	local spawns = {}
 	for _, spawn in getSpots(museum, "Spawn") do
@@ -133,7 +149,7 @@ function MuseumSetup.Prepare(thieves: number): Round
 			table.insert(spawns, spawn)
 		end
 	end
-	return { Folder = folder, Spawns = spawns, Breach = breach }
+	return { Folder = folder, Spawns = spawns, Breach = breach, Special = special }
 end
 
 return MuseumSetup
