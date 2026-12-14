@@ -32,6 +32,8 @@ function Players:GetPlayers()
 end
 player.Parent = Players
 
+local remote = { OnServerEvent = { Connect = function() end } } -- TutorialDone and SetSetting, which Start listens to
+
 local services = {
 	Players = Players,
 	DataStoreService = {
@@ -44,7 +46,7 @@ local services = {
 			return "[]"
 		end,
 	},
-	ReplicatedStorage = setmetatable({}, {
+	ReplicatedStorage = setmetatable({ TutorialDone = remote, SetSetting = remote }, {
 		__index = function(_, name)
 			return name
 		end,
