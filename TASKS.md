@@ -238,6 +238,11 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Reuse the ring and lock-in rule; fade the figure's own costume in with alignment.
 - Details: [docs/tasks/T138.md](docs/tasks/T138.md)
 
+### T139. A thief in a statue can only be caught by an accusation, not the flashlight
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T137, T136
+- **Next:** Make a locked-in takeover thief immune to the beam; keep moving and taunting exposed; update the guard card.
+- Details: [docs/tasks/T139.md](docs/tasks/T139.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
