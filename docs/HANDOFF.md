@@ -419,3 +419,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** new workspace attribute `RoundReplay` and player attribute `Replaying` (rows in CONTRACTS.md)
 - **Studio Sync Needed:** yes: Rojo sync for the four scripts (no museum rebuild). Not run in Studio.
 - **Left over:** two-client check (replay plays for both, card waits for it, Space skips); T126 still needs the lobby plinth and a Studio check
+
+### 2026-12-13 · T126, T132 · Claude (Code)
+- **Agent:** Claude (Code, this session)
+- **Task:** T126 sixth thief plinth (Noise Canister); T132 lobby ready-up countdown (both BLOCKED on Studio checks)
+- **Files Changed:** studio/build_lobby.luau (thief plinth, spacing for six); src/server/ReadyService.luau (new), src/client/ReadyClient.client.luau (new), src/shared/SetReady.model.json (new), src/server/RoundManager.luau (intermission loop), docs/CONTRACTS.md, TASKS.md, docs/tasks/T126.md, T132.md
+- **Contract Changes:** Remote `SetReady`; player `Ready`; workspace `ReadyEndsAt` (rows added)
+- **Studio Sync Needed:** yes: Rojo sync for the new scripts and RoundManager; `Build.Museum()` is not needed, but the lobby must be rebuilt (`studio/build_lobby.luau`) for the thief plinth. Builder lock applies. Not run in Studio.
+- **Left over:** lobby rebuild; T126 two-client check; T132 4-player start-time check and button placement on a phone
