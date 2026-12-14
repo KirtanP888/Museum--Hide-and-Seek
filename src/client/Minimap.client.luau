@@ -8,7 +8,9 @@
 -- the large map a tap drops your own pin, which takes over the waypoint until you tap it again or the round ends. The pin
 -- is only on your screen.
 -- The only other players it ever draws are the thieves on a guard's map, for the moment a ping lasts (see PingService).
--- Exits and artifacts are read from the CollectionService tags the server places.
+-- Exits and artifacts are read from the CollectionService tags the server places. Markers differ by shape or letter as
+-- well as colour: loot is a diamond, an exit a square with an E, your pin a circle with a P, a thief ping a circle with "!".
+-- The large map keeps its floor and close buttons in a bar above the map, clear of the room names.
 -- Everything you might want to change is in CONFIG.
 
 local CollectionService = game:GetService("CollectionService")
@@ -31,6 +33,8 @@ local CONFIG = {
 	DisplayOrder = 5,
 	LargeDisplayOrder = 20, -- above the HUD while the large map is open
 	LargeFraction = 0.8, -- the large map's share of the screen height (and at most 90% of its width)
+	TopBar = 48, -- pixels above the large map for its floor and close buttons, taken out of that share
+	HintWidth = 420, -- the pin hint only fits the bar when the large map is at least this wide
 	PinReach = 22, -- pixels; a tap this close to your pin removes it
 
 	ThiefSeesArtifacts = true,
@@ -262,10 +266,9 @@ closeButton.Visible = false
 closeButton.ZIndex = 11
 closeButton.Parent = panel
 
-local pinHint = createLabel(12, UDim2.new(0, 6, 1, -4), Vector2.new(0, 1))
+local pinHint = createLabel(12, UDim2.new(0.5, 20, 0, -(CONFIG.TopBar + 4) / 2), Vector2.new(0.5, 0.5))
 pinHint.Text = "Tap to drop or remove a pin"
 pinHint.Size = UDim2.fromOffset(180, 18)
-pinHint.TextXAlignment = Enum.TextXAlignment.Left
 pinHint.Visible = false
 
 local pinDot = Instance.new("Frame")
@@ -284,6 +287,21 @@ pinLine.Color = CONFIG.SelfColor
 pinLine.Thickness = 2
 pinLine.Parent = pinDot
 
+-- A letter or sign on a marker, so it can be told apart without its colour.
+local function glyph(parent: GuiObject, text: string): TextLabel
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = CONFIG.Font
+	label.Text = text
+	label.TextScaled = true
+	label.TextColor3 = Color3.fromRGB(8, 10, 16)
+	label.ZIndex = parent.ZIndex
+	label.Parent = parent
+	return label
+end
+glyph(pinDot, "P")
+
 local large = false
 local pin: Vector3? = nil
 
@@ -291,15 +309,19 @@ local function layout()
 	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
 	local height = math.clamp(viewport.Y * CONFIG.HeightFraction, CONFIG.MinHeight, CONFIG.MaxHeight)
 	if large then
-		height = math.min(viewport.Y * CONFIG.LargeFraction, viewport.X * 0.9 * planHeight / planWidth)
+		height = math.min(viewport.Y * CONFIG.LargeFraction - CONFIG.TopBar, viewport.X * 0.9 * planHeight / planWidth)
 	end
 	panel.Size = UDim2.fromOffset(height * planWidth / planHeight, height)
 	panel.AnchorPoint = if large then Vector2.new(0.5, 0.5) else Vector2.new(1, 0)
-	panel.Position = if large then UDim2.fromScale(0.5, 0.5) else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
+	panel.Position = if large
+		then UDim2.new(0.5, 0, 0.5, CONFIG.TopBar / 2)
+		else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
+	floorButton.Position = if large then UDim2.fromOffset(0, -CONFIG.TopBar) else UDim2.fromOffset(4, 4)
+	closeButton.Position = if large then UDim2.new(1, 0, 0, -CONFIG.TopBar) else UDim2.new(1, -4, 0, 4)
 	floorButton.Size = UDim2.fromOffset(if large then 160 else 120, if large then 44 else 28)
 	gui.DisplayOrder = if large then CONFIG.LargeDisplayOrder else CONFIG.DisplayOrder
 	closeButton.Visible = large
-	pinHint.Visible = large
+	pinHint.Visible = large and height * planWidth / planHeight >= CONFIG.HintWidth
 	for _, room in roomFrames do
 		room.label.Visible = large
 	end
@@ -343,6 +365,9 @@ local function createMarker(target: BasePart, kind: string): Marker
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 3)
 		corner.Parent = frame
+	end
+	if kind == "Exit" then
+		glyph(frame, "E")
 	end
 	local outline = Instance.new("UIStroke") -- a dark edge so a marker reads on any room colour
 	outline.Color = Color3.fromRGB(8, 10, 16)
@@ -523,6 +548,12 @@ local function showPing(positions: { Vector3 }?, duration: number, text: string?
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(1, 0)
 		corner.Parent = dot
+		local sign = glyph(dot, "!")
+		sign.TextColor3 = CONFIG.SelfColor
+		sign.TextTransparency = dot.BackgroundTransparency
+		TweenService:Create(sign, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			TextTransparency = 1,
+		}):Play()
 		TweenService:Create(dot, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 			BackgroundTransparency = 1,
 			Size = UDim2.fromOffset(CONFIG.PingSize * 2, CONFIG.PingSize * 2),
@@ -598,8 +629,14 @@ RunService.RenderStepped:Connect(function()
 		selfArrow.Rotation = math.deg(math.atan2(look.X, -look.Z))
 	end
 	for part, marker in markers do
-		marker.frame.Position = toMap(part.Position)
-		local base = if marker.kind == "Artifact" then 10 else 12
+		local at = toMap(part.Position)
+		marker.frame.Position = at
+		-- Exits sit on the outer wall: anchor them inwards there, so the map's edge does not cut them in half.
+		local function inward(share: number): number
+			return if share < 0.03 then 0 elseif share > 0.97 then 1 else 0.5
+		end
+		marker.frame.AnchorPoint = Vector2.new(inward(at.X.Scale), inward(at.Y.Scale))
+		local base = if marker.kind == "Artifact" then 10 else 14
 		marker.frame.Size = UDim2.fromOffset(base * scale, base * scale)
 		marker.frame.BackgroundTransparency = if storeyOf(part.Position) == shown
 			then 0

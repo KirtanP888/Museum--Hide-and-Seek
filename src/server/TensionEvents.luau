@@ -10,6 +10,7 @@
 -- Each thief also gets the player attribute "GuardCloseness": 0 to 1 as a guard comes within HEARTBEAT_RANGE (1 is on top
 -- of them), nil when none is near. The thief's client turns it into a heartbeat (see ThiefAudio).
 
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -95,6 +96,8 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 	workspace:SetAttribute("StormActive", isStorm)
 	local rain = if isStorm then SoundBank.Create("Rain", SoundService) else nil
 	if rain then
+		-- AmbientAudio clears every round sound just after this; the rain is stopped below instead.
+		CollectionService:RemoveTag(rain, SoundBank.ROUND_TAG)
 		rain:Play()
 	end
 
