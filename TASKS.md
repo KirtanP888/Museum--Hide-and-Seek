@@ -203,12 +203,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T120.md](docs/tasks/T120.md)
 
 ### T121. Shop overhaul 5/7: redesigned museum-style shop UI
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T118, T119
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T118, T119
 - **Next:** Check the shop on a tablet, with a gamepad and by touch press.
 - Details: [docs/tasks/T121.md](docs/tasks/T121.md)
 
 ### T122. Shop overhaul 6/7: chest shelf, odds display and opening animation
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T120, T121
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T120, T121
 - **Next:** Check Skip, closing mid-way, controls returning, a round starting and the sounds.
 - Details: [docs/tasks/T122.md](docs/tasks/T122.md)
 
