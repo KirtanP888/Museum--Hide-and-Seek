@@ -387,3 +387,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync for IntroCutscene (no museum rebuild). Not run in Studio.
 - **Left over:** phone and gamepad pass per action; large-map pin has no gamepad control; quests gamepad not checked
+
+### 2026-12-13 21:30 · T125 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T125 guard radio: spotter sends the last-seen spot to the 2 nearest guards for 3 s (BLOCKED on a two-client test)
+- **Files Changed:** src/server/PingService.luau, src/server/FlashlightService.luau, docs/tasks/T125.md, TASKS.md
+- **Contract Changes:** none (reuses `ThiefPing`)
+- **Studio Sync Needed:** yes: Rojo sync for the two server scripts (no museum rebuild). Not run in Studio.
+- **Left over:** two-client test: second guard sees the dot within 3 s; the cooldown and the 2-guard count are my choice, Kirtan to confirm

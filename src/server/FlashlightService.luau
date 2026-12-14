@@ -14,6 +14,7 @@ local Teams = game:GetService("Teams")
 local BeamHold = require(script.Parent.BeamHold)
 local DecoyService = require(script.Parent.DecoyService)
 local GuardPowers = require(script.Parent.GuardPowers)
+local PingService = require(script.Parent.PingService)
 local SmokeService = require(script.Parent.SmokeService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local Loot = require(ReplicatedStorage.Loot)
@@ -139,6 +140,9 @@ local function scan()
 					local onSpotted = bots[guard :: any]
 					if onSpotted and exposed[thief] then
 						onSpotted(thief)
+					end
+					if player then
+						PingService.Backup(player, target:GetPivot().Position)
 					end
 					local seconds = if focused or distance <= CLOSE_RANGE then 0 else HOLD_TIME
 					if BeamHold.ready(previousScan, current, beam, target, seconds, exposed[thief] == true) then

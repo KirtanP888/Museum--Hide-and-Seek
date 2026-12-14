@@ -10,11 +10,41 @@ local CONFIG = {
 	Interval = 30, -- seconds between pings, and before the first one
 	Duration = 1.5, -- seconds a ping stays on the map
 	BlendedOffset = 12, -- studs, at most, that a blended-in thief's dot is moved from where they are
+	BackupCount = 2, -- guards the spotter's call goes to, nearest first
+	BackupDuration = 3, -- seconds the last-seen spot stays on their map
+	BackupCooldown = 5, -- seconds before the same guard can call again
 }
 
 local remote = ReplicatedStorage:WaitForChild("ThiefPing") :: RemoteEvent
 
 local PingService = {}
+
+local lastCall: { [Player]: number } = {}
+
+-- A guard who sees a thief calls for backup: the nearest other guards see the spot on their map for a few seconds.
+function PingService.Backup(spotter: Player, position: Vector3)
+	local now = os.clock()
+	if lastCall[spotter] and now - lastCall[spotter] < CONFIG.BackupCooldown then
+		return
+	end
+	lastCall[spotter] = now
+	local function distance(guard: Player): number
+		local root = guard.Character and guard.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		return if root then (root.Position - position).Magnitude else math.huge
+	end
+	local others = {}
+	for _, guard in Teams.Guards:GetPlayers() do
+		if guard ~= spotter then
+			table.insert(others, guard)
+		end
+	end
+	table.sort(others, function(a, b)
+		return distance(a) < distance(b)
+	end)
+	for i = 1, math.min(CONFIG.BackupCount, #others) do
+		remote:FireClient(others[i], { position }, CONFIG.BackupDuration)
+	end
+end
 
 local function ping()
 	local guards = Teams.Guards:GetPlayers()
