@@ -97,11 +97,17 @@ local function placeLoot(museum: Instance, folder: Folder, thieves: number): Bas
 
 		local artifact = makeModel(item)
 		artifact.Name = item.Name
+		-- A model without a PrimaryPart leaves its pivot behind when welded to a moving thief.
+		-- Bind that same pivot to the first part so Drop can put the whole piece back on its stand.
+		if not artifact.PrimaryPart then
+			local anchor = assert(artifact:FindFirstChildWhichIsA("BasePart"))
+			anchor.PivotOffset = anchor.CFrame:ToObjectSpace(artifact:GetPivot())
+			artifact.PrimaryPart = anchor
+		end
 		artifact:PivotTo(stand.CFrame * CFrame.new(0, (STAND_SIZE.Y + artifact:GetExtentsSize().Y) / 2, 0))
 		if i == plan.SpecialIndex then
 			stand:SetAttribute("SpecialLoot", true)
-			-- A part moves with the carrier even when the model pivot stays at the stand.
-			tracker = artifact:FindFirstChildWhichIsA("BasePart")
+			tracker = artifact.PrimaryPart
 			local glow = Instance.new("PointLight")
 			glow.Color = Color3.fromRGB(72, 243, 255)
 			glow.Brightness = 1.5
