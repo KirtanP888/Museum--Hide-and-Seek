@@ -183,33 +183,33 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T103.md](docs/tasks/T103.md)
 
 ### T117. Shop overhaul 1/7: design spec (categories, rarities, prices, chest odds, Role Guarantee rule)
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Kirtan: read `docs/SHOP_DESIGN.md` and answer its four questions. T118 to T123 wait on this.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Ben confirmed the four questions are all right. PR 98 merged the design's defaults.
 - Details: [docs/tasks/T117.md](docs/tasks/T117.md)
 
 ### T118. Shop overhaul 2/7: bigger catalogue and saved-data model
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117
-- **Next:** Kirtan: answer the four questions in `docs/SHOP_DESIGN.md` and try the draft PR (T117).
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117
+- **Next:** Merged (PR 98).
 - Details: [docs/tasks/T118.md](docs/tasks/T118.md)
 
 ### T119. Shop overhaul 3/7: server purchases (Gems and Robux), bundles and the Role Guarantee pass
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117, T118
-- **Next:** Kirtan: answer the four questions in `docs/SHOP_DESIGN.md` and try the draft PR (T117).
+- **Next:** A person creates the pass and products and pastes their ids; then test Robux and the role pass.
 - Details: [docs/tasks/T119.md](docs/tasks/T119.md)
 
 ### T120. Shop overhaul 4/7: cosmetic chests on the server
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117, T118, T119
-- **Next:** Kirtan: answer the four questions in `docs/SHOP_DESIGN.md` and try the draft PR (T117).
+- **Next:** After the ids exist: test a repeated Robux receipt. A failed save is also untested.
 - Details: [docs/tasks/T120.md](docs/tasks/T120.md)
 
 ### T121. Shop overhaul 5/7: redesigned museum-style shop UI
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T118, T119
-- **Next:** Kirtan: answer the four questions in `docs/SHOP_DESIGN.md` and try the draft PR (T117).
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T118, T119
+- **Next:** Check the shop on a tablet, with a gamepad and by touch press.
 - Details: [docs/tasks/T121.md](docs/tasks/T121.md)
 
 ### T122. Shop overhaul 6/7: chest shelf, odds display and opening animation
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T120, T121
-- **Next:** Kirtan: answer the four questions in `docs/SHOP_DESIGN.md` and try the draft PR (T117).
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T120, T121
+- **Next:** Check Skip, closing mid-way, controls returning, a round starting and the sounds.
 - Details: [docs/tasks/T122.md](docs/tasks/T122.md)
 
 ### T123. Shop overhaul 7/7: full test pass and release notes

@@ -563,3 +563,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none on main (the branch adds five Remotes and six attributes)
 - **Studio Sync Needed:** no: tested by Rojo from the branch, place put back to main, Rojo disconnected, lock released
 - **Left over:** Kirtan's four answers; product and pass ids; untested items are in each card's Notes
+
+### 2026-12-14 12:30 · T117 to T122 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** shop overhaul merged (PR 98). T117, T118 DONE; T119, T120 BLOCKED on ids; T121, T122 OPEN for checks
+- **Files Changed:** shop catalogue, chests, server, screen, lobby cosmetics, CONTRACTS, tests/save
+- **Contract Changes:** Remotes `BuyBundle`, `OpenChest`, `ChestResult`, `SetGuarantee`, `PlayEmote`; new attributes; new `Equipped` keys (see docs/CONTRACTS.md)
+- **Studio Sync Needed:** yes: Rojo sync (the shared place does not have the shop yet)
+- **Left over:** the checks in T121 to T123; product and pass ids; game not published
