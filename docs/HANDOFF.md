@@ -467,3 +467,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: synced by Rojo
 - **Left over:** rain volume by ear; T101 needs Kirtan to say which piece he means
+
+### 2026-12-14 00:20 · T109 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T109 DONE: items in glass cases can be taken
+- **Files Changed:** ArtifactService, TASKS.md, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: synced by Rojo
+- **Left over:** astrolabe cases need a rebuild; a guard's view of the theft not watched

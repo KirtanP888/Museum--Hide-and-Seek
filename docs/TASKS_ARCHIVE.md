@@ -689,3 +689,6 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 
 ### T129. Colour-blind safe thief and guard markers
 - **Status:** DONE (2026-12-13) · Details: [docs/tasks/T129.md](tasks/T129.md)
+
+### T109. Thieves can take things out of glass display cases
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T109.md](tasks/T109.md)

@@ -4,6 +4,7 @@
 -- Almost anything else in the museum can be grabbed too: every prop that is not a statue or a figure (a vase, a lantern, a
 -- bench, a plant) and every portrait or landscape painting has a Grab prompt. What it is worth depends on what it is
 -- (Loot.propValue), its weight on how big it is. Those go back where they were when the next round begins (RestoreProps).
+-- What stands inside a glass case can be taken as one piece too; the case stays, and its glass does not block the prompt.
 -- Player attributes: "Carrying" (names of the pieces a thief has, nil when none), "CarryWeight" and "CarryValue".
 -- Workspace attribute "MoneyEscaped" adds up the value carried out.
 
@@ -28,6 +29,9 @@ local PAINTING_MAX_SIZE = 11 -- studs; portraits and landscapes can be cut down,
 local PAINTING_WEIGHT = 4
 local PAINTING_REACH = 12 -- studs; pictures hang above head height
 local ROLLED_SIZE = Vector3.new(2.4, 3, 0.2) -- a canvas on a thief's back
+local CASE_VALUE, CASE_WEIGHT = 100, 1 -- the relic in a tall glass case
+local TABLE_VALUE, TABLE_WEIGHT = 120, 2 -- everything laid out in a table case
+local CASE_FIT = 0.9 -- a part wider than this share of the case is the case itself (its frame, glass or cloth)
 
 type Artifact = {
 	model: Model,
@@ -201,7 +205,8 @@ local function addGrab(
 	label: string,
 	value: number,
 	weight: number,
-	carriedSize: Vector3?
+	carriedSize: Vector3?,
+	extras: { BasePart }? -- more pieces taken with it
 ): ProximityPrompt
 	local prompt = addPrompt(prop, "GrabPrompt", "Grab", `{label}  {Loot.money(value)}  weight {weight}`, GRAB_TIME)
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
@@ -214,18 +219,28 @@ local function addGrab(
 		if not parent or getWeight(player) + weight > Loot.MAX_CARRY then
 			return
 		end
-		local before = {
-			Anchored = prop.Anchored,
-			CanCollide = prop.CanCollide,
-			CanQuery = prop.CanQuery,
-			Massless = prop.Massless,
-			Size = prop.Size,
-		}
-		local home = prop.CFrame
+		local pieces = { prop }
+		for _, extra in extras or {} do
+			table.insert(pieces, extra)
+		end
+		local before = {}
+		for i, piece in pieces do
+			before[i] = {
+				Parent = piece.Parent :: Instance,
+				CFrame = piece.CFrame,
+				Anchored = piece.Anchored,
+				CanCollide = piece.CanCollide,
+				CanQuery = piece.CanQuery,
+				Massless = piece.Massless,
+				Size = piece.Size,
+			}
+		end
 		local model = Instance.new("Model")
 		model.Name = label
 		model.Parent = parent
-		prop.Parent = model
+		for _, piece in pieces do
+			piece.Parent = model
+		end
 		if carriedSize then
 			prop.Size = carriedSize
 		end
@@ -240,22 +255,27 @@ local function addGrab(
 				if prop.Parent ~= model and prop.Parent ~= nil then
 					return
 				end
-				for _, weld in prop:GetChildren() do
-					if weld:IsA("WeldConstraint") then
-						weld:Destroy()
+				for i, piece in pieces do
+					local old = before[i]
+					for _, weld in piece:GetChildren() do
+						if weld:IsA("WeldConstraint") then
+							weld:Destroy()
+						end
 					end
+					if not pcall(function()
+						piece.Parent = old.Parent
+					end) then
+						for _, lost in pieces do -- the exhibit they stood in is gone
+							lost:Destroy()
+						end
+						model:Destroy()
+						return
+					end
+					piece.Size = old.Size
+					piece.CFrame = old.CFrame
+					piece.Anchored, piece.CanCollide = old.Anchored, old.CanCollide
+					piece.CanQuery, piece.Massless = old.CanQuery, old.Massless
 				end
-				if not pcall(function()
-					prop.Parent = parent
-				end) then
-					prop:Destroy() -- the exhibit it stood in is gone
-					model:Destroy()
-					return
-				end
-				for name, old in before do
-					(prop :: any)[name] = old
-				end
-				prop.CFrame = home
 				model:Destroy()
 				prompt.Enabled = true
 			end,
@@ -290,6 +310,59 @@ local function addProp(prop: Instance)
 	local piece = prop:GetAttribute("Piece") -- a room's furniture is all called "Main"; the piece says which
 	local name = if typeof(piece) == "string" then piece elseif prop.Name == "Main" then "Decoration" else prop.Name
 	addGrab(prop, Loot.propKind(name), Loot.propValue(name, weight), weight)
+end
+
+-- A glass case is built as parts grouped by material: the one tagged as a prop is its woodwork. What it shows are the
+-- other parts within its footprint that are narrower than the case (not its frame, glass, cloth or cushion).
+local function addCaseContents(base: Instance)
+	if not base:IsA("BasePart") then
+		return
+	end
+	local piece = base:GetAttribute("Piece")
+	local kind = if typeof(piece) == "string" then string.match(piece, "^Case_(%a+)$") else nil
+	local parent = base.Parent
+	if not kind or not parent then
+		return
+	end
+	local width = math.max(base.Size.X, base.Size.Z)
+	local contents: { BasePart } = {}
+	for _, part in parent:GetChildren() do
+		if part == base or not part:IsA("BasePart") then
+			continue
+		end
+		local at = base.CFrame:PointToObjectSpace(part.Position)
+		local inside = math.abs(at.X) < base.Size.X / 2
+			and math.abs(at.Z) < base.Size.Z / 2
+			and math.abs(at.Y) < base.Size.Y / 2 + 1 -- nothing from the floor above or below
+		local cushion = part.Material == Enum.Material.Fabric and math.abs(part.Size.X - 2) < 0.1 and part.Size.Y < 0.6
+		local piecework = math.max(part.Size.X, part.Size.Z) < width * CASE_FIT
+			and part.Material ~= Enum.Material.Glass
+			and not cushion
+		local gem = part.Material == Enum.Material.Glass
+			and part.Transparency < 0.5 -- not the case's own panes
+			and math.abs(at.X) < 1.5
+			and math.abs(at.Z) < 1.5
+		if inside and (piecework or gem) then
+			table.insert(contents, part)
+		end
+	end
+	table.sort(contents, function(a, b)
+		return a.Size.Magnitude > b.Size.Magnitude
+	end)
+	local first = table.remove(contents, 1)
+	if not first then
+		return
+	end
+	local isTable = kind == "Table"
+	local prompt = addGrab(
+		first,
+		if isTable then "Coins and curios" else kind,
+		if isTable then TABLE_VALUE else CASE_VALUE,
+		if isTable then TABLE_WEIGHT else CASE_WEIGHT,
+		nil,
+		contents
+	)
+	prompt.ActionText = "Take from the case"
 end
 
 -- The smaller pictures on the walls can be taken too (Furnish names each canvas "Painting").
@@ -350,6 +423,7 @@ function ArtifactService.Start()
 	forEachTagged("ArtifactStand", addStand)
 	forEachTagged("ThiefExit", addExit)
 	forEachTagged("BlendProp", addProp)
+	forEachTagged("BlendProp", addCaseContents)
 	addPaintings()
 	-- A new map takes the old artifacts with it, along with any still on a thief's back.
 	CollectionService:GetInstanceRemovedSignal("ArtifactStand"):Connect(function()
