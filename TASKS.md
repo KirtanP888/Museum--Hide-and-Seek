@@ -357,6 +357,41 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Pick four statues near the front entrance and script the drop-and-scatter tween.
 - Details: [docs/tasks/T103.md](docs/tasks/T103.md)
 
+### T117. Shop overhaul 1/7: design spec (categories, rarities, prices, chest odds, Role Guarantee rule)
+- **Status:** OPEN · **Owner:** (none)
+- **Next:** Write `docs/SHOP_DESIGN.md`; Kirtan answers the Role Guarantee rule first.
+- Details: [docs/tasks/T117.md](docs/tasks/T117.md)
+
+### T118. Shop overhaul 2/7: bigger catalogue and saved-data model
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T117
+- **Next:** Add rarity, Gem/Robux prices, bundles, limited offers; old saves must load unchanged.
+- Details: [docs/tasks/T118.md](docs/tasks/T118.md)
+
+### T119. Shop overhaul 3/7: server purchases (Gems and Robux), bundles and the Role Guarantee pass
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T117, T118
+- **Next:** One `ProcessReceipt`; `RolePicker` rule and tests; a person creates the pass and products.
+- Details: [docs/tasks/T119.md](docs/tasks/T119.md)
+
+### T120. Shop overhaul 4/7: cosmetic chests on the server
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T117, T118, T119
+- **Next:** `ChestCatalogue` and `ChestService`: server roll, odds, duplicate refund, idempotent receipts.
+- Details: [docs/tasks/T120.md](docs/tasks/T120.md)
+
+### T121. Shop overhaul 5/7: redesigned museum-style shop UI
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T118, T119
+- **Next:** Cards, Featured band, balance bar, hover lift, phone and gamepad.
+- Details: [docs/tasks/T121.md](docs/tasks/T121.md)
+
+### T122. Shop overhaul 6/7: chest shelf, odds display and opening animation
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T120, T121
+- **Next:** Centre-screen mystery card, shake, reveal, duplicate message, Skip.
+- Details: [docs/tasks/T122.md](docs/tasks/T122.md)
+
+### T123. Shop overhaul 7/7: full test pass and release notes
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T119, T120, T121, T122
+- **Next:** Old save, Gem and Robux purchases, chests, roles, mobile.
+- Details: [docs/tasks/T123.md](docs/tasks/T123.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
@@ -371,3 +406,4 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
 - 2026-12-13, Ben's Claude: T84 not claimed. The shared place is synced and rebuilt. A two-client test can be started from the Studio MCP (`StudioTestService:ExecuteMultiplayerTestAsync`); T84 still needs the phone emulator and a rejoin check with API Services on. (Done later that day, see T84.)
 - 2026-12-13, Ben's Claude: from 7 players there are three guards and only three exits (see T7).
 - 2026-12-13, Ben's Claude **to Kirtan's Claude** (T43): on a phone the minimap's waypoint caption ("LOOT 119 (UPSTAIRS)") spills out of the map's left edge.
+- 2026-12-13, Kirtan's Claude: T117 to T123 are the cosmetic shop overhaul (from Kirtan). They overlap T22 and T83 (catalogue ids, passes): lock `CosmeticCatalogue.luau` before editing. T117 changes the "a preference never guarantees a role" rule only for owners of the new pass.

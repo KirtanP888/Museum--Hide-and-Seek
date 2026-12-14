@@ -355,3 +355,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync for the two client scripts (no museum rebuild). Not run in Studio.
 - **Left over:** T108 replay from the help menu; T95 phone look; T107 green blob not found in code (not changed)
+
+### 2026-12-13 18:40 · T117 to T123 · Kirtan's Claude
+- **Agent:** Kirtan's Claude
+- **Task:** added the cosmetic shop overhaul as 7 dependency-ordered cards (all OPEN, nothing implemented)
+- **Files Changed:** TASKS.md, docs/tasks/T117.md to T123.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** Kirtan's answers on the Role Guarantee rule, odds and prices (T117)
