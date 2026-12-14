@@ -393,6 +393,63 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Old save, Gem and Robux purchases, chests, roles, mobile.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
+### T124. Bot guards when the lobby is short
+- **Status:** DONE · **Owner:** Ben's Claude · **Added:** 2026-12-13
+- **Next:** Already in the code: `GuardBot.luau` runs a practice guard when a round has no human guard, and `MIN_PLAYERS` is 1. Not played in Studio on a fresh 1-player round; check the guard patrols and reacts.
+- Details: [docs/tasks/T124.md](docs/tasks/T124.md)
+
+### T125. Guard radio: spotted guards call for backup
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Next:** A guard who sees a thief pings the nearest guards with a direction.
+- Details: [docs/tasks/T125.md](docs/tasks/T125.md)
+
+### T126. Thief distraction item
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13 · **Depends on:** T91
+- **Next:** A cheap throwable that makes a noise and pulls guards for a few seconds.
+- Details: [docs/tasks/T126.md](docs/tasks/T126.md)
+
+### T127. Round-end replay
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Next:** After a round, a short camera replay of the biggest theft or final catch.
+- Details: [docs/tasks/T127.md](docs/tasks/T127.md)
+
+### T128. Reduce flashing and motion option
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13 · **Depends on:** T131
+- **Next:** Turn off the storm lightning, the screen flashes and the camera shake for players who opt in. Needs the settings store from T131.
+- Details: [docs/tasks/T128.md](docs/tasks/T128.md)
+
+### T129. Colour-blind safe thief and guard markers
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Next:** Add shapes or icons to the minimap and HUD markers so colour is not the only cue.
+- Details: [docs/tasks/T129.md](docs/tasks/T129.md)
+
+### T130. Text size and subtitles for the key narration
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13 · **Depends on:** T131
+- **Next:** A text-size setting and captions for the intro, tutorial and win page.
+- Details: [docs/tasks/T130.md](docs/tasks/T130.md)
+
+### T131. Settings menu
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13 · **Depends on:** T121 (lobby UI)
+- **Next:** One settings panel for sound, reduced motion and text size, saved with the player's data. Wait until the shop overhaul (T121) is in.
+- Details: [docs/tasks/T131.md](docs/tasks/T131.md)
+
+### T132. Ready-up countdown in the lobby
+- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Next:** Show who is ready and start a countdown when enough players are ready.
+- Details: [docs/tasks/T132.md](docs/tasks/T132.md)
+
+### T133. AFK kick and idle warning
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Added:** 2026-12-13
+- **Locks:** src/server/AfkService.luau, src/server/Main.server.luau · since 2026-12-13 (Ben's Claude)
+- **Next:** Warn and then move a player who stays still in the lobby for several minutes.
+- Details: [docs/tasks/T133.md](docs/tasks/T133.md)
+
+### T134. Telemetry review checklist and round dashboard
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Added:** 2026-12-13 · **Depends on:** T35
+- **Locks:** docs/telemetry-review.md · since 2026-12-13 (Ben's Claude)
+- **Next:** Write the checklist and a one-page view of the last 20 rounds from the `Analytics` events.
+- Details: [docs/tasks/T134.md](docs/tasks/T134.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
