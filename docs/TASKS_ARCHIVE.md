@@ -668,3 +668,15 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 - **Goal:** Confirm that T73's "tokens" are today's saved Coins renamed, not a second currency.
 - Details: [docs/tasks/T100.md](docs/tasks/T100.md)
 
+
+### T125. Guard radio: spotted guards call for backup
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T125.md](tasks/T125.md)
+
+### T126. Thief distraction item
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T126.md](tasks/T126.md)
+
+### T127. Round-end replay
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T127.md](tasks/T127.md)
+
+### T133. AFK kick and idle warning
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T133.md](tasks/T133.md)

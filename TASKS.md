@@ -152,14 +152,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T52, T64, T65
-- **Next:** Rebuild and save is handed to the session holding the Studio lock; steps are in docs/tasks/T107.md.
+- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** T52, T64, T65
+- **Next:** Rebuild `Build.Museum()` from Kirtan's account (this one cannot load the meshes). The place already looks right.
 - Details: [docs/tasks/T107.md](docs/tasks/T107.md)
 
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
 - **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Locks:** src/client/Tutorial.client.luau · since 2026-12-13 19:05 (Ben's Claude)
-- **Next:** Run it in Studio on a fresh join (computer, phone, gamepad): skip at each slide, a full run under 90 s. Replay from the help menu not done (needs a HelpClient change).
+- **Next:** A person tries it on a phone and a gamepad. Skip, save, replay from the help card and hide-during-round were checked on a computer.
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
 
 ### T110. Minimap: the room names are hidden under the X and floor buttons
@@ -171,7 +170,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T112. Give the seated Thinker a seat
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T57
-- **Next:** Code: the Thinker's seat moved under its hips (it sat 1.1 studs behind). Needs a `Build.Museum()` run (builder lock) and a look at the seated Thinker.
+- **Next:** Code: the Thinker's seat moved under its hips (it sat 1.1 studs behind). Needs a `Build.Museum()` run from Kirtan's account (Ben's cannot load the meshes) and a look at the seated Thinker.
 - **Files:** `studio/museum/Furnish.luau` (statue call for the Thinker). Add a `Locks:` line before editing.
 - Details: [docs/tasks/T112.md](docs/tasks/T112.md) (from T57's notes, 2026-12-13)
 
@@ -230,24 +229,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Old save, Gem and Robux purchases, chests, roles, mobile.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
-### T125. Guard radio: spotted guards call for backup
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13
-- **Next:** Two-client test passed for the radio: the other guard got the spot (1 position, 3 s). Not yet played: a real beam sighting that triggers it (the `FlashlightService` call).
-- Details: [docs/tasks/T125.md](docs/tasks/T125.md)
-
-### T126. Thief distraction item
-- **Status:** BLOCKED · **Owner:** Claude (Code, this session) · **Added:** 2026-12-13 · **Depends on:** T91
-- **Locks:** src/storage/Distraction/ (new), src/server/RoundManager.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, studio/build_lobby.luau (thief plinth), docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
-- **Next:** Code in, with a sixth thief plinth in `studio/build_lobby.luau` (spacing squeezed to fit). Needs the lobby rebuilt (builder lock), a Rojo sync, and a two-client Studio check that a guard walks to the bang.
-- **Next:** A cheap throwable that makes a noise and pulls guards for a few seconds.
-- Details: [docs/tasks/T126.md](docs/tasks/T126.md)
-
-### T127. Round-end replay
-- **Status:** BLOCKED · **Owner:** Claude (Code, this session) · **Added:** 2026-12-13
-- **Locks:** src/server/RoundStats.luau, src/server/RoundManager.luau, src/client/CatchReplay.client.luau (new), src/gui/RoundSummary/SummaryController.client.luau, docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
-- **Next:** Code in: the final catch is replayed (5 s dolly-in with a caption, Space skips) after the reveal and before the summary. Not run in Studio: two clients, check the replay plays for both and the card waits for it.
-- Details: [docs/tasks/T127.md](docs/tasks/T127.md)
-
 ### T128. Reduce flashing and motion option
 - **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13 · **Depends on:** T131
 - **Next:** Turn off the storm lightning, the screen flashes and the camera shake for players who opt in. Needs the settings store from T131.
@@ -267,13 +248,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13 · **Depends on:** T121 (lobby UI)
 - **Next:** One settings panel for sound, reduced motion and text size, saved with the player's data. Wait until the shop overhaul (T121) is in.
 - Details: [docs/tasks/T131.md](docs/tasks/T131.md)
-
-### T133. AFK kick and idle warning
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13
-- **Locks:** src/server/AfkService.luau, src/server/Main.server.luau, src/client/AfkNotice.client.luau, src/shared/AfkNotice.model.json, docs/CONTRACTS.md · since 2026-12-13 (Ben's Claude)
-- **Next:** Code in: lobby warning after 5 min still, kick 60 s later. Stylua, selene and rojo build pass. Not run in Studio: test with two clients that a moving player is never warned, and that the warning shows.
-- **Next:** Warn and then move a player who stays still in the lobby for several minutes.
-- Details: [docs/tasks/T133.md](docs/tasks/T133.md)
 
 ### T134. Telemetry review checklist and round dashboard
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13 · **Depends on:** T35

@@ -451,3 +451,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** Remote `SetReady`, player `Ready`, workspace `ReadyEndsAt` removed (rows deleted)
 - **Studio Sync Needed:** yes: delete the three instances and update RoundManager in the shared place
 - **Left over:** none
+
+### 2026-12-13 23:40 · T108, T125, T126, T127, T133 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** two-client checks: T125, T126, T127, T133 DONE; T108 BLOCKED on phone/gamepad; T107 rebuild not possible from this account
+- **Files Changed:** CatchReplay, Tutorial, HelpClient, PlayerDataService, src/shared/TutorialDone.model.json (new), docs/CONTRACTS.md, TASKS.md
+- **Contract Changes:** Remote `TutorialDone`; attributes `TutorialSeen`, `ReplayTutorial`; saved key `TutorialSeen`
+- **Studio Sync Needed:** no: synced by Rojo; lobby rebuilt in the place (Noise Canister plinth)
+- **Left over:** phone and gamepad checks; `Build.Museum()` needs Kirtan's account (T107, T112)
