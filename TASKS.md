@@ -152,7 +152,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
-- **Status:** OPEN · **Owner:** (none, released 2026-12-13 by Claude) · **Depends on:** T52, T64, T65
+- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T52, T64, T65
 - **Next:** Fixed in `Shell.luau` (roof rooms clad in stone); place recoloured by hand, unsaved. Look at the intro in play, then close.
 - Details: [docs/tasks/T107.md](docs/tasks/T107.md)
 
