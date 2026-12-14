@@ -547,3 +547,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none (T137 will add `TakeoverMatch`)
 - **Studio Sync Needed:** no
 - **Left over:** all three OPEN
+
+### 2026-12-14 11:50 · T136 to T139 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** statue takeover stamina, lining-up ring, figure fade, accusation-only catches (T136, T138, T139 DONE; T137 BLOCKED on phone and gamepad)
+- **Files Changed:** ThiefController, TakeoverRing (new), FlashlightService, RoundManager, RoundRules, HelpClient, Tutorial, tests/rules, CONTRACTS, TASKS.md, docs
+- **Contract Changes:** attributes `BlendLocked`, `BlendFacing`, `TakeoverMatch`
+- **Studio Sync Needed:** no: synced by Rojo, then Rojo disconnected
+- **Left over:** phone and gamepad look at the ring; astronaut figure; game not published

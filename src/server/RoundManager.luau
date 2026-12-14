@@ -292,7 +292,7 @@ local function trackCloseCalls(seconds: number)
 	end
 	for _, thief in Thieves:GetPlayers() do
 		local root = getRoot(thief)
-		if root and thief:GetAttribute("BlendMode") then
+		if root and ThiefController.IsHidden(thief) then
 			for _, guardRoot in guardRoots do
 				if (guardRoot.Position - root.Position).Magnitude <= CLOSE_CALL_RANGE then
 					RoundStats.Add(thief, "ClosestCallSeconds", seconds)
@@ -313,7 +313,7 @@ local function trackBlendNearExhibits(seconds: number)
 	end
 	for _, thief in Thieves:GetPlayers() do
 		local root = getRoot(thief)
-		if root and thief:GetAttribute("BlendMode") then
+		if root and ThiefController.IsHidden(thief) then
 			for _, position in bays do
 				if (position - root.Position).Magnitude <= EXHIBIT_BLEND_RANGE then
 					ChallengeService.Count(thief, "Blend", seconds, "Thief")

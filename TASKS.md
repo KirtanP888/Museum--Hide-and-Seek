@@ -224,23 +224,23 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T134.md](docs/tasks/T134.md)
 
 ### T136. Statue takeover lasts longer; a finished taunt gives 10% stamina
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Next:** Slower drain while in a takeover pose; +10 stamina when a taunt ends without a catch.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done: takeovers last longer and a finished wave pays 10 stamina.
 - Details: [docs/tasks/T136.md](docs/tasks/T136.md)
 
 ### T137. Statue takeover: lining-up ring, stamina starts at lock-in, marble fades in with alignment
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T57, T136
-- **Next:** Ring with a green arc on the plinth; no drain until lined up; `TakeoverMatch` (0 to 1) drives the marble.
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T57, T136
+- **Next:** Built and tried in two clients; a person checks the ring on a phone and with a gamepad.
 - Details: [docs/tasks/T137.md](docs/tasks/T137.md)
 
 ### T138. The same lining-up guide for other figures (samurai, astronaut, armour)
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T137, T58
-- **Next:** Reuse the ring and lock-in rule; fade the figure's own costume in with alignment.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session) · **Depends on:** T137, T58
+- **Next:** Done for samurai and armour; the astronaut was not on show.
 - Details: [docs/tasks/T138.md](docs/tasks/T138.md)
 
 ### T139. A thief in a statue can only be caught by an accusation, not the flashlight
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T137, T136
-- **Next:** Make a locked-in takeover thief immune to the beam; keep moving and taunting exposed; update the guard card.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session) · **Depends on:** T137, T136
+- **Next:** Done: only an accusation catches a locked-in thief.
 - Details: [docs/tasks/T139.md](docs/tasks/T139.md)
 
 ## Notes and follow-ups

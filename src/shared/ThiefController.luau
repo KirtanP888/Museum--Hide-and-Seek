@@ -6,10 +6,14 @@
 --   Takeover: in the place of any figure or statue (the V prompt on every blend prop). The figure is hidden, whole, until
 --     the thief leaves it, and the thief faces its way. A statue with a known pose (`Poses`) also needs that pose: a wrong
 --     one caps the score low enough for a flashlight to catch them. Any other figure (a samurai, an astronaut...) takes any pose.
+--     The thief is "locked in" ("BlendLocked") while they face the figure's way in a pose that fits. Only then does posing
+--     cost stamina (slower than on a wall), and only then does a flashlight pass over them: a guard has to accuse them.
+--     The stone look (or the figure's costume) fades in as they turn to line up ("TakeoverMatch", 0 facing away to 1).
 -- The server owns all state; clients send input and draw the pose. What replicates:
 --   player "Stamina" (0-100), "BlendScore" (0-100), "BlendAligned", "BlendMode", "BlendCap" and "BlendPoseMatch"
 --   (all nil when not blending), "BlendTurn" (takeover only: degrees still to turn, positive is left) and
 --   "BlendMessage" (why blending in failed, for a moment)
+--   player "BlendLocked", "TakeoverMatch" and "BlendFacing" (takeover only; the facing is where TakeoverRing draws its arc)
 --   character "Pose" (pose name, nil when mobile) and "Plastered" (true while it wears the stone look, which outlasts the pose)
 --   statue "TakenOver" (true while a thief stands in its place)
 -- It reads workspace "ThiefDrainMultiplier", player "SpeedMultiplier" (both 1 if unset) and "CarryWeight" (see Loot).
@@ -36,6 +40,8 @@ local TICK = 0.1
 local MAX_STAMINA = 100
 local MIN_STAMINA_TO_POSE = 10
 local DRAIN_PER_SECOND = 4 -- at complexity 1
+local TAKEOVER_DRAIN_FACTOR = 0.6 -- a figure's place can be held longer than a wall
+local TAUNT_STAMINA = 10 -- paid back by a taunt that does not end in a catch
 local SPRINT_DRAIN_PER_SECOND = 15
 local REGEN_PER_SECOND = 8
 local WALK_SPEED = 16
@@ -82,9 +88,11 @@ type ActivePose = {
 	motion: number,
 	started: number, -- os.clock() when the pose began
 	undoTakeover: (() -> ())?,
+	fade: (strength: number) -> (), -- how much of the look shows, 0 to 1
 }
 
 local ThiefController = {}
+ThiefController.ALIGN_TOLERANCE = ALIGN_TOLERANCE
 
 -- Server ---------------------------------------------------------------------
 
@@ -95,11 +103,13 @@ local lastTaunt: { [Player]: number } = {}
 local sprinting: { [Player]: boolean } = {}
 
 -- Turns the thief to stone. The look comes from the statue they stand beside (a chameleon, not a perfect copy): its
--- material at once and its colour over CHAMELEON_FADE, and the same in reverse when it comes off.
-local function plaster(player: Player, character: Model, material: Enum.Material, color: Color3)
+-- material at once and its colour over CHAMELEON_FADE, and the same in reverse when it comes off. Returns a function that
+-- sets how much of the look shows (a thief lining up in a figure's place).
+local function plaster(player: Player, character: Model, material: Enum.Material, color: Color3): (number) -> ()
 	local undo: { () -> () } = {}
 	local tweens: { Tween } = {}
 	local originalColors: { [BasePart]: Color3 } = {}
+	local originalMaterials: { [BasePart]: Enum.Material } = {}
 	local function set(instance: any, property: string, value: any)
 		local old = instance[property]
 		instance[property] = value
@@ -115,6 +125,7 @@ local function plaster(player: Player, character: Model, material: Enum.Material
 
 	for _, item in character:GetDescendants() do
 		if item:IsA("BasePart") then
+			originalMaterials[item] = item.Material
 			set(item, "Material", material)
 			originalColors[item] = item.Color
 			table.insert(undo, function()
@@ -186,6 +197,23 @@ local function plaster(player: Player, character: Model, material: Enum.Material
 		end)
 	end
 	removePlaster[player] = remove
+
+	local shown: number? = nil
+	return function(strength: number)
+		strength = math.round(strength * 50) / 50
+		if finished or fading or strength == shown then
+			return
+		end
+		shown = strength
+		for _, tween in tweens do
+			tween:Cancel()
+		end
+		table.clear(tweens)
+		for part, original in originalColors do
+			part.Color = original:Lerp(color, strength)
+			part.Material = if strength >= 0.5 then material else originalMaterials[part]
+		end
+	end
 end
 
 local function stopPosing(player: Player)
@@ -195,7 +223,19 @@ local function stopPosing(player: Player)
 	end
 	active[player] = nil
 	pose.character:SetAttribute("Pose", nil)
-	for _, attribute in { "BlendScore", "BlendAligned", "BlendMode", "BlendCap", "BlendPoseMatch", "BlendTurn" } do
+	for _, attribute in
+		{
+			"BlendScore",
+			"BlendAligned",
+			"BlendMode",
+			"BlendCap",
+			"BlendPoseMatch",
+			"BlendTurn",
+			"BlendLocked",
+			"BlendFacing",
+			"TakeoverMatch",
+		}
+	do
 		player:SetAttribute(attribute, nil)
 	end
 	if pose.undoTakeover then
@@ -229,6 +269,12 @@ function ThiefController.PingGuards(position: Vector3, isThief: boolean?, tag: s
 			ReplicatedStorage.NoisePing:FireClient(player, position, isThief, tag)
 		end
 	end
+end
+
+-- Whether a thief counts as hidden: blended on a wall, or locked in to a figure's place.
+function ThiefController.IsHidden(player: Player): boolean
+	local mode = player:GetAttribute("BlendMode")
+	return mode ~= nil and (mode ~= "Takeover" or player:GetAttribute("BlendLocked") == true)
 end
 
 -- The statue the thief stands beside: the prop itself, or the statue standing on it when it is a plinth (the prop a thief
@@ -279,7 +325,7 @@ local function begin(
 		removePlaster[player](true)
 	end
 	root.Anchored = true
-	plaster(player, character, look.material, look.color)
+	local fade = plaster(player, character, look.material, look.color)
 	local score = math.min(START_SCORE, cap)
 	local pose = {
 		mode = mode,
@@ -293,6 +339,7 @@ local function begin(
 		motion = 0,
 		started = os.clock(),
 		undoTakeover = nil,
+		fade = fade,
 	}
 	active[player] = pose
 	player:SetAttribute("BlendMode", mode)
@@ -482,6 +529,7 @@ local function startTakeover(player: Player, statue: BasePart)
 		1
 	)
 	root.CFrame = root.CFrame.Rotation + standAt
+	player:SetAttribute("BlendFacing", pose.facing)
 
 	-- A figure that is not a statue (a samurai, an astronaut) is worn: copies of its parts ride on the thief, fixed so that
 	-- they sit exactly where the figure stood when the thief faces the way it does, and the thief's own body is hidden.
@@ -525,7 +573,22 @@ local function startTakeover(player: Player, statue: BasePart)
 		for _, item in character:GetDescendants() do
 			if item:IsA("BasePart") and item ~= root and item.Transparency < 1 and not costume:IsAncestorOf(item) then
 				bodyParts[item] = item.Transparency
-				item.Transparency = 1
+			end
+		end
+
+		-- Lining up swaps the plain figure for the costume, a little at a time
+		local costumeParts: { [BasePart]: number } = {}
+		for _, part in costume:GetChildren() do
+			costumeParts[part :: BasePart] = (part :: BasePart).Transparency
+		end
+		local fadeBody = pose.fade
+		pose.fade = function(strength: number)
+			fadeBody(strength)
+			for part, transparency in costumeParts do
+				part.Transparency = 1 - (1 - transparency) * strength
+			end
+			for part, transparency in bodyParts do
+				part.Transparency = transparency + (1 - transparency) * strength
 			end
 		end
 	end
@@ -560,8 +623,12 @@ local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
 	local rate = if aligned then ALIGNED_GAIN else -MISALIGNED_LOSS - MISALIGNED_LOSS_FACTOR * misalignment / 180
 	local cap = pose.cap
 	if pose.mode == "Takeover" and pose.prop then
+		local nearness = RoundRules.TakeoverMatch(misalignment, ALIGN_TOLERANCE)
+		player:SetAttribute("TakeoverMatch", nearness)
+		pose.fade(nearness)
 		local match = RoundRules.PoseFits(Poses, pose.prop:GetAttribute("Statue") :: string?, pose.index)
 		player:SetAttribute("BlendPoseMatch", match)
+		player:SetAttribute("BlendLocked", aligned and match)
 		player:SetAttribute(
 			"BlendTurn",
 			math.round(math.deg(pose.root.CFrame.LookVector:Angle(pose.facing, Vector3.yAxis)))
@@ -625,6 +692,10 @@ local function onAction(player: Player, action: unknown)
 			character:SetAttribute("Taunting", true) -- clients draw the wave; a beam on them now catches them
 			task.delay(TAUNT_SECONDS, function()
 				character:SetAttribute("Taunting", nil)
+				if active[player] == pose and character.Parent then -- still posed, so the wave did not get them caught
+					local stamina = player:GetAttribute("Stamina") + TAUNT_STAMINA
+					player:SetAttribute("Stamina", math.min(MAX_STAMINA, stamina))
+				end
 			end)
 			SoundBank.PlayOnce("Taunt", pose.root)
 			taunted:Fire(player)
@@ -707,6 +778,10 @@ local function addPrompt(prop: Instance)
 			stopPosing(player)
 		elseif player.Team and player.Team.Name == TEAM_NAME then
 			startTakeover(player, prop)
+			local taken = active[player]
+			if taken then
+				updateBlend(player, taken, 0) -- a thief already facing the right way is locked in from the first moment
+			end
 		end
 	end)
 end
@@ -751,6 +826,10 @@ local function updatePlayer(player: Player, deltaTime: number)
 	local rate = REGEN_PER_SECOND
 	if pose then
 		rate = -DRAIN_PER_SECOND * Poses[pose.index].Complexity
+		if pose.mode == "Takeover" then
+			-- no cost until locked in
+			rate = if player:GetAttribute("BlendLocked") then rate * TAKEOVER_DRAIN_FACTOR else 0
+		end
 	elseif sprint and velocity.Magnitude > 1 then
 		rate = -SPRINT_DRAIN_PER_SECOND
 	end
