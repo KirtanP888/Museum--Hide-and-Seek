@@ -424,7 +424,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T129. Colour-blind safe thief and guard markers
 - **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
-- **Next:** Add shapes or icons to the minimap and HUD markers so colour is not the only cue.
+- **Next:** Add shapes or icons to the minimap and HUD markers so colour is not the only cue. Not started by Claude (2026-12-13): the minimap is Kirtan's T61 file (in progress, no Locks line), so wait for T61 to merge.
 - Details: [docs/tasks/T129.md](docs/tasks/T129.md)
 
 ### T130. Text size and subtitles for the key narration
@@ -439,7 +439,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T132. Ready-up countdown in the lobby
 - **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
-- **Next:** Show who is ready and start a countdown when enough players are ready.
+- **Next:** Show who is ready and start a countdown when enough players are ready. Not started (2026-12-13): needs decisions first (what counts as ready, and whether the 30 s intermission timer stays), and the lobby sign needs a rebuild.
 - Details: [docs/tasks/T132.md](docs/tasks/T132.md)
 
 ### T133. AFK kick and idle warning
