@@ -400,7 +400,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T124.md](docs/tasks/T124.md)
 
 ### T125. Guard radio: spotted guards call for backup
-- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Added:** 2026-12-13
+- **Locks:** src/server/PingService.luau, src/server/FlashlightService.luau · since 2026-12-13 (Ben's Claude)
 - **Next:** A guard who sees a thief pings the nearest guards with a direction.
 - Details: [docs/tasks/T125.md](docs/tasks/T125.md)
 
