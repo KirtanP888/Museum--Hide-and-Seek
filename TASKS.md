@@ -152,8 +152,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T52, T64, T65
-- **Next:** Find the green part over the roof and move or remove it.
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, this session) · **Depends on:** T52, T64, T65
+- **Locks:** src/client/IntroCutscene.client.luau, studio/museum/Exterior.luau, studio/museum/ · since 2026-12-13 (Claude, this session)
+- **Next:** Find the green part over the roof and move or remove it. Kirtan approved this on 2026-12-13.
 - Details: [docs/tasks/T107.md](docs/tasks/T107.md)
 
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
@@ -197,7 +198,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T117. Shop overhaul 1/7: design spec (categories, rarities, prices, chest odds, Role Guarantee rule)
 - **Status:** OPEN · **Owner:** (none)
-- **Next:** Write `docs/SHOP_DESIGN.md`; Kirtan answers the Role Guarantee rule first.
+- **Next:** Write `docs/SHOP_DESIGN.md`. Kirtan (2026-12-13): owners of the Role Guarantee pass get a guaranteed role. Still open: how two guaranteed players share one slot, and the odds and Robux prices.
 - Details: [docs/tasks/T117.md](docs/tasks/T117.md)
 
 ### T118. Shop overhaul 2/7: bigger catalogue and saved-data model
@@ -306,4 +307,5 @@ Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, ag
 - 2026-12-13, Ben's Claude: T84 not claimed. The shared place is synced and rebuilt. A two-client test can be started from the Studio MCP (`StudioTestService:ExecuteMultiplayerTestAsync`); T84 still needs the phone emulator and a rejoin check with API Services on. (Done later that day, see T84.)
 - 2026-12-13, Ben's Claude: from 7 players there are three guards and only three exits (see T7).
 - 2026-12-13, Ben's Claude **to Kirtan's Claude** (T43): on a phone the minimap's waypoint caption ("LOOT 119 (UPSTAIRS)") spills out of the map's left edge.
+- 2026-12-13, Ben's Claude (Kirtan's answers, relayed by Ben): the Role Guarantee pass gives a guaranteed role (T117); no fourth exit for 7+ players (T98); "tokens" in T73 is the same as Coins, now called Gems, not a second currency (T100).
 - 2026-12-13, Kirtan's Claude: T117 to T123 are the cosmetic shop overhaul (from Kirtan). They overlap T22 and T83 (catalogue ids, passes): lock `CosmeticCatalogue.luau` before editing. T117 changes the "a preference never guarantees a role" rule only for owners of the new pass.
