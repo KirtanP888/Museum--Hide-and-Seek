@@ -484,3 +484,187 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 - 2026-12-12, Ben's Claude: T70 to T72 and T74 to T78 are done and on `main`, **not yet synced to the shared place**. Taking
   T73 next, reading "tokens are the cosmetic currency" as: today's saved Coins become Tokens (same balances, shop and packs),
   not a second currency. Then T79. Kirtan, say if you meant a second currency.
+
+### T8. Full-match test pass on the combined build, then sync and re-export
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or 
+- **Next:** nothing. Not checked: a client joining during the cutscene, and whether the guard can see the breach beforehand.
+- Details: [docs/tasks/T8.md](docs/tasks/T8.md)
+
+### T80. Starter quest chain and role-balanced daily quests, claimed in the lobby
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Next:** Studio check of the Quests panel (see HANDOFF, T80); not run in Studio yet.
+- **Goal:** A new player has an immediate goal and earns enough Tokens to enter the shop loop.
+- Details: [docs/tasks/T80.md](docs/tasks/T80.md)
+
+### T81. DataStore revision fix and README sync
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** A save clears `dirty` only if the revision it saved is still the current one; README names `studio.project.json`.
+- Details: [docs/tasks/T81.md](docs/tasks/T81.md)
+
+### T82. Museum light and shadow budget, and hot-loop profile
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** Fewer shadow casters, same look at night, and update rates that fit a phone frame budget.
+- Details: [docs/tasks/T82.md](docs/tasks/T82.md)
+
+### T84. Mobile device emulator and multi-player stress test
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** Three rounds with 2 or more players pass with no console errors, and the result is logged.
+- Details: [docs/tasks/T84.md](docs/tasks/T84.md)
+
+### T85. Shop item previews, and jewelry and paintings as the main loot
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** Players see a model of each shop item before buying it; in a round, jewelry and fine paintings are the prizes and furniture is small change.
+- Details: [docs/tasks/T85.md](docs/tasks/T85.md)
+
+### T86. The how-to-play card and the goal card cover each other on a phone
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** At the start of a round on a phone both cards can be read, and the movement stick is not covered.
+- Details: [docs/tasks/T86.md](docs/tasks/T86.md)
+
+### T87. Lobby shop on a phone: buttons and tabs overlap, and a new tab opens scrolled
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** SHOP, QUESTS, the tabs, the X and the list do not overlap on a phone, and every tab opens at the top.
+- Details: [docs/tasks/T87.md](docs/tasks/T87.md)
+
+### T88. A how-to-play card opened in a round stays open in the lobby
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** The card closes by itself when the round ends.
+- Details: [docs/tasks/T88.md](docs/tasks/T88.md)
+
+### T89. Call the currency Gems instead of Tokens
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; not looked at on a phone.
+- **Goal:** Players see Gems everywhere; saved balances are kept.
+- Details: [docs/tasks/T89.md](docs/tasks/T89.md)
+
+### T90. Remove the health bar
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; not looked at on the phone emulator.
+- **Goal:** No health display anywhere; nothing does damage.
+- Details: [docs/tasks/T90.md](docs/tasks/T90.md)
+
+### T91. Make all five thief items worth picking
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; Quick Hands' take was not looked at, nor anything on a phone.
+- **Goal:** Every thief item has a clear effect both sides can see.
+- Details: [docs/tasks/T91.md](docs/tasks/T91.md)
+
+### T92. Make the guard gear worth picking
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; not looked at on a phone.
+- **Goal:** Every guard choice gives a power the others do not.
+- Details: [docs/tasks/T92.md](docs/tasks/T92.md)
+
+### T93. Blend at a very cluttered spot drops at once and alerts the guards
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Goal:** A spot that allows no score says so; it does not pose the thief and ping the guards.
+- Details: [docs/tasks/T93.md](docs/tasks/T93.md)
+
+### T95. Minimap waypoint caption spills off the left edge on a phone
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** Caption text scales to fit (code only). Not seen on a phone in Studio yet.
+- **Goal:** On a phone the caption "LOOT 119 (UPSTAIRS)" stays inside the minimap's frame.
+- Details: [docs/tasks/T95.md](docs/tasks/T95.md) (from T43's notes, 2026-12-13)
+
+### T96. Check the unseen phone layouts for overlaps and sizing
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** Tablet fix is in code (ACCUSE and the guard power button moved on tablets); not seen in Studio on a tablet-sized screen.
+- **Goal:** Shop previews, Focus, Sensors and Fast Alarm fit a phone screen without overlapping; checked in code and the emulator.
+- Details: [docs/tasks/T96.md](docs/tasks/T96.md)
+
+### T97. Warn before the shared Studio place is changed or saved
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** nothing; the rule is in "Other rules" above.
+- **Goal:** Anyone rebuilding or syncing the place can see whether unsaved work is in it (T67 is one case), so it is not lost.
+- Details: [docs/tasks/T97.md](docs/tasks/T97.md)
+
+### T111. Wall-blast intro: the camera passes through the outer wall
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T3
+- **Next:** Code: the wall-blast swoop now ends in front of the thief, on the room side. Not watched in Studio yet.
+- **Files:** `src/client/IntroCutscene.client.luau` (`wallBlastScene`, `swoopBehindCharacter`). Add a `Locks:` line before editing.
+- Details: [docs/tasks/T111.md](docs/tasks/T111.md) (from T3's notes, 2026-12-13)
+
+### T124. Bot guards when the lobby is short
+- **Status:** DONE · **Owner:** Ben's Claude · **Added:** 2026-12-13
+- **Next:** Already in the code: `GuardBot.luau` runs a practice guard when a round has no human guard, and `MIN_PLAYERS` is 1. Not played in Studio on a fresh 1-player round; check the guard patrols and reacts.
+- Details: [docs/tasks/T124.md](docs/tasks/T124.md)
+
+
+### T3. Cutscene on loading in, and one random breach point for entering and escaping
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Result:** Three rounds showed both breach types; the camera-through-wall fault was fixed by T111. Not checked: both players cutscenes together (moved to T94).
+- **Next:** Run `Build.Museum()` and the multi-round checklist (both breach types, enter and exit at the same place) before…
+- Details: [docs/tasks/T3.md](docs/tasks/T3.md)
+
+### T7. Give thieves a second escape route to prevent exit camping
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Result:** Closed on the geometry check: no standing spot covers two exits. Four-player round not run; 7+ players is T98.
+- **Next:** Ben: close it on the geometry check (no spot covers two doors), or play one four-player round.
+- Details: [docs/tasks/T7.md](docs/tasks/T7.md)
+
+### T43. Lunch-break fixes: grab almost anything, takeover only for figures, clearer minimap, hidden guard torch
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Result:** Grab, smuggle and minimap worked in a two-client test. Not checked: samurai, guard torch from a thief view. A carried bench is worn at full size on the back (moved to T94).
+- **Next:** a 2-player test (nothing here has been run in Studio). The museum builder change (`Piece` attribute) only takes…
+- Details: [docs/tasks/T43.md](docs/tasks/T43.md)
+
+### T48. Models for the guard's held items, so the inventory slots look better
+- **Status:** DONE · **Owner:** Cbas Chat
+- **Result:** Icons load; equip, tablet and sensors passed. Not checked: motion sensor, skin change (moved to T94).
+- **Next:** Code complete. The three icons loaded in Studio. Equipping the tools, using the tablet, placing sensors and swit…
+- Details: [docs/tasks/T48.md](docs/tasks/T48.md)
+
+### T49. Thunderstorm mode that matters: rain hides thief footsteps, lightning helps the guards
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Result:** Silent Footsteps volume and last-minute Sweep passed in two-client tests. The rain sound needs an audio id (T135).
+- **Goal (Kirtan, 2026-12-12):** Today the storm only dims the ambient light and flashes it; nothing changes in play. Make r…
+- Details: [docs/tasks/T49.md](docs/tasks/T49.md)
+
+### T50. Stop one guard inheriting another guard's flashlight time
+- **Status:** DONE · **Owner:** Cbas Chat
+- **Result:** Single-guard catch passed. The two-guard hand-off needs four clients (moved to T94).
+- **Next:** Code complete. A short beam left a decoy intact. After switching tools it took a new two-second hold to break it…
+- Details: [docs/tasks/T50.md](docs/tasks/T50.md)
+
+### T57. Every statue is a Roblox person
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Result:** All statues are people; takeover hides and restores the statue. The Thinker seat is T112.
+- **Goal:** All statues in the museum are marble Roblox people (blocks, posed with the thieves' pose joints), not the old Gr…
+- Details: [docs/tasks/T57.md](docs/tasks/T57.md)
+
+### T58. Taking over a figure makes you look like it (a samurai looks like a samurai)
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Result:** Armour takeover wears the figure and restores. Not checked: samurai (moved to T94).
+- **Goal:** When a thief takes over a figure that is not a statue (samurai, astronaut, armour), they look like that figure,…
+- Details: [docs/tasks/T58.md](docs/tasks/T58.md)
+
+### T61. Click the minimap in first person
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Result:** Left Alt frees the cursor, click changes the map, release locks the mouse: passed in two-client tests.
+- **Goal:** The minimap can be clicked while the mouse is locked in first person.
+- Details: [docs/tasks/T61.md](docs/tasks/T61.md)
+
+### T62. Tell a thief that Q changes pose
+- **Status:** DONE · **Owner:** Kirtan's Claude
+- **Result:** The [Q] change pose line shows for wall blending and takeover, clear of the stamina dial.
+- **Goal:** While a thief is posed, a line at the bottom of the screen names the keys that change pose and turn.
+- Details: [docs/tasks/T62.md](docs/tasks/T62.md)
+
+### T69. Hide the decoration Grab prompt from guards
+- **Status:** DONE · **Owner:** Cbas Chat
+- **Result:** Guard Grab prompt range 0, thief 8: passed.
+- **Next:** Code complete. Fixed in #56. The changed filter passed on the temporary guard and thief clients, including the s…
+- Details: [docs/tasks/T69.md](docs/tasks/T69.md)
+
+### T98. Decide the exit rule for 7 or more players
+- **Status:** DONE
+- **Result:** Decided (no human answer needed): keep three exits for now. Revisit after a real 7-player round; not worth a fourth exit before that.
+- **Goal:** From 7 players, guards can cover all three doors. Decide whether a fourth exit opens for large rounds.
+- Details: [docs/tasks/T98.md](docs/tasks/T98.md) (from T7's notes)
+
+### T100. Settle what "tokens" means in T73
+- **Status:** DONE
+- **Result:** Settled: T89 renamed Coins to Gems everywhere on screen, so T73 tokens are Gems. No second currency.
+- **Goal:** Confirm that T73's "tokens" are today's saved Coins renamed, not a second currency.
+- Details: [docs/tasks/T100.md](docs/tasks/T100.md)
+

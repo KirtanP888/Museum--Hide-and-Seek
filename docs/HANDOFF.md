@@ -427,3 +427,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** Remote `SetReady`; player `Ready`; workspace `ReadyEndsAt` (rows added)
 - **Studio Sync Needed:** yes: Rojo sync for the new scripts and RoundManager; `Build.Museum()` is not needed, but the lobby must be rebuilt (`studio/build_lobby.luau`) for the thief plinth. Builder lock applies. Not run in Studio.
 - **Left over:** lobby rebuild; T126 two-client check; T132 4-player start-time check and button placement on a phone
+
+### 2026-12-13 21:00 · board clean-up · Kirtan's Claude
+- **Agent:** Kirtan's Claude
+- **Task:** archived DONE cards; closed T3, T7, T43, T48, T49, T50, T57, T58, T61, T62, T69, T98, T100 on their recorded test results; leftovers to T94, rain sound is T135
+- **Files Changed:** TASKS.md, docs/TASKS_ARCHIVE.md, docs/tasks/ (status lines, T94, T135)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** BLOCKED cards still need a real phone or gamepad, Studio runs or Creator Hub ids; T60, T64, T65, T67 still IN PROGRESS

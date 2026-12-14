@@ -27,25 +27,10 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ## Tasks
 
-### T3. Cutscene on loading in, and one random breach point for entering and escaping
-- **Status:** BLOCKED · **Owner:** Kirtan's Claude
-- **Next:** Run `Build.Museum()` and the multi-round checklist (both breach types, enter and exit at the same place) before…
-- Details: [docs/tasks/T3.md](docs/tasks/T3.md)
-
 ### T6. Fix flickering surfaces (z-fighting) where meshes overlap
 - **Status:** BLOCKED · **Owner:** Kirtan's Claude
 - **Next:** Rebuild the museum and do the visual sweep of every room and hall; needs a Rojo sync from main before any play t…
 - Details: [docs/tasks/T6.md](docs/tasks/T6.md)
-
-### T7. Give thieves a second escape route to prevent exit camping
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T3's breach and T2's guard scaling
-- **Next:** Ben: close it on the geometry check (no spot covers two doors), or play one four-player round.
-- Details: [docs/tasks/T7.md](docs/tasks/T7.md)
-
-### T8. Full-match test pass on the combined build, then sync and re-export
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T1, T3 and T7 merged to `main` (they are all on branches or 
-- **Next:** nothing. Not checked: a client joining during the cutscene, and whether the guard can see the breach beforehand.
-- Details: [docs/tasks/T8.md](docs/tasks/T8.md)
 
 ### T9. Frame rate and phone pass
 - **Status:** BLOCKED · **Owner:** Kirtan's Claude
@@ -99,55 +84,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** The lobby is much larger than today's 64 x 48 stud gift shop and has things to do while waiting.
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
 
-### T43. Lunch-break fixes: grab almost anything, takeover only for figures, clearer minimap, hidden guard torch
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude · **Depends on:** T12 (loot), T23 (takeover and Blend), T25 (minimap)
-- **Next:** a 2-player test (nothing here has been run in Studio). The museum builder change (`Piece` attribute) only takes…
-- Details: [docs/tasks/T43.md](docs/tasks/T43.md)
-
-### T48. Models for the guard's held items, so the inventory slots look better
-- **Status:** IN PROGRESS · **Owner:** Cbas Chat
-- **Next:** Code complete. The three icons loaded in Studio. Equipping the tools, using the tablet, placing sensors and swit…
-- Details: [docs/tasks/T48.md](docs/tasks/T48.md)
-
-### T49. Thunderstorm mode that matters: rain hides thief footsteps, lightning helps the guards
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
-- **Goal (Kirtan, 2026-12-12):** Today the storm only dims the ambient light and flashes it; nothing changes in play. Make r…
-- Details: [docs/tasks/T49.md](docs/tasks/T49.md)
-
-### T50. Stop one guard inheriting another guard's flashlight time
-- **Status:** IN PROGRESS · **Owner:** Cbas Chat
-- **Next:** Code complete. A short beam left a decoy intact. After switching tools it took a new two-second hold to break it…
-- Details: [docs/tasks/T50.md](docs/tasks/T50.md)
-
 ### T52. Helicopter intro: a real helicopter flies the thieves in
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person watches the intro move, and tries a phone or low-end device.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
 
-### T57. Every statue is a Roblox person
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
-- **Goal:** All statues in the museum are marble Roblox people (blocks, posed with the thieves' pose joints), not the old Gr…
-- Details: [docs/tasks/T57.md](docs/tasks/T57.md)
-
-### T58. Taking over a figure makes you look like it (a samurai looks like a samurai)
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
-- **Goal:** When a thief takes over a figure that is not a statue (samurai, astronaut, armour), they look like that figure,…
-- Details: [docs/tasks/T58.md](docs/tasks/T58.md)
-
 ### T60. Guards a little darker in bright exhibit rooms
 - **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
 - **Goal:** Rooms with bright exhibit spots are not much brighter than the rest for a guard.
 - Details: [docs/tasks/T60.md](docs/tasks/T60.md)
-
-### T61. Click the minimap in first person
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
-- **Goal:** The minimap can be clicked while the mouse is locked in first person.
-- Details: [docs/tasks/T61.md](docs/tasks/T61.md)
-
-### T62. Tell a thief that Q changes pose
-- **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
-- **Goal:** While a thief is posed, a line at the bottom of the screen names the keys that change pose and turn.
-- Details: [docs/tasks/T62.md](docs/tasks/T62.md)
 
 ### T63. Z-fighting, second pass (lobby and museum still flicker)
 - **Status:** BLOCKED · **Owner:** Ben's Claude
@@ -160,35 +105,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T64.md](docs/tasks/T64.md)
 
 ### T65. Low-poly city around the museum, so the helicopter does not fly over empty space
-- **Status:** IN PROCESS (built; needs a flight-path and frame-rate check) · **Owner:** Kirtan's Claude · **Depends on:** T64 (exterior)
+- **Status:** IN PROGRESS (flight path checked; frame rate left to T9) · **Owner:** Kirtan's Claude · **Depends on:** T64 (exterior)
 - **Goal:** A night-time, low-detail city (towers with lit windows, low blocks, trees and bamboo) fills the distance around…
 - Details: [docs/tasks/T65.md](docs/tasks/T65.md)
 
 ### T67. Lit car park in front of the museum
-- **Status:** IN PROCESS (built in Studio, unsaved; needs a frame-rate check) · **Owner:** Kirtan's Claude · **Depends on:** T65
+- **Status:** IN PROGRESS (built in Studio, unsaved; needs a frame-rate check) · **Owner:** Kirtan's Claude · **Depends on:** T65
 - **Goal:** The ground in front of the museum was dark: an asphalt lot (z 262 to 346) with 14 street lights and about 14 par…
 - Details: [docs/tasks/T67.md](docs/tasks/T67.md)
-
-### T69. Hide the decoration Grab prompt from guards
-- **Status:** IN PROGRESS · **Owner:** Cbas Chat · **Depends on:** T43
-- **Next:** Code complete. Fixed in #56. The changed filter passed on the temporary guard and thief clients, including the s…
-- Details: [docs/tasks/T69.md](docs/tasks/T69.md)
-
-### T80. Starter quest chain and role-balanced daily quests, claimed in the lobby
-- **Status:** DONE · **Owner:** Kirtan's Claude
-- **Next:** Studio check of the Quests panel (see HANDOFF, T80); not run in Studio yet.
-- **Goal:** A new player has an immediate goal and earns enough Tokens to enter the shop loop.
-- Details: [docs/tasks/T80.md](docs/tasks/T80.md)
-
-### T81. DataStore revision fix and README sync
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** A save clears `dirty` only if the revision it saved is still the current one; README names `studio.project.json`.
-- Details: [docs/tasks/T81.md](docs/tasks/T81.md)
-
-### T82. Museum light and shadow budget, and hot-loop profile
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** Fewer shadow casters, same look at night, and update rates that fit a phone frame budget.
-- Details: [docs/tasks/T82.md](docs/tasks/T82.md)
 
 ### T83. Remote validation audit, SoundBank and catalogue IDs
 - **Status:** BLOCKED · **Owner:** Ben's Claude
@@ -196,97 +120,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** Each handler in `docs/CONTRACTS.md` section 1 is audited and fixed or noted; no empty `TODO` sound id is left; the pass and …
 - Details: [docs/tasks/T83.md](docs/tasks/T83.md)
 
-### T84. Mobile device emulator and multi-player stress test
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** Three rounds with 2 or more players pass with no console errors, and the result is logged.
-- Details: [docs/tasks/T84.md](docs/tasks/T84.md)
-
-### T85. Shop item previews, and jewelry and paintings as the main loot
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** Players see a model of each shop item before buying it; in a round, jewelry and fine paintings are the prizes and furniture is small change.
-- Details: [docs/tasks/T85.md](docs/tasks/T85.md)
-
-### T86. The how-to-play card and the goal card cover each other on a phone
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** At the start of a round on a phone both cards can be read, and the movement stick is not covered.
-- Details: [docs/tasks/T86.md](docs/tasks/T86.md)
-
-### T87. Lobby shop on a phone: buttons and tabs overlap, and a new tab opens scrolled
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** SHOP, QUESTS, the tabs, the X and the list do not overlap on a phone, and every tab opens at the top.
-- Details: [docs/tasks/T87.md](docs/tasks/T87.md)
-
-### T88. A how-to-play card opened in a round stays open in the lobby
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** The card closes by itself when the round ends.
-- Details: [docs/tasks/T88.md](docs/tasks/T88.md)
-
-### T89. Call the currency Gems instead of Tokens
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** nothing; not looked at on a phone.
-- **Goal:** Players see Gems everywhere; saved balances are kept.
-- Details: [docs/tasks/T89.md](docs/tasks/T89.md)
-
-### T90. Remove the health bar
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** nothing; not looked at on the phone emulator.
-- **Goal:** No health display anywhere; nothing does damage.
-- Details: [docs/tasks/T90.md](docs/tasks/T90.md)
-
-### T91. Make all five thief items worth picking
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** nothing; Quick Hands' take was not looked at, nor anything on a phone.
-- **Goal:** Every thief item has a clear effect both sides can see.
-- Details: [docs/tasks/T91.md](docs/tasks/T91.md)
-
-### T92. Make the guard gear worth picking
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** nothing; not looked at on a phone.
-- **Goal:** Every guard choice gives a power the others do not.
-- Details: [docs/tasks/T92.md](docs/tasks/T92.md)
-
-### T93. Blend at a very cluttered spot drops at once and alerts the guards
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Goal:** A spot that allows no score says so; it does not pose the thief and ping the guards.
-- Details: [docs/tasks/T93.md](docs/tasks/T93.md)
-
 ### T94. Check the unchecked leftovers of finished tasks
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** Only a client joining during the cutscene is left (needs a third client).
 - Details: [docs/tasks/T94.md](docs/tasks/T94.md)
 
-### T95. Minimap waypoint caption spills off the left edge on a phone
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** Caption text scales to fit (code only). Not seen on a phone in Studio yet.
-- **Goal:** On a phone the caption "LOOT 119 (UPSTAIRS)" stays inside the minimap's frame.
-- Details: [docs/tasks/T95.md](docs/tasks/T95.md) (from T43's notes, 2026-12-13)
-
-### T96. Check the unseen phone layouts for overlaps and sizing
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** Tablet fix is in code (ACCUSE and the guard power button moved on tablets); not seen in Studio on a tablet-sized screen.
-- **Goal:** Shop previews, Focus, Sensors and Fast Alarm fit a phone screen without overlapping; checked in code and the emulator.
-- Details: [docs/tasks/T96.md](docs/tasks/T96.md)
-
-### T97. Warn before the shared Studio place is changed or saved
-- **Status:** DONE · **Owner:** Ben's Claude
-- **Next:** nothing; the rule is in "Other rules" above.
-- **Goal:** Anyone rebuilding or syncing the place can see whether unsaved work is in it (T67 is one case), so it is not lost.
-- Details: [docs/tasks/T97.md](docs/tasks/T97.md)
-
-### T98. Decide the exit rule for 7 or more players
-- **Status:** OPEN · **Needs:** Kirtan's decision
-- **Goal:** From 7 players, guards can cover all three doors. Decide whether a fourth exit opens for large rounds.
-- Details: [docs/tasks/T98.md](docs/tasks/T98.md) (from T7's notes)
-
 ### T99. Delete ServerStorage.LobbyBackup once the new lobby is accepted
 - **Status:** OPEN · **Needs:** Ben to accept the lobby (T42)
 - **Goal:** The old lobby backup is removed from the place.
 - Details: [docs/tasks/T99.md](docs/tasks/T99.md)
-
-### T100. Settle what "tokens" means in T73
-- **Status:** OPEN · **Needs:** Kirtan's answer
-- **Goal:** Confirm that T73's "tokens" are today's saved Coins renamed, not a second currency.
-- Details: [docs/tasks/T100.md](docs/tasks/T100.md)
 
 ### T54. Unclaimed task referenced in the notes (take over or close)
 - **Status:** OPEN
@@ -326,12 +168,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Move the X and floor buttons so "Reading Room" and "Map Room" are readable on the large map; check on desktop and phone.
 - **Files:** `src/client/Minimap.client.luau` (button and label placement). Add a `Locks:` line before editing.
 - Details: [docs/tasks/T110.md](docs/tasks/T110.md) (from T43's notes)
-
-### T111. Wall-blast intro: the camera passes through the outer wall
-- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T3
-- **Next:** Code: the wall-blast swoop now ends in front of the thief, on the room side. Not watched in Studio yet.
-- **Files:** `src/client/IntroCutscene.client.luau` (`wallBlastScene`, `swoopBehindCharacter`). Add a `Locks:` line before editing.
-- Details: [docs/tasks/T111.md](docs/tasks/T111.md) (from T3's notes, 2026-12-13)
 
 ### T112. Give the seated Thinker a seat
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T57
@@ -394,11 +230,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Old save, Gem and Robux purchases, chests, roles, mobile.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
-### T124. Bot guards when the lobby is short
-- **Status:** DONE · **Owner:** Ben's Claude · **Added:** 2026-12-13
-- **Next:** Already in the code: `GuardBot.luau` runs a practice guard when a round has no human guard, and `MIN_PLAYERS` is 1. Not played in Studio on a fresh 1-player round; check the guard patrols and reacts.
-- Details: [docs/tasks/T124.md](docs/tasks/T124.md)
-
 ### T125. Guard radio: spotted guards call for backup
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13
 - **Next:** Two-client test passed for the radio: the other guard got the spot (1 position, 3 s). Not yet played: a real beam sighting that triggers it (the `FlashlightService` call).
@@ -455,6 +286,11 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** The checklist is in `docs/telemetry-review.md`. The last-20-rounds view needs real playtest data from the Creator Hub.
 - **Next:** Write the checklist and a one-page view of the last 20 rounds from the `Analytics` events.
 - Details: [docs/tasks/T134.md](docs/tasks/T134.md)
+
+### T135. Rain sound for the Thunderstorm round
+- **Status:** OPEN · **Owner:** (none)
+- **Next:** Add a looping rain sound id to `SoundBank` and play it during the storm.
+- Details: [docs/tasks/T135.md](docs/tasks/T135.md)
 
 ## Notes and follow-ups
 
