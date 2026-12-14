@@ -141,7 +141,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
-- **Status:** OPEN · **Owner:** (none)
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Locks:** src/client/HelpClient.client.luau · since 2026-12-13 23:50 (Claude, Ben's session)
 - **Next:** Kirtan to say what the M key should do.
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
