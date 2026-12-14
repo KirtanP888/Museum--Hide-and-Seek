@@ -147,8 +147,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T106. Every action works on mobile and console, not only with a keyboard
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T36
-- **Next:** Checklist is in docs/tasks/T106.md (every row marked). Needs one phone-emulator and one real-gamepad pass per action; Quests gamepad and the large-map pin gap are open.
-- **Next:** Audit checklist of every action, touch and gamepad.
+- **Next:** A person tries it with a real gamepad. The phone-emulator pass is done; its untried actions (toolbar, tapped prompts, spectator buttons, quest claim, shop buy) are listed in the details.
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
@@ -158,7 +157,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
 - **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** A person tries it on a phone and a gamepad. Skip, save, replay from the help card and hide-during-round were checked on a computer.
+- **Next:** A person tries it with a gamepad and a real phone. Computer and phone emulator are checked.
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
 
 ### T112. Give the seated Thinker a seat

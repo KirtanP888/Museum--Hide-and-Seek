@@ -499,3 +499,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** Kirtan: the four questions at the end of the design
+
+### 2026-12-14 03:00 · T106, T108 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** phone-emulator pass of the touch controls; both stay BLOCKED on a real gamepad
+- **Files Changed:** Tutorial.client.luau (hides under the shop, touch wording), TASKS.md, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: synced by Rojo, then Rojo disconnected
+- **Left over:** actions not tried on a phone are listed in docs/tasks/T106.md; game not published
