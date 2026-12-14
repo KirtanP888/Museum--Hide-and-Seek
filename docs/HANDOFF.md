@@ -459,3 +459,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** Remote `TutorialDone`; attributes `TutorialSeen`, `ReplayTutorial`; saved key `TutorialSeen`
 - **Studio Sync Needed:** no: synced by Rojo; lobby rebuilt in the place (Noise Canister plinth)
 - **Left over:** phone and gamepad checks; `Build.Museum()` needs Kirtan's account (T107, T112)
+
+### 2026-12-14 00:10 · T104, T110, T129, T135 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T110, T129, T135 DONE; T104 one overlap fixed (BLOCKED on Kirtan's confirmation)
+- **Files Changed:** Minimap, HelpClient, SoundBank, TensionEvents, TASKS.md, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: synced by Rojo
+- **Left over:** rain volume by ear; T101 needs Kirtan to say which piece he means

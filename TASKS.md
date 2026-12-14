@@ -136,8 +136,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T104. Thief HUD: fix the top-left corner
-- **Status:** OPEN · **Owner:** (none)
-- **Next:** Kirtan to send a screenshot of the overlap.
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
+- **Next:** Kirtan: is this the top-left mess you meant? The how-to-play card covered the thief's perk panel; it now starts below the HUD (checked on a computer).
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
@@ -160,14 +160,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person tries it on a phone and a gamepad. Skip, save, replay from the help card and hide-during-round were checked on a computer.
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
-
-### T110. Minimap: the room names are hidden under the X and floor buttons
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T43 (minimap labels), T61 (in progress, same file)
-- **Locks:** src/client/Minimap.client.luau · since 2026-12-13 23:50 (Claude, Ben's session)
-- **Note (Ben's Claude, 2026-12-13):** not started. The fix means moving the X and floor buttons or the map, in the file T61 is changing now, and the result needs a look on screen. Wait for T61.
-- **Next:** Move the X and floor buttons so "Reading Room" and "Map Room" are readable on the large map; check on desktop and phone.
-- **Files:** `src/client/Minimap.client.luau` (button and label placement). Add a `Locks:` line before editing.
-- Details: [docs/tasks/T110.md](docs/tasks/T110.md) (from T43's notes)
 
 ### T112. Give the seated Thinker a seat
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T57
@@ -235,12 +227,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Turn off the storm lightning, the screen flashes and the camera shake for players who opt in. Needs the settings store from T131.
 - Details: [docs/tasks/T128.md](docs/tasks/T128.md)
 
-### T129. Colour-blind safe thief and guard markers
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Locks:** src/client/Minimap.client.luau, src/gui/ThiefHud/, src/gui/BlendScore/ · since 2026-12-13 23:50 (Claude, Ben's session)
-- **Next:** Add shapes or icons to the minimap and HUD markers so colour is not the only cue. Not started by Claude (2026-12-13): the minimap is Kirtan's T61 file (in progress, no Locks line), so wait for T61 to merge.
-- Details: [docs/tasks/T129.md](docs/tasks/T129.md)
-
 ### T130. Text size and subtitles for the key narration
 - **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13 · **Depends on:** T131
 - **Next:** A text-size setting and captions for the intro, tutorial and win page.
@@ -256,12 +242,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** The checklist is in `docs/telemetry-review.md`. The last-20-rounds view needs real playtest data from the Creator Hub.
 - **Next:** Write the checklist and a one-page view of the last 20 rounds from the `Analytics` events.
 - Details: [docs/tasks/T134.md](docs/tasks/T134.md)
-
-### T135. Rain sound for the Thunderstorm round
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Locks:** src/shared/SoundBank.luau, src/server/TensionEvents.luau · since 2026-12-13 23:50 (Claude, Ben's session)
-- **Next:** Add a looping rain sound id to `SoundBank` and play it during the storm.
-- Details: [docs/tasks/T135.md](docs/tasks/T135.md)
 
 ## Notes and follow-ups
 

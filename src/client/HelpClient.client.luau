@@ -186,9 +186,20 @@ for i = 1, lineCount do
 end
 
 local CARD_CHROME = 232 -- what the card's title, buttons and padding take, plus a margin around the card
+-- How far down the thief HUD's top-left panels reach (HudController draws them at 1408 x 710 and scales them), so the
+-- card can start below them. 0 when they are not up, or on a phone, where the card sits in the middle.
+local function hudClearance(): number
+	local team = localPlayer.Team
+	if not team or team.Name ~= "Thieves" or Keys.Device() == "Touch" then
+		return 0
+	end
+	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
+	return math.ceil(196 * math.min(viewport.X / 1408, viewport.Y / 710))
+end
+
 local function fitLines()
 	local camera = workspace.CurrentCamera :: Camera
-	local room = math.max(100, camera.ViewportSize.Y - CARD_CHROME)
+	local room = math.max(100, camera.ViewportSize.Y - CARD_CHROME - hudClearance())
 	scroller.Size = UDim2.new(1, 0, 0, math.min(lineList.AbsoluteContentSize.Y, room))
 end
 lineList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitLines);
@@ -306,6 +317,12 @@ local function show(role: string)
 	local touch = Keys.Device() == "Touch"
 	card.AnchorPoint = Vector2.new(if touch then 0.5 else 0, 0.5)
 	card.Position = if touch then UDim2.fromScale(0.5, 0.5) else UDim2.new(0, 12, 0.5, 0)
+	local clearance = hudClearance()
+	if clearance > 0 then
+		card.AnchorPoint = Vector2.zero
+		card.Position = UDim2.fromOffset(12, clearance)
+	end
+	fitLines()
 	if touch then
 		banner.Visible = false
 		bannerId += 1

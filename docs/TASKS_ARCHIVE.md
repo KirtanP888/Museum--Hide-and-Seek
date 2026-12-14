@@ -680,3 +680,12 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 
 ### T133. AFK kick and idle warning
 - **Status:** DONE (2026-12-13) · Details: [docs/tasks/T133.md](tasks/T133.md)
+
+### T135. Rain sound for the Thunderstorm round
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T135.md](tasks/T135.md)
+
+### T110. Minimap: the room names are hidden under the X and floor buttons
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T110.md](tasks/T110.md)
+
+### T129. Colour-blind safe thief and guard markers
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T129.md](tasks/T129.md)
