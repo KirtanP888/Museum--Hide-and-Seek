@@ -122,8 +122,7 @@ RunService.Heartbeat:Connect(function()
 	-- Only touch a label when its text changed: this runs every frame
 	local titleText = if special
 		then "SPECIAL ROUND"
-		elseif alarm
-		then "ALARM! THIEVES, BLEND IN"
+		elseif alarm then "ALARM! THIEVES, BLEND IN"
 		elseif sweeping then "THE SWEEP"
 		elseif left then TITLES[state]
 		else "WAITING FOR PLAYERS"
