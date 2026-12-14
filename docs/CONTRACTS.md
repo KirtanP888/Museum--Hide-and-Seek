@@ -86,12 +86,14 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `PowerCut` | light | `server/PowerCut.luau` |
 | `ReadyAt` | CoinFlip and Distraction tool (server time) | `storage/CoinFlip/CoinThrow.server.luau`, `storage/Distraction/Throw.server.luau` |
 | `Revealing` | localPlayer | `client/RevealClient.client.luau` |
+| `Replaying` | localPlayer | `client/CatchReplay.client.luau` |
 | `Room` | camera | `server/SecurityCameras.server.luau` |
 | `RoundCoins` | player | `server/RoundManager.luau` |
 | `RoundEndsAt` | workspace | `server/RoundManager.luau` |
 | `RoundMap` | workspace | `server/RoundManager.luau` |
 | `RoundResult` | workspace | `server/RoundManager.luau` |
 | `RoundReveal` | workspace | `server/RoundManager.luau` |
+| `RoundReplay` | workspace (JSON: x, y, z, thief, by; the final catch) | `server/RoundManager.luau` |
 | `RoundState` | workspace | `server/RoundManager.luau` |
 | `RoundSummary` | workspace | `server/RoundManager.luau` |
 | `SensorsPlaced` | guard, player | `server/MotionSensors.luau` |

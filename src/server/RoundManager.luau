@@ -223,7 +223,7 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 	if guard then
 		RoundStats.Add(guard, "ThievesCaught", 1)
 	end
-	RoundStats.Caught(thief, guard)
+	RoundStats.Caught(thief, guard, character:GetPivot().Position)
 	if humanRound then
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
@@ -379,6 +379,7 @@ local function runRound()
 	RoundStats.Reset()
 	workspace:SetAttribute("RoundSummary", nil)
 	workspace:SetAttribute("RoundReveal", nil)
+	workspace:SetAttribute("RoundReplay", nil)
 	for _, player in players do
 		player:SetAttribute("RoundCoins", nil)
 	end
@@ -427,6 +428,14 @@ local function runRound()
 	local spots = getHidingSpots()
 	if #spots > 0 then -- set before the summary, so the results card waits for it
 		workspace:SetAttribute("RoundReveal", HttpService:JSONEncode({ seconds = REVEAL_SECONDS, spots = spots }))
+	end
+	local replay = RoundStats.LastCatch()
+	if replay then -- the final catch, replayed after the reveal and before the summary
+		local at = replay.position
+		workspace:SetAttribute(
+			"RoundReplay",
+			HttpService:JSONEncode({ x = at.X, y = at.Y, z = at.Z, thief = replay.thief, by = replay.by })
+		)
 	end
 	local outcome = RoundRules.Outcome(
 		thievesWon == true,

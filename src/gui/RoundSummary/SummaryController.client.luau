@@ -258,7 +258,10 @@ local function update()
 	if summary and not dismissed then
 		fill(summary)
 	end
-	gui.Enabled = summary ~= nil and not dismissed and not localPlayer:GetAttribute("Revealing")
+	gui.Enabled = summary ~= nil
+		and not dismissed
+		and not localPlayer:GetAttribute("Revealing")
+		and not localPlayer:GetAttribute("Replaying")
 end
 
 close.Activated:Connect(function()
@@ -276,5 +279,6 @@ workspace:GetAttributeChangedSignal("RoundState"):Connect(function()
 end)
 workspace:GetAttributeChangedSignal("RoundSummary"):Connect(update)
 localPlayer:GetAttributeChangedSignal("Revealing"):Connect(update)
+localPlayer:GetAttributeChangedSignal("Replaying"):Connect(update) -- the final-catch replay holds the card back too
 localPlayer:GetAttributeChangedSignal("RoundCoins"):Connect(update) -- paid just after the summary is sent
 update()

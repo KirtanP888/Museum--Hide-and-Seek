@@ -411,3 +411,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** `ReadyAt` row now also lists the Distraction tool
 - **Studio Sync Needed:** yes: Rojo sync for the new storage tool and the three scripts (no museum rebuild). Lobby plinth needs a `studio/build_lobby.luau` rebuild once it exists. Not run in Studio.
 - **Left over:** lobby plinth; two-client check that a guard walks to the bang and the blend does not drop
+
+### 2026-12-13 · T126, T127 · Claude (Code)
+- **Agent:** Claude (Code, this session)
+- **Task:** T127 round-end replay of the final catch (BLOCKED on a two-client Studio check)
+- **Files Changed:** src/client/CatchReplay.client.luau (new), src/server/RoundStats.luau, src/server/RoundManager.luau, src/gui/RoundSummary/SummaryController.client.luau, docs/CONTRACTS.md, docs/tasks/T127.md, TASKS.md
+- **Contract Changes:** new workspace attribute `RoundReplay` and player attribute `Replaying` (rows in CONTRACTS.md)
+- **Studio Sync Needed:** yes: Rojo sync for the four scripts (no museum rebuild). Not run in Studio.
+- **Left over:** two-client check (replay plays for both, card waits for it, Space skips); T126 still needs the lobby plinth and a Studio check

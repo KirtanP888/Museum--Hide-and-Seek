@@ -52,6 +52,7 @@ local startedAt = 0
 local thieves: { { player: Player, name: string } } = {}
 local guards: { { player: Player, name: string } } = {}
 local caught: { [Player]: { at: number, by: string? } } = {}
+local lastCatch: { thief: string, by: string?, position: Vector3 }? = nil
 
 local RoundStats = {}
 
@@ -59,6 +60,7 @@ function RoundStats.Reset()
 	stats = {}
 	thieves, guards, caught = {}, {}, {}
 	startedAt = 0
+	lastCatch = nil
 end
 
 -- Called when the museum opens, with the roles everyone has.
@@ -72,10 +74,19 @@ function RoundStats.Begin(thiefPlayers: { Player }, guardPlayers: { Player })
 	end
 end
 
-function RoundStats.Caught(thief: Player, guard: Player?)
+function RoundStats.Caught(thief: Player, guard: Player?, position: Vector3?)
 	if not caught[thief] then
-		caught[thief] = { at = workspace:GetServerTimeNow() - startedAt, by = if guard then guard.DisplayName else nil }
+		local by = if guard then guard.DisplayName else nil
+		caught[thief] = { at = workspace:GetServerTimeNow() - startedAt, by = by }
+		if position then
+			lastCatch = { thief = thief.DisplayName, by = by, position = position }
+		end
 	end
+end
+
+-- Where the most recent thief was caught, for the replay at the end of the round; nil when no one was caught.
+function RoundStats.LastCatch(): { thief: string, by: string?, position: Vector3 }?
+	return lastCatch
 end
 
 function RoundStats.Add(player: Player, stat: string, amount: number)
