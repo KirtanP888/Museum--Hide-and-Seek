@@ -1331,7 +1331,7 @@ function rooms.Modern(p)
 	abstract(p, -146, 80.8, SOUTH, 3)
 	abstract(p, -146, 79.2, NORTH, 4)
 	abstract(p, -165.2, 64, EAST, 5)
-	abstract(p, -166.8, 64, WEST, 6)
+	abstract(p, -166.8, 64, WEST, 11) -- seed 6 left the blue and black top edges coplanar
 	abstract(p, -185, 76, EAST, 7)
 	abstract(p, -112, 45, SOUTH, 8)
 	abstract(p, -73, 88, WEST, 9)
