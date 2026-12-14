@@ -6,8 +6,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 
--- TODO: placeholder. An empty id plays nothing and costs nothing. Replace each one with a real `rbxassetid://` upload.
-local TODO = ""
+-- The `rbxassetid://` ids are free Creator Store audio. An empty id plays nothing and costs nothing.
 
 export type Def = {
 	Id: string,
@@ -29,7 +28,7 @@ local SoundBank = {
 SoundBank.Defs = {
 	-- Ambient beds, one per wing that holds the exhibit, and the atrium (see AmbientAudio)
 	AmbientClockwork = {
-		Id = TODO,
+		Id = "rbxassetid://88627025242995",
 		Volume = 0.25,
 		Pitch = NumberRange.new(1, 1),
 		Looped = true,
@@ -37,7 +36,7 @@ SoundBank.Defs = {
 		MaxDistance = 75,
 	},
 	AmbientSteam = {
-		Id = TODO,
+		Id = "rbxassetid://9120247081",
 		Volume = 0.2,
 		Pitch = NumberRange.new(1, 1),
 		Looped = true,
@@ -45,7 +44,7 @@ SoundBank.Defs = {
 		MaxDistance = 75,
 	},
 	AmbientWater = {
-		Id = TODO,
+		Id = "rbxassetid://9120570661",
 		Volume = 0.25,
 		Pitch = NumberRange.new(1, 1),
 		Looped = true,
@@ -53,7 +52,7 @@ SoundBank.Defs = {
 		MaxDistance = 85,
 	},
 	AmbientWind = {
-		Id = TODO,
+		Id = "rbxassetid://5799870105",
 		Volume = 0.2,
 		Pitch = NumberRange.new(0.95, 1.05),
 		Looped = true,
@@ -61,7 +60,7 @@ SoundBank.Defs = {
 		MaxDistance = 85,
 	},
 	AmbientAtrium = {
-		Id = TODO,
+		Id = "rbxassetid://9116328633",
 		Volume = 0.15,
 		Pitch = NumberRange.new(1, 1),
 		Looped = true,
@@ -70,7 +69,7 @@ SoundBank.Defs = {
 	},
 
 	-- Heartbeat that a thief hears when a guard is close (ThiefAudio). Volume and speed are driven from these ranges.
-	Heartbeat = { Id = TODO, Volume = 0.9, Pitch = NumberRange.new(0.9, 1.7), Looped = true },
+	Heartbeat = { Id = "rbxassetid://6202853067", Volume = 0.9, Pitch = NumberRange.new(0.9, 1.7), Looped = true },
 
 	-- Foley
 	FlashlightClick = {
@@ -80,7 +79,13 @@ SoundBank.Defs = {
 		MinDistance = 6,
 		MaxDistance = 40,
 	},
-	CameraStatic = { Id = TODO, Volume = 0.6, Pitch = NumberRange.new(0.9, 1.15), MinDistance = 8, MaxDistance = 55 },
+	CameraStatic = {
+		Id = "rbxassetid://9118013971",
+		Volume = 0.6,
+		Pitch = NumberRange.new(0.9, 1.15),
+		MinDistance = 8,
+		MaxDistance = 55,
+	},
 	FuseTrip = {
 		Id = "rbxasset://sounds/switch.mp3",
 		Volume = 1,
@@ -99,7 +104,7 @@ SoundBank.Defs = {
 
 	-- The thieves' helicopter in the intro (IntroCutscene), heard from the camera
 	HeliRotor = {
-		Id = TODO,
+		Id = "rbxassetid://18630771616",
 		Volume = 0.8,
 		Pitch = NumberRange.new(1, 1),
 		Looped = true,
