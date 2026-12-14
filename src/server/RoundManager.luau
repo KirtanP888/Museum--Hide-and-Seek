@@ -220,12 +220,24 @@ local function returnToLobby(player: Player)
 	if not ok and player.Parent == Players and not player.Team then
 		warn(`Lobby respawn failed for {player.UserId}: {reason}`)
 		local character = player.Character
+		ThiefController.ResetMovement(player)
+		ArtifactService.Drop(player)
+		for _, container in { character, player:FindFirstChildOfClass("Backpack") } do
+			for _, item in container:GetChildren() do
+				if item:IsA("Tool") then
+					item:Destroy()
+				end
+			end
+		end
 		if character and spawnPad and spawnPad:IsA("SpawnLocation") then
 			character:PivotTo(spawnPad.CFrame + Vector3.yAxis * 3)
 		end
 		task.wait(1)
 		if player.Parent == Players and not player.Team and workspace:GetAttribute("RoundState") ~= "InGame" then
-			player:LoadCharacterAsync()
+			local loaded, retryError = pcall(player.LoadCharacterAsync, player)
+			if not loaded and player.Parent == Players then
+				warn(`Lobby respawn retry failed for {player.UserId}: {retryError}`)
+			end
 		end
 	end
 end
