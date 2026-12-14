@@ -188,7 +188,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T117.md](docs/tasks/T117.md)
 
 ### T118. Shop overhaul 2/7: bigger catalogue and saved-data model
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T117
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T117
+- Locks: src/shared/CosmeticCatalogue.luau, tests/catalogue.luau, .github/workflows/ci.yml · since 2026-12-13 23:50 (Ben's Claude)
 - **Next:** Add rarity, Gem/Robux prices, bundles, limited offers; old saves must load unchanged.
 - Details: [docs/tasks/T118.md](docs/tasks/T118.md)
 
