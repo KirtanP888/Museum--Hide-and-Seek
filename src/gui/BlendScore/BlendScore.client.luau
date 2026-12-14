@@ -26,7 +26,12 @@ local player = Players.LocalPlayer
 
 local panel = Ui.box(gui, 0, 0, 420, 92, PANEL, 8)
 panel.AnchorPoint = Vector2.new(0.5, 0)
-panel.Position = UDim2.fromScale(0.5, 0.11) -- high up, so the thief can see their statue while lining it up
+local function positionPanel()
+	-- Clear the fixed-height round clock on small screens.
+	panel.Position = UDim2.new(0.5, 0, 0, math.max(62, gui.AbsoluteSize.Y * 0.11))
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionPanel)
+positionPanel()
 Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = panel })
 
 local function label(y: number, size: number): TextLabel

@@ -379,6 +379,7 @@ local function placeOpenButton()
 	openButton.Visible = not shown
 		and workspace:GetAttribute("RoundState") ~= nil
 		and not localPlayer:GetAttribute("TabletOpen")
+		and not localPlayer:GetAttribute("IntroPlaying")
 		and not localPlayer:GetAttribute("ShopOpen") -- the button would draw over the shop
 		and (localPlayer.Team == nil or Keys.Device() == "Touch")
 	if openButton.Visible then

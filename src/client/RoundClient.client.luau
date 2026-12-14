@@ -67,6 +67,14 @@ local clock = createLabel(16, 23, Enum.Font.GothamBold)
 local detail = createLabel(39, 13, Enum.Font.Gotham)
 gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
+local function sizeClock()
+	local compact = workspace:GetAttribute("RoundState") == "InGame"
+	panel.Size = UDim2.fromOffset(if compact then math.min(300, gui.AbsoluteSize.X * 0.38) else 300, 56)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeClock)
+workspace:GetAttributeChangedSignal("RoundState"):Connect(sizeClock)
+sizeClock()
+
 local function getDetail(state: string): string
 	if state == "PostGame" then
 		return workspace:GetAttribute("RoundResult") or ""

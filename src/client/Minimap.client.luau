@@ -305,9 +305,32 @@ glyph(pinDot, "P")
 local large = false
 local pin: Vector3? = nil
 
+local notice = Instance.new("TextLabel")
+notice.AnchorPoint = Vector2.new(0.5, 0)
+notice.ZIndex = 11
+notice.Size = UDim2.new(1, 0, 0, 24)
+notice.BackgroundColor3 = CONFIG.BackColor
+notice.BackgroundTransparency = 0.25
+notice.Font = CONFIG.Font
+notice.TextScaled = true
+notice.TextWrapped = false
+Instance.new("UITextSizeConstraint", notice).MaxTextSize = 15
+notice.TextColor3 = CONFIG.PingColor
+notice.Visible = false
+notice.Parent = panel
+local noticeCorner = Instance.new("UICorner")
+noticeCorner.CornerRadius = UDim.new(0, 8)
+noticeCorner.Parent = notice
+
 local function layout()
 	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
-	local height = math.clamp(viewport.Y * CONFIG.HeightFraction, CONFIG.MinHeight, CONFIG.MaxHeight)
+	local short = viewport.Y <= 500 and not large
+	local height =
+		math.clamp(math.min(viewport.Y, viewport.X) * CONFIG.HeightFraction, CONFIG.MinHeight, CONFIG.MaxHeight)
+	-- The top row of TouchControls starts 170 px from the bottom. Leave space for the floor and distance too.
+	if short then
+		height = math.clamp(gui.AbsoluteSize.Y - 170 - 60, 80, CONFIG.MinHeight)
+	end
 	if large then
 		height =
 			math.min(viewport.Y * CONFIG.LargeFraction - CONFIG.TopBar - 24, viewport.X * 0.9 * planHeight / planWidth)
@@ -316,10 +339,13 @@ local function layout()
 	panel.AnchorPoint = if large then Vector2.new(0.5, 0.5) else Vector2.new(1, 0)
 	panel.Position = if large
 		then UDim2.new(0.5, 0, 0.5, (CONFIG.TopBar - 24) / 2)
+		elseif short then UDim2.new(1, -CONFIG.Margin, 0, 32)
 		else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
+	notice.Position = if short then UDim2.fromScale(0.5, 0) else UDim2.new(0.5, 0, 1, 26)
 	floorButton.Position = if large then UDim2.fromOffset(0, -CONFIG.TopBar) else UDim2.fromOffset(0, -30)
 	closeButton.Position = if large then UDim2.new(1, 0, 0, -CONFIG.TopBar) else UDim2.new(1, -4, 0, 4)
-	floorButton.Size = UDim2.fromOffset(if large then 160 else 120, if large then 44 else 28)
+	floorButton.Size =
+		UDim2.fromOffset(if large then 160 else math.min(120, panel.Size.X.Offset), if large then 44 else 28)
 	gui.DisplayOrder = if large then CONFIG.LargeDisplayOrder else CONFIG.DisplayOrder
 	closeButton.Visible = large
 	pinHint.Visible = large and height * planWidth / planHeight >= CONFIG.HintWidth
@@ -339,6 +365,7 @@ end)
 layout()
 local camera = workspace.CurrentCamera :: Camera
 camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layout)
 
 -- Markers ---------------------------------------------------------------------
@@ -508,23 +535,6 @@ local pingSound = Instance.new("Sound")
 pingSound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
 pingSound.Parent = SoundService
 
-local notice = Instance.new("TextLabel")
-notice.AnchorPoint = Vector2.new(0.5, 0)
-notice.Position = UDim2.new(0.5, 0, 1, 26)
-notice.Size = UDim2.new(1, 0, 0, 24)
-notice.BackgroundColor3 = CONFIG.BackColor
-notice.BackgroundTransparency = 0.25
-notice.Font = CONFIG.Font
-notice.TextScaled = true
-notice.TextWrapped = false
-Instance.new("UITextSizeConstraint", notice).MaxTextSize = 15
-notice.TextColor3 = CONFIG.PingColor
-notice.Visible = false
-notice.Parent = panel
-local noticeCorner = Instance.new("UICorner")
-noticeCorner.CornerRadius = UDim.new(0, 8)
-noticeCorner.Parent = notice
-
 local pings = 0
 
 -- `positions` is nil for a thief, who is only warned.
@@ -579,7 +589,7 @@ RunService.RenderStepped:Connect(function()
 	local mode = getMode()
 	-- Equipping the tablet from the large map used to trap its modal button over the feeds.
 	local tablet = localPlayer:GetAttribute("TabletOpen") == true
-	gui.Enabled = mode ~= nil and not tablet
+	gui.Enabled = mode ~= nil and not tablet and not localPlayer:GetAttribute("IntroPlaying")
 	if tablet and mode then
 		if large then
 			setLarge(false)
