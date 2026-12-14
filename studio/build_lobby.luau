@@ -194,7 +194,12 @@ local function station(title, slot, side, options)
 	local sign = part(decor, slot .. "Sign", Vector3.new(0.3, 2, 30), wallX - side * 0.15, 11, -8, BLACK)
 	text(surface(sign, face), "Title", title, 0.1, 0.8, CREAM)
 	for i, option in options do
-		local z = -8 + (i - 2.5) * 7
+		-- Stations of up to five plinths keep 7 studs apart; a sixth plinth (the thief wall) squeezes them to fit
+		local spacing, centre = 7, 2.5
+		if #options > 5 then
+			spacing, centre = 26 / #options, (#options + 1) / 2
+		end
+		local z = -8 + (i - centre) * spacing
 		local plinth =
 			part(loadouts, option.Name, Vector3.new(4, 3.4, 4), wallX - side * 4, 1.7, z, CREAM, Enum.Material.Marble)
 		plinth:SetAttribute("Slot", slot)
@@ -354,6 +359,24 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 			local grey = Color3.fromRGB(163, 162, 165)
 			part(decor, "DecoyBody", Vector3.new(0.8, 1.2, 0.6), x, y + 0.6, z, grey)
 			part(decor, "DecoyHead", Vector3.new(0.6, 0.6, 0.6), x, y + 1.5, z, grey).Shape = Enum.PartType.Ball
+		end,
+	},
+	{
+		Name = "Distraction",
+		Label = "Noise Canister",
+		Blurb = "Throw it: where it pops, guards walk to the bang",
+		Display = function(x, y, z)
+			local canister = part(
+				decor,
+				"Canister",
+				Vector3.new(1.6, 0.9, 0.9),
+				x,
+				y + 0.6,
+				z,
+				Color3.fromRGB(115, 118, 128),
+				Enum.Material.Metal
+			)
+			canister.Shape = Enum.PartType.Cylinder
 		end,
 	},
 })
