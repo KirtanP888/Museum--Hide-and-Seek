@@ -406,7 +406,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T126. Thief distraction item
 - **Status:** IN PROGRESS · **Owner:** Claude (Code, this session) · **Added:** 2026-12-13 · **Depends on:** T91
-- **Locks:** src/storage/Distraction/ (new), src/server/DecoyService.luau (pattern only, no edit yet), docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
+- **Locks:** src/storage/Distraction/ (new), src/server/RoundManager.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
 - **Next:** A cheap throwable that makes a noise and pulls guards for a few seconds.
 - Details: [docs/tasks/T126.md](docs/tasks/T126.md)
 
