@@ -26,3 +26,12 @@ The release targets Night at the Museum (universe 10784536876, place 92148171243
 All nine were created off sale, and the prices and IDs were read back from Roblox. Check T141 for activation and publication status.
 
 The server checks paid chest eligibility before recording a new receipt. It acknowledges an already fulfilled receipt without rolling again. Run `lune run tests/receipts` for the simulated purchase and retry checks. Real payment testing still requires the owner's test plan and a separate spending decision.
+
+## Achievement badges
+
+Created at zero cost in universe 10784536876. Local test players skip live awards.
+
+- FirstWin · 1869648991145871
+- FirstHeist · 2206975323588446
+- FirstCatch · 2083468617792624
+- TenWins · 1906624266672853
