@@ -115,7 +115,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T67.md](docs/tasks/T67.md)
 
 ### T83. Remote validation audit, SoundBank and catalogue IDs
-- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: src/shared/SoundBank.luau · since 2026-12-13 23:05 (Ben's Claude)
 - **Next:** A person uploads the 8 missing sounds and creates the passes and packs; then paste the ids.
 - **Goal:** Each handler in `docs/CONTRACTS.md` section 1 is audited and fixed or noted; no empty `TODO` sound id is left; the pass and …
 - Details: [docs/tasks/T83.md](docs/tasks/T83.md)
