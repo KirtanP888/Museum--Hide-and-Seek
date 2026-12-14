@@ -531,3 +531,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** guard toolbar and spectator buttons (3+ players) not tried; no real phone or gamepad
+
+### 2026-12-13 23:55 · T118 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T118 first slice (released, OPEN; draft PR 96, not merged)
+- **Files Changed:** on `claude/t118-draft` only: CosmeticCatalogue.luau, tests/catalogue.luau, ci.yml
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. Studio lock released; `studio/MuseumHeist.rbxl` was not re-exported (still has `LobbyBackup`)
+- **Left over:** waits on Kirtan's four questions in docs/SHOP_DESIGN.md; `graphify` is not installed here, so the graph is stale
