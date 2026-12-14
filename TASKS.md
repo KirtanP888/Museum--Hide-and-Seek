@@ -412,7 +412,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T126.md](docs/tasks/T126.md)
 
 ### T127. Round-end replay
-- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, this session) · **Added:** 2026-12-13
+- **Locks:** src/server/RoundStats.luau, src/server/RoundManager.luau, src/client/CatchReplay.client.luau (new), src/gui/RoundSummary/SummaryController.client.luau, docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
 - **Next:** After a round, a short camera replay of the biggest theft or final catch.
 - Details: [docs/tasks/T127.md](docs/tasks/T127.md)
 
