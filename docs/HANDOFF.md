@@ -571,3 +571,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** Remotes `BuyBundle`, `OpenChest`, `ChestResult`, `SetGuarantee`, `PlayEmote`; new attributes; new `Equipped` keys (see docs/CONTRACTS.md)
 - **Studio Sync Needed:** yes: Rojo sync (the shared place does not have the shop yet)
 - **Left over:** the checks in T121 to T123; product and pass ids; game not published
+
+### 2026-12-14 12:45 · T121, T122 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** shop synced to the shared place and checked (T122 DONE; T121 BLOCKED on a real controller; T119, T120 still on ids)
+- **Files Changed:** ChestOpening, LobbyShop.client (PR 99: movement freeze, gamepad selection)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: synced by Rojo from main, then disconnected
+- **Left over:** real controller; Robux once ids exist; a failed save during a chest; game not published
