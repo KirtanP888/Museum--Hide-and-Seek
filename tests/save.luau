@@ -17,11 +17,17 @@ local writes = 0
 local duringWrite: (() -> ())? = nil
 
 local pauseBeforeCommit = false
+local failNextWrite = false
+local writeWarnings = 0
 local store = {}
 function store:GetAsync()
 	return stored
 end
 function store:UpdateAsync(_, transform)
+	if failNextWrite then
+		failNextWrite = false
+		error("simulated write failure")
+	end
 	if pauseBeforeCommit then
 		coroutine.yield()
 	end
@@ -63,7 +69,15 @@ function Players:GetPlayers()
 end
 player.Parent = Players
 
-local remote = { OnServerEvent = { Connect = function() end } } -- TutorialDone and SetSetting, which Start listens to
+local done
+local tutorial = {
+	OnServerEvent = {
+		Connect = function(_, callback)
+			done = callback
+		end,
+	},
+}
+local setting = { OnServerEvent = { Connect = function() end } }
 
 local services = {
 	Players = Players,
@@ -77,7 +91,7 @@ local services = {
 			return "[]"
 		end,
 	},
-	ReplicatedStorage = setmetatable({ TutorialDone = remote, SetSetting = remote }, {
+	ReplicatedStorage = setmetatable({ TutorialDone = tutorial, SetSetting = setting }, {
 		__index = function(_, name)
 			return name
 		end,
@@ -90,6 +104,10 @@ local function run(path: string): any
 	return luau.load(fs.readFile(path), { debugName = path, injectGlobals = true, environment = environment })()
 end
 environment = {
+	warn = function(message)
+		assert(message:find("simulated write failure"), message)
+		writeWarnings += 1
+	end,
 	game = {
 		GetService = function(_, name)
 			return services[name]
@@ -184,3 +202,30 @@ assert(coroutine.resume(saving))
 assert(coroutine.resume(shutdown))
 assert(coroutine.status(shutdown) == "dead" and writes == 4 and stored.Coins == 1319)
 print("The rejoin kept the reward and overlapping exit hooks wrote once")
+
+-- A brand new profile should see the tutorial exactly once. Its first reward
+-- can land after the exit write has already taken its snapshot.
+pauseBeforeCommit = false
+stored = nil
+player.Parent = Players
+added(player)
+assert(attributes.DataReady and attributes.Coins == 0 and attributes.TutorialSeen == nil)
+done(player)
+assert(attributes.TutorialSeen and PlayerDataService.IsReady(player))
+duringWrite = function()
+	PlayerDataService.AddCoins(player, 60)
+end
+removing(player)
+added(player)
+assert(attributes.TutorialSeen and attributes.Coins == 60, "last reward lost during the exit write")
+print("A fresh profile kept its tutorial completion and last reward")
+
+-- One transient failure on the final write used to discard the dirty profile.
+PlayerDataService.AddCoins(player, 10)
+failNextWrite = true
+local retry = coroutine.create(removing)
+assert(coroutine.resume(retry, player))
+assert(coroutine.status(retry) == "suspended" and stored.Coins == 60, "failed exit write discarded the profile")
+assert(coroutine.resume(retry))
+assert(coroutine.status(retry) == "dead" and stored.Coins == 70 and writeWarnings == 1)
+print("A transient failure on exit was retried")

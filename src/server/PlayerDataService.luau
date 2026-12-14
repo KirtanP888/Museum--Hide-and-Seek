@@ -324,7 +324,13 @@ function PlayerDataService.Start()
 			return
 		end
 		exiting[player] = true
-		PlayerDataService.Save(player)
+		-- There is no next autosave on exit. Retry once for a late reward or a transient error.
+		if not PlayerDataService.Save(player) then
+			task.wait(1)
+		end
+		if dirty[player] then
+			PlayerDataService.Save(player)
+		end
 		exiting[player] = nil
 		profiles[player], failed[player], dirty[player], revision[player] = nil, nil, nil, nil
 	end
