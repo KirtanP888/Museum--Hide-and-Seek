@@ -1,6 +1,6 @@
 # Release notes: the shop update
 
-Not published yet. A person publishes from Studio after the ids below are in.
+The release targets Night at the Museum (universe 10784536876, place 92148171243348).
 
 ## For players
 - The gift shop is redesigned, with rarities, bundles and featured pieces.
@@ -9,13 +9,20 @@ Not published yet. A person publishes from Studio after the ids below are in.
 - A Role Guarantee pass picks your side, without overruling another player three rounds running.
 - Saved items, Gems and purchases from before are kept.
 
-## Before publishing
-Paste these ids from the Creator Dashboard (all are 0 today, so their buttons say "Soon"):
+## Verified catalogue
 
-| File | What |
-|---|---|
-| `src/shared/CosmeticCatalogue.luau` | VIP, 2x Coins and Role Guarantee game passes |
-| `src/shared/CosmeticCatalogue.luau` | Small, Medium and Large Gem packs; Night Shift bundle; Curator's Crown |
-| `src/shared/ChestCatalogue.luau` | Royal Chest |
+| Offer | Type | Roblox ID | Base price in Robux |
+|---|---|---|---|
+| VIP | Pass | 2120366088 | 199 |
+| 2x Gems | Pass | 2123632299 | 249 |
+| Role Guarantee | Pass | 2120647877 | 349 |
+| Pile of Gems | Developer product | 3746002213 | 49 |
+| Bag of Gems | Developer product | 3746002322 | 129 |
+| Chest of Gems | Developer product | 3746002415 | 299 |
+| Night Shift | Developer product | 3746002466 | 199 |
+| Curator's Crown | Developer product | 3746002490 | 149 |
+| Royal Chest | Developer product | 3746002518 | 99 |
 
-Then run the Robux lines of `docs/tasks/T123.md`, which have not been run.
+All nine were created off sale, and the prices and IDs were read back from Roblox. Check T141 for activation and publication status.
+
+The server checks paid chest eligibility before recording a new receipt. It acknowledges an already fulfilled receipt without rolling again. Run `lune run tests/receipts` for the simulated purchase and retry checks. Real payment testing still requires the owner's test plan and a separate spending decision.
