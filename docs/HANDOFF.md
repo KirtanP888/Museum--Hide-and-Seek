@@ -363,3 +363,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** Kirtan's answers on the Role Guarantee rule, odds and prices (T117)
+
+### 2026-12-13 19:40 · T111, T112 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T111 wall-blast swoop ends on the room side (DONE, not watched); T112 Thinker seat moved under its hips (BLOCKED on a builder run); T110 not started (waits for T61)
+- **Files Changed:** src/client/IntroCutscene.client.luau, studio/museum/People.luau, TASKS.md, docs/tasks/T111, T112
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for IntroCutscene; `Build.Museum()` for the Thinker seat (builder lock)
+- **Left over:** watch the wall-blast swoop in Studio; check the seated Thinker after a rebuild; T110 minimap buttons

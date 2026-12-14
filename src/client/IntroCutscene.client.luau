@@ -776,7 +776,9 @@ end
 
 -- The final move: the camera arcs round to the side of the local character and settles behind it, where the default
 -- camera sits, while the bars slide away and the field of view returns to the game's.
-local function swoopBehindCharacter(seconds: number)
+-- Ends the camera 12 studs behind the character, or in front of it when `inFront` (T111: a wall-blast thief stands just
+-- inside the wall facing in, so "behind" would be outside the wall).
+local function swoopBehindCharacter(seconds: number, inFront: boolean?)
 	-- The server moves everyone into the museum as the game starts, so the swoop waits for that and follows the character.
 	local waited = os.clock()
 	while workspace:GetAttribute("RoundState") ~= "InGame" and os.clock() - waited < 2 do
@@ -804,7 +806,7 @@ local function swoopBehindCharacter(seconds: number)
 			break
 		end
 		local focus = root.Position + Vector3.yAxis * 2
-		local behind = root.Position - root.CFrame.LookVector * 12 + Vector3.yAxis * 5
+		local behind = root.Position + root.CFrame.LookVector * (if inFront then 12 else -12) + Vector3.yAxis * 5
 		local side = root.Position + root.CFrame.RightVector * 14 + Vector3.yAxis * 10 -- the bend of the arc
 		local goal = CFrame.lookAt(behind, focus)
 		local position = start.Position:Lerp(side, eased):Lerp(side:Lerp(behind, eased), eased) -- quadratic Bezier
@@ -930,7 +932,11 @@ local function play(kind: string, entry: CFrame)
 	end
 
 	endScene()
-	local swooped, swoopError = pcall(swoopBehindCharacter, if skipped then SWOOP_SKIPPED else SWOOP)
+	local swooped, swoopError = pcall(
+		swoopBehindCharacter,
+		if skipped then SWOOP_SKIPPED else SWOOP,
+		kind == "WallBlast"
+	)
 	if not swooped then
 		warn(`Intro cutscene swoop failed: {swoopError}`)
 	end

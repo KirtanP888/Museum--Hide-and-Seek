@@ -74,7 +74,7 @@ function People.Statue(parent: Instance, name: string, base: CFrame, scale: numb
 		seat.CanTouch = false
 		seat.Material = Enum.Material.Marble
 		seat.Color = MARBLE
-		seat.CFrame = origin * CFrame.new(0, 0.8 * k, 1.1 * k)
+		seat.CFrame = origin * CFrame.new(0, 0.8 * k, 0) -- under the hips (T112); it was 1.1 studs behind them
 		seat.Parent = model
 	end
 
