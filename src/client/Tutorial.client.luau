@@ -1,0 +1,226 @@
+--!strict
+-- First-time tutorial (T108): five short slides when a player loads into the lobby, about 75 seconds in all. It never
+-- takes over the screen: it sits at the bottom and does not block movement. Skip is always on screen, and works from the
+-- keyboard (Escape, Backspace, Enter, Space) and the gamepad (B). Once it is skipped or finished the player is marked
+-- `TutorialSeen`; that mark is for this session only, so it returns on the next visit. Key names come from the input
+-- actions (see `Keys`), not written here.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
+
+local PANEL = Color3.fromRGB(18, 20, 26)
+local WHITE = Color3.fromRGB(240, 240, 245)
+local GOLD = Color3.fromRGB(224, 163, 106)
+local SKIP_KEYS = {
+	[Enum.KeyCode.Escape] = true,
+	[Enum.KeyCode.Backspace] = true,
+	[Enum.KeyCode.Return] = true,
+	[Enum.KeyCode.Space] = true,
+	[Enum.KeyCode.ButtonB] = true,
+}
+
+local localPlayer = Players.LocalPlayer
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+
+-- The key a player presses to take a pose or grab (the engine's prompt key: E, or X on a gamepad).
+local function promptKey(): string
+	return if Keys.Device() == "Gamepad" then "X" else "E"
+end
+
+-- Each slide: a title, its text, and how long it stays up (seconds).
+local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
+	{
+		title = "THE HEIST",
+		seconds = 14,
+		body = function()
+			return "Thieves steal artifacts and get them out through an exit. Guards try to catch them before they leave."
+		end,
+	},
+	{
+		title = "THIEVES: BLEND IN",
+		seconds = 16,
+		body = function()
+			return `Stand by a figure and take its pose ([{promptKey()}] or the take-over key). Example: a thief copies a `
+				.. `statue's pose and stands still. A guard who looks closely sees a person, not a statue.`
+		end,
+	},
+	{
+		title = "GUARDS: SEARCH",
+		seconds = 16,
+		body = function()
+			return `Pick a tool with the number keys (flashlight, tablet, sensor). Shine the flashlight on a thief to `
+				.. `break its pose. Accuse with [{Keys.Get("AccuseInput", "Accuse")}] only when you are sure.`
+		end,
+	},
+	{
+		title = "LOOT AND EXITS",
+		seconds = 14,
+		body = function()
+			return `The minimap shows the nearest loot or exit. Hold [{promptKey()}] to grab. `
+				.. `Press [{Keys.Get("MapInput", "Toggle")}] for the large map.`
+		end,
+	},
+	{
+		title = "ANY TIME",
+		seconds = 12,
+		body = function()
+			return `Press [{Keys.Get("HelpInput", "Help")}] to see your keys and role again. This tutorial will not `
+				.. `show again this visit.`
+		end,
+	},
+}
+
+local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton, TextButton)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Tutorial"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 40
+	gui.Parent = playerGui
+
+	local panel = Instance.new("Frame")
+	panel.AnchorPoint = Vector2.new(0.5, 1)
+	panel.Position = UDim2.fromScale(0.5, 0.97)
+	panel.Size = UDim2.fromScale(0.6, 0.3)
+	panel.BackgroundColor3 = PANEL
+	panel.BackgroundTransparency = 0.1
+	panel.BorderSizePixel = 0
+	panel.Parent = gui
+	local panelSize = Instance.new("UISizeConstraint")
+	panelSize.MaxSize = Vector2.new(640, 230)
+	panelSize.MinSize = Vector2.new(280, 150)
+	panelSize.Parent = panel
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = panel
+
+	local progress = Instance.new("TextLabel")
+	progress.BackgroundTransparency = 1
+	progress.Position = UDim2.fromScale(0.04, 0.06)
+	progress.Size = UDim2.fromScale(0.5, 0.1)
+	progress.Font = Enum.Font.GothamMedium
+	progress.TextColor3 = GOLD
+	progress.TextScaled = true
+	progress.TextXAlignment = Enum.TextXAlignment.Left
+	progress.Parent = panel
+
+	local title = Instance.new("TextLabel")
+	title.BackgroundTransparency = 1
+	title.Position = UDim2.fromScale(0.04, 0.16)
+	title.Size = UDim2.fromScale(0.92, 0.14)
+	title.Font = Enum.Font.GothamBold
+	title.TextColor3 = WHITE
+	title.TextScaled = true
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Parent = panel
+
+	local body = Instance.new("TextLabel")
+	body.BackgroundTransparency = 1
+	body.Position = UDim2.fromScale(0.04, 0.32)
+	body.Size = UDim2.fromScale(0.92, 0.36)
+	body.Font = Enum.Font.GothamMedium
+	body.TextColor3 = WHITE
+	body.TextScaled = true
+	body.TextWrapped = true
+	body.TextXAlignment = Enum.TextXAlignment.Left
+	body.TextYAlignment = Enum.TextYAlignment.Top
+	body.Parent = panel
+	local bodySize = Instance.new("UITextSizeConstraint")
+	bodySize.MaxTextSize = 18
+	bodySize.MinTextSize = 11
+	bodySize.Parent = body
+
+	local function makeButton(text: string, x: number, width: number): TextButton
+		local button = Instance.new("TextButton")
+		button.AnchorPoint = Vector2.new(1, 1)
+		button.Position = UDim2.fromScale(x, 0.94)
+		button.Size = UDim2.fromScale(width, 0.16)
+		button.BackgroundColor3 = Color3.fromRGB(40, 44, 56)
+		button.BorderSizePixel = 0
+		button.Font = Enum.Font.GothamBold
+		button.Text = text
+		button.TextColor3 = WHITE
+		button.TextScaled = true
+		button.AutoButtonColor = true
+		button.Parent = panel
+		local buttonSize = Instance.new("UITextSizeConstraint")
+		buttonSize.MaxTextSize = 16
+		buttonSize.MinTextSize = 10
+		buttonSize.Parent = button
+		return button
+	end
+
+	local skip = makeButton("SKIP", 0.96, 0.2)
+	local nextButton = makeButton("NEXT", 0.78, 0.2)
+	return gui, progress, title, body, skip, nextButton
+end
+
+local function run()
+	-- Only in the lobby: during a round the help card already says what to do.
+	if localPlayer:GetAttribute("TutorialSeen") or workspace:GetAttribute("RoundState") == "InGame" then
+		return
+	end
+	task.wait(2) -- let the lobby and any intro settle first
+
+	local gui, progress, title, body, skip, nextButton = build()
+	local index = 0
+	local finished = false
+	local connection: RBXScriptConnection? = nil
+	local slideId = 0
+
+	local function finish()
+		if finished then
+			return
+		end
+		finished = true
+		slideId += 1 -- stops any slide timer still running
+		if connection then
+			connection:Disconnect()
+		end
+		localPlayer:SetAttribute("TutorialSeen", true)
+		gui:Destroy()
+	end
+
+	local function show(i: number)
+		index = i
+		if index > #SLIDES then
+			finish()
+			return
+		end
+		slideId += 1
+		local id = slideId
+		local slide = SLIDES[index]
+		progress.Text = `{index} / {#SLIDES}`
+		title.Text = slide.title
+		body.Text = slide.body()
+		nextButton.Text = if index == #SLIDES then "DONE" else "NEXT"
+		task.delay(slide.seconds, function()
+			if id == slideId and not finished then
+				show(index + 1)
+			end
+		end)
+	end
+
+	skip.Activated:Connect(finish)
+	nextButton.Activated:Connect(function()
+		if not finished then
+			show(index + 1)
+		end
+	end)
+	connection = UserInputService.InputBegan:Connect(function(input)
+		if finished or input.UserInputState ~= Enum.UserInputState.Begin then
+			return
+		end
+		if SKIP_KEYS[input.KeyCode] then
+			finish()
+		elseif input.KeyCode == Enum.KeyCode.ButtonA then
+			show(index + 1)
+		end
+	end)
+
+	show(1)
+end
+
+task.spawn(run)

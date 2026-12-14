@@ -347,3 +347,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** T63 needs a person to walk the rooms; T94 only the join during the cutscene.
+
+### 2026-12-13 19:10 · T95, T108, T110-T112 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T95 minimap caption fits a phone (DONE); T108 first-time tutorial script (BLOCKED on a Studio run); new cards T110-T112 added (OPEN)
+- **Files Changed:** src/client/Minimap.client.luau, src/client/Tutorial.client.luau (new), TASKS.md, docs/tasks/T95, T110, T111, T112 (new)
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for the two client scripts (no museum rebuild). Not run in Studio.
+- **Left over:** T108 replay from the help menu; T95 phone look; T107 green blob not found in code (not changed)

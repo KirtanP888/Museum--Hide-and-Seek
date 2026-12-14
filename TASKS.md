@@ -256,7 +256,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T94.md](docs/tasks/T94.md)
 
 ### T95. Minimap waypoint caption spills off the left edge on a phone
-- **Status:** OPEN
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** Caption text scales to fit (code only). Not seen on a phone in Studio yet.
 - **Goal:** On a phone the caption "LOOT 119 (UPSTAIRS)" stays inside the minimap's frame.
 - Details: [docs/tasks/T95.md](docs/tasks/T95.md) (from T43's notes, 2026-12-13)
 
@@ -313,9 +314,28 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T107.md](docs/tasks/T107.md)
 
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
-- **Status:** OPEN · **Owner:** (none)
-- **Next:** Write the script and the example round, with a Skip button on every input.
+- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Locks:** src/client/Tutorial.client.luau · since 2026-12-13 19:05 (Ben's Claude)
+- **Next:** Run it in Studio on a fresh join (computer, phone, gamepad): skip at each slide, a full run under 90 s. Replay from the help menu not done (needs a HelpClient change).
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
+
+### T110. Minimap: the room names are hidden under the X and floor buttons
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T43 (minimap labels), T61 (in progress, same file)
+- **Next:** Move the X and floor buttons so "Reading Room" and "Map Room" are readable on the large map; check on desktop and phone.
+- **Files:** `src/client/Minimap.client.luau` (button and label placement). Add a `Locks:` line before editing.
+- Details: [docs/tasks/T110.md](docs/tasks/T110.md) (from T43's notes)
+
+### T111. Wall-blast intro: the camera passes through the outer wall
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T3
+- **Next:** Make `swoopBehindCharacter` end on the inside of the wall (or stop the swoop short), then watch the wall blast in Studio.
+- **Files:** `src/client/IntroCutscene.client.luau` (`wallBlastScene`, `swoopBehindCharacter`). Add a `Locks:` line before editing.
+- Details: [docs/tasks/T111.md](docs/tasks/T111.md) (from T3's notes, 2026-12-13)
+
+### T112. Give the seated Thinker a seat
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T57
+- **Next:** Add a bench or stool block under the seated Thinker in the builder (`studio/museum`); museum rebuild needed (builder lock).
+- **Files:** `studio/museum/Furnish.luau` (statue call for the Thinker). Add a `Locks:` line before editing.
+- Details: [docs/tasks/T112.md](docs/tasks/T112.md) (from T57's notes, 2026-12-13)
 
 ### T109. Thieves can take things out of glass display cases
 - **Status:** OPEN · **Owner:** (none) · **Depends on:** T43
