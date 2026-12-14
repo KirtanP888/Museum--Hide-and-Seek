@@ -268,12 +268,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** One settings panel for sound, reduced motion and text size, saved with the player's data. Wait until the shop overhaul (T121) is in.
 - Details: [docs/tasks/T131.md](docs/tasks/T131.md)
 
-### T132. Ready-up countdown in the lobby
-- **Status:** BLOCKED · **Owner:** Claude (Code, this session) · **Added:** 2026-12-13
-- **Locks:** src/server/ReadyService.luau (new), src/client/ReadyClient.client.luau (new), src/shared/SetReady.model.json (new), src/server/RoundManager.luau, docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
-- **Next:** Code in: Ready button (or R / X) in the lobby, and a countdown of 10 s once at least 2 (or everyone, if fewer) and 75% of the lobby are ready. Not run in Studio: a 4-player check that the round starts within 10 s of the last ready, and that the button does not overlap the vote board or the bottom HUD.
-- Details: [docs/tasks/T132.md](docs/tasks/T132.md)
-
 ### T133. AFK kick and idle warning
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13
 - **Locks:** src/server/AfkService.luau, src/server/Main.server.luau, src/client/AfkNotice.client.luau, src/shared/AfkNotice.model.json, docs/CONTRACTS.md · since 2026-12-13 (Ben's Claude)

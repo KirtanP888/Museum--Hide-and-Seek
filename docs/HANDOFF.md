@@ -443,3 +443,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** Read-only Studio query: the only large green parts above y 30 are the shrubs in `Workspace.Museum.Room_Garden` (inside the building, y 42 to 43). The blob on the roof is not found yet. Need a screenshot or Studio pointer from Kirtan before editing.
+
+### 2026-12-13 23:10 · T132 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T132 lobby ready-up removed at Ben's request (card closed)
+- **Files Changed:** removed src/server/ReadyService.luau, src/client/ReadyClient.client.luau, src/shared/SetReady.model.json; src/server/RoundManager.luau, docs/CONTRACTS.md, TASKS.md, docs/tasks/T132.md
+- **Contract Changes:** Remote `SetReady`, player `Ready`, workspace `ReadyEndsAt` removed (rows deleted)
+- **Studio Sync Needed:** yes: delete the three instances and update RoundManager in the shared place
+- **Left over:** none

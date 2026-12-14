@@ -19,7 +19,6 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `GuardPower` | RemoteEvent | client fires no args (guard, `InGame`, flashlight held); server to one Fast Alarm guard: `(marked: {Model}, seconds: number)` | `server/GuardPowers.luau` | `client/GuardPowerClient.client.luau` |
 | `IntroSkipVote` | RemoteEvent | client fires no args | `server/BreachService.luau` | `client/IntroCutscene.client.luau` |
 | `AfkNotice` | RemoteEvent | server fires `FireClient(player, text: string)` (idle warning, outside a round) | `server/AfkService.luau` | `client/AfkNotice.client.luau` |
-| `SetReady` | RemoteEvent | client fires `(ready: boolean)`; lobby intermission only, players with no team; the server decides when the countdown starts | `server/ReadyService.luau` | `client/ReadyClient.client.luau` |
 | `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean, tag: string?)` (`tag` names a motion sensor) | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `client/Minimap.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
 | `OpenShop` | RemoteEvent | server to client, no args | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `ThiefAction` | RemoteEvent | client to server: action string `"Taunt"`, `"NextPose"`, `"SprintStart"`, `"SprintStop"`, `"Camouflage"`, `"TurnLeft"`, `"TurnRight"` (`"Camouflage"` starts a blend in `InGame` only) | `shared/ThiefController.luau` | same file |
@@ -96,8 +95,6 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `RoundReveal` | workspace | `server/RoundManager.luau` |
 | `RoundReplay` | workspace (JSON: x, y, z, thief, by; the final catch) | `server/RoundManager.luau` |
 | `RoundState` | workspace | `server/RoundManager.luau` |
-| `ReadyEndsAt` | workspace (server time the lobby countdown ends; nil when not counting down) | `server/ReadyService.luau` |
-| `Ready` | player (lobby intermission, set by `SetReady`) | `server/ReadyService.luau` |
 | `RoundSummary` | workspace | `server/RoundManager.luau` |
 | `SensorsPlaced` | guard, player | `server/MotionSensors.luau` |
 | `ShopOpen` | player | `gui/LobbyShop/LobbyShop.client.luau` |

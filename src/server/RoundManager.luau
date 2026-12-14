@@ -33,7 +33,6 @@ local MotionSensors = require(ServerScriptService.MotionSensors)
 local MuseumSetup = require(ServerScriptService.MuseumSetup)
 local PingService = require(ServerScriptService.PingService)
 local RolePicker = require(ServerScriptService.RolePicker)
-local ReadyService = require(ServerScriptService.ReadyService)
 local RoundStats = require(ServerScriptService.RoundStats)
 local TensionEvents = require(ServerScriptService.TensionEvents)
 local ThiefOutfit = require(ServerScriptService.ThiefOutfit)
@@ -85,11 +84,7 @@ local function runIntermission(): string
 	local endsAt = setState("Intermission")
 	ArtifactService.RestoreProps() -- the props the last round's thieves carried out go back
 	ExhibitService.PrepareRound()
-	ReadyService.Reset()
 	while workspace:GetServerTimeNow() < endsAt do
-		if ReadyService.Check() then -- enough players are ready and the countdown has run out
-			break
-		end
 		if #Players:GetPlayers() < MIN_PLAYERS then
 			workspace:SetAttribute("RoundEndsAt", nil)
 			repeat
