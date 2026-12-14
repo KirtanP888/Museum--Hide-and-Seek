@@ -107,6 +107,9 @@ SoundBank.Defs = {
 		MaxDistance = 600,
 	},
 
+	-- The Thunderstorm round's rain, heard everywhere (TensionEvents). Creator Store "Rain seamless loop".
+	Rain = { Id = "rbxassetid://5828281985", Volume = 0.25, Pitch = NumberRange.new(1, 1), Looped = true },
+
 	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
 	Getaway = { -- heard by everyone, everywhere, while the thieves hold enough to win
 		Id = "rbxassetid://131824351927349",

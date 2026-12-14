@@ -6,18 +6,26 @@
 -- Ambient light is no longer set here: each client lights the museum for its own role (`RoleLighting.client`), so this
 -- publishes the workspace attributes "StormActive", "SweepPulse" and "FlashPulse" (0 to 1) and the clock, and the colours
 -- and strengths live in `LightingConfig`.
+-- A thunderstorm also loops the rain sound for the round and fades it out at the end.
 -- Each thief also gets the player attribute "GuardCloseness": 0 to 1 as a guard comes within HEARTBEAT_RANGE (1 is on top
 -- of them), nil when none is near. The thief's client turns it into a heartbeat (see ThiefAudio).
 
+local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local Teams = game:GetService("Teams")
+local TweenService = game:GetService("TweenService")
+
+local SoundBank = require(ReplicatedStorage.SoundBank)
 
 local FLASH_INTERVAL = NumberRange.new(15, 30) -- often enough that a flash is a real chance for the guards
 local FLASH_HOLD = 0.4 -- seconds at full brightness
 local FLASH_FADE = 1
 local STORM_CLOCK_TIME = 0
+local RAIN_FADE = 2 -- seconds the rain takes to die away at the end
 
 local SWEEP_TIME = 60 -- seconds left when the alarm starts
 local SWEEP_PERIOD = 2
@@ -85,6 +93,10 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 		Lighting.ClockTime = STORM_CLOCK_TIME
 	end
 	workspace:SetAttribute("StormActive", isStorm)
+	local rain = if isStorm then SoundBank.Create("Rain", SoundService) else nil
+	if rain then
+		rain:Play()
+	end
 
 	local rng = Random.new()
 	local function nextFlash(): number
@@ -142,6 +154,10 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 
 	return function()
 		connection:Disconnect()
+		if rain then
+			TweenService:Create(rain, TweenInfo.new(RAIN_FADE), { Volume = 0 }):Play()
+			Debris:AddItem(rain, RAIN_FADE)
+		end
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("GuardCloseness", nil)
 		end
