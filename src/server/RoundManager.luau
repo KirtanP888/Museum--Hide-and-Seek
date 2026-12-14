@@ -247,6 +247,12 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 		RoundStats.Add(guard, "ThievesCaught", 1)
 	end
 	RoundStats.Caught(thief, guard, character:GetPivot().Position)
+	local notice = ReplicatedStorage.CatchNotice :: RemoteEvent
+	local by = if guard then guard.DisplayName else "a guard"
+	if guard and guard.Parent == Players then
+		notice:FireClient(guard, true, by, thief.DisplayName)
+	end
+	notice:FireClient(thief, false, by, thief.DisplayName)
 	if humanRound then
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then

@@ -8,7 +8,8 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 
 | Remote | Class | Direction and arguments | Server side | Client side |
 |---|---|---|---|---|
-| `Accuse` | RemoteEvent | client fires no args (guard, `InGame`, 1 s between tries); server replies `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
+| `CatchNotice` | RemoteEvent | server to involved players only (isGuard: boolean, guardName: string or "a guard", thiefName: string), display names only | `server/RoundManager.luau` | `client/CatchNotice.client.luau` |
+| `Accuse` | RemoteEvent | client fires no args (guard, `InGame`, 1 s between tries); server replies on miss/error `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
 | `BlendMotion` | UnreliableRemoteEvent | client to server: `pixels: number` (camera motion; server ignores non-numbers, caps at `MAX_MOTION`) | `shared/ThiefController.luau` | same file |
 | `BuyCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `BuyBundle` | RemoteFunction | client invokes `(id: string)` (a bundle id); returns `(ok: boolean, message: string)`; Gem price only | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
