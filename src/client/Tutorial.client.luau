@@ -1,15 +1,19 @@
 --!strict
 -- First-time tutorial (T108): five short slides when a player loads into the lobby, about 75 seconds in all. It never
 -- takes over the screen: it sits at the bottom and does not block movement. Skip is always on screen, and works from the
--- keyboard (Escape, Backspace, Enter, Space) and the gamepad (B). Once it is skipped or finished the player is marked
--- `TutorialSeen`; that mark is for this session only, so it returns on the next visit. Key names come from the input
--- actions (see `Keys`), not written here.
+-- keyboard (Escape, Backspace, Enter, Space) and the gamepad (B). It only shows in the lobby: while the player is on a team
+-- or a round is ending it is hidden and its timer stops. Once it is skipped or finished the server saves `TutorialSeen`
+-- (remote "TutorialDone"), so it does not return on the next visit. The help card replays it by changing the player
+-- attribute "ReplayTutorial" on this client. Key names come from the input actions (see `Keys`), not written here.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
+local TutorialDone = ReplicatedStorage:WaitForChild("TutorialDone") :: RemoteEvent
+
+local DATA_WAIT = 10 -- seconds to wait for the saved data before showing it anyway
 
 local PANEL = Color3.fromRGB(18, 20, 26)
 local WHITE = Color3.fromRGB(240, 240, 245)
@@ -67,8 +71,8 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		title = "ANY TIME",
 		seconds = 12,
 		body = function()
-			return `Press [{Keys.Get("HelpInput", "Help")}] to see your keys and role again. This tutorial will not `
-				.. `show again this visit.`
+			return `Press [{Keys.Get("HelpInput", "Help")}] to see your keys and role again. You can replay this `
+				.. `tutorial from that card.`
 		end,
 	},
 }
@@ -157,18 +161,21 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 	return gui, progress, title, body, skip, nextButton
 end
 
-local function run()
-	-- Only in the lobby: during a round the help card already says what to do.
-	if localPlayer:GetAttribute("TutorialSeen") or workspace:GetAttribute("RoundState") == "InGame" then
-		return
-	end
-	task.wait(2) -- let the lobby and any intro settle first
+-- Only in the lobby: during a round the help card already says what to do, and the end of a round has its own screens.
+local function inLobby(): boolean
+	return localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= "PostGame"
+end
 
+local running = false
+
+local function run()
+	running = true
 	local gui, progress, title, body, skip, nextButton = build()
 	local index = 0
 	local finished = false
 	local connection: RBXScriptConnection? = nil
 	local slideId = 0
+	gui.Enabled = inLobby()
 
 	local function finish()
 		if finished then
@@ -180,7 +187,9 @@ local function run()
 			connection:Disconnect()
 		end
 		localPlayer:SetAttribute("TutorialSeen", true)
+		TutorialDone:FireServer()
 		gui:Destroy()
+		running = false
 	end
 
 	local function show(i: number)
@@ -196,9 +205,17 @@ local function run()
 		title.Text = slide.title
 		body.Text = slide.body()
 		nextButton.Text = if index == #SLIDES then "DONE" else "NEXT"
-		task.delay(slide.seconds, function()
-			if id == slideId and not finished then
-				show(index + 1)
+		task.spawn(function()
+			local left = slide.seconds
+			while id == slideId and not finished do
+				gui.Enabled = inLobby()
+				local passed = task.wait(0.2)
+				if gui.Enabled then
+					left -= passed
+				end
+				if left <= 0 and id == slideId and not finished then
+					show(index + 1)
+				end
 			end
 		end)
 	end
@@ -210,7 +227,7 @@ local function run()
 		end
 	end)
 	connection = UserInputService.InputBegan:Connect(function(input)
-		if finished or input.UserInputState ~= Enum.UserInputState.Begin then
+		if finished or not gui.Enabled or input.UserInputState ~= Enum.UserInputState.Begin then
 			return
 		end
 		if SKIP_KEYS[input.KeyCode] then
@@ -223,4 +240,19 @@ local function run()
 	show(1)
 end
 
-task.spawn(run)
+localPlayer:GetAttributeChangedSignal("ReplayTutorial"):Connect(function()
+	if not running then
+		run()
+	end
+end)
+
+task.spawn(function()
+	local waited = 0
+	while localPlayer:GetAttribute("DataReady") == nil and waited < DATA_WAIT do
+		waited += task.wait(0.2)
+	end
+	task.wait(2) -- let the lobby and any intro settle first
+	if not localPlayer:GetAttribute("TutorialSeen") and not running then
+		run()
+	end
+end)

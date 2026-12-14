@@ -5,7 +5,8 @@
 -- so a bad load cannot wipe their real progress. Saves go through UpdateAsync: on purchases, every SAVE_INTERVAL seconds,
 -- when the player leaves and when the server shuts down.
 -- Player attributes (for the shop and the other services): "DataReady", "Coins", "OwnedCosmetics" (JSON list of ids) and
--- "EquippedOutfit", "EquippedFlashlight", "EquippedFlair". The server owns them; nothing on a client can change them.
+-- "EquippedOutfit", "EquippedFlashlight", "EquippedFlair", and "TutorialSeen" once the first-time tutorial is done. The
+-- server owns them; the only thing a client can ask for is that its own tutorial is marked seen (remote "TutorialDone").
 
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
@@ -29,6 +30,7 @@ export type Data = {
 	ProcessedReceipts: { string },
 	Record: Challenges.Record, -- quest state and badge counters (ChallengeService): StarterQuestStep, StarterQuestProgress,
 	-- DailyQuestDay, DailyQuests, ClaimedDailyQuests, Wins. Old saves without them get the defaults in Challenges.Sanitize.
+	TutorialSeen: boolean,
 }
 
 local PlayerDataService = {}
@@ -51,6 +53,7 @@ local function newData(): Data
 		Equipped = table.clone(CosmeticCatalogue.Defaults) :: any,
 		ProcessedReceipts = {},
 		Record = Challenges.New(),
+		TutorialSeen = false,
 	}
 end
 
@@ -83,6 +86,7 @@ local function sanitize(raw: any): Data
 		end
 	end
 	data.Record = Challenges.Sanitize(raw.Record)
+	data.TutorialSeen = raw.TutorialSeen == true
 	local equipped = if typeof(raw.Equipped) == "table" then raw.Equipped else {}
 	for _, category in CosmeticCatalogue.Categories do
 		local item = CosmeticCatalogue.Resolve(equipped[category], category)
@@ -107,6 +111,7 @@ local function publish(player: Player)
 	player:SetAttribute("EquippedOutfit", data.Equipped.Outfit)
 	player:SetAttribute("EquippedFlashlight", data.Equipped.Flashlight)
 	player:SetAttribute("EquippedFlair", data.Equipped.Flair)
+	player:SetAttribute("TutorialSeen", if data.TutorialSeen then true else nil)
 	player:SetAttribute("DataReady", true)
 end
 
@@ -164,6 +169,7 @@ function PlayerDataService.Save(player: Player): boolean
 				OwnedCosmetics = data.OwnedCosmetics,
 				Equipped = data.Equipped,
 				Record = data.Record,
+				TutorialSeen = data.TutorialSeen,
 				ProcessedReceipts = table.move(receipts, math.max(1, #receipts - MAX_RECEIPTS + 1), #receipts, 1, {}),
 			}
 		end)
@@ -265,6 +271,16 @@ function PlayerDataService.AddReceipt(player: Player, receiptId: string)
 end
 
 function PlayerDataService.Start()
+	local tutorialDone = ReplicatedStorage.TutorialDone :: RemoteEvent
+	tutorialDone.OnServerEvent:Connect(function(player)
+		local data = profiles[player]
+		if data and not data.TutorialSeen then
+			data.TutorialSeen = true
+			markDirty(player)
+			publish(player)
+		end
+	end)
+
 	local function add(player: Player)
 		task.spawn(load, player)
 	end

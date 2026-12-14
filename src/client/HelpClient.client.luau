@@ -185,7 +185,7 @@ for i = 1, lineCount do
 	lines[i].Parent = scroller
 end
 
-local CARD_CHROME = 190 -- what the card's title, buttons and padding take, plus a margin around the card
+local CARD_CHROME = 232 -- what the card's title, buttons and padding take, plus a margin around the card
 local function fitLines()
 	local camera = workspace.CurrentCamera :: Camera
 	local room = math.max(100, camera.ViewportSize.Y - CARD_CHROME)
@@ -208,7 +208,8 @@ local function createButton(order: number, text: string): TextButton
 	return button
 end
 local switchButton = createButton(7, "")
-local closeButton = createButton(8, "Got it")
+local replayButton = createButton(8, "Replay the tutorial")
+local closeButton = createButton(9, "Got it")
 
 -- The objective banner: a small card at the top that says what to do this round, then fades away or closes on a tap.
 local banner = Instance.new("CanvasGroup")
@@ -295,6 +296,7 @@ local function show(role: string)
 	scroller.CanvasPosition = Vector2.zero
 	switchButton.Visible = localPlayer.Team == nil -- in the lobby you can read the other role's card
 	switchButton.Text = if role == "Thieves" then "Show the guard card" else "Show the thief card"
+	replayButton.Visible = localPlayer.Team == nil -- the tutorial only shows in the lobby
 	-- A guard's mouse is locked in first person, so the button has to name its key.
 	closeButton.Text = if Keys.Device() == "Touch" then "Got it" else `Got it  [{Keys.Get("HelpInput", "Help")}]`
 	shown = role
@@ -387,6 +389,10 @@ local function toggle()
 end
 
 closeButton.Activated:Connect(hide)
+replayButton.Activated:Connect(function()
+	hide()
+	localPlayer:SetAttribute("ReplayTutorial", os.clock()) -- Tutorial.client.luau listens
+end)
 openButton.Activated:Connect(toggle)
 switchButton.Activated:Connect(function()
 	if shown then

@@ -58,9 +58,23 @@ local function play(replay: any)
 	stop()
 	local spot = Vector3.new(replay.x, replay.y, replay.z)
 	local camera = workspace.CurrentCamera
+	-- A catch can be close to a wall, so the camera is pulled in to stay on the near side of anything solid.
+	local params = RaycastParams.new()
+	params.RespectCanCollide = true
+	local characters = {}
+	for _, player in Players:GetPlayers() do
+		table.insert(characters, player.Character)
+	end
+	params.FilterDescendantsInstances = characters
 	local function viewFrom(distance: number): CFrame
 		local offset = Vector3.new(math.sin(CONFIG.Sweep), 0, math.cos(CONFIG.Sweep)) * distance
-		return CFrame.lookAt(spot + offset + Vector3.yAxis * CONFIG.Height, spot + Vector3.yAxis * 2)
+		local target = spot + Vector3.yAxis * 2
+		local position = spot + offset + Vector3.yAxis * CONFIG.Height
+		local hit = workspace:Raycast(target, position - target, params)
+		if hit then
+			position = hit.Position + (target - position).Unit
+		end
+		return CFrame.lookAt(position, target)
 	end
 	playing = true
 	localPlayer:SetAttribute("Replaying", true)
