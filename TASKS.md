@@ -147,8 +147,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T36
-- **Next:** A person tries it with a real gamepad. The phone-emulator pass is done; its untried actions (toolbar, tapped prompts, spectator buttons, quest claim, shop buy) are listed in the details.
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T36
+- **Next:** A person tries it with a real gamepad. Phone emulator: only the guard toolbar and spectator buttons (3+ players) are untried.
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro

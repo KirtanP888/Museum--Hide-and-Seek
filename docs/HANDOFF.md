@@ -523,3 +523,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: SoundBank copied into the shared place and matches the repo
 - **Left over:** nobody has listened to the 8 sounds in a round; `AmbientWind` measures much quieter than the others
+
+### 2026-12-13 23:45 · T106 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T106 phone checks (released, BLOCKED on a gamepad)
+- **Files Changed:** docs only
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** guard toolbar and spectator buttons (3+ players) not tried; no real phone or gamepad
