@@ -284,6 +284,17 @@ local function note(value: string)
 	})
 end
 
+-- A phone held sideways shows little more than one card, so a tab's first heading is left out there (the tab names it)
+local function compact(): boolean
+	return content.AbsoluteSize.Y < 300
+end
+
+local function tabTitle(value: string)
+	if not compact() then
+		heading(value)
+	end
+end
+
 -- A grid of cards `height` tall. Returns a function that adds one and gives back its card.
 local function grid(height: number): () -> Frame
 	local holder = Ui.create("Frame", {
@@ -294,6 +305,8 @@ local function grid(height: number): () -> Frame
 		Parent = content,
 	})
 	local width = math.max(content.AbsoluteSize.X - 16, 200)
+	-- A card is never taller than what shows, so its buttons are not below the fold
+	height = math.min(height, math.max(content.AbsoluteSize.Y - 12, 200))
 	local columns = math.clamp(width // 160, 2, 5)
 	Ui.create("UIGridLayout", {
 		CellSize = UDim2.fromOffset((width - (columns - 1) * 10) // columns, height),
@@ -493,7 +506,7 @@ end
 local function featuredTab()
 	local owned = getOwned()
 	local now = workspace:GetServerTimeNow()
-	heading("Bundles and offers")
+	tabTitle("Bundles and offers")
 	local add = grid(262)
 	for _, bundle in CosmeticCatalogue.Bundles do
 		if CosmeticCatalogue.IsOpen(bundle, now) then
@@ -532,7 +545,7 @@ local function chestsTab()
 		oddsView(chest)
 		return
 	end
-	heading("Chests")
+	tabTitle("Chests")
 	local add = grid(262)
 	for _, entry in ChestCatalogue.Chests do
 		chestCard(add, entry)
@@ -540,7 +553,7 @@ local function chestsTab()
 end
 
 local function passesTab()
-	heading("Game passes")
+	tabTitle("Game passes")
 	local add = grid(214)
 	for _, pass in CosmeticCatalogue.Passes do
 		local card = add()
@@ -696,8 +709,8 @@ function render()
 	local category = TABS[tab].category
 	if category then
 		local owned = getOwned()
-		heading(CosmeticCatalogue.CategoryTitles[category])
-		if tab >= 5 and tab <= 7 then
+		tabTitle(CosmeticCatalogue.CategoryTitles[category])
+		if tab >= 5 and tab <= 7 and not compact() then
 			note("Lobby wear: it comes off when a round starts.")
 		end
 		local add = grid(214)

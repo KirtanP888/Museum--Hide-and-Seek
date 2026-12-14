@@ -63,7 +63,7 @@ function ChestOpening.Play(
 		Modal = true,
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.25,
+		BackgroundTransparency = 0.12,
 		ZIndex = 20,
 		Selectable = false,
 		Parent = gui,
@@ -87,6 +87,7 @@ function ChestOpening.Play(
 	skip.AnchorPoint = Vector2.new(1, 1)
 	skip.Position = UDim2.fromScale(0.97, 0.95)
 	skip.Size = UDim2.fromScale(0.14, 0.08)
+	Ui.create("UISizeConstraint", { MinSize = Vector2.new(64, 44), Parent = skip })
 	skip.Activated:Connect(function()
 		skipped = true
 	end)
@@ -220,6 +221,7 @@ function ChestOpening.Play(
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Parent = row,
 	})
+	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 44), Parent = row })
 	local first: TextButton? = nil
 	local function action(order: number, label: string, tint: Color3, run: () -> ())
 		local button = Theme.button(row, label, tint)
