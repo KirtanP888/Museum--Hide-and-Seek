@@ -223,6 +223,21 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Write the checklist and a one-page view of the last 20 rounds from the `Analytics` events.
 - Details: [docs/tasks/T134.md](docs/tasks/T134.md)
 
+### T136. Statue takeover lasts longer; a finished taunt gives 10% stamina
+- **Status:** OPEN · **Owner:** (none)
+- **Next:** Slower drain while in a takeover pose; +10 stamina when a taunt ends without a catch.
+- Details: [docs/tasks/T136.md](docs/tasks/T136.md)
+
+### T137. Statue takeover: lining-up ring, stamina starts at lock-in, marble fades in with alignment
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T57, T136
+- **Next:** Ring with a green arc on the plinth; no drain until lined up; `TakeoverMatch` (0 to 1) drives the marble.
+- Details: [docs/tasks/T137.md](docs/tasks/T137.md)
+
+### T138. The same lining-up guide for other figures (samurai, astronaut, armour)
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T137, T58
+- **Next:** Reuse the ring and lock-in rule; fade the figure's own costume in with alignment.
+- Details: [docs/tasks/T138.md](docs/tasks/T138.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.

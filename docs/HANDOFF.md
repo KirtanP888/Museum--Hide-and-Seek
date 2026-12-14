@@ -539,3 +539,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no. Studio lock released; `studio/MuseumHeist.rbxl` was not re-exported (still has `LobbyBackup`)
 - **Left over:** waits on Kirtan's four questions in docs/SHOP_DESIGN.md; `graphify` is not installed here, so the graph is stale
+
+### 2026-12-14 · T136 to T138 · Kirtan's Claude
+- **Agent:** Kirtan's Claude
+- **Task:** added three cards from Kirtan (statue stamina and taunt bonus, lining-up ring with alignment camouflage, same for figures); nothing implemented
+- **Files Changed:** TASKS.md, docs/tasks/T136.md to T138.md
+- **Contract Changes:** none (T137 will add `TakeoverMatch`)
+- **Studio Sync Needed:** no
+- **Left over:** all three OPEN
