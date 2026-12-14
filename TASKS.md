@@ -140,11 +140,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T104. Thief HUD: fix the top-left corner
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
 - **Next:** Kirtan: is this the top-left mess you meant? The how-to-play card covered the thief's perk panel; it now starts below the HUD (checked on a computer).
+- **Notes:** T140 (Ben’s Codex, Dec 14) is separating the carry and getaway text.
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
 - **Next:** Kirtan: what should the M key do? The key list for each role is done (bottom left on a computer).
+- **Notes:** T140 (Ben’s Codex, Dec 14) is fixing overlap between B and the tablet, preserving both key assignments.
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
@@ -160,6 +162,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person tries it with a gamepad and a real phone. Computer and phone emulator are checked.
+- **Notes:** T140 (Ben’s Codex, Dec 14) is checking first-time role instructions.
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
 
 ### T112. Give the seated Thinker a seat
@@ -216,6 +219,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T123. Shop overhaul 7/7: full test pass and release notes
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T119, T120, T121, T122
 - **Next:** After the ids exist: the Robux and rejoin lines. A real controller.
+- **Notes:** T140 (Ben’s Codex, Dec 14) is checking shutdown saves, no store key or product changes.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
 ### T134. Telemetry review checklist and round dashboard
@@ -232,6 +236,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T137. Statue takeover: lining-up ring, stamina starts at lock-in, marble fades in with alignment
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T57, T136
 - **Next:** A person checks the ring with a gamepad.
+- **Notes:** T140 (Ben’s Codex, Dec 14) is clearing the ring and distinguishing lock-in by sound.
 - Details: [docs/tasks/T137.md](docs/tasks/T137.md)
 
 ### T138. The same lining-up guide for other figures (samurai, astronaut, armour)
@@ -246,9 +251,11 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T140. Two-client rounds, first-play clarity and polish
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- Locks: docs/tasks/T140.md · since 2026-12-14 15:14 (Ben's Codex)
+- Locks: docs/tasks/T140.md, src/client/Minimap.client.luau, src/gui/GuardTablet/CameraController.client.luau, src/client/GetawayClient.client.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, src/gui/BlendScore/BlendScore.client.luau, src/client/TakeoverRing.client.luau, src/client/ThiefAudio.client.luau, src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, src/storage/Flashlight.model.json, src/server/PlayerDataService.luau, tests/save.luau, graphify-out/ · since 2026-12-14 15:28 (Ben's Codex)
 - **Goal:** Verify the live round loop, investigate the Blend and waypoint reports below and fix reproduced issues.
 - Details: [docs/tasks/T140.md](docs/tasks/T140.md)
+
+- **Repro:** B then 2 leaves the expanded map over the tablet. A southeast escape clipped the target tag. Getaway covered the bag, and the dial hid the ring.
 
 ## Notes and follow-ups
 
