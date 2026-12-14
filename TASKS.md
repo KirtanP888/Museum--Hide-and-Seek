@@ -152,6 +152,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T106. Every action works on mobile and console, not only with a keyboard
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T36
 - **Next:** A person tries it with a real phone and gamepad.
+- **Notes:** T140 (Ben’s Codex, Dec 14) is moving POSE clear of the arc on short touch screens.
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
@@ -251,7 +252,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T140. Two-client rounds, first-play clarity and polish
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- Locks: docs/tasks/T140.md, src/client/Minimap.client.luau, src/gui/GuardTablet/CameraController.client.luau, src/client/GetawayClient.client.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, src/gui/BlendScore/BlendScore.client.luau, src/client/TakeoverRing.client.luau, src/client/ThiefAudio.client.luau, src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, src/storage/Flashlight.model.json, src/server/PlayerDataService.luau, tests/save.luau, graphify-out/ · since 2026-12-14 15:28 (Ben's Codex)
+- Locks: docs/tasks/T140.md, src/client/TouchControls.client.luau, src/client/Minimap.client.luau, src/gui/GuardTablet/CameraController.client.luau, src/client/GetawayClient.client.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, src/gui/BlendScore/BlendScore.client.luau, src/client/TakeoverRing.client.luau, src/client/ThiefAudio.client.luau, src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, src/storage/Flashlight.model.json, src/server/PlayerDataService.luau, tests/save.luau, graphify-out/ · since 2026-12-14 15:48 (Ben's Codex)
 - **Goal:** Verify the live round loop, investigate the Blend and waypoint reports below and fix reproduced issues.
 - Details: [docs/tasks/T140.md](docs/tasks/T140.md)
 
