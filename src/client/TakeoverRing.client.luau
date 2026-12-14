@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
+local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local SoundBank = require(ReplicatedStorage:WaitForChild("SoundBank"))
 local ThiefController = require(ReplicatedStorage:WaitForChild("ThiefController"))
 
@@ -15,6 +16,9 @@ local SEGMENTS = 60
 local STONE = Color3.fromRGB(150, 146, 136)
 local GREEN = Color3.fromRGB(86, 176, 104)
 local BRASS = Color3.fromRGB(212, 166, 76)
+
+-- On a phone the stamina dial sits over the thief's feet, so the camera looks a little lower while the ring is up
+local TOUCH_DROP = Vector3.new(0, -2, 0)
 
 local player = Players.LocalPlayer
 
@@ -56,8 +60,12 @@ RunService.PreRender:Connect(function()
 	local root = humanoid and humanoid.RootPart
 	if typeof(facing) ~= "Vector3" or not (humanoid and root) or workspace:GetAttribute("RoundState") == "PostGame" then
 		ring.Parent = nil
+		if humanoid then
+			humanoid.CameraOffset = Vector3.zero
+		end
 		return
 	end
+	humanoid.CameraOffset = if Keys.Device() == "Touch" then TOUCH_DROP else Vector3.zero
 	local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
 	local centre = Vector3.new(root.Position.X, feet + 0.08, root.Position.Z)
 	local flat = Vector3.new(facing.X, 0, facing.Z)
