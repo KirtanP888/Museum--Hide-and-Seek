@@ -251,6 +251,12 @@ local function stopPosing(player: Player)
 	end)
 end
 
+-- The lobby fallback may keep the old character if Roblox cannot load a replacement.
+function ThiefController.ResetMovement(player: Player)
+	sprinting[player] = nil
+	stopPosing(player)
+end
+
 local noise = Instance.new("BindableEvent")
 ThiefController.Noise = noise.Event -- (position: Vector3); the server's practice guard listens for it
 local taunted = Instance.new("BindableEvent")
@@ -799,8 +805,7 @@ local function addPlayer(player: Player)
 	end
 	player.CharacterAdded:Connect(addCharacter)
 	player.CharacterRemoving:Connect(function()
-		sprinting[player] = nil
-		stopPosing(player)
+		ThiefController.ResetMovement(player)
 		removePlaster[player] = nil
 	end)
 	if player.Character then
