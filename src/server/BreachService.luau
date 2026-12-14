@@ -2,6 +2,8 @@
 -- How the thieves get in, which is also the only way out. Each round has one breach, picked at random (the helicopter more often):
 --   Helicopter: ropes hang from the atrium's oculus to the floor, and thieves slide down them.
 --   WallBlast: a wall is blown open at one of the museum's exit spots.
+--   Painting: a large painting in the Portrait Gallery swings open on a hidden passage.
+--   Stragglers: four statues by the front doors were thieves all along.
 -- Prepare picks it and says where thieves start, but builds nothing, so nobody can see it early. Play announces it with
 -- workspace attributes (see BreachLayout), waits for the clients' cutscene, then builds the ropes or the hole and a
 -- ThiefExit there, which ArtifactService turns into the way to smuggle artifacts out. A second ThiefExit, a door in an
@@ -18,13 +20,15 @@ local BreachLayout = require(ReplicatedStorage.BreachLayout)
 local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
 
 export type Breach = {
-	Type: "Helicopter" | "WallBlast",
+	Type: "Helicopter" | "WallBlast" | "Painting" | "Stragglers",
 	CFrame: CFrame, -- the entry point, on the floor
 	Spawns: { CFrame }, -- where thieves start
 	Escapes: { CFrame }, -- the other ways out: one exit spot (+X into the room), or two with enough players
 }
 
-local HELICOPTER_CHANCE = 2 / 3 -- the rest of the rounds blow a wall open
+local HELICOPTER_CHANCE = 0.4 -- of rounds; the painting and the statues take their share, the rest blow a wall open
+local PAINTING_CHANCE = 0.2
+local STRAGGLERS_CHANCE = 0.2
 local INSIDE_VIEW_CHANCE = 1 / 2 -- of the wall blasts, filmed from inside where the room is deep enough
 local ROPE_THICKNESS = 0.3
 local ROPES_CENTRE = CFrame.new(0, 0, 34) -- on the atrium floor, north of the platform; the atrium's own spawn is here
@@ -142,13 +146,33 @@ function BreachService.Prepare(exits: { CFrame }): Breach
 		workspace:SetAttribute(name, nil)
 	end
 
-	if #exits == 0 or rng:NextNumber() < HELICOPTER_CHANCE then
+	local roll = rng:NextNumber()
+	if #exits == 0 or roll < HELICOPTER_CHANCE then
 		local entry = MuseumPlan.Origin * ROPES_CENTRE
 		local spawns = {}
 		for _, rope in BreachLayout.GetRopes(entry, MuseumPlan.Origin) do
 			table.insert(spawns, CFrame.new(rope.Base))
 		end
 		return { Type = "Helicopter", CFrame = entry, Spawns = spawns, Escapes = pickEscapes(exits, entry.Position) }
+	end
+
+	if roll < HELICOPTER_CHANCE + PAINTING_CHANCE then
+		local wall = MuseumPlan.Origin * BreachLayout.PAINTING
+		local spawns = {}
+		for i = -1, 1 do
+			local position = (wall * CFrame.new(6, 0, i * 5)).Position
+			table.insert(spawns, CFrame.lookAt(position, position + wall.RightVector))
+		end
+		return { Type = "Painting", CFrame = wall, Spawns = spawns, Escapes = pickEscapes(exits, wall.Position) }
+	end
+	if roll < HELICOPTER_CHANCE + PAINTING_CHANCE + STRAGGLERS_CHANCE then
+		local doors = MuseumPlan.Origin * BreachLayout.FRONT_DOORS
+		local spawns = {}
+		for _, straggler in BreachLayout.STRAGGLERS do
+			local position = MuseumPlan.Origin * straggler.Spawn
+			table.insert(spawns, CFrame.lookAt(position, position + doors.RightVector))
+		end
+		return { Type = "Stragglers", CFrame = doors, Spawns = spawns, Escapes = pickEscapes(exits, doors.Position) }
 	end
 
 	local wall = exits[rng:NextInteger(1, #exits)]
@@ -206,6 +230,35 @@ local function buildHole(breach: Breach, folder: Folder): Part
 	return hole
 end
 
+-- The way in a painting or a front door leaves behind: an unseen part with an EXIT sign, facing into the room.
+local function buildSignedExit(at: CFrame, size: Vector3, folder: Folder): Part
+	local exit = makePart("ThiefExit", size, at, folder)
+	exit.Transparency = 1
+	addSign(exit)
+	return exit
+end
+
+-- The painting stands open: a black passage inside its frame and a rope ladder down to the floor.
+local function buildPassage(breach: Breach, folder: Folder): Part
+	local centre = breach.CFrame * CFrame.new(BreachLayout.PAINTING_CENTRE)
+	local gap = makePart("Passage", Vector3.new(0.1, 10, 16), centre * CFrame.new(0.15, 0, 0), folder)
+	gap.Material = Enum.Material.Neon
+	gap.Color = Color3.new()
+	local sill = BreachLayout.PAINTING_CENTRE.Y - 5 -- above the floor
+	for _, z in { -1.2, 1.2 } do
+		local rope =
+			makePart("Ladder", Vector3.new(0.2, sill, 0.2), breach.CFrame * CFrame.new(0.8, sill / 2, z), folder)
+		rope.Material = Enum.Material.Fabric
+		rope.Color = Color3.fromRGB(176, 150, 98)
+	end
+	for y = 1, sill - 0.5, 1.2 do
+		local rung = makePart("Rung", Vector3.new(0.25, 0.2, 2.6), breach.CFrame * CFrame.new(0.8, y, 0), folder)
+		rung.Material = Enum.Material.Wood
+		rung.Color = Color3.fromRGB(105, 74, 46)
+	end
+	return buildSignedExit(breach.CFrame * CFrame.new(1.2, 3, 0), Vector3.new(0.4, 6, 5), folder)
+end
+
 -- The cutscene is skipped for everyone once a majority of the players in the server have voted for it (the remote
 -- IntroSkipVote). Clients read the attributes "IntroSkipVotes", "IntroSkipNeeded" and "IntroSkipped".
 local function collectSkipVotes(): () -> ()
@@ -258,7 +311,15 @@ function BreachService.Play(breach: Breach, folder: Folder)
 	end
 	stopVotes()
 
-	local exit = if breach.Type == "Helicopter" then buildRopes(breach, folder) else buildHole(breach, folder)
+	local exit = if breach.Type == "Helicopter"
+		then buildRopes(breach, folder)
+		elseif breach.Type == "Painting" then buildPassage(breach, folder)
+		elseif breach.Type == "Stragglers" then buildSignedExit(
+			breach.CFrame * CFrame.new(1.2, 4, 0),
+			Vector3.new(0.4, 8, 8),
+			folder
+		)
+		else buildHole(breach, folder)
 	CollectionService:AddTag(exit, "ThiefExit")
 	for _, escape in breach.Escapes do
 		CollectionService:AddTag(buildDoor(escape, folder), "ThiefExit")
