@@ -439,14 +439,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T132.md](docs/tasks/T132.md)
 
 ### T133. AFK kick and idle warning
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Added:** 2026-12-13
-- **Locks:** src/server/AfkService.luau, src/server/Main.server.luau · since 2026-12-13 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13
+- **Locks:** src/server/AfkService.luau, src/server/Main.server.luau, src/client/AfkNotice.client.luau, src/shared/AfkNotice.model.json, docs/CONTRACTS.md · since 2026-12-13 (Ben's Claude)
+- **Next:** Code in: lobby warning after 5 min still, kick 60 s later. Stylua, selene and rojo build pass. Not run in Studio: test with two clients that a moving player is never warned, and that the warning shows.
 - **Next:** Warn and then move a player who stays still in the lobby for several minutes.
 - Details: [docs/tasks/T133.md](docs/tasks/T133.md)
 
 ### T134. Telemetry review checklist and round dashboard
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Added:** 2026-12-13 · **Depends on:** T35
-- **Locks:** docs/telemetry-review.md · since 2026-12-13 (Ben's Claude)
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13 · **Depends on:** T35
+- **Next:** The checklist is in `docs/telemetry-review.md`. The last-20-rounds view needs real playtest data from the Creator Hub.
 - **Next:** Write the checklist and a one-page view of the last 20 rounds from the `Analytics` events.
 - Details: [docs/tasks/T134.md](docs/tasks/T134.md)
 

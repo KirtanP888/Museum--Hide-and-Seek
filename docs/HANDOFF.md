@@ -371,3 +371,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync for IntroCutscene; `Build.Museum()` for the Thinker seat (builder lock)
 - **Left over:** watch the wall-blast swoop in Studio; check the seated Thinker after a rebuild; T110 minimap buttons
+
+### 2026-12-13 20:30 · T124, T133, T134 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** added T124 to T134 (task 5 left out); T124 closed (bots already in code); T133 AFK warning and kick, lobby only (BLOCKED on a Studio test); T134 telemetry checklist (BLOCKED on playtest data)
+- **Files Changed:** src/server/AfkService.luau (new), src/server/Main.server.luau, src/client/AfkNotice.client.luau (new), src/shared/AfkNotice.model.json (new), docs/CONTRACTS.md, docs/telemetry-review.md (new), TASKS.md, docs/tasks/T124 to T134
+- **Contract Changes:** `AfkNotice` RemoteEvent added (row in docs/CONTRACTS.md)
+- **Studio Sync Needed:** yes: Rojo sync (no museum rebuild). Not run in Studio.
+- **Left over:** T133 two-client test (moving player never warned, idle player warned then kicked); T125 to T132 OPEN, not started (T128 to T131 wait on the settings store)
