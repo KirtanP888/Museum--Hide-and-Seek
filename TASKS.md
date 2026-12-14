@@ -121,7 +121,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T83.md](docs/tasks/T83.md)
 
 ### T94. Check the unchecked leftovers of finished tasks
-- **Status:** BLOCKED · **Owner:** Ben's Claude
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
 - **Next:** Only a client joining during the cutscene is left (needs a third client).
 - Details: [docs/tasks/T94.md](docs/tasks/T94.md)
 
@@ -147,7 +147,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T36
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T36
 - **Next:** A person tries it with a real gamepad. Phone emulator: only the guard toolbar and spectator buttons (3+ players) are untried.
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
@@ -198,7 +198,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T119.md](docs/tasks/T119.md)
 
 ### T120. Shop overhaul 4/7: cosmetic chests on the server
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117, T118, T119
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117, T118, T119
 - **Next:** After the ids exist: test a repeated Robux receipt. A failed save is also untested.
 - Details: [docs/tasks/T120.md](docs/tasks/T120.md)
 
@@ -208,12 +208,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T121.md](docs/tasks/T121.md)
 
 ### T122. Shop overhaul 6/7: chest shelf, odds display and opening animation
-- **Status:** DONE · **Owner:** Claude (Code, Ben's session) · **Depends on:** T120, T121
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T120, T121
 - **Next:** Merged (PRs 98 and 99).
 - Details: [docs/tasks/T122.md](docs/tasks/T122.md)
 
 ### T123. Shop overhaul 7/7: full test pass and release notes
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T119, T120, T121, T122
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T119, T120, T121, T122
 - **Next:** Old save, Gem and Robux purchases, chests, roles, mobile.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
@@ -229,7 +229,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T136.md](docs/tasks/T136.md)
 
 ### T137. Statue takeover: lining-up ring, stamina starts at lock-in, marble fades in with alignment
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T57, T136
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T57, T136
 - **Next:** Built and tried in two clients; a person checks the ring on a phone and with a gamepad.
 - Details: [docs/tasks/T137.md](docs/tasks/T137.md)
 

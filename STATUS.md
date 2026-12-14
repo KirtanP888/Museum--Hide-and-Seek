@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | (free) | | |
+| Roblox Studio (shared place) | Claude (Ben's session) | 2026-12-14 | Last shop checks and phone checks (T94, T106, T120, T122, T123, T137) |
 | Museum builder (`Build.Museum()`) | (free) | | |
 
 ## Blocked
