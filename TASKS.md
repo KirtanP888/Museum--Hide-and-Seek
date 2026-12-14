@@ -162,7 +162,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
 
 ### T110. Minimap: the room names are hidden under the X and floor buttons
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T43 (minimap labels), T61 (in progress, same file)
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T43 (minimap labels), T61 (in progress, same file)
+- **Locks:** src/client/Minimap.client.luau · since 2026-12-13 23:50 (Claude, Ben's session)
 - **Note (Ben's Claude, 2026-12-13):** not started. The fix means moving the X and floor buttons or the map, in the file T61 is changing now, and the result needs a look on screen. Wait for T61.
 - **Next:** Move the X and floor buttons so "Reading Room" and "Map Room" are readable on the large map; check on desktop and phone.
 - **Files:** `src/client/Minimap.client.luau` (button and label placement). Add a `Locks:` line before editing.
@@ -235,7 +236,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T128.md](docs/tasks/T128.md)
 
 ### T129. Colour-blind safe thief and guard markers
-- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Locks:** src/client/Minimap.client.luau, src/gui/ThiefHud/, src/gui/BlendScore/ · since 2026-12-13 23:50 (Claude, Ben's session)
 - **Next:** Add shapes or icons to the minimap and HUD markers so colour is not the only cue. Not started by Claude (2026-12-13): the minimap is Kirtan's T61 file (in progress, no Locks line), so wait for T61 to merge.
 - Details: [docs/tasks/T129.md](docs/tasks/T129.md)
 
@@ -256,7 +258,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T134.md](docs/tasks/T134.md)
 
 ### T135. Rain sound for the Thunderstorm round
-- **Status:** OPEN · **Owner:** (none)
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Locks:** src/shared/SoundBank.luau, src/server/TensionEvents.luau · since 2026-12-13 23:50 (Claude, Ben's session)
 - **Next:** Add a looping rain sound id to `SoundBank` and play it during the storm.
 - Details: [docs/tasks/T135.md](docs/tasks/T135.md)
 
