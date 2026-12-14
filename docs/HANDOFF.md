@@ -579,3 +579,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: synced by Rojo from main, then disconnected
 - **Left over:** real controller; Robux once ids exist; a failed save during a chest; game not published
+
+### 2026-12-14 13:15 · T94, T106, T120, T122, T123, T137 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** last checks needing no one else (T94, T122 DONE; T106, T120, T123, T137 BLOCKED)
+- **Files Changed:** ChestOpening, AccuseClient, GuardPowerClient, HelpClient, TakeoverRing, RELEASE_NOTES (new)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: synced by Rojo from the branch, then disconnected
+- **Left over:** product and pass ids; a real phone and controller; game not published
