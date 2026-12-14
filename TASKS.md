@@ -267,6 +267,36 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Notes:** Ben confirmed clearance to back up, rebuild and publish including T64 exterior and T67 lot (marked unsaved). One Studio and builder reservation for this release only. Existing owners unchanged.
 - Details: [docs/tasks/T141.md](docs/tasks/T141.md)
 
+### T142. Players stuck in the game after a round: send everyone back to the lobby
+- **Status:** OPEN · **Owner:** none
+- **Next:** Reproduce it in a two-client round: find which end paths leave players behind (win, time out, last thief caugh…
+- Details: [docs/tasks/T142.md](docs/tasks/T142.md)
+
+### T143. Catch and caught moment: a message or animation says who you caught or who caught you
+- **Status:** OPEN · **Owner:** none
+- **Next:** When a guard catches a thief, fire one server-to-client event to the guard and the caught thief (and a quieter…
+- Details: [docs/tasks/T143.md](docs/tasks/T143.md)
+
+### T144. Guards: a slightly darker look
+- **Status:** OPEN · **Owner:** none
+- **Next:** Apply a client-only change for guards: slightly lower ambient and exposure, or a mild ColorCorrection and vign…
+- Details: [docs/tasks/T144.md](docs/tasks/T144.md)
+
+### T145. Guards have no stamina
+- **Status:** OPEN · **Owner:** none · **Depends on:** T146
+- **Next:** Find where guards use stamina (sprint drain, any bar) and remove it for the guard role only: no drain, no bar,…
+- Details: [docs/tasks/T145.md](docs/tasks/T145.md)
+
+### T146. Remove the special sprint animations
+- **Status:** OPEN · **Owner:** none
+- **Next:** Find every sprint-only animation, effect and sound hook and remove them. Sprinting uses the normal run animati…
+- Details: [docs/tasks/T146.md](docs/tasks/T146.md)
+
+### T147. Special round: a 1 in 10 chance, one item worth the whole quota, shown on the map to everyone
+- **Status:** OPEN · **Owner:** none · **Depends on:** T142
+- **Next:** At round start roll 1 in 10 for a special round (server only, one constant for the chance). Test hook: a Works…
+- Details: [docs/tasks/T147.md](docs/tasks/T147.md)
+
 ## Notes and follow-ups
 
 - 2026-12-14, Ben's Codex · [T140 playtest results and remaining owner checks](docs/tasks/T140.md#checks-still-with-the-owners). The zero-cover wall check already returns a warning before blending. The map caption now fits within the phone map's width. The editor holds unpublished branch scripts, disconnected from Rojo. T67 place-only work is untouched.
