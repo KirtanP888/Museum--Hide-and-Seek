@@ -603,3 +603,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** No for the tested branch through b953c56. Original editor on 92148171243348, 134 of 134 scripts matched. Disconnected Rojo after testing. Reconnect to localhost:34876 with studio.project.json on the intended branch before new work.
 - **Left over:** No builder, export, place save, product change or publication. Preserve the unsaved exterior and car park. Two-client tests and simulated iPhone passed. Physical device, owner, four-player and listening checks are listed in T140. All test windows closed and Studio lock released.
+
+## 2026-12-14 · Ben’s Codex · T141
+
+- **Task:** [T141](tasks/T141.md) supersedes T140 release blockers. #103 merged and published privately as v162. No rebuild needed.
+- **Files Changed:** Studio snapshot, Modern canvas seed, receipts, catalogues, badge IDs, CI and release records.
+- **Contract Changes:** none
+- **Studio Sync Needed:** No for #103. Tests ended. Shared editor disconnected from Rojo. Studio and builder released.
+- **Left over:** T142–147 follow separately. Verify real devices, awards and larger sessions. No paid test without spending approval.

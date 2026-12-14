@@ -264,33 +264,32 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T140.md](docs/tasks/T140.md)
 
 ### T141. Museum and paid shop release
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- Locks: docs/tasks/T141.md, src/server/ChallengeService.luau, studio/MuseumHeist.rbxl, studio/museum/Furnish.luau, docs/RELEASE_NOTES.md, src/server/MonetizationService.luau, src/shared/CosmeticCatalogue.luau, src/shared/ChestCatalogue.luau, tests/receipts.luau, .github/workflows/ci.yml, graphify-out/ · since 2026-12-14 16:35 (Ben's Codex)
-- **Notes:** Ben confirmed clearance to back up, rebuild and publish including T64 exterior and T67 lot (marked unsaved). One Studio and builder reservation for this release only. Existing owners unchanged.
+- **Status:** DONE · **Owner:** Ben's Codex
 - Details: [docs/tasks/T141.md](docs/tasks/T141.md)
+- **Notes:** [PR #103](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/103) merged. Published v162 privately. Nine offers on sale at approved prices, four badges connected. See T141 for test scope.
 
 ### T142. Players stuck in the game after a round: send everyone back to the lobby
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
 - **Next:** Reproduce it in a two-client round: find which end paths leave players behind (win, time out, last thief caugh…
-- Locks: docs/tasks/T142.md · since 2026-12-14 16:50 (Ben's Codex)
+- Locks: docs/tasks/T142.md, src/server/RoundManager.luau, graphify-out/, docs/CONTRACTS.md · since 2026-12-14 16:50 (Ben's Codex)
 - Details: [docs/tasks/T142.md](docs/tasks/T142.md)
 
 ### T143. Catch and caught moment: a message or animation says who you caught or who caught you
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
 - **Next:** When a guard catches a thief, fire one server-to-client event to the guard and the caught thief (and a quieter…
-- Locks: docs/tasks/T143.md · since 2026-12-14 16:50 (Ben's Codex)
+- Locks: docs/tasks/T143.md, src/client/CatchNotice.client.luau, src/shared/CatchNotice.model.json, src/server/AccuseService.luau · since 2026-12-14 16:50 (Ben's Codex)
 - Details: [docs/tasks/T143.md](docs/tasks/T143.md)
 
 ### T144. Guards: a slightly darker look
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
 - **Next:** Apply a client-only change for guards: slightly lower ambient and exposure, or a mild ColorCorrection and vign…
-- Locks: docs/tasks/T144.md · since 2026-12-14 16:50 (Ben's Codex)
+- Locks: docs/tasks/T144.md, src/shared/LightingConfig.luau · since 2026-12-14 16:50 (Ben's Codex)
 - Details: [docs/tasks/T144.md](docs/tasks/T144.md)
 
 ### T145. Guards have no stamina
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex · **Depends on:** T146
 - **Next:** Find where guards use stamina (sprint drain, any bar) and remove it for the guard role only: no drain, no bar,…
-- Locks: docs/tasks/T145.md · since 2026-12-14 16:50 (Ben's Codex)
+- Locks: docs/tasks/T145.md, src/shared/ThiefController.luau, src/client/HelpClient.client.luau · since 2026-12-14 16:50 (Ben's Codex)
 - Details: [docs/tasks/T145.md](docs/tasks/T145.md)
 
 ### T146. Remove the special sprint animations
@@ -306,6 +305,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T147.md](docs/tasks/T147.md)
 
 ## Notes and follow-ups
+
+- 2026-12-14, Ben’s Codex · T142–146 share RoundManager, ThiefController, contracts and graph reservations. Existing owners remain in place. T141 supersedes older release blockers.
 
 - 2026-12-14, Ben's Codex · [T140 playtest results and remaining owner checks](docs/tasks/T140.md#checks-still-with-the-owners). The zero-cover wall check already returns a warning before blending. The map caption now fits within the phone map's width. The editor holds unpublished branch scripts, disconnected from Rojo. T67 place-only work is untouched.
 

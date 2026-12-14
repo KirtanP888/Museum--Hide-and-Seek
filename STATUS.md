@@ -13,7 +13,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Cbas Chat | T48, T50, T69 need follow-up | `main` | 2026-12-12 | Shared Studio v93 matches db4b1ff through T80. Direct one-time update, unpublished. Quest menu passed. Sync T81 and later changes separately. |
 | Ben's Claude | T42, T99, T102, T103, T83 sounds and T106 phone checks done; T118 first slice in draft #96 | `main` | 2026-12-13 | Shared place scripts match `main`. The `.rbxl` snapshot is older. Not published. No locks |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
-| Ben's Codex | T141–147 | `codex/museum-release` | 2026-12-14 16:50 | Rebuild saved v161. Checking the new round cards before publication. |
+| Ben's Codex | T142–147 | `codex/round-followup` | 2026-12-14 16:59 | T141 published v162, #103 merged. Working on lobby return. |
 
 ## Studio / test lock
 
@@ -22,8 +22,8 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Ben's Codex | 2026-12-14 16:35 | T141 release |
-| Museum builder (`Build.Museum()`) | Ben's Codex | 2026-12-14 16:35 | T141 release |
+| Roblox Studio (shared place) | — | — | — |
+| Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked
 
