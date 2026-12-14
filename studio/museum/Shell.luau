@@ -421,6 +421,16 @@ local function buildLobby(parent: Instance, quarters: number, toDome: boolean)
 	local frame = turn(90 * quarters)
 	local style = Styles.Lobby
 	local theme = style.Theme
+	-- The room at the top stands out above the roof: it is clad in stone like the rest of the roofline, not the lobby's dark green.
+	local roofStyle = {
+		Plain = true,
+		Theme = {
+			Wall = { Material = Enum.Material.Limestone, Color = Color3.fromRGB(208, 196, 168) },
+			Trim = theme.Trim,
+			Accent = theme.Accent,
+			Ceiling = Color3.fromRGB(208, 196, 168),
+		},
+	}
 	local edge, corner = 94.75, 72 -- the slanted wall's line is x + z = edge
 
 	local function doorways(x: number, z: number, y: number): boolean
@@ -432,7 +442,15 @@ local function buildLobby(parent: Instance, quarters: number, toDome: boolean)
 		end
 		return false
 	end
-	local function triangle(x0: number, z0: number, size: number, y: number, thick: number, material: string)
+	local function triangle(
+		x0: number,
+		z0: number,
+		size: number,
+		y: number,
+		thick: number,
+		material: string,
+		clad: { [string]: any }?
+	)
 		-- right angle at (x0, z0), legs towards -x and -z
 		local place = CFrame.fromMatrix(
 			v(x0 - size / 2, y - thick / 2, z0 - size / 2),
@@ -440,7 +458,7 @@ local function buildLobby(parent: Instance, quarters: number, toDome: boolean)
 			-Vector3.xAxis,
 			Vector3.zAxis
 		)
-		Kit.block(parent, material, v(thick, size, size), frame * place, { Wedge = true, Theme = theme })
+		Kit.block(parent, material, v(thick, size, size), frame * place, { Wedge = true, Theme = clad or theme })
 	end
 	local function slab(x0: number, x1: number, z0: number, z1: number, y: number, thick: number, material: string)
 		local size = v(x1 - x0, thick, z1 - z0)
@@ -530,15 +548,15 @@ local function buildLobby(parent: Instance, quarters: number, toDome: boolean)
 		local room = { { v(67, 56, 23), -Vector3.zAxis, 26 }, { v(67, 56, -23), Vector3.zAxis, 26 } }
 		for _, side in room do
 			local wallFrame = getWallFrame(side[1] - Vector3.yAxis * 56, side[2], side[3], 56)
-			wall(parent, style, back * wallFrame, side[3], 22, {})
+			wall(parent, roofStyle, back * wallFrame, side[3], 22, {})
 		end
 		for _, side in
 			{ { v(corner, 0, corner - legs / 2), -Vector3.xAxis }, { v(corner - legs / 2, 0, corner), -Vector3.zAxis } }
 		do
-			wall(parent, style, frame * getWallFrame(side[1], side[2], legs, STOREY * 2), legs, 26, {})
+			wall(parent, roofStyle, frame * getWallFrame(side[1], side[2], legs, STOREY * 2), legs, 26, {})
 		end
-		triangle(corner, corner, legs, 77, 1, "Ceiling")
-		Kit.block(parent, "Ceiling", v(14, 1, 48), back * CFrame.new(61, 76.5, 0), { Theme = theme })
+		triangle(corner, corner, legs, 77, 1, "Ceiling", roofStyle.Theme)
+		Kit.block(parent, "Ceiling", v(14, 1, 48), back * CFrame.new(61, 76.5, 0), { Theme = roofStyle.Theme })
 		Kit.block(parent, "MarbleBlack", v(1, 1, 48), back * CFrame.new(67.2, 55.45, 0), { Theme = theme })
 		Kit.put(parent, "Lantern", back * CFrame.new(74, 76, 0), theme)
 		Kit.light(
