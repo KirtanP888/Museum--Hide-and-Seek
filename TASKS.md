@@ -50,7 +50,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T18. Standard thief look ("mecha chameleon") so every thief can blend in
 - **Status:** BLOCKED · **Owner:** Kirtan's Claude
 - **Next:** Look at each pose on the standard figure, then run a 2-player round; needs the museum rebuilt for the statue att…
-- **Notes:** T140 (Ben’s Codex, Dec 14) is checking touch movement in ThiefController. Pinpoint taps can break a pose.
+- **Notes:** T140 (Dec 14, draft) covers checking touch movement in ThiefController. Pinpoint taps can break a pose.
 - Details: [docs/tasks/T18.md](docs/tasks/T18.md)
 
 ### T19. Many more statues and figures all around, so a thief can always find one to copy
@@ -71,7 +71,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T36. Gamepad and touch pass
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person with a real phone and gamepad.
-- **Notes:** T140 (Ben’s Codex, Dec 14) is checking touch movement in ThiefController. Pinpoint taps can break a pose.
+- **Notes:** T140 (Dec 14, draft) covers checking touch movement in ThiefController. Pinpoint taps can break a pose.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 
 ### T38. Make the guard's view brighter
@@ -135,26 +135,26 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T54. Unclaimed task referenced in the notes (take over or close)
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- Locks: docs/tasks/T54.md · since 2026-12-14 15:14 (Ben's Codex)
+- **Review:** Work on `codex/round-polish` awaits draft review. Locks released.
 - **Goal:** T54 has a card and an owner, or is closed. T64 may close it when it lands.
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T104. Thief HUD: fix the top-left corner
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
 - **Next:** Kirtan: is this the top-left mess you meant? The how-to-play card covered the thief's perk panel; it now starts below the HUD (checked on a computer).
-- **Notes:** T140 (Ben’s Codex, Dec 14) is separating the carry and getaway text.
+- **Notes:** T140 (Dec 14, draft) covers separating the carry and getaway text.
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
 - **Next:** Kirtan: what should the M key do? The key list for each role is done (bottom left on a computer).
-- **Notes:** T140 (Ben’s Codex, Dec 14) is fixing overlap between B and the tablet, preserving both key assignments.
+- **Notes:** T140 (Dec 14, draft) covers fixing overlap between B and the tablet, preserving both key assignments.
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T36
 - **Next:** A person tries it with a real phone and gamepad.
-- **Notes:** T140 (Ben’s Codex, Dec 14) is moving POSE clear of the arc on short touch screens.
+- **Notes:** T140 (Dec 14, draft) covers moving POSE clear of the arc on short touch screens.
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
@@ -165,7 +165,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person tries it with a gamepad and a real phone. Computer and phone emulator are checked.
-- **Notes:** T140 (Ben’s Codex, Dec 14) is checking first-time role instructions.
+- **Notes:** T140 (Dec 14, draft) covers checking first-time role instructions.
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
 
 ### T112. Give the seated Thinker a seat
@@ -222,7 +222,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T123. Shop overhaul 7/7: full test pass and release notes
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T119, T120, T121, T122
 - **Next:** After the ids exist: the Robux and rejoin lines. A real controller.
-- **Notes:** T140 (Ben’s Codex, Dec 14) is checking shutdown saves, no store key or product changes.
+- **Notes:** T140 (Dec 14, draft) covers checking shutdown saves, no store key or product changes.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
 ### T134. Telemetry review checklist and round dashboard
@@ -239,7 +239,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T137. Statue takeover: lining-up ring, stamina starts at lock-in, marble fades in with alignment
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T57, T136
 - **Next:** A person checks the ring with a gamepad.
-- **Notes:** T140 (Ben’s Codex, Dec 14) is clearing the ring, distinguishing lock-in by sound and fixing false motion between taps in ThiefController.
+- **Notes:** T140 (Dec 14, draft) covers clearing the ring, distinguishing lock-in by sound and fixing false motion between taps in ThiefController.
 - Details: [docs/tasks/T137.md](docs/tasks/T137.md)
 
 ### T138. The same lining-up guide for other figures (samurai, astronaut, armour)
@@ -254,7 +254,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T140. Two-client rounds, first-play clarity and polish
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- Locks: docs/tasks/T140.md, src/shared/ThiefController.luau, src/client/TouchControls.client.luau, src/client/Minimap.client.luau, src/gui/GuardTablet/CameraController.client.luau, src/client/GetawayClient.client.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, src/gui/BlendScore/BlendScore.client.luau, src/client/TakeoverRing.client.luau, src/client/ThiefAudio.client.luau, src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, src/storage/Flashlight.model.json, src/server/PlayerDataService.luau, tests/save.luau, graphify-out/ · since 2026-12-14 15:55 (Ben's Codex)
+- **Review:** Work on `codex/round-polish` awaits draft review. Locks released.
 - **Goal:** Verify the live round loop, investigate the Blend and waypoint reports below and fix reproduced issues.
 - Details: [docs/tasks/T140.md](docs/tasks/T140.md)
 
