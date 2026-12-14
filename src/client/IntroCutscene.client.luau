@@ -7,6 +7,8 @@
 -- The helicopter breach plays as five shots: the museum from outside at night, the helicopter roaring past, the thieves
 -- sitting in its open door, the hover that bursts the glass, then a white cut to the atrium floor as they slide down the
 -- ropes. The aircraft and the figures aboard come from HeliModel.
+-- A painting breach swings a large canvas open and thieves climb out; a stragglers breach has a guard lock the front
+-- doors, then four statues blink, drop their poses and scatter.
 
 local ContentProvider = game:GetService("ContentProvider")
 local ContextActionService = game:GetService("ContextActionService")
@@ -788,6 +790,305 @@ local function wallBlastScene(wall: CFrame, fromInside: boolean): Scene
 	}
 end
 
+-- ------------------------------------------------------------------ the painting door and the stragglers
+
+-- A figure with its feet at `feet`, facing the flat direction `heading`.
+local function standAt(
+	figure: HeliModel.Figure,
+	feet: Vector3,
+	heading: Vector3,
+	hip: number,
+	knee: number,
+	arm: number,
+	stride: number?
+)
+	local at = feet + Vector3.yAxis * HeliModel.RootHeight(hip, knee)
+	figure.Pose(CFrame.lookAt(at, at + heading * Vector3.new(1, 0, 1)), hip, knee, arm, stride)
+end
+
+-- Walks or runs a figure along the floor from `from` to `to`, `speed` studs a second from `began`, then stands it there.
+local function walkTo(figure: HeliModel.Figure, from: Vector3, to: Vector3, began: number, t: number, speed: number)
+	local length = (to - from).Magnitude
+	local travelled = math.clamp((t - began) * speed, 0, length)
+	local moving = t > began and travelled < length
+	local stride = if moving then math.min(35 + speed, 55) * math.sin((t - began) * speed * 0.6) else 0
+	standAt(figure, from:Lerp(to, travelled / length), to - from, 0, 0, if moving then 30 else 0, stride)
+end
+
+local function softLight(at: Vector3, color: Color3, range: number, brightness: number, cleanup: { Instance })
+	local holder = makePart(Vector3.one * 0.2, CFrame.new(at), color, Enum.Material.SmoothPlastic, cleanup)
+	holder.Transparency = 1
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = range
+	light.Brightness = brightness
+	light.Parent = holder
+end
+
+-- Runs `undo` when the cutscene's things are destroyed.
+local function onCleanup(cleanup: { Instance }, undo: () -> ())
+	local marker = Instance.new("Folder")
+	marker.Name = "CutsceneUndo"
+	marker.Parent = workspace
+	marker.Destroying:Connect(undo)
+	table.insert(cleanup, marker)
+end
+
+local function paintingScene(wall: CFrame): Scene
+	local into = wall.RightVector
+	local along = wall.LookVector -- to the right, for someone facing the canvas; it is hinged on the left
+	local centre = wall * BreachLayout.PAINTING_CENTRE
+	local sill = centre.Y - 5.1
+	local SWING, SWING_TIME, OUT = 1.3, 1.3, 2.6 -- seconds: the latch, the swing, the first thief
+	local HINGE = CFrame.new(centre - along * 9.2)
+	local swinging: { { part: BasePart, from: CFrame } } = {}
+	local crew: { HeliModel.Figure } = {}
+	local clicked = false
+
+	-- Feet of the thief in lane `lane` (-1, 0, 1), `age` seconds after it sets off: through the gap, a hop down, a walk.
+	local function climbOut(figure: HeliModel.Figure, lane: number, age: number)
+		local across = along * lane * 3
+		local base = Vector3.new(wall.X, 0, wall.Z)
+		local behind = base - into * 3.5 + across + Vector3.yAxis * sill
+		local lip = base + into * 0.8 + across + Vector3.yAxis * sill
+		local landing = base + into * 4 + along * lane * 4.5 + Vector3.yAxis * wall.Y
+		local spawnAt = base + into * 6 + along * lane * 5 + Vector3.yAxis * wall.Y
+		if age < 0 then
+			standAt(figure, behind - Vector3.yAxis * 500, into, 0, 0, 0)
+		elseif age < 0.7 then
+			walkTo(figure, behind, lip, 0, age, (lip - behind).Magnitude / 0.7)
+		elseif age < 1.2 then
+			local a = (age - 0.7) / 0.5
+			local feet = lip:Lerp(landing, a) + Vector3.yAxis * math.sin(a * math.pi) * 2
+			standAt(figure, feet, into, 40, -80, 90)
+		else
+			walkTo(figure, landing, spawnAt, 1.2, age, 8)
+		end
+	end
+
+	return {
+		beats = { { at = 0, fov = 54 }, { at = SWING, fov = 50 }, { at = OUT, fov = 62 } },
+		setup = function(cleanup)
+			local museum = workspace:FindFirstChild("Museum")
+			for _, part in if museum then museum:GetDescendants() else {} do
+				if not (part:IsA("BasePart") and math.max(part.Size.X, part.Size.Y, part.Size.Z) > 10) then
+					continue
+				end
+				local offset = wall:PointToObjectSpace(part.Position) - BreachLayout.PAINTING_CENTRE
+				if math.abs(offset.Z) < 1 and math.abs(offset.Y) < 1.5 and offset.X > -0.6 and offset.X < 0.6 then
+					-- the canvas and its frame: copies swing, the real ones are hidden meanwhile
+					local copy = part:Clone()
+					copy.CanCollide = false
+					copy.CanQuery = false
+					copy.Parent = workspace
+					table.insert(cleanup, copy)
+					table.insert(swinging, { part = copy, from = copy.CFrame })
+					local faces = {}
+					for _, child in part:GetChildren() do
+						if child:IsA("SurfaceGui") and child.Enabled then
+							child.Enabled = false
+							table.insert(faces, child)
+						end
+					end
+					part.LocalTransparencyModifier = 1
+					onCleanup(cleanup, function()
+						part.LocalTransparencyModifier = 0
+						for _, face in faces do
+							face.Enabled = true
+						end
+					end)
+				end
+			end
+			local gap = makePart(
+				Vector3.new(0.06, 10, 16),
+				wall * CFrame.new(BreachLayout.PAINTING_CENTRE + Vector3.new(-0.15, 0, 0)),
+				Color3.new(),
+				Enum.Material.Neon,
+				cleanup
+			)
+			gap.Transparency = 0
+			local colors = thiefColors()
+			local plain = CosmeticCatalogue.Resolve(nil, "Outfit").Color
+			for i = 1, math.clamp(#colors, 2, 3) do
+				crew[i] = HeliModel.Figure(colors[i] or plain)
+				table.insert(cleanup, crew[i].Model)
+			end
+			softLight(centre + into * 9 + Vector3.yAxis * 5, Color3.fromRGB(170, 190, 230), 34, 0.8, cleanup)
+			softLight(centre + into * 3 - Vector3.yAxis * 6, Color3.fromRGB(255, 190, 110), 14, 0.6, cleanup)
+		end,
+		frame = function(t: number)
+			if t >= SWING - 0.2 and not clicked then
+				clicked = true
+				SoundBank.PlayOnce("FuseTrip", gui)
+			end
+			local turn = CFrame.fromAxisAngle(along:Cross(into), math.rad(105) * between(t, SWING, SWING + SWING_TIME))
+			for _, entry in swinging do
+				entry.part.CFrame = HINGE * turn * HINGE:Inverse() * entry.from
+			end
+			for i, figure in crew do
+				climbOut(figure, i - 2, t - OUT - 0.6 * (i - 1))
+			end
+			local from = Vector3.new(wall.X, wall.Y + 9, wall.Z)
+				+ into * (25 - 8 * between(t, 0, 5.5))
+				+ along * (14 - 2 * between(t, 2.6, 5.5))
+			local focus = centre - Vector3.yAxis * (2 + 3 * between(t, 3.2, 5))
+			camera.CFrame = shake(CFrame.lookAt(from, focus), 0.03)
+			return focus
+		end,
+	}
+end
+
+local function stragglersScene(): Scene
+	local function over(at: Vector3): Vector3
+		return MuseumPlan.Origin * at
+	end
+	local PAN = 2.6 -- the cut from the doors to the statues
+	local DROPS = { 3, 3.9, 4.5, 5.1 } -- when each statue in BreachLayout.STRAGGLERS comes to life
+	local GUARD_AT, GUARD_TO = over(Vector3.new(0, 0, 146)), over(Vector3.new(-9, 0, 108))
+	type Straggler = {
+		figure: HeliModel.Figure,
+		statue: { BasePart },
+		eyes: { Part },
+		feet: Vector3, -- on the plinth
+		heading: Vector3,
+		floor: Vector3,
+		to: Vector3,
+	}
+	local guard: HeliModel.Figure
+	local cap: Part
+	local stragglers: { [number]: Straggler } = {}
+	local locked = false
+
+	-- The museum's statue standing on the spot (from the origin), and its hitbox.
+	local function findStatue(spot: Vector3): (Model?, BasePart?)
+		local museum = workspace:FindFirstChild("Museum")
+		local room = museum and museum:FindFirstChild("Room_Entrance")
+		for _, model in if room then room:GetDescendants() else {} do
+			local hitbox = model:FindFirstChild("Hitbox")
+			if model:IsA("Model") and hitbox and hitbox:IsA("BasePart") then
+				if ((hitbox.Position - over(spot)) * Vector3.new(1, 0, 1)).Magnitude < 2 then
+					return model, hitbox
+				end
+			end
+		end
+		return nil, nil
+	end
+
+	return {
+		beats = { { at = 0, fov = 56 }, { at = PAN, fov = 66 } },
+		setup = function(cleanup)
+			guard = HeliModel.Figure(Color3.fromRGB(34, 48, 92))
+			table.insert(cleanup, guard.Model)
+			cap = makePart(
+				Vector3.new(1.6, 0.5, 1.6),
+				CFrame.new(),
+				Color3.fromRGB(18, 22, 44),
+				Enum.Material.Fabric,
+				cleanup
+			)
+			for i, spot in BreachLayout.STRAGGLERS do
+				local model, hitbox = findStatue(spot.Statue)
+				if not (model and hitbox) then
+					continue
+				end
+				local statue: { BasePart } = {}
+				for _, part in model:GetDescendants() do
+					if part:IsA("BasePart") and part.Transparency < 1 then
+						table.insert(statue, part)
+					end
+				end
+				onCleanup(cleanup, function()
+					for _, part in statue do
+						part.LocalTransparencyModifier = 0
+					end
+				end)
+				local figure = HeliModel.Figure(CosmeticCatalogue.Resolve(nil, "Outfit").Color)
+				table.insert(cleanup, figure.Model)
+				local heading = hitbox.CFrame.LookVector * Vector3.new(1, 0, 1)
+				local head = model:FindFirstChild("Head")
+				local face = if head and head:IsA("BasePart")
+					then head.Position
+					else hitbox.Position + Vector3.yAxis * 2
+				local eyes = {}
+				for _, side in { -0.25, 0.25 } do
+					local eye = makePart(
+						Vector3.new(0.22, 0.14, 0.1),
+						CFrame.lookAt(face, face + heading) * CFrame.new(side, 0.1, -0.68),
+						Color3.fromRGB(235, 250, 255),
+						Enum.Material.Neon,
+						cleanup
+					)
+					eye.Transparency = 1
+					table.insert(eyes, eye)
+				end
+				local feet = hitbox.Position - Vector3.yAxis * (hitbox.Size.Y / 2)
+				local to = over(spot.Spawn)
+				local away = ((to - feet) * Vector3.new(1, 0, 1)).Unit
+				stragglers[i] = {
+					figure = figure,
+					statue = statue,
+					eyes = eyes,
+					feet = feet,
+					heading = heading,
+					floor = Vector3.new(feet.X, to.Y, feet.Z) + away * 3,
+					to = to,
+				}
+				softLight(feet + Vector3.yAxis * 8 + away * 5, Color3.fromRGB(170, 190, 230), 18, 0.6, cleanup)
+			end
+			softLight(over(Vector3.new(0, 12, 136)), Color3.fromRGB(255, 214, 160), 30, 0.7, cleanup)
+		end,
+		frame = function(t: number)
+			-- The guard turns the key, then walks off down the hall.
+			local south = over(Vector3.new(0, 0, 1)) - over(Vector3.zero)
+			if t < 1.3 then
+				standAt(guard, GUARD_AT, south, 0, 0, 85 * between(t, 0.1, 0.6) * (1 - between(t, 1.1, 1.3)))
+			else
+				walkTo(guard, GUARD_AT, GUARD_TO, 1.3, t, 14)
+			end
+			local guardHead = guard.Model:GetChildren()[2] :: BasePart
+			cap.CFrame = guardHead.CFrame * CFrame.new(0, 0.75, 0)
+			if t >= 0.9 and not locked then
+				locked = true
+				SoundBank.PlayOnce("FuseTrip", gui)
+			end
+
+			for i, straggler in stragglers do
+				local age = t - DROPS[i]
+				for _, eye in straggler.eyes do
+					eye.Transparency = if age > -0.6 and age < 0 and (age % 0.3) < 0.2 then 0 else 1
+				end
+				for _, part in straggler.statue do
+					part.LocalTransparencyModifier = if age < 0 then 0 else 1
+				end
+				if age < 0 then
+					standAt(straggler.figure, straggler.feet - Vector3.yAxis * 500, straggler.heading, 0, 0, 0)
+				elseif age < 0.35 then -- the pose drops
+					local slump = between(age, 0, 0.2)
+					standAt(straggler.figure, straggler.feet, straggler.heading, 25 * slump, -50 * slump, 15)
+				elseif age < 0.8 then -- off the plinth
+					local a = (age - 0.35) / 0.45
+					local feet = straggler.feet:Lerp(straggler.floor, a) + Vector3.yAxis * math.sin(a * math.pi) * 2
+					standAt(straggler.figure, feet, straggler.to - straggler.feet, 40, -80, 70)
+				else
+					walkTo(straggler.figure, straggler.floor, straggler.to, 0.8, age, 20)
+				end
+			end
+
+			local from, focus
+			if t < PAN then
+				from = over(Vector3.new(11, 9, 110)):Lerp(over(Vector3.new(8, 8, 118)), between(t, 0, PAN))
+				focus = over(Vector3.new(-1, 5, 146))
+			else
+				-- starts on the near side of the information board that stands in front of the first statue
+				from = over(Vector3.new(-10, 14, 84)):Lerp(over(Vector3.new(6, 17, 101)), between(t, 3.3, 4.7))
+				focus = over(Vector3.new(-30, 5, 96)):Lerp(over(Vector3.new(2, 4, 137)), between(t, 3.3, 4.7))
+			end
+			camera.CFrame = shake(CFrame.lookAt(from, focus), 0.03)
+			return focus
+		end,
+	}
+end
+
 -- ------------------------------------------------------------------ playing it
 
 -- The final move: the camera arcs round to the side of the local character and settles behind it, where the default
@@ -837,6 +1138,8 @@ end
 local function play(kind: string, entry: CFrame)
 	local scene = if kind == "Helicopter"
 		then helicopterScene(entry)
+		elseif kind == "Painting" then paintingScene(entry)
+		elseif kind == "Stragglers" then stragglersScene()
 		else wallBlastScene(entry, workspace:GetAttribute("BreachInside") == true)
 	local cleanup: { Instance } = {}
 	local skipped = workspace:GetAttribute("IntroSkipped") == true -- set by the server once a majority has voted
@@ -949,7 +1252,7 @@ local function play(kind: string, entry: CFrame)
 
 	endScene()
 	local swooped, swoopError =
-		pcall(swoopBehindCharacter, if skipped then SWOOP_SKIPPED else SWOOP, kind == "WallBlast")
+		pcall(swoopBehindCharacter, if skipped then SWOOP_SKIPPED else SWOOP, kind == "WallBlast" or kind == "Painting")
 	if not swooped then
 		warn(`Intro cutscene swoop failed: {swoopError}`)
 	end

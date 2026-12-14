@@ -507,3 +507,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: synced by Rojo, then Rojo disconnected
 - **Left over:** actions not tried on a phone are listed in docs/tasks/T106.md; game not published
+
+### 2026-12-13 22:54 · T42, T99, T102, T103 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T102 painting entrance, T103 statue fake-out, T99 lobby backup deleted, T42 accepted (all DONE)
+- **Files Changed:** IntroCutscene, BreachService, BreachLayout, TASKS.md, docs
+- **Contract Changes:** attribute `BreachType` gained the values `Painting` and `Stragglers` (no new names)
+- **Studio Sync Needed:** no: synced by Rojo, then Rojo disconnected
+- **Left over:** both new intros untried on a phone and with 3+ players

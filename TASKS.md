@@ -79,8 +79,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T38.md](docs/tasks/T38.md)
 
 ### T42. A much bigger, more interesting lobby
-- **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** Ben: look at the new lobby; once you accept it, delete ServerStorage.LobbyBackup and close this.
+- **Status:** DONE · **Owner:** Ben's Claude
+- **Next:** Ben accepted the lobby (2026-12-13).
 - **Goal:** The lobby is much larger than today's 64 x 48 stud gift shop and has things to do while waiting.
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
 
@@ -126,10 +126,10 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T94.md](docs/tasks/T94.md)
 
 ### T99. Delete ServerStorage.LobbyBackup once the new lobby is accepted
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Needs:** Ben to accept the lobby (T42)
+- **Status:** DONE · **Owner:** Ben's Claude · **Needs:** Ben to accept the lobby (T42)
 - **Goal:** The old lobby backup is removed from the place.
+- **Next:** Ben accepted the lobby; `ServerStorage.LobbyBackup` deleted from the place (still in older `.rbxl` snapshots and Team Create history).
 - Details: [docs/tasks/T99.md](docs/tasks/T99.md)
-- Locks: ServerStorage.LobbyBackup (place only) · since 2026-12-13 22:27 (Ben's Claude)
 
 ### T54. Unclaimed task referenced in the notes (take over or close)
 - **Status:** OPEN
@@ -173,16 +173,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T101.md](docs/tasks/T101.md)
 
 ### T102. Opening entrance: a hidden painting swings open
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T3, T64
-- **Next:** Pick an existing painting for the shot and add it to the breach choices.
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T3, T64
+- **Next:** Built: the big canvas in the Portrait Gallery swings open. Not tried on a phone.
 - Details: [docs/tasks/T102.md](docs/tasks/T102.md)
-- Locks: src/client/IntroCutscene.client.luau, src/server/BreachService.luau, src/shared/BreachLayout.luau · since 2026-12-13 22:27 (Ben's Claude)
 
 ### T103. Opening entrance: "After-Hours Stragglers" fake-out
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude · **Depends on:** T3, T18, T57
-- **Next:** Pick four statues near the front entrance and script the drop-and-scatter tween.
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T3, T18, T57
+- **Next:** Built: the guard locks the front doors and four statues turn out to be thieves. Not tried on a phone.
 - Details: [docs/tasks/T103.md](docs/tasks/T103.md)
-- Locks: src/client/IntroCutscene.client.luau, src/server/BreachService.luau, src/shared/BreachLayout.luau · since 2026-12-13 22:27 (Ben's Claude)
 
 ### T117. Shop overhaul 1/7: design spec (categories, rarities, prices, chest odds, Role Guarantee rule)
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
