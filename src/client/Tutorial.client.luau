@@ -29,7 +29,7 @@ local SKIP_KEYS = {
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
 
--- The key a player presses to take a pose or grab (the engine's prompt key: E, or X on a gamepad).
+-- The key a player presses to steal, grab or smuggle (the engine's prompt key: E, or X on a gamepad).
 local function promptKey(): string
 	return if Keys.Device() == "Gamepad" then "X" else "E"
 end
@@ -51,19 +51,19 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		title = "THIEVES: BLEND IN",
 		seconds = 16,
 		body = function()
-			local how = if touch() then "tap its prompt" else `[{promptKey()}] or the take-over key`
-			return `Stand by a figure and take its pose ({how}). Example: a thief copies a statue's pose and stands `
-				.. `still. A guard who looks closely sees a person, not a statue.`
+			local pose = Keys.Get("ThiefInput", "NextPose")
+			return `Use Take over beside a statue. Turn into the green arc and match its pose with [{pose}]. `
+				.. "Once locked in, stay still. Only an accusation can catch you."
 		end,
 	},
 	{
 		title = "GUARDS: SEARCH",
 		seconds = 16,
 		body = function()
-			local pick = if touch() then "from the toolbar" else "with the number keys"
+			local pick = if Keys.Device() == "Keyboard" then "with the number keys" else "from the toolbar"
 			local accuse = if touch() then "the ACCUSE button" else `[{Keys.Get("AccuseInput", "Accuse")}]`
 			return `Pick a tool {pick} (flashlight, tablet, sensor). The flashlight catches thieves in the open. `
-				.. `A thief lined up as a statue can only be accused, with {accuse}.`
+				.. `Face a suspicious statue up close and use {accuse}. You get three guesses.`
 		end,
 	},
 	{
@@ -71,9 +71,9 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		seconds = 14,
 		body = function()
 			local rest = if touch()
-				then "Hold a prompt to grab. Tap the minimap for the large map."
-				else `Hold [{promptKey()}] to grab. Press [{Keys.Get("MapInput", "Toggle")}] for the large map.`
-			return `The minimap shows the nearest loot or exit. {rest}`
+				then "Hold to steal and again to smuggle. Tap the map to expand it."
+				else `Hold [{promptKey()}] at both. Expand the map with [{Keys.Get("MapInput", "Toggle")}].`
+			return `Follow the gold diamond to loot, then the green E to an exit. {rest}`
 		end,
 	},
 	{
@@ -96,9 +96,6 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 	gui.Parent = playerGui
 
 	local panel = Instance.new("Frame")
-	panel.AnchorPoint = Vector2.new(0.5, 1)
-	panel.Position = UDim2.fromScale(0.5, 0.97)
-	panel.Size = UDim2.fromScale(0.6, 0.3 * Keys.TextScale()) -- larger text gets a taller panel
 	panel.BackgroundColor3 = PANEL
 	panel.BackgroundTransparency = 0.1
 	panel.BorderSizePixel = 0
@@ -108,6 +105,26 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 	panelSize.MaxSize = Vector2.new(640, 230) * textScale
 	panelSize.MinSize = Vector2.new(280, 150)
 	panelSize.Parent = panel
+	local function layout()
+		local size = gui.AbsoluteSize
+		if size.X < 540 then
+			-- Above the lobby buttons and clear of both thumbs in portrait.
+			panel.AnchorPoint = Vector2.new(0.5, 0)
+			panel.Position = UDim2.new(0.5, 0, 0, 68)
+			panel.Size = UDim2.new(0.94, 0, 0, math.clamp(size.Y * 0.3, 150, 225))
+		elseif size.Y < 500 then
+			-- Leave the left menu and the jump button usable on a short phone.
+			panel.AnchorPoint = Vector2.new(0.5, 1)
+			panel.Position = UDim2.new(0.5, 55, 1, -10)
+			panel.Size = UDim2.new(1, -360, 0, math.min(size.Y - 62, 180 * textScale))
+		else
+			panel.AnchorPoint = Vector2.new(0.5, 1)
+			panel.Position = UDim2.fromScale(0.5, 0.97)
+			panel.Size = UDim2.fromScale(0.6, 0.3 * textScale)
+		end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	layout()
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = panel
@@ -152,7 +169,7 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 		local button = Instance.new("TextButton")
 		button.AnchorPoint = Vector2.new(1, 1)
 		button.Position = UDim2.fromScale(x, 0.94)
-		button.Size = UDim2.fromScale(width, 0.16)
+		button.Size = UDim2.fromScale(width, 0.23)
 		button.BackgroundColor3 = Color3.fromRGB(40, 44, 56)
 		button.BorderSizePixel = 0
 		button.Font = Enum.Font.GothamBold
@@ -168,8 +185,8 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 		return button
 	end
 
-	local skip = makeButton("SKIP", 0.96, 0.2)
-	local nextButton = makeButton("NEXT", 0.78, 0.2)
+	local skip = makeButton("SKIP", 0.96, 0.25)
+	local nextButton = makeButton("NEXT", 0.68, 0.25)
 	return gui, progress, title, body, skip, nextButton
 end
 

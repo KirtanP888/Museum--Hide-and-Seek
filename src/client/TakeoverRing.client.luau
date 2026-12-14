@@ -5,10 +5,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 
 local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
-local SoundBank = require(ReplicatedStorage:WaitForChild("SoundBank"))
 local ThiefController = require(ReplicatedStorage:WaitForChild("ThiefController"))
 
 local RADIUS = 2.6 -- studs from the thief's middle to the ring
@@ -17,8 +15,10 @@ local STONE = Color3.fromRGB(150, 146, 136)
 local GREEN = Color3.fromRGB(86, 176, 104)
 local BRASS = Color3.fromRGB(212, 166, 76)
 
--- On a phone the stamina dial sits over the thief's feet, so the camera looks a little lower while the ring is up
-local TOUCH_DROP = Vector3.new(0, -2, 0)
+-- Keep the bottom of the ring above the stamina dial. Only own the offset while framing a takeover.
+local framed: Humanoid? = nil
+local originalOffset = Vector3.zero
+local drop = 0
 
 local player = Players.LocalPlayer
 
@@ -53,19 +53,37 @@ end
 ring.WorldPivot = CFrame.identity
 local marker = piece(Vector3.new(0.3, 0.2, 1.1), BRASS, ring)
 
-RunService.PreRender:Connect(function()
+RunService.PreRender:Connect(function(dt)
 	local facing = player:GetAttribute("BlendFacing")
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = humanoid and humanoid.RootPart
-	if typeof(facing) ~= "Vector3" or not (humanoid and root) or workspace:GetAttribute("RoundState") == "PostGame" then
-		ring.Parent = nil
-		if humanoid then
-			humanoid.CameraOffset = Vector3.zero
+	local visible = typeof(facing) == "Vector3" and root ~= nil and workspace:GetAttribute("RoundState") == "InGame"
+	if framed and framed ~= humanoid then
+		framed.CameraOffset = originalOffset
+		framed = nil
+		drop = 0
+	end
+	if visible and humanoid and not framed then
+		framed = humanoid
+		originalOffset = humanoid.CameraOffset
+	end
+	if framed then
+		local target = if not visible then 0 elseif Keys.Device() == "Touch" then 2 else 1.5
+		local alpha = if player:GetAttribute("ReducedMotion") then 1 else 1 - math.exp(-14 * dt)
+		drop += (target - drop) * alpha
+		if math.abs(target - drop) < 0.01 then
+			drop = target
 		end
+		framed.CameraOffset = originalOffset - Vector3.yAxis * drop
+		if not visible and drop == 0 then
+			framed = nil
+		end
+	end
+	if not visible or not (humanoid and root) then
+		ring.Parent = nil
 		return
 	end
-	humanoid.CameraOffset = if Keys.Device() == "Touch" then TOUCH_DROP else Vector3.zero
 	local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
 	local centre = Vector3.new(root.Position.X, feet + 0.08, root.Position.Z)
 	local flat = Vector3.new(facing.X, 0, facing.Z)
@@ -74,10 +92,4 @@ RunService.PreRender:Connect(function()
 	marker.CFrame = CFrame.lookAlong(centre + look.Unit * RADIUS + Vector3.yAxis * 0.1, look.Unit)
 	marker.Color = if player:GetAttribute("BlendLocked") then Color3.new(1, 1, 1) else BRASS
 	ring.Parent = workspace.CurrentCamera
-end)
-
-player:GetAttributeChangedSignal("BlendLocked"):Connect(function()
-	if player:GetAttribute("BlendLocked") then
-		SoundBank.PlayOnce("FlashlightClick", SoundService)
-	end
 end)

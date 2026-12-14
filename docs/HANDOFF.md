@@ -595,3 +595,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: synced by Rojo from the branch, then disconnected
 - **Left over:** tools have no icons; a real phone and controller; game not published
+
+### 2026-12-14 16:19 · T54, T140 · Ben's Codex
+- **Agent:** Ben's Codex
+- **Task:** Closed the T54 exterior duplicate. [T140](tasks/T140.md) covers both roles, rejoin, first visit simulation, phone controls and polish.
+- **Files Changed:** PlayerDataService, tests/save, ThiefController, HelpClient, Tutorial, TouchControls, TakeoverRing, BlendScore, ThiefHud, RoundClient, Minimap, CameraController, ThiefAudio, GetawayClient, Flashlight model, graph and task records.
+- **Contract Changes:** none
+- **Studio Sync Needed:** No for the tested branch through b953c56. Original editor on 92148171243348, 134 of 134 scripts matched. Disconnected Rojo after testing. Reconnect to localhost:34876 with studio.project.json on the intended branch before new work.
+- **Left over:** No builder, export, place save, product change or publication. Preserve the unsaved exterior and car park. Two-client tests and simulated iPhone passed. Physical device, owner, four-player and listening checks are listed in T140. All test windows closed and Studio lock released.

@@ -56,13 +56,14 @@ add("MovementInput", "Camouflage", "Blend", 1, 0)
 add("TauntInput", "Taunt", "Posed", 2, 0)
 add("ThiefInput", "TurnRight", "Posed", 1, 1)
 add("ThiefInput", "TurnLeft", "Posed", 2, 1)
-add("ThiefInput", "NextPose", "Posed", 3, 1)
+add("ThiefInput", "NextPose", "Posed", 0, 1) -- keep the middle clear for the ring
 add("SpectateInput", "Ping", "Spectate", 0, 0)
 add("SpectateInput", "Mischief", "Spectate", 1, 0)
 
 RunService.Heartbeat:Connect(function()
 	gui.Enabled = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		and not localPlayer:GetAttribute("TabletOpen")
+		and not localPlayer:GetAttribute("IntroPlaying")
 		and not localPlayer:GetAttribute("Revealing")
 	if not gui.Enabled then
 		return

@@ -1,17 +1,17 @@
-# Graph Report - objective-shamir-c3cc7d  (2026-12-12)
+# Graph Report - Museum--Hide-and-Seek  (2026-12-14)
 
 ## Corpus Check
-- 311 files · ~306,136 words
+- 522 files · ~428,750 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 58 file(s) not represented in the graph (top: .glb 48, (none) 6, .toml 2)
+- Unclassified: 61 file(s) not represented in the graph (top: .glb 52, (none) 5, .toml 2)
 
 ## Summary
-- 3502 nodes · 5395 edges · 306 communities (286 shown, 20 thin omitted)
-- Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 928 edges (avg confidence: 0.85)
+- 4377 nodes · 6661 edges · 411 communities (341 shown, 70 thin omitted)
+- Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 1157 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad22a72d`
+- Built from commit: `b1b786ce`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,8 +20,8 @@
 - Shell.luau
 - RoundManager.luau
 - paintings.py
+- architecture.py
 - Kit
-- .use
 - ThiefController.luau
 - polar
 - math
@@ -46,24 +46,25 @@
 - Code Review Workflow
 - Roblox Skills
 - steps
-- MuseumPlan.luau
+- 7. T80: quests (starter chain and dailies)
 - volcano
-- HudController.client.luau
-- ArtifactService.luau
-- ExhibitClient.client.luau
+- TASKS.md
+- MonetizationService.luau
+- Archived board notes (as of 2026-12-13)
 - RoundClient.client.luau
 - LobbyShop.client.luau
 - Minimap.client.luau
 - build_lobby.luau
 - Roblox Security Hardening Reference
-- Ui.create
+- HudController.client.luau
 - Furnish.luau
 - Monetization Audit Workflow
 - Workflow: New Game Creation
-- TASKS.md
+- T9.md
 - replicatedstorage_waitforchild
 - Roblox Inventory Systems Reference
 - PlayerDataService.luau
+- FlashlightAim.client.luau
 - 7. Launch Checklist
 - Tycoon Genre Template
 - Horror Genre Template
@@ -89,7 +90,7 @@
 - blender-skills/README.md
 - Performance Audit Workflow
 - getResult
-- BreachService.luau
+- ArtifactService.luau
 - image-to-3d/SKILL.md
 - multi-image-to-3d/SKILL.md
 - turntable/SKILL.md
@@ -152,7 +153,7 @@
 - Roblox Playtest QA
 - Roblox Policy Compliance
 - Roblox Publishing Discovery
-- ExhibitService.luau
+- replicatedstorage_thiefcontroller
 - Blender Three.js Export
 - Animation & VFX Reference
 - Roblox Game Architecture Reference
@@ -172,7 +173,7 @@
 - 8. Mobile-Specific Optimization
 - 11. Best Practices
 - 3. Wally — Package Manager
-- MuseumSetup.luau
+- Analytics.luau
 - PolyHaven Studio Setup
 - _index.md
 - Character Animation
@@ -270,7 +271,8 @@
 - 4. Dependency Injection for Testability
 - 5. Mocking Roblox Services
 - 7. VS Code Setup
-- replicatedstorage_museumplan
+- TensionEvents.luau
+- guardGear.luau
 - Core Workflows
 - Key Features
 - How to Run
@@ -299,87 +301,183 @@
 - 8. Manual Testing Workflows
 - Full Example: CurrencyManager with Tests
 - .claude/CLAUDE.md
-- TensionEvents.luau
+- TASKS_ARCHIVE.md
 - Build.luau
 - Assets.luau
 - CLAUDE.md
 - exhibits_a.py
+- IntroCutscene.client.luau
 - LobbyService.luau
+- T18. Standard thief look ("mecha chameleon") so every thief can blend in
 - Tasks archive
-- CameraManager.client.luau
+- HelpClient.client.luau
+- Sweep.luau
+- Build.Museum
+- LobbyCosmetics.luau
+- MotionSensors.luau
+- Shop overhaul: design (T117)
+- helicopterScene
+- Previews.luau
+- city.py
+- findProduct
+- GuardPowers.luau
+- RevealClient.client.luau
+- GhostService.luau
+- ChallengeService.luau
+- HeliModel.luau
+- Multi-agent handoff
+- T50.md
+- T69. Hide the decoration Grab prompt from guards
+- ChestOpening.Play
+- SpectateClient.client.luau
+- ParkingLot.luau
+- T106.md
+- T23, T24, T25: gameplay edits of 2026-12-12 (Kirtan)
+- Telemetry review checklist
+- Playtest triage
+- Release notes: the shop update
+- T71.md
+- T72.md
+- T74.md
+- T75.md
+- T76.md
+- T77.md
+- T78.md
+- T79.md
+- Result
+- CatchReplay.client.luau
+- FlashlightHideClient.client.luau
+- AfkService.luau
+- Kit.luau
+- T112.md
+- T19.md
+- Museum Heist (Hide and Seek)
+- Contracts
+- T44.md
+- T53.md
+- T56.md
+- T6.md
+- T7.md
+- T70.md
+- T73.md
+- T8.md
+- T80.md
+- T81. DataStore revision fix and README sync
+- T84. Mobile device emulator and multi-player stress test
+- T85. Shop item previews, and jewelry and paintings as the main loot
+- T89. Call the currency Gems instead of Tokens
+- T95. Minimap waypoint caption spills off the left edge on a phone
+- replicatedstorage_cosmeticcatalogue
+- shell
+- T124.md
+- T132.md
+- T16.md
+- T17.md
+- T28.md
+- T29.md
+- T30.md
+- T31.md
+- T32.md
+- T33.md
+- T49.md
+- T57.md
+- T58.md
+- T59.md
+- T61.md
+- T62.md
+- T68.md
+- T86.md
+- T87.md
+- T88.md
+- T90.md
+- T91.md
+- T92.md
+- T96.md
+- T97.md
+- install-hooks.sh
+- ExhibitService.luau
+- ExhibitClient.client.luau
+- CosmeticCatalogue.luau
+- Shared contract sync
+- Museum Heist playtest · Studio place version 68
+- T51. Keep the practice guard's flashlight steady and hide its glowing model from thieves
+- T83. Remote validation audit, SoundBank and catalogue IDs
+- T36.md
+- T128.md
+- T46.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `Builder` - 111 edges
-2. `Kit` - 111 edges
-3. `polar()` - 63 edges
-4. `piece()` - 45 edges
-5. `finish()` - 30 edges
-6. `figure()` - 23 edges
-7. `longship()` - 23 edges
-8. `lunar()` - 21 edges
-9. `biplane()` - 21 edges
-10. `room()` - 20 edges
+1. `Kit` - 128 edges
+2. `Builder` - 111 edges
+3. `polar()` - 67 edges
+4. `7. T80: quests (starter chain and dailies)` - 59 edges
+5. `Tasks archive` - 51 edges
+6. `Archived board notes (as of 2026-12-13)` - 47 edges
+7. `piece()` - 45 edges
+8. `Tasks` - 44 edges
+9. `finish()` - 30 edges
+10. `Ui.create()` - 27 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `4. Saved player data (`server/PlayerDataService.luau`)` --references--> `sanitize()`  [INFERRED]
+  docs/CONTRACTS.md → src/server/PlayerDataService.luau
+- `T44. Invisible wall on the circular skywalk (second floor)` --references--> `curvedBarrier()`  [INFERRED]
+  docs/tasks/T44.md → studio/museum/Shell.luau
+- `T72. Some wall-blast intros are seen from inside` --references--> `wallBlastScene()`  [INFERRED]
+  docs/TASKS_ARCHIVE.md → src/client/IntroCutscene.client.luau
+- `T72. Some wall-blast intros are seen from inside` --references--> `wallBlastScene()`  [INFERRED]
+  docs/tasks/T72.md → src/client/IntroCutscene.client.luau
 - `T10. More thief perks and guard loadouts` --references--> `grantTools()`  [INFERRED]
   docs/tasks/T10.md → src/server/RoundManager.luau
-- `T13. Security camera sabotage` --references--> `carry()`  [INFERRED]
-  docs/TASKS_ARCHIVE.md → src/server/ArtifactService.luau
-- `T18. Standard thief look ("mecha chameleon") so every thief can blend in` --references--> `plaster()`  [INFERRED]
-  docs/tasks/T18.md → src/shared/ThiefController.luau
-- `T23. Take over any figure; one always-on Blend ability` --references--> `poseFits()`  [INFERRED]
-  docs/tasks/T23.md → src/shared/ThiefController.luau
-- `Next up (in the order I will take them)` --references--> `getResult()`  [INFERRED]
-  STATUS.md → src/server/RoundManager.luau
 
 ## Import Cycles
 - None detected.
 
-## Communities (306 total, 20 thin omitted)
+## Communities (411 total, 70 thin omitted)
 
 ### Community 0 - "Builder"
 Cohesion: 0.08
 Nodes (69): amphora(), anubis(), astronaut(), automaton(), barrels(), biplane(), bonsai(), box_legs() (+61 more)
 
 ### Community 1 - "Shell.luau"
-Cohesion: 0.19
-Nodes (22): Kit.barrier(), Kit.block(), Kit.light(), Kit.paint(), Kit.put(), Kit.sign(), Kit.span(), Kit.spot() (+14 more)
+Cohesion: 0.22
+Nodes (19): T47. One small green spiral staircase is rotated too far, so its exit goes into the walls, Kit.barrier(), Kit.put(), Kit.span(), buildGrandStairs(), buildLobby(), curvedBarrier(), findOpenings() (+11 more)
 
 ### Community 2 - "RoundManager.luau"
-Cohesion: 0.08
-Nodes (13): T2. More than one guard when there are more players, T11. Give caught thieves something useful to do, T18. Standard thief look ("mecha chameleon") so every thief can blend in, addPlayer(), assignRoles(), assignSpawns(), countGuards(), enterMuseum() (+5 more)
+Cohesion: 0.07
+Nodes (12): Card text moved from TASKS.md (2026-12), T48. Models for the guard's held items, so the inventory slots look better, awardCoins(), enterMuseum(), getHidingSpots(), getRoot(), giveTool(), grantTools() (+4 more)
 
 ### Community 3 - "paintings.py"
 Cohesion: 0.08
 Nodes (56): catalogue(), clear(), main(), record(), render(), setup_render(), to_roblox(), split() (+48 more)
 
-### Community 4 - "Kit"
+### Community 4 - "architecture.py"
 Cohesion: 0.05
-Nodes (39): add2(), arch_head(), build(), arch_trim(), build(), atrium_dome(), frame(), patch() (+31 more)
+Nodes (38): add2(), arch_head(), build(), arch_trim(), build(), atrium_dome(), frame(), patch() (+30 more)
 
-### Community 5 - ".use"
-Cohesion: 0.10
-Nodes (39): arc_profile(), atrium_balcony(), atrium_drum(), atrium_entablature(), atrium_oculus(), atrium_platform(), atrium_rail_top(), build() (+31 more)
+### Community 5 - "Kit"
+Cohesion: 0.08
+Nodes (49): arc_profile(), atrium_balcony(), atrium_drum(), atrium_entablature(), atrium_oculus(), atrium_platform(), atrium_rail_top(), build() (+41 more)
 
 ### Community 6 - "ThiefController.luau"
-Cohesion: 0.15
-Nodes (24): T21. Mecha chameleon: blend into any wall, and take over a statue by matching its pose, addPlayer(), addPrompt(), begin(), drawPoses(), getFacing(), getMisalignment(), getMotion() (+16 more)
+Cohesion: 0.10
+Nodes (30): T21. Mecha chameleon: blend into any wall, and take over a statue by matching its pose, Card text moved from TASKS.md (2026-12), T43. Lunch-break fixes, T66. Easier statue takeover: show which way to rotate, Result (Ben's Claude, 2026-12-13), T93. Blend at a very cluttered spot drops at once and alerts the guards, addPlayer(), addPrompt() (+22 more)
 
 ### Community 7 - "polar"
 Cohesion: 0.11
-Nodes (19): stage(), airfoil(), barrel(), biplane(), coral(), diving_suit(), garden(), samurai() (+11 more)
+Nodes (15): atrium_floor(), north_ceiling(), ring_slab(), ring_walk(), tile_ring(), airfoil(), coral(), diving_suit() (+7 more)
 
 ### Community 8 - "math"
 Cohesion: 0.05
-Nodes (49): armour(), armour_halberd(), armour_sword(), banner(), bed(), bench_gallery(), bench_gilt(), bookcase() (+41 more)
+Nodes (50): armour(), armour_halberd(), armour_sword(), banner(), bed(), bench_gallery(), bench_gilt(), bookcase() (+42 more)
 
 ### Community 9 - "Roblox Data Persistence Reference"
 Cohesion: 0.04
 Nodes (48): 10. Best Practices, 11. Anti-Patterns, 12. Sharp Edges, 1. Overview, 2. DataStoreService Basics, 3. Leaderstats Pattern, 4. ProfileService, 5. Session Locking Explained (+40 more)
 
 ### Community 10 - "statues.py"
-Cohesion: 0.12
-Nodes (15): lerp_list(), athlete(), base(), body(), bust_clean(), limb(), muse(), orator() (+7 more)
+Cohesion: 0.21
+Nodes (12): athlete(), base(), body(), limb(), muse(), orator(), robe(), sash() (+4 more)
 
 ### Community 11 - "MCP Studio Integration Reference"
 Cohesion: 0.05
@@ -394,8 +492,8 @@ Cohesion: 0.11
 Nodes (23): doorway(), walls(), export(), fresh_scene(), main(), arch_cutter(), box_cutter(), cell_block() (+15 more)
 
 ### Community 14 - "CameraController.client.luau"
-Cohesion: 0.15
-Nodes (24): action(), addPage(), button(), clearPlan(), drawPlan(), drawThumbnail(), feedTag(), fillAroundWindow() (+16 more)
+Cohesion: 0.14
+Nodes (30): action(), addPage(), button(), clearPlan(), clearStrip(), drawPlan(), drawStrip(), feedTag() (+22 more)
 
 ### Community 15 - "finish"
 Cohesion: 0.07
@@ -426,8 +524,8 @@ Cohesion: 0.05
 Nodes (40): 10. Anti-Patterns, 1. Overview, 2. GamePasses, 3. Developer Products, 4. Premium Payouts, 5. Rewarded Video Ads (2026), 6. Pricing Strategy, 7. DevEx Math (+32 more)
 
 ### Community 22 - "CameraSabotage.luau"
-Cohesion: 0.47
-Nodes (8): addBox(), CameraSabotage.Start(), countDark(), cut(), isDark(), resetAll(), restore(), setDark()
+Cohesion: 0.11
+Nodes (23): getNearestFeed(), AmbientAudio.Start(), addBox(), CameraSabotage.Start(), countDark(), cut(), isDark(), resetAll() (+15 more)
 
 ### Community 23 - "3. Core Systems (Luau Code)"
 Cohesion: 0.05
@@ -457,49 +555,49 @@ Nodes (33): Always suggest the next skill, Golden rule: build in vertical slices
 Cohesion: 0.15
 Nodes (12): runs-on, steps, jobs, check, name, on, pull_request, push (+4 more)
 
+### Community 30 - "7. T80: quests (starter chain and dailies)"
+Cohesion: 0.03
+Nodes (59): 2026-12-12 23:46 ET · T69 / T80 · Cbas Chat, 2026-12-13 00:00 · T70-T79, T81 · Ben's Claude, 2026-12-13 09:36 · T85 · Ben's Claude, 2026-12-13 13:10 · T89 · Ben's Claude, 2026-12-13 13:23 · T36 · Ben's Claude, 2026-12-13 13:24 · T91, T92, T7 · Ben's Claude, 2026-12-13 13:26 · T93 · Ben's Claude, 2026-12-13 14:57 · T8, T42 · Ben's Claude (+51 more)
+
 ### Community 31 - "volcano"
-Cohesion: 0.14
-Nodes (6): geode(), shell(), volcano(), profile(), skin(), surface()
+Cohesion: 0.16
+Nodes (4): volcano(), profile(), skin(), surface()
 
-### Community 32 - "HudController.client.luau"
-Cohesion: 0.19
-Nodes (9): addCharacter(), anchored(), updateBag(), updateLift(), updatePose(), updateStamina(), watchTools(), Loot.money() (+1 more)
+### Community 32 - "TASKS.md"
+Cohesion: 0.04
+Nodes (25): T101. Exhibits that have been taken are too bright (the rotating centre piece), T104. Thief HUD: fix the top-left corner, T108. First-time tutorial on load: skippable, 90 seconds at most, T117. Shop overhaul, step 1: design spec and decisions (catalogue, rarities, prices, role guarantee rules), T118. Shop overhaul, step 2: bigger catalogue and saved-data model (rarity, currency, bundles, offers, duplicates), T119. Shop overhaul, step 3: server purchases with Gems or Robux, bundles, offers and the Role Guarantee pass, T120. Shop overhaul, step 4: cosmetic chests on the server (pools, odds, roll, duplicates), T121. Shop overhaul, step 5: redesigned shop UI (museum look, cards, featured offers, hover) (+17 more)
 
-### Community 33 - "ArtifactService.luau"
-Cohesion: 0.19
-Nodes (13): addExit(), addPrompt(), addStand(), ArtifactService.Drop(), ArtifactService.Start(), carry(), forEachTagged(), getWeight() (+5 more)
+### Community 33 - "MonetizationService.luau"
+Cohesion: 0.29
+Nodes (13): buy(), buyBundle(), checkPasses(), equip(), grantPass(), inLobby(), MonetizationService.Start(), openChest() (+5 more)
 
-### Community 34 - "ExhibitClient.client.luau"
-Cohesion: 0.53
-Nodes (4): addBay(), getExhibit(), getShown(), writeSigns()
-
-### Community 35 - "RoundClient.client.luau"
-Cohesion: 0.32
-Nodes (4): addCharacter(), addPlayer(), escape(), showAwards()
+### Community 34 - "Archived board notes (as of 2026-12-13)"
+Cohesion: 0.05
+Nodes (43): Archived board notes (as of 2026-12-13), T100. Settle what "tokens" means in T73, T109. Thieves can take things out of glass display cases, T110. Minimap: the room names are hidden under the X and floor buttons, T124. Bot guards when the lobby is short, T125. Guard radio: spotted guards call for backup, T126. Thief distraction item, T127. Round-end replay (+35 more)
 
 ### Community 36 - "LobbyShop.client.luau"
-Cohesion: 0.34
-Nodes (13): button(), canShop(), cosmeticRow(), getOwned(), heading(), passesTab(), refresh(), render() (+5 more)
+Cohesion: 0.18
+Nodes (29): action(), bundleCard(), canShop(), chestCard(), chestsTab(), compact(), face(), featuredTab() (+21 more)
 
 ### Community 37 - "Minimap.client.luau"
-Cohesion: 0.31
-Nodes (4): createMarker(), isHome(), refresh(), wanted()
+Cohesion: 0.26
+Nodes (10): createMarker(), glyph(), isHome(), layout(), refresh(), setLarge(), shownStorey(), showPing() (+2 more)
 
 ### Community 38 - "build_lobby.luau"
-Cohesion: 0.44
-Nodes (7): merchandise(), part(), station(), surface(), text(), torch(), voteCard()
+Cohesion: 0.27
+Nodes (4): ball(), merchandise(), part(), step()
 
 ### Community 39 - "Roblox Security Hardening Reference"
 Cohesion: 0.05
 Nodes (37): 10. Anti-Patterns, 1. Overview, 2. The Golden Rule: Never Trust the Client, 3. RemoteEvent Validation Patterns, 4. Server-Authoritative Design, 5. Common Exploit Vectors and Defenses, 6. Data Exposure Prevention, 7. Rate Limiting Patterns (+29 more)
 
-### Community 40 - "Ui.create"
-Cohesion: 0.31
-Nodes (9): label(), update(), updateSilhouette(), pointedPanel(), fraction(), Ui.create(), Ui.fit(), Ui.line() (+1 more)
+### Community 40 - "HudController.client.luau"
+Cohesion: 0.29
+Nodes (4): anchored(), bone(), updateStamina(), Ui.setArc()
 
 ### Community 41 - "Furnish.luau"
-Cohesion: 0.27
-Nodes (8): beam(), hangCanvas(), picture(), put(), screen(), spot(), turn(), v()
+Cohesion: 0.25
+Nodes (9): beam(), hangCanvas(), person(), picture(), put(), screen(), spot(), turn() (+1 more)
 
 ### Community 42 - "Monetization Audit Workflow"
 Cohesion: 0.05
@@ -509,21 +607,25 @@ Nodes (37): Analysis Steps, Battle Royale, Checklist, Common Issues, Compelling 
 Cohesion: 0.05
 Nodes (37): Always Load, Ask for Approval, Close with Routing, Code Quality Requirements, Example Architecture Output, Generation Order, Genre-Specific Load, If Detected (+29 more)
 
-### Community 44 - "TASKS.md"
-Cohesion: 0.06
-Nodes (21): T10. More thief perks and guard loadouts, T15. Tutorial and first-time help, T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves, T17. Make it obvious where to go: minimap with waypoints and exits, T19. Many more statues and figures all around, so a thief can always find one to copy, T20. Fix map parts that are not lined up, T23, T24, T25: gameplay edits of 2026-12-12 (Kirtan), T23. Take over any figure; one always-on Blend ability (+13 more)
+### Community 44 - "T9.md"
+Cohesion: 0.33
+Nodes (5): After the first rebuild, 2026-12-12 (`Build.All()` from main, Studio edit mode, not yet saved or published), Baseline measured 2026-12-11 (Edit mode counts, Play-session frame rate; before any T9 rebuild), Card text moved from TASKS.md (2026-12), Notes (Kirtan's Claude), T9. Frame rate and phone pass
 
 ### Community 45 - "replicatedstorage_waitforchild"
-Cohesion: 0.18
-Nodes (5): switch(), switchBack(), switchForward(), text(), watch()
+Cohesion: 0.08
+Nodes (8): caption(), secondsUntil(), piece(), add(), label(), updateSilhouette(), textSize(), lamp()
 
 ### Community 46 - "Roblox Inventory Systems Reference"
 Cohesion: 0.06
 Nodes (35): 10. Anti-Patterns, 11. Complete InventoryManager Module, 1. Overview, 2. Item Data Architecture, 3. Inventory Storage, 4. Equipment System, 5. Loot / Drop Systems, 6. Trading System (+27 more)
 
 ### Community 49 - "PlayerDataService.luau"
-Cohesion: 0.08
-Nodes (37): T22. Lobby cosmetic shop: Coins, passes, Coin Packs and saved data, flicker(), inGame(), insideMuseum(), lightPosition(), onMischief(), onPing(), buy() (+29 more)
+Cohesion: 0.27
+Nodes (14): What counts as a contract change, isOwned(), keyOf(), load(), markDirty(), newData(), PlayerDataService.AddReceipt(), PlayerDataService.Equip() (+6 more)
+
+### Community 53 - "FlashlightAim.client.luau"
+Cohesion: 0.43
+Nodes (5): holdStraight(), jointsOf(), mute(), restore(), setHolder()
 
 ### Community 60 - "7. Launch Checklist"
 Cohesion: 0.06
@@ -566,8 +668,8 @@ Cohesion: 0.09
 Nodes (23): 🏗️ Architecture & Code, Contributing, 🧩 Cross-cutting Utilities, 💰 Economy & Monetization, ⚔️ Gameplay Systems, 📈 Growth, Publishing & Live Ops, How the skills fit together, Installation (+15 more)
 
 ### Community 70 - "Tasks"
-Cohesion: 0.13
-Nodes (15): HARD RULE: claim a task before you start it, Notes and follow-ups, Priority order, T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves, T17. Make it obvious where to go: minimap with waypoints and exits, T18. Standard thief look ("mecha chameleon") so every thief can blend in, T19. Many more statues and figures all around, so a thief can always find one to copy, T20. Fix map parts that are not lined up (+7 more)
+Cohesion: 0.04
+Nodes (47): HARD RULE: claim a task before you start it, Priority, T101. Exhibits that have been taken are too bright (the rotating centre piece), T102. Opening entrance: a hidden painting swings open, T103. Opening entrance: "After-Hours Stragglers" fake-out, T104. Thief HUD: fix the top-left corner, T105. Show the key binds in the game, and fix the M map key, T106. Every action works on mobile and console, not only with a keyboard (+39 more)
 
 ### Community 71 - "blender-toolkit"
 Cohesion: 0.11
@@ -622,12 +724,12 @@ Cohesion: 0.14
 Nodes (13): Format, MCP Full (Rojo/Argon project on disk), MCP Standard (partial access), Offline (no MCP / in-Studio only), Performance Audit Workflow, Step 1: Project Scan, Step 2: Part Audit, Step 3: Script Audit (+5 more)
 
 ### Community 84 - "getResult"
-Cohesion: 0.09
-Nodes (20): T12. Everything is loot: value, weight, and a money quota to escape, T14. Round summary screen, getResult(), Agents, Blocked, Next up (in the order I will take them), STATUS, Studio / test lock (+12 more)
+Cohesion: 0.14
+Nodes (11): T14. Round summary screen, T2. More than one guard when there are more players, T14. Round summary screen, T37. Automated tests for the game rules, assignSpawns(), getResult(), Agents, Blocked (+3 more)
 
-### Community 85 - "BreachService.luau"
-Cohesion: 0.11
-Nodes (21): T3. Cutscene on loading in, and one random breach point for entering and escaping, between(), helicopterScene(), makePart(), onBreach(), play(), shake(), smooth() (+13 more)
+### Community 85 - "ArtifactService.luau"
+Cohesion: 0.06
+Nodes (44): T13. Security camera sabotage, T12. Everything is loot: value, weight, and a money quota to escape, addGrab(), addPrompt(), addProp(), addStand(), ArtifactService.Drop(), carry() (+36 more)
 
 ### Community 86 - "image-to-3d/SKILL.md"
 Cohesion: 0.15
@@ -654,8 +756,8 @@ Cohesion: 0.17
 Nodes (11): Analytics, Data and Persistence, Final Verification, Gameplay, Metadata, Mobile, Monetization, Performance (+3 more)
 
 ### Community 92 - "FlashlightService.luau"
-Cohesion: 0.33
-Nodes (8): aimBeam(), FlashlightService.Give(), FlashlightService.Start(), getExposedThieves(), isLit(), placeCone(), scan(), showCone()
+Cohesion: 0.09
+Nodes (19): Notes (Ben's Claude, 2026-12-13), T125. Guard radio: spotted guards call for backup, Two-client test (Ben's Claude, 2026-12-13), T139. A thief in a statue can only be caught by an accusation, not by the flashlight, T26. Practice guard bot for solo and short lobbies, T39. Make the flashlight cone much fainter for thieves, aimBeam(), FlashlightService.AddBot() (+11 more)
 
 ### Community 93 - "slow-zoom/SKILL.md"
 Cohesion: 0.18
@@ -722,8 +824,8 @@ Cohesion: 0.20
 Nodes (9): Description Requirements, Next, Process, Review Checklist, SKILL.md Template, Skill Structure, When to Add Scripts, When to Split Files (+1 more)
 
 ### Community 109 - "Handoff notes"
-Cohesion: 0.20
-Nodes (10): 1. Where the game really lives, 2. Uploaded asset IDs (do not re-upload for the original place), 3. Models are generated, not hand-made, 4. Testing a match, 5. The museum, 6. Conventions, Changing it, Handoff notes (+2 more)
+Cohesion: 0.18
+Nodes (11): 1. Where the game really lives, 2. Uploaded asset IDs (do not re-upload for the original place), 3. Models are generated, not hand-made, 4. Testing a match, 5. The museum, 6. Conventions, Changing it, Handoff log (+3 more)
 
 ### Community 110 - "dynamic-full-loop/SKILL.md"
 Cohesion: 0.22
@@ -877,9 +979,9 @@ Nodes (7): Compliance Review Workflow, Goal, High-Risk Areas, Next, Output, Robl
 Cohesion: 0.25
 Nodes (7): Discovery Surface, Goal, Launch Checklist, Next, Output, Positioning, Roblox Publishing Discovery
 
-### Community 148 - "ExhibitService.luau"
-Cohesion: 0.31
-Nodes (4): clear(), draw(), ExhibitService.PrepareRound(), show()
+### Community 148 - "replicatedstorage_thiefcontroller"
+Cohesion: 0.11
+Nodes (8): accuse(), AccuseService.Start(), findFigure(), DecoyService.Break(), DecoyService.Place(), tell(), ThiefController.GetBlended(), pop()
 
 ### Community 149 - "Blender Three.js Export"
 Cohesion: 0.29
@@ -957,9 +1059,9 @@ Nodes (7): 11. Best Practices, Automate Quality Checks, Lock Tool Versions, Stru
 Cohesion: 0.29
 Nodes (7): 3. Wally — Package Manager, Common Commands, Popular Packages, Publishing Your Own Packages, Realms, Wally Package Sourcemap, wally.toml — Complete Example
 
-### Community 168 - "MuseumSetup.luau"
-Cohesion: 0.19
-Nodes (10): getSpots(), makeModel(), MuseumSetup.Prepare(), pickSpots(), placeLoot(), Loot.blendCap(), Loot.canSprint(), Loot.carryable() (+2 more)
+### Community 168 - "Analytics.luau"
+Cohesion: 0.23
+Nodes (8): Analytics.Catch(), Analytics.Coins(), Analytics.Round(), fields(), roomAt(), send(), RoundManager.Eliminate(), RoundStats.Caught()
 
 ### Community 169 - "PolyHaven Studio Setup"
 Cohesion: 0.33
@@ -1349,9 +1451,13 @@ Nodes (5): 5. Mocking Roblox Services, Mock DataStoreService (In-Memory), Mock M
 Cohesion: 0.40
 Nodes (5): 7. VS Code Setup, Debugging Tips, Recommended Extensions, .vscode/extensions.json, .vscode/settings.json
 
-### Community 266 - "replicatedstorage_museumplan"
-Cohesion: 0.18
-Nodes (9): createSiren(), markThieves(), onTrigger(), AmbientAudio.Start(), MuseumPlan.GetRoom(), SoundBank.ClearRound(), SoundBank.Create(), SoundBank.CreateAt() (+1 more)
+### Community 266 - "TensionEvents.luau"
+Cohesion: 0.70
+Nodes (4): guardBody(), isGetaway(), publishCloseness(), TensionEvents.Start()
+
+### Community 267 - "guardGear.luau"
+Cohesion: 0.05
+Nodes (6): take(), RolePicker.Pick(), guaranteed(), play(), expect(), result()
 
 ### Community 268 - "Core Workflows"
 Cohesion: 0.50
@@ -1441,6 +1547,10 @@ Nodes (4): 6. Git Workflows, Branching Strategy, .gitignore — Complete Templat
 Cohesion: 0.50
 Nodes (3): 2026-12-11: Dog-Ball scripts were synced into the museum place, 2026-12-11: place synced to `main` (a4d8355), DEBUG
 
+### Community 290 - "AGENTS.md"
+Cohesion: 0.50
+Nodes (3): graphify, Multi-agent coordination, On-Demand Context Policy
+
 ### Community 291 - "9. Cooldown Systems"
 Cohesion: 0.67
 Nodes (3): 9. Cooldown Systems, Client-Side Cooldown Display, Server-Side Cooldown Tracking
@@ -1457,9 +1567,13 @@ Nodes (3): 8. Manual Testing Workflows, Pre-Release Checklist, Studio Test Serve
 Cohesion: 0.67
 Nodes (3): Full Example: CurrencyManager with Tests, Module (`CurrencyManager.luau`), Test (`CurrencyManager.spec.luau`)
 
+### Community 296 - "TASKS_ARCHIVE.md"
+Cohesion: 0.07
+Nodes (14): T10. More thief perks and guard loadouts, T110. Minimap: the room names are hidden under the X and floor buttons, T126. Thief distraction item, T127. Round-end replay, T129. Colour-blind safe thief and guard markers, T130. Text size and subtitles for the key narration, T131. Settings menu, T133. AFK kick and idle warning (+6 more)
+
 ### Community 297 - "Build.luau"
-Cohesion: 0.25
-Nodes (6): Build.All(), Build.Exhibits(), Build.Kit(), Build.Lighting(), Build.Museum(), Kit.model()
+Cohesion: 0.21
+Nodes (4): Build.All(), Build.Exhibits(), Build.Kit(), Build.Lighting()
 
 ### Community 298 - "Assets.luau"
 Cohesion: 0.32
@@ -1467,37 +1581,241 @@ Nodes (9): T1. Statue imitation and camouflage must work well in a real match, a
 
 ### Community 299 - "CLAUDE.md"
 Cohesion: 0.25
-Nodes (6): 1. Think Before Coding, 2. Simplicity First, 3. Surgical Changes, 4. Goal-Driven Execution, graphify, On-Demand Context Policy
+Nodes (7): 1. Think Before Coding, 2. Simplicity First, 3. Surgical Changes, 4. Goal-Driven Execution, graphify, Multi-agent coordination, On-Demand Context Policy
 
 ### Community 300 - "exhibits_a.py"
+Cohesion: 0.06
+Nodes (19): astronaut(), automaton(), bone(), field_crate(), gear(), jackal(), moon_height(), papyrus_column() (+11 more)
+
+### Community 301 - "IntroCutscene.client.luau"
 Cohesion: 0.15
-Nodes (9): astronaut(), automaton(), bone(), field_crate(), gear(), jackal(), moon_height(), papyrus_column() (+1 more)
+Nodes (20): T111. Wall-blast intro: the camera passes through the outer wall, T111. Wall-blast intro: the camera passes through the outer wall, Card text moved from TASKS.md (2026-12), T3. Cutscene on loading in, and one random breach point for entering and escaping, T64. Blender helicopter, cooler museum exterior and a bigger wall blast, between(), makePart(), onCleanup() (+12 more)
 
 ### Community 303 - "LobbyService.luau"
-Cohesion: 0.40
-Nodes (9): addPrompt(), countVotes(), LobbyService.CloseVoting(), LobbyService.OpenVoting(), LobbyService.Start(), setVotingEnabled(), showVotes(), runIntermission() (+1 more)
+Cohesion: 0.47
+Nodes (8): addPrompt(), countVotes(), LobbyService.CloseVoting(), LobbyService.OpenVoting(), LobbyService.Start(), practisePose(), setVotingEnabled(), showVotes()
+
+### Community 304 - "T18. Standard thief look ("mecha chameleon") so every thief can blend in"
+Cohesion: 0.22
+Nodes (6): Card text moved from TASKS.md (2026-12), T11. Give caught thieves something useful to do, Card text moved from TASKS.md (2026-12), T18. Standard thief look ("mecha chameleon") so every thief can blend in, T27. End-of-round reveal of where thieves hid, returnToLobby()
 
 ### Community 305 - "Tasks archive"
+Cohesion: 0.04
+Nodes (47): T10. More thief perks and guard loadouts, T12. Everything is loot: value, weight, and a money quota to escape, T15. Tutorial and first-time help, T16. Role-based darkness: very dark for guards (flashlight only), a little brighter for thieves, T17. Make it obvious where to go: minimap with waypoints and exits, T1. Statue imitation and camouflage must work well in a real match, T21. Mecha chameleon: blend into any wall, and take over a statue by matching its pose, T23. Take over any figure; one always-on Blend ability (replaces "blend in / break off") (+39 more)
+
+### Community 306 - "HelpClient.client.luau"
+Cohesion: 0.31
+Nodes (7): T105. Show the key binds in the game, and fix the M map key, getPoseKey(), hide(), key(), nameHelpKey(), placeOpenButton(), stripText()
+
+### Community 308 - "Sweep.luau"
+Cohesion: 0.15
+Nodes (17): detail(), flashlight(), sensor(), tablet(), LaserCross.crossed(), add(), check(), Lasers.Start() (+9 more)
+
+### Community 309 - "Build.Museum"
+Cohesion: 0.31
+Nodes (8): Build.Museum(), Exterior.Build(), glow(), light(), put(), Kit.model(), place(), Surroundings.Build()
+
+### Community 310 - "LobbyCosmetics.luau"
+Cohesion: 0.26
+Nodes (8): dress(), inLobby(), LobbyCosmetics.Start(), weld(), disc(), HatModel.Part(), HatModel.Pieces(), ring()
+
+### Community 311 - "MotionSensors.luau"
+Cohesion: 0.24
+Nodes (10): check(), createSensor(), isMoving(), MotionSensors.Clear(), MotionSensors.Place(), MotionSensors.Start(), remove(), SmokeService.covers() (+2 more)
+
+### Community 312 - "Shop overhaul: design (T117)"
+Cohesion: 0.18
+Nodes (10): Categories, Chests, Currencies, bundles, offers, Economy check, Not pay-to-win, Questions for Kirtan, Rarities, Role Guarantee pass (+2 more)
+
+### Community 313 - "helicopterScene"
+Cohesion: 0.20
+Nodes (7): T102. Opening entrance: a hidden painting swings open, T103. Opening entrance: "After-Hours Stragglers" fake-out, T107. Green blob on top of the museum in the helicopter intro, Card text moved from TASKS.md (2026-12), Result (Ben's Claude, 2026-12-12), T52. Helicopter intro: a real helicopter flies the thieves in, helicopterScene()
+
+### Community 314 - "Previews.luau"
+Cohesion: 0.44
+Nodes (10): add(), crown(), flashlight(), frame(), gem(), mist(), Previews.Chest(), Previews.Item() (+2 more)
+
+### Community 315 - "city.py"
+Cohesion: 0.27
+Nodes (4): block_a(), block_b(), tower_a(), _windows()
+
+### Community 316 - "findProduct"
+Cohesion: 0.31
+Nodes (10): ChestService.Award(), ChestService.Open(), findProduct(), grantBundle(), MonetizationService.GrantRoundCoins(), onReceipt(), PlayerDataService.AddCoins(), PlayerDataService.GetCoins() (+2 more)
+
+### Community 317 - "GuardPowers.luau"
+Cohesion: 0.19
+Nodes (10): createSiren(), markThieves(), onTrigger(), active(), flood(), focus(), GuardPowers.Flooding(), GuardPowers.Focused() (+2 more)
+
+### Community 318 - "RevealClient.client.luau"
+Cohesion: 0.46
+Nodes (6): getSide(), hideHud(), play(), showHud(), stop(), viewOffset()
+
+### Community 319 - "GhostService.luau"
+Cohesion: 0.22
+Nodes (8): flicker(), inGame(), insideMuseum(), lightPosition(), onMischief(), onPing(), jointsFor(), People.Statue()
+
+### Community 320 - "ChallengeService.luau"
+Cohesion: 0.28
+Nodes (3): ChallengeService.Count(), publish(), PlayerDataService.GetRecord()
+
+### Community 321 - "HeliModel.luau"
+Cohesion: 0.54
+Nodes (7): ellipsoid(), glow(), HeliModel.Create(), HeliModel.RootHeight(), lamp(), part(), tube()
+
+### Community 322 - "Multi-agent handoff"
+Cohesion: 0.33
+Nodes (5): 1. Startup order (always, in this order), 2. Claiming and file locks, 3. Handoff entry (mandatory when you stop or finish), 4. Before you push, Multi-agent handoff
+
+### Community 323 - "T50.md"
+Cohesion: 0.33
+Nodes (5): Acceptance, Card text moved from TASKS.md (2026-12), Reproduction, Result, T50. Stop one guard inheriting another guard's flashlight time
+
+### Community 324 - "T69. Hide the decoration Grab prompt from guards"
+Cohesion: 0.33
+Nodes (5): After sync, Card text moved from TASKS.md (2026-12), Result, Studio test, T69. Hide the decoration Grab prompt from guards
+
+### Community 325 - "ChestOpening.Play"
+Cohesion: 0.26
+Nodes (9): ChestOpening.Close(), ChestOpening.Play(), controls(), play(), questRow(), round(), Theme.button(), Theme.card() (+1 more)
+
+### Community 326 - "SpectateClient.client.luau"
+Cohesion: 0.47
+Nodes (4): switch(), switchBack(), switchForward(), text()
+
+### Community 327 - "ParkingLot.luau"
+Cohesion: 0.80
+Nodes (5): car(), ParkingLot.Build(), part(), spot(), streetLight()
+
+### Community 328 - "T106.md"
 Cohesion: 0.40
-Nodes (4): T13. Security camera sabotage, T4. Darker museum and a night sky, T5. Pick the exhibits in the lobby, and keep them for the whole round, Tasks archive
+Nodes (4): Checklist (Ben's Claude, 2026-12-13), Phone emulator pass 2 (Ben's Claude, 2026-12-13, iPhone 14, one thief and the practice guard), Phone emulator pass (Claude, Ben's session, 2026-12-13, iPhone 14, two clients), T106. Every action works on mobile and console, not only with a keyboard
+
+### Community 329 - "T23, T24, T25: gameplay edits of 2026-12-12 (Kirtan)"
+Cohesion: 0.40
+Nodes (4): T23, T24, T25: gameplay edits of 2026-12-12 (Kirtan), T23. Take over any figure; one always-on Blend ability, T24. Brighter thieves, night-vision tablet cameras, T25. Clickable minimap (DONE)
+
+### Community 330 - "Telemetry review checklist"
+Cohesion: 0.40
+Nodes (4): After each playtest (about 10 minutes), Events sent, Last 20 rounds view, Telemetry review checklist
+
+### Community 331 - "Playtest triage"
+Cohesion: 0.50
+Nodes (3): Do not, Playtest triage, Steps
+
+### Community 332 - "Release notes: the shop update"
+Cohesion: 0.50
+Nodes (3): Before publishing, For players, Release notes: the shop update
+
+### Community 333 - "T71.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T71. Loot worth: gems and paintings above chairs
+
+### Community 334 - "T72.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T72. Some wall-blast intros are seen from inside
+
+### Community 335 - "T74.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T74. Keybinds for every action, and small mobile buttons
+
+### Community 336 - "T75.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T75. Guards cannot steal or cut cameras
+
+### Community 337 - "T76.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T76. First person only after roles and their intro
+
+### Community 338 - "T77.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T77. Taunt while posing as a figure
+
+### Community 339 - "T78.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T78. Smoke grenade: much bigger, spreads gradually, gone after about 10 seconds
+
+### Community 340 - "T79.md"
+Cohesion: 0.50
+Nodes (3): Result, Studio test, T79. A clear-cut win page for the guards or the thieves
+
+### Community 341 - "Result"
+Cohesion: 0.50
+Nodes (3): Result, Shared place, 2026-12-13, T82. Museum light and shadow budget, and hot-loop profile
+
+### Community 343 - "CatchReplay.client.luau"
+Cohesion: 0.83
+Nodes (3): play(), refresh(), stop()
+
+### Community 344 - "FlashlightHideClient.client.luau"
+Cohesion: 1.00
+Nodes (3): refresh(), setPart(), watch()
+
+### Community 346 - "AfkService.luau"
+Cohesion: 0.83
+Nodes (3): AfkService.Start(), check(), rootOf()
+
+### Community 348 - "Kit.luau"
+Cohesion: 0.36
+Nodes (5): Kit.block(), Kit.light(), Kit.paint(), Kit.sign(), Kit.spot()
+
+### Community 351 - "Museum Heist (Hide and Seek)"
+Cohesion: 0.29
+Nodes (5): Museum Heist (Hide and Seek), Round loop, Setup, Status, What lives where
+
+### Community 352 - "Contracts"
+Cohesion: 0.29
+Nodes (5): 1. Remotes (`src/shared/<Name>.model.json`, made by Rojo in `ReplicatedStorage`), 2. Input contexts (`src/shared/*Input.model.json`, `MapInput`), 3. Attributes, 4. Saved player data (`server/PlayerDataService.luau`), Contracts
+
+### Community 367 - "replicatedstorage_cosmeticcatalogue"
+Cohesion: 0.14
+Nodes (7): Card text moved from TASKS.md (2026-12), T22. Lobby cosmetic shop: Coins, passes, Coin Packs and saved data, Result (Ben's Claude, 2026-12-12), T55. Hide thief outfit colours during rounds (shop fairness), buildDescription(), ChestCatalogue.Pool(), ChestCatalogue.Roll()
+
+### Community 401 - "ExhibitService.luau"
+Cohesion: 0.43
+Nodes (4): clear(), draw(), ExhibitService.PrepareRound(), show()
+
+### Community 402 - "ExhibitClient.client.luau"
+Cohesion: 0.53
+Nodes (4): addBay(), getExhibit(), getShown(), writeSigns()
+
+### Community 403 - "CosmeticCatalogue.luau"
+Cohesion: 0.50
+Nodes (4): CosmeticCatalogue.DuplicateValue(), CosmeticCatalogue.GetBundle(), CosmeticCatalogue.GetPack(), CosmeticCatalogue.Rarity()
+
+### Community 404 - "Shared contract sync"
+Cohesion: 0.50
+Nodes (3): Rules, Shared contract sync, Steps, before you commit
+
+### Community 405 - "Museum Heist playtest · Studio place version 68"
+Cohesion: 0.50
+Nodes (4): Findings and limits, Match results, Museum Heist playtest · Studio place version 68, What worked
+
+### Community 406 - "T51. Keep the practice guard's flashlight steady and hide its glowing model from thieves"
+Cohesion: 0.50
+Nodes (4): Repeat checks, Result, Studio result, T51. Keep the practice guard's flashlight steady and hide its glowing model from thieves
+
+### Community 407 - "T83. Remote validation audit, SoundBank and catalogue IDs"
+Cohesion: 0.50
+Nodes (3): Needs a person, Result, T83. Remote validation audit, SoundBank and catalogue IDs
 
 ## Knowledge Gaps
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Kit` connect `.use` to `paintings.py`, `Kit`, `polar`, `math`, `statues.py`, `exhibits_a.py`, `Handoff notes`, `volcano`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+- **Why does `Kit` connect `Kit` to `paintings.py`, `architecture.py`, `polar`, `math`, `statues.py`, `exhibits_a.py`, `Handoff notes`, `city.py`, `volcano`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `Builder` be split into smaller, more focused modules?**
   _Cohesion score 0.07816349384098545 - nodes in this community are weakly interconnected._
-- **Why does `Handoff notes` connect `Handoff notes` to `TASKS.md`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Why does `buildLobby()` connect `Shell.luau` to `helicopterScene`, `Kit.luau`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Should `RoundManager.luau` be split into smaller, more focused modules?**
-  _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `5. The museum` connect `Handoff notes` to `.use`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+  _Cohesion score 0.06538461538461539 - nodes in this community are weakly interconnected._
+- **Why does `spiral_stair()` connect `architecture.py` to `Shell.luau`, `Kit`, `polar`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `paintings.py` be split into smaller, more focused modules?**
   _Cohesion score 0.08070175438596491 - nodes in this community are weakly interconnected._
-- **Should `Kit` be split into smaller, more focused modules?**
-  _Cohesion score 0.048087431693989074 - nodes in this community are weakly interconnected._
+- **Should `architecture.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.048633879781420766 - nodes in this community are weakly interconnected._

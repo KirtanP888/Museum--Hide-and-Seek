@@ -50,7 +50,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T18. Standard thief look ("mecha chameleon") so every thief can blend in
 - **Status:** BLOCKED · **Owner:** Kirtan's Claude
 - **Next:** Look at each pose on the standard figure, then run a 2-player round; needs the museum rebuilt for the statue att…
-- **Notes:** T140 (Dec 14, draft) covers checking touch movement in ThiefController. Pinpoint taps can break a pose.
+- **Notes:** [T140](docs/tasks/T140.md) · Venus held under the beam in a two-client round. Check other figures on two avatars.
 - Details: [docs/tasks/T18.md](docs/tasks/T18.md)
 
 ### T19. Many more statues and figures all around, so a thief can always find one to copy
@@ -71,7 +71,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T36. Gamepad and touch pass
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person with a real phone and gamepad.
-- **Notes:** T140 (Dec 14, draft) covers checking touch movement in ThiefController. Pinpoint taps can break a pose.
+- **Notes:** [T140](docs/tasks/T140.md) · The emulator reproduced a disguise break from tapping across the screen. Fixed and retested in portrait and landscape.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 
 ### T38. Make the guard's view brighter
@@ -133,28 +133,27 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Ben accepted the lobby; `ServerStorage.LobbyBackup` deleted from the place (still in older `.rbxl` snapshots and Team Create history).
 - Details: [docs/tasks/T99.md](docs/tasks/T99.md)
 
-### T54. Unclaimed task referenced in the notes (take over or close)
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- **Review:** Work on `codex/round-polish` awaits draft review. Locks released.
-- **Goal:** T54 has a card and an owner, or is closed. T64 may close it when it lands.
+### T54. Resolve the missing exterior card
+- **Status:** DONE · **Owner:** Ben's Codex
+- **Result:** Closed as a duplicate. T64 landed the exterior in 4aa9888, 3910ea5 and 2d93504.
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T104. Thief HUD: fix the top-left corner
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
 - **Next:** Kirtan: is this the top-left mess you meant? The how-to-play card covered the thief's perk panel; it now starts below the HUD (checked on a computer).
-- **Notes:** T140 (Dec 14, draft) covers separating the carry and getaway text.
+- **Notes:** [T140](docs/tasks/T140.md) · The getaway warning moved under the clock. The carry restriction stays visible.
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
 - **Next:** Kirtan: what should the M key do? The key list for each role is done (bottom left on a computer).
-- **Notes:** T140 (Dec 14, draft) covers fixing overlap between B and the tablet, preserving both key assignments.
+- **Notes:** [T140](docs/tasks/T140.md) · B then 2 now hands control to the tablet. B and M retain their assignments.
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T36
 - **Next:** A person tries it with a real phone and gamepad.
-- **Notes:** T140 (Dec 14, draft) covers moving POSE clear of the arc on short touch screens.
+- **Notes:** [T140](docs/tasks/T140.md) · POSE clears the turn guide on the iPhone 14 simulator. Tapping no longer costs blend.
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
@@ -165,7 +164,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person tries it with a gamepad and a real phone. Computer and phone emulator are checked.
-- **Notes:** T140 (Dec 14, draft) covers checking first-time role instructions.
+- **Notes:** [T140](docs/tasks/T140.md) · Next and the takeover instructions passed in phone simulation. Help waited until the intro ended.
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
 
 ### T112. Give the seated Thinker a seat
@@ -222,7 +221,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T123. Shop overhaul 7/7: full test pass and release notes
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T119, T120, T121, T122
 - **Next:** After the ids exist: the Robux and rejoin lines. A real controller.
-- **Notes:** T140 (Dec 14, draft) covers checking shutdown saves, no store key or product changes.
+- **Notes:** [T140](docs/tasks/T140.md) · Checked the chest shelf and two rejoin balances. Shutdown regression tests passed. No purchase attempted.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
 ### T134. Telemetry review checklist and round dashboard
@@ -239,7 +238,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T137. Statue takeover: lining-up ring, stamina starts at lock-in, marble fades in with alignment
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T57, T136
 - **Next:** A person checks the ring with a gamepad.
-- **Notes:** T140 (Dec 14, draft) covers clearing the ring, distinguishing lock-in by sound and fixing false motion between taps in ThiefController.
+- **Notes:** [T140](docs/tasks/T140.md) · A correct Venus pose locked with Q and with touch. The beam could not catch a still, locked thief.
 - Details: [docs/tasks/T137.md](docs/tasks/T137.md)
 
 ### T138. The same lining-up guide for other figures (samurai, astronaut, armour)
@@ -253,14 +252,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T139.md](docs/tasks/T139.md)
 
 ### T140. Two-client rounds, first-play clarity and polish
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- **Review:** Work on `codex/round-polish` awaits draft review. Locks released.
-- **Goal:** Verify the live round loop, investigate the Blend and waypoint reports below and fix reproduced issues.
+- **Status:** DONE · **Owner:** Ben's Codex
+- **Result:** Two-client accusation, escape, timeout, role swap and rejoin checked. Fixed exit saves, map/tablet overlap, touch pose loss and HUD issues. All ten suites passed.
 - Details: [docs/tasks/T140.md](docs/tasks/T140.md)
 
-- **Repro:** B then 2 leaves the expanded map over the tablet. A southeast escape clipped the target tag. Getaway covered the bag, and the dial hid the ring.
-
 ## Notes and follow-ups
+
+- 2026-12-14, Ben's Codex · [T140 playtest results and remaining owner checks](docs/tasks/T140.md#checks-still-with-the-owners). The zero-cover wall check already returns a warning before blending. The map caption now fits within the phone map's width. The editor holds unpublished branch scripts, disconnected from Rojo. T67 place-only work is untouched.
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
 

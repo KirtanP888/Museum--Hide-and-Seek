@@ -946,14 +946,25 @@ local function drawPoses()
 	end
 end
 
--- Pixels the mouse moved since the last call. Camera turns count too, which covers sticks, touch and a locked mouse.
+-- Camera turns count on every device. Only consecutive mouse samples represent pointer movement.
+-- On touch, GetMouseLocation jumps from the previous tap to the POSE button even when the camera is still.
 local getMotion: () -> number
 do
-	local lastMouse, lastLook = Vector2.zero, Vector3.zAxis
+	local lastMouse: Vector2? = nil
+	local lastLook = Vector3.zAxis
 	function getMotion(): number
-		local mouse, look = UserInputService:GetMouseLocation(), workspace.CurrentCamera.CFrame.LookVector
-		local pixels = (mouse - lastMouse).Magnitude + math.deg(look:Angle(lastLook)) * CAMERA_PIXELS
-		lastMouse, lastLook = mouse, look
+		local look = workspace.CurrentCamera.CFrame.LookVector
+		local pixels = math.deg(look:Angle(lastLook)) * CAMERA_PIXELS
+		lastLook = look
+		if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse then
+			local mouse = UserInputService:GetMouseLocation()
+			if lastMouse then
+				pixels += (mouse - lastMouse).Magnitude
+			end
+			lastMouse = mouse
+		else
+			lastMouse = nil
+		end
 		return if pixels < 0.5 then 0 else pixels
 	end
 end

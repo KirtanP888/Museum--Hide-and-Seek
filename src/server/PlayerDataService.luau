@@ -316,10 +316,26 @@ function PlayerDataService.Start()
 		add(player)
 	end
 
-	Players.PlayerRemoving:Connect(function(player)
-		PlayerDataService.Save(player)
+	-- A departing player can already be missing from GetPlayers when shutdown begins.
+	-- Share the pending writes so shutdown waits for that save without starting a second one.
+	local exiting: { [Player]: boolean } = {}
+	local function saveOnExit(player: Player)
+		if exiting[player] then
+			return
+		end
+		exiting[player] = true
+		-- There is no next autosave on exit. Retry once for a late reward or a transient error.
+		if not PlayerDataService.Save(player) then
+			task.wait(1)
+		end
+		if dirty[player] then
+			PlayerDataService.Save(player)
+		end
+		exiting[player] = nil
 		profiles[player], failed[player], dirty[player], revision[player] = nil, nil, nil, nil
-	end)
+	end
+
+	Players.PlayerRemoving:Connect(saveOnExit)
 
 	task.spawn(function()
 		while true do
@@ -331,16 +347,11 @@ function PlayerDataService.Start()
 	end)
 
 	game:BindToClose(function()
-		local pending = 0
 		for _, player in Players:GetPlayers() do
-			pending += 1
-			task.spawn(function()
-				PlayerDataService.Save(player)
-				pending -= 1
-			end)
+			task.spawn(saveOnExit, player)
 		end
 		local started = os.clock()
-		while pending > 0 and os.clock() - started < SHUTDOWN_WAIT do
+		while next(exiting) and os.clock() - started < SHUTDOWN_WAIT do
 			task.wait(0.2)
 		end
 	end)

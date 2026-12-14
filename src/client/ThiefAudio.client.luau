@@ -1,6 +1,6 @@
 --!strict
 -- A thief's own sounds, heard only on their screen: a heartbeat that quickens and swells as a guard closes in (the server
--- publishes the player attribute "GuardCloseness", see TensionEvents), and a soft click when they settle into a pose.
+-- publishes the player attribute "GuardCloseness", see TensionEvents), a low click for wall cover and a brighter click for a locked statue.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,18 +40,16 @@ RunService.Heartbeat:Connect(function(deltaTime)
 	end
 end)
 
-local function watch(character: Model)
-	local posed = character:GetAttribute("Pose") ~= nil
-	character:GetAttributeChangedSignal("Pose"):Connect(function()
-		local nowPosed = character:GetAttribute("Pose") ~= nil
-		if nowPosed and not posed then
-			SoundBank.PlayOnce("PoseSettle", SoundService)
-		end
-		posed = nowPosed
-	end)
-end
+-- The first statue pose may still be wrong. Save the confirmation for actual lock-in,
+-- even if the correct pose and the takeover arrive together.
+player:GetAttributeChangedSignal("BlendMode"):Connect(function()
+	if player:GetAttribute("BlendMode") == "Wall" then
+		SoundBank.PlayOnce("PoseSettle", SoundService)
+	end
+end)
 
-player.CharacterAdded:Connect(watch)
-if player.Character then
-	watch(player.Character)
-end
+player:GetAttributeChangedSignal("BlendLocked"):Connect(function()
+	if player:GetAttribute("BlendLocked") then
+		SoundBank.PlayOnce("FlashlightClick", SoundService)
+	end
+end)
