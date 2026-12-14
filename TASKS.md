@@ -269,44 +269,44 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Notes:** [PR #103](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/103) merged. Published v162 privately. Nine offers on sale at approved prices, four badges connected. See T141 for test scope.
 
 ### T142. Players stuck in the game after a round: send everyone back to the lobby
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
+- **Status:** OPEN · **Owner:** none
 - **Next:** Reproduce it in a two-client round: find which end paths leave players behind (win, time out, last thief caugh…
-- Locks: docs/tasks/T142.md, src/server/RoundManager.luau, graphify-out/, docs/CONTRACTS.md · since 2026-12-14 16:50 (Ben's Codex)
+- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
 - Details: [docs/tasks/T142.md](docs/tasks/T142.md)
 
 ### T143. Catch and caught moment: a message or animation says who you caught or who caught you
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
+- **Status:** OPEN · **Owner:** none
 - **Next:** When a guard catches a thief, fire one server-to-client event to the guard and the caught thief (and a quieter…
-- Locks: docs/tasks/T143.md, src/client/CatchNotice.client.luau, src/shared/CatchNotice.model.json, src/server/AccuseService.luau · since 2026-12-14 16:50 (Ben's Codex)
+- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
 - Details: [docs/tasks/T143.md](docs/tasks/T143.md)
 
 ### T144. Guards: a slightly darker look
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
+- **Status:** OPEN · **Owner:** none
 - **Next:** Apply a client-only change for guards: slightly lower ambient and exposure, or a mild ColorCorrection and vign…
-- Locks: docs/tasks/T144.md, src/shared/LightingConfig.luau · since 2026-12-14 16:50 (Ben's Codex)
+- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
 - Details: [docs/tasks/T144.md](docs/tasks/T144.md)
 
 ### T145. Guards have no stamina
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex · **Depends on:** T146
+- **Status:** OPEN · **Owner:** none · **Depends on:** T146
 - **Next:** Find where guards use stamina (sprint drain, any bar) and remove it for the guard role only: no drain, no bar,…
-- Locks: docs/tasks/T145.md, src/shared/ThiefController.luau, src/client/HelpClient.client.luau · since 2026-12-14 16:50 (Ben's Codex)
+- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
 - Details: [docs/tasks/T145.md](docs/tasks/T145.md)
 
 ### T146. Remove the special sprint animations
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
+- **Status:** OPEN · **Owner:** none
 - **Next:** Find every sprint-only animation, effect and sound hook and remove them. Sprinting uses the normal run animati…
-- Locks: docs/tasks/T146.md · since 2026-12-14 16:50 (Ben's Codex)
+- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
 - Details: [docs/tasks/T146.md](docs/tasks/T146.md)
 
 ### T147. Special round: a 1 in 10 chance, one item worth the whole quota, shown on the map to everyone
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex · **Depends on:** T142
+- **Status:** OPEN · **Owner:** none · **Depends on:** T142
 - **Next:** At round start roll 1 in 10 for a special round (server only, one constant for the chance). Test hook: a Works…
-- Locks: docs/tasks/T147.md · since 2026-12-14 16:50 (Ben's Codex)
+- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Pending implementation after T142.
 - Details: [docs/tasks/T147.md](docs/tasks/T147.md)
 
 ## Notes and follow-ups
 
-- 2026-12-14, Ben’s Codex · T142–146 share RoundManager, ThiefController, contracts and graph reservations. Existing owners remain in place. T141 supersedes older release blockers.
+- 2026-12-14, Ben’s Codex · T142–147 released for handoff. Reclaim files and Studio before syncing draft #104. Existing owners elsewhere remain in place. T141 supersedes older release blockers.
 
 - 2026-12-14, Ben's Codex · [T140 playtest results and remaining owner checks](docs/tasks/T140.md#checks-still-with-the-owners). The zero-cover wall check already returns a warning before blending. The map caption now fits within the phone map's width. The editor holds unpublished branch scripts, disconnected from Rojo. T67 place-only work is untouched.
 
