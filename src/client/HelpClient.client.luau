@@ -200,9 +200,17 @@ local function hudClearance(): number
 	return math.ceil(196 * math.min(viewport.X / 1408, viewport.Y / 710))
 end
 
+-- On a phone a guard's tool slots lie over the bottom 105 px and would cover Got it, so their card goes to the top and
+-- is kept short (its lines scroll). By role, not by tool: the card opens before the tools arrive.
+local function underSlots(): boolean
+	local team = localPlayer.Team
+	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
+	return team ~= nil and team.Name == "Guards" and Keys.Device() == "Touch" and viewport.Y <= 500
+end
+
 local function fitLines()
 	local camera = workspace.CurrentCamera :: Camera
-	local room = math.max(100, camera.ViewportSize.Y - CARD_CHROME - hudClearance())
+	local room = if underSlots() then 96 else math.max(100, camera.ViewportSize.Y - CARD_CHROME - hudClearance())
 	scroller.Size = UDim2.new(1, 0, 0, math.min(lineList.AbsoluteContentSize.Y, room))
 end
 lineList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitLines);
@@ -418,6 +426,10 @@ local function show(role: string)
 	if clearance > 0 then
 		card.AnchorPoint = Vector2.zero
 		card.Position = UDim2.fromOffset(12, clearance)
+	end
+	if underSlots() then
+		card.AnchorPoint = Vector2.new(0.5, 0)
+		card.Position = UDim2.fromScale(0.5, 0)
 	end
 	fitLines()
 	if touch then
