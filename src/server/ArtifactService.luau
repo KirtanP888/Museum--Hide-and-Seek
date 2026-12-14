@@ -191,7 +191,8 @@ local function addStand(stand: Instance)
 	local value, weight = stand:GetAttribute("Value") or 0, stand:GetAttribute("Weight") or 1
 	local text = `{model.Name}  {Loot.money(value)}  weight {weight}`
 	local prompt = addPrompt(stand, "StealPrompt", "Steal", text, STEAL_TIME)
-	local artifact: Artifact = { model = model, home = model:GetPivot(), prompt = prompt, value = value, weight = weight }
+	local artifact: Artifact =
+		{ model = model, home = model:GetPivot(), prompt = prompt, value = value, weight = weight }
 	if stand:GetAttribute("SpecialLoot") then
 		model.Destroying:Once(function()
 			prompt.Enabled = false
@@ -403,7 +404,7 @@ local function addExit(exit: Instance)
 		end
 		local value, count = 0, 0
 		for _, artifact in release(player) do
-			if not artifact.model.Parent then
+			if not artifact.model:IsDescendantOf(workspace) then
 				continue
 			end
 			if artifact.restore then -- an ordinary prop: out of the museum until the next round
