@@ -34,6 +34,10 @@ local function promptKey(): string
 	return if Keys.Device() == "Gamepad" then "X" else "E"
 end
 
+local function touch(): boolean
+	return Keys.Device() == "Touch" -- a phone has no keys to name
+end
+
 -- Each slide: a title, its text, and how long it stays up (seconds).
 local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 	{
@@ -47,32 +51,39 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		title = "THIEVES: BLEND IN",
 		seconds = 16,
 		body = function()
-			return `Stand by a figure and take its pose ([{promptKey()}] or the take-over key). Example: a thief copies a `
-				.. `statue's pose and stands still. A guard who looks closely sees a person, not a statue.`
+			local how = if touch() then "tap its prompt" else `[{promptKey()}] or the take-over key`
+			return `Stand by a figure and take its pose ({how}). Example: a thief copies a statue's pose and stands `
+				.. `still. A guard who looks closely sees a person, not a statue.`
 		end,
 	},
 	{
 		title = "GUARDS: SEARCH",
 		seconds = 16,
 		body = function()
-			return `Pick a tool with the number keys (flashlight, tablet, sensor). Shine the flashlight on a thief to `
-				.. `break its pose. Accuse with [{Keys.Get("AccuseInput", "Accuse")}] only when you are sure.`
+			local pick = if touch() then "from the toolbar" else "with the number keys"
+			local accuse = if touch() then "the ACCUSE button" else `[{Keys.Get("AccuseInput", "Accuse")}]`
+			return `Pick a tool {pick} (flashlight, tablet, sensor). Shine the flashlight on a thief to break its pose. `
+				.. `Accuse with {accuse} only when you are sure.`
 		end,
 	},
 	{
 		title = "LOOT AND EXITS",
 		seconds = 14,
 		body = function()
-			return `The minimap shows the nearest loot or exit. Hold [{promptKey()}] to grab. `
-				.. `Press [{Keys.Get("MapInput", "Toggle")}] for the large map.`
+			local rest = if touch()
+				then "Hold a prompt to grab. Tap the minimap for the large map."
+				else `Hold [{promptKey()}] to grab. Press [{Keys.Get("MapInput", "Toggle")}] for the large map.`
+			return `The minimap shows the nearest loot or exit. {rest}`
 		end,
 	},
 	{
 		title = "ANY TIME",
 		seconds = 12,
 		body = function()
-			return `Press [{Keys.Get("HelpInput", "Help")}] to see your keys and role again. You can replay this `
-				.. `tutorial from that card.`
+			local open = if touch()
+				then "Tap How to play (? in a round) to see your controls"
+				else `Press [{Keys.Get("HelpInput", "Help")}] to see your keys`
+			return `{open} and role again. You can replay this tutorial from that card.`
 		end,
 	},
 }
@@ -163,8 +174,11 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 end
 
 -- Only in the lobby: during a round the help card already says what to do, and the end of a round has its own screens.
+-- It also steps aside while the shop is open, so it doesn't cover it.
 local function inLobby(): boolean
-	return localPlayer.Team == nil and workspace:GetAttribute("RoundState") ~= "PostGame"
+	return localPlayer.Team == nil
+		and workspace:GetAttribute("RoundState") ~= "PostGame"
+		and not localPlayer:GetAttribute("ShopOpen")
 end
 
 local running = false
