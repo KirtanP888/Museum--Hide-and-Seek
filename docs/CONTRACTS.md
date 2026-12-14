@@ -98,6 +98,9 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `MinPlayers` | workspace | `server/RoundManager.luau` |
 | `MoneyEscaped` | workspace | `server/ArtifactService.luau`, `server/MuseumSetup.luau` |
 | `MoneyNeeded` | workspace | `server/MuseumSetup.luau` |
+| `ForceSpecialRound` | workspace, optional boolean, Studio only | Set on the test server before setup. `server/MuseumSetup.luau` forces a special (true) or ordinary (false) round. Unset rolls once per round. Ignored outside Studio. |
+| `SpecialLoot` | artifact stand, true only on the Midnight Crown | `server/MuseumSetup.luau` sets it before tagging. `server/ArtifactService.luau` handles loss. `client/Minimap.client.luau` suppresses the ordinary diamond. |
+| `SpecialLootPosition` | workspace, optional Vector3 in studs | `server/RoundManager.luau` samples the crown every quarter second during play, including while carried. Cleared on loss, extraction or round end. Both teams read it in `client/Minimap.client.luau` and `client/RoundClient.client.luau`. |
 | `OwnedCosmetics` | player | `server/PlayerDataService.luau` |
 | `Plastered` | character, decoy | `server/DecoyService.luau`, `shared/ThiefController.luau` |
 | `Pose` | character, decoy | `server/DecoyService.luau`, `server/LobbyService.luau`, `shared/ThiefController.luau` |
