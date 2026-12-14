@@ -201,11 +201,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T119. Shop overhaul 3/7: server purchases (Gems and Robux), bundles and the Role Guarantee pass
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117, T118
 - **Next:** A person creates the pass and products and pastes their ids; then test Robux and the role pass.
+- **Notes:** T141 covers approved product IDs and Royal eligibility. Owner unchanged.
 - Details: [docs/tasks/T119.md](docs/tasks/T119.md)
 
 ### T120. Shop overhaul 4/7: cosmetic chests on the server
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T117, T118, T119
 - **Next:** After the ids exist: test a repeated Robux receipt.
+- **Notes:** T141 covers approved product IDs and Royal eligibility. Owner unchanged.
 - Details: [docs/tasks/T120.md](docs/tasks/T120.md)
 
 ### T121. Shop overhaul 5/7: redesigned museum-style shop UI
@@ -222,6 +224,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T119, T120, T121, T122
 - **Next:** After the ids exist: the Robux and rejoin lines. A real controller.
 - **Notes:** [T140](docs/tasks/T140.md) · Checked the chest shelf and two rejoin balances. Shutdown regression tests passed. No purchase attempted.
+- **Notes:** T141 covers approved product IDs and Royal eligibility. Owner unchanged.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
 ### T134. Telemetry review checklist and round dashboard
@@ -255,6 +258,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** DONE · **Owner:** Ben's Codex
 - **Result:** Two-client accusation, escape, timeout, role swap and rejoin checked. Fixed exit saves, map/tablet overlap, touch pose loss and HUD issues. All ten suites passed.
 - Details: [docs/tasks/T140.md](docs/tasks/T140.md)
+
+### T141. Museum and paid shop release
+- **Status:** IN PROGRESS · **Owner:** Ben's Codex
+- Locks: docs/tasks/T141.md, src/server/MonetizationService.luau, src/shared/CosmeticCatalogue.luau, src/shared/ChestCatalogue.luau, tests/receipts.luau, .github/workflows/ci.yml, graphify-out/ · since 2026-12-14 16:35 (Ben's Codex)
+- **Notes:** Ben confirmed clearance to back up, rebuild and publish including T64 exterior and T67 lot (marked unsaved). One Studio and builder reservation for this release only. Existing owners unchanged.
+- Details: [docs/tasks/T141.md](docs/tasks/T141.md)
 
 ## Notes and follow-ups
 
