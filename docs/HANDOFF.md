@@ -491,3 +491,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** remote `SetSetting`; attributes `ReducedMotion`, `LargeText`, `SoundOff`; saved key `Settings`
 - **Studio Sync Needed:** no: synced by Rojo
 - **Left over:** mute not judged by ear (the SoundGroup volume went to 0)
+
+### 2026-12-14 01:05 · T117 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T117 shop design written; BLOCKED on Kirtan's answers
+- **Files Changed:** docs/SHOP_DESIGN.md, TASKS.md, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** Kirtan: the four questions at the end of the design

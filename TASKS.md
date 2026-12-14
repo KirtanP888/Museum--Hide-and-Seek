@@ -183,8 +183,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T103.md](docs/tasks/T103.md)
 
 ### T117. Shop overhaul 1/7: design spec (categories, rarities, prices, chest odds, Role Guarantee rule)
-- **Status:** OPEN · **Owner:** (none)
-- **Next:** Write `docs/SHOP_DESIGN.md`. Kirtan (2026-12-13): owners of the Role Guarantee pass get a guaranteed role. Still open: how two guaranteed players share one slot, and the odds and Robux prices.
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
+- **Next:** Kirtan: read `docs/SHOP_DESIGN.md` and answer its four questions. T118 to T123 wait on this.
 - Details: [docs/tasks/T117.md](docs/tasks/T117.md)
 
 ### T118. Shop overhaul 2/7: bigger catalogue and saved-data model
