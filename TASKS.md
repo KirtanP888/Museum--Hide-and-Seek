@@ -321,19 +321,20 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T110. Minimap: the room names are hidden under the X and floor buttons
 - **Status:** OPEN · **Owner:** (none) · **Depends on:** T43 (minimap labels), T61 (in progress, same file)
+- **Note (Ben's Claude, 2026-12-13):** not started. The fix means moving the X and floor buttons or the map, in the file T61 is changing now, and the result needs a look on screen. Wait for T61.
 - **Next:** Move the X and floor buttons so "Reading Room" and "Map Room" are readable on the large map; check on desktop and phone.
 - **Files:** `src/client/Minimap.client.luau` (button and label placement). Add a `Locks:` line before editing.
 - Details: [docs/tasks/T110.md](docs/tasks/T110.md) (from T43's notes)
 
 ### T111. Wall-blast intro: the camera passes through the outer wall
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T3
-- **Next:** Make `swoopBehindCharacter` end on the inside of the wall (or stop the swoop short), then watch the wall blast in Studio.
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T3
+- **Next:** Code: the wall-blast swoop now ends in front of the thief, on the room side. Not watched in Studio yet.
 - **Files:** `src/client/IntroCutscene.client.luau` (`wallBlastScene`, `swoopBehindCharacter`). Add a `Locks:` line before editing.
 - Details: [docs/tasks/T111.md](docs/tasks/T111.md) (from T3's notes, 2026-12-13)
 
 ### T112. Give the seated Thinker a seat
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T57
-- **Next:** Add a bench or stool block under the seated Thinker in the builder (`studio/museum`); museum rebuild needed (builder lock).
+- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T57
+- **Next:** Code: the Thinker's seat moved under its hips (it sat 1.1 studs behind). Needs a `Build.Museum()` run (builder lock) and a look at the seated Thinker.
 - **Files:** `studio/museum/Furnish.luau` (statue call for the Thinker). Add a `Locks:` line before editing.
 - Details: [docs/tasks/T112.md](docs/tasks/T112.md) (from T57's notes, 2026-12-13)
 
