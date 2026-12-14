@@ -1,0 +1,213 @@
+-- Run with lune run tests/receipts. No Roblox connection, money or player profiles.
+-- Load the real receipt callback, catalogues, chest rolls and save code with in-memory services.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+local function signal()
+	local callbacks = {}
+	return {
+		Connect = function(_, callback)
+			table.insert(callbacks, callback)
+		end,
+		fire = function(...)
+			for _, callback in callbacks do
+				callback(...)
+			end
+		end,
+	}
+end
+
+local players = { PlayerAdded = signal(), PlayerRemoving = signal() }
+local player = {
+	Name = "Tester",
+	Parent = players,
+	UserId = 1,
+	CharacterAdded = signal(),
+	GetPropertyChangedSignal = signal,
+	GetAttribute = function(self, key)
+		return self[key]
+	end,
+	SetAttribute = function(self, key, value)
+		self[key] = value
+	end,
+}
+function players:GetPlayers()
+	return {}
+end
+function players:GetPlayerByUserId(id)
+	return if id == 1 and player.Parent == players then player else nil
+end
+
+local saved = nil
+local failOnce = false
+local store = {}
+function store:GetAsync()
+	return saved
+end
+function store:UpdateAsync(_, transform)
+	if failOnce then
+		failOnce = false
+		error("simulated outage")
+	end
+	saved = serde.decode("json", serde.encode("json", transform(saved)))
+	return saved
+end
+
+local rolls = 0
+local market = {
+	PromptGamePassPurchaseFinished = signal(),
+	UserOwnsGamePassAsync = function()
+		return false
+	end,
+}
+local remote = { OnServerEvent = signal() }
+local modules = {
+	TutorialDone = remote,
+	SetSetting = remote,
+	BuyCosmetic = {},
+	BuyBundle = {},
+	EquipCosmetic = {},
+	OpenChest = {},
+	ChestResult = {
+		FireClient = function()
+			rolls += 1
+		end,
+	},
+	Analytics = { Coins = function() end },
+}
+local services = {
+	Players = players,
+	MarketplaceService = market,
+	ReplicatedStorage = modules,
+	ServerScriptService = modules,
+	PolicyService = {
+		GetPolicyInfoForPlayerAsync = function()
+			return { ArePaidRandomItemsRestricted = false }
+		end,
+	},
+	DataStoreService = {
+		GetDataStore = function()
+			return store
+		end,
+	},
+	HttpService = {
+		JSONEncode = function(_, data)
+			return serde.encode("json", data)
+		end,
+	},
+}
+local environment = {
+	game = {
+		GetService = function(_, name)
+			return services[name]
+		end,
+		BindToClose = function() end,
+	},
+	workspace = {
+		FindFirstChild = function()
+			return nil
+		end,
+	},
+	task = {
+		spawn = function(callback, ...)
+			assert(coroutine.resume(coroutine.create(callback), ...))
+		end,
+		wait = function()
+			coroutine.yield()
+		end,
+	},
+	require = function(value)
+		return assert(value)
+	end,
+	Color3 = roblox.Color3,
+	Random = {
+		new = function()
+			return {
+				NextNumber = function()
+					return 0.25
+				end,
+			}
+		end,
+	},
+	Enum = {
+		ProductPurchaseDecision = { PurchaseGranted = "ok", NotProcessedYet = "pending" },
+		AnalyticsEconomyTransactionType = { IAP = "IAP", Shop = "Shop", Gameplay = "Gameplay" },
+	},
+	warn = function(message)
+		assert(message:find("simulated outage") or message:find("nothing is sold"), message)
+	end,
+}
+local function load(folder, name)
+	local path = `src/{folder}/{name}.luau`
+	modules[name] =
+		luau.load(fs.readFile(path), { environment = environment, injectGlobals = true, debugName = path })()
+end
+for _, name in { "CosmeticCatalogue", "ChestCatalogue", "Keys", "Challenges" } do
+	load("shared", name)
+end
+for _, name in { "PlayerDataService", "ChestService", "MonetizationService" } do
+	load("server", name)
+end
+
+-- IDs are assigned only to these isolated copies, even after the real catalogue goes on sale.
+local catalogue = modules.CosmeticCatalogue
+for index, pack in catalogue.CoinPacks do
+	pack.ProductId = index
+end
+for index, pass in catalogue.Passes do
+	pass.GamePassId = 100 + index
+end
+catalogue.Get("CuratorsCrown").ProductId = 4
+catalogue.GetBundle("NightShift").ProductId = 5
+modules.ChestCatalogue.Get("Royal").ProductId = 6
+modules.PlayerDataService.Start()
+modules.MonetizationService.Start()
+local function receipt(id)
+	return market.ProcessReceipt({ PlayerId = 1, ProductId = id, PurchaseId = `order-{id}` })
+end
+players.PlayerAdded.fire(player)
+assert(player.DataReady and player.Coins == 0 and player.ChestsAllowed)
+assert(receipt(0) == "pending" and receipt(99) == "pending" and player.Coins == 0)
+for index, pass in catalogue.Passes do
+	market.PromptGamePassPurchaseFinished.fire(player, 100 + index, false)
+	assert(not player[`Has{pass.Key}`], "cancel granted a pass")
+	market.PromptGamePassPurchaseFinished.fire(player, 100 + index, true)
+	assert(player[`Has{pass.Key}`], "purchase did not grant pass")
+end
+failOnce = true
+assert(receipt(1) == "pending" and player.Coins == 500 and saved == nil)
+for id = 1, 5 do
+	assert(receipt(id) == "ok" and receipt(id) == "ok")
+end
+assert(saved.Coins == 6000 and saved.OwnedCosmetics.CuratorsCrown)
+for _, id in catalogue.GetBundle("NightShift").ItemIds do
+	assert(saved.OwnedCosmetics[id])
+end
+failOnce = true
+assert(receipt(6) == "pending" and rolls == 1)
+assert(receipt(6) == "ok" and rolls == 1, "retried chest rolled twice")
+local balance = saved.Coins
+players.PlayerRemoving.fire(player)
+player.Parent = nil
+assert(receipt(6) == "pending")
+player.Parent = players
+players.PlayerAdded.fire(player)
+for id = 1, 6 do
+	assert(receipt(id) == "ok")
+end
+assert(saved.Coins == balance and #saved.ProcessedReceipts == 6 and rolls == 1, "receipt replay granted twice")
+-- A delayed decision must not block direct products or replays already fulfilled.
+player.ChestsAllowed = nil
+assert(receipt(6) == "ok" and rolls == 1)
+local order = { PlayerId = 1, ProductId = 6, PurchaseId = "awaiting-policy" }
+assert(market.ProcessReceipt(order) == "pending" and rolls == 1)
+player.ChestsAllowed = false
+assert(market.ProcessReceipt(order) == "pending" and rolls == 1)
+assert(not modules.PlayerDataService.HasReceipt(player, order.PurchaseId))
+assert(market.ProcessReceipt({ PlayerId = 1, ProductId = 1, PurchaseId = "direct" }) == "ok")
+assert(saved.Coins == balance + 500 and #saved.ProcessedReceipts == 7)
+player.ChestsAllowed = true
+assert(market.ProcessReceipt(order) == "ok" and rolls == 2)
+assert(market.ProcessReceipt(order) == "ok" and rolls == 2 and #saved.ProcessedReceipts == 8)
+print("Pass cancellation, six products, receipt replay, retries and chest eligibility passed")

@@ -204,7 +204,7 @@ local function checkPasses(player: Player)
 end
 
 -- What a developer product gives: a name and the grant itself. Nil for a product this game does not sell.
-local function findProduct(productId: number): (string?, ((player: Player) -> ())?)
+local function findProduct(productId: number): (string?, ((player: Player) -> ())?, boolean?)
 	local pack = CosmeticCatalogue.GetPack(productId)
 	if pack then
 		return pack.Name,
@@ -212,23 +212,24 @@ local function findProduct(productId: number): (string?, ((player: Player) -> ()
 				PlayerDataService.AddCoins(player, pack.Coins)
 				local balance = PlayerDataService.GetCoins(player)
 				Analytics.Coins(player, pack.Coins, balance, Enum.AnalyticsEconomyTransactionType.IAP, pack.Name)
-			end
+			end,
+			false
 	end
 	if productId == 0 then
-		return nil, nil
+		return nil, nil, nil
 	end
 	for _, item in CosmeticCatalogue.Items do
 		if item.ProductId == productId then
 			return item.Name, function(player)
 				ChestService.Award(player, item)
-			end
+			end, false
 		end
 	end
 	for _, bundle in CosmeticCatalogue.Bundles do
 		if bundle.ProductId == productId then
 			return bundle.Name, function(player)
 				grantBundle(player, bundle)
-			end
+			end, false
 		end
 	end
 	for _, chest in ChestCatalogue.Chests do
@@ -237,10 +238,11 @@ local function findProduct(productId: number): (string?, ((player: Player) -> ()
 				function(player)
 					local result = ChestService.Open(player, chest)
 					ReplicatedStorage.ChestResult:FireClient(player, chest.Id, result)
-				end
+				end,
+				true
 		end
 	end
-	return nil, nil
+	return nil, nil, nil
 end
 
 local function onReceipt(info: { [string]: any }): Enum.ProductPurchaseDecision
@@ -248,7 +250,7 @@ local function onReceipt(info: { [string]: any }): Enum.ProductPurchaseDecision
 	if not player then
 		return Enum.ProductPurchaseDecision.NotProcessedYet -- Roblox asks again when they rejoin
 	end
-	local name, grant = findProduct(info.ProductId)
+	local name, grant, randomItem = findProduct(info.ProductId)
 	if not (name and grant) then
 		warn(`MonetizationService: nothing is sold with product id {info.ProductId}`)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
@@ -263,6 +265,11 @@ local function onReceipt(info: { [string]: any }): Enum.ProductPurchaseDecision
 
 	local receiptId = tostring(info.PurchaseId)
 	if not PlayerDataService.HasReceipt(player, receiptId) then
+		-- PolicyService and profile loading can finish in either order. Never roll or
+		-- record a new paid chest unless the server has confirmed eligibility.
+		if randomItem and player:GetAttribute("ChestsAllowed") ~= true then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
 		-- The receipt goes in first, in the same step as the grant (neither yields), so a repeated call cannot roll twice
 		PlayerDataService.AddReceipt(player, receiptId)
 		grant(player)
