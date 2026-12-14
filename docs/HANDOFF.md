@@ -475,3 +475,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: synced by Rojo
 - **Left over:** astrolabe cases need a rebuild; a guard's view of the theft not watched
+
+### 2026-12-14 00:35 · T101, T105 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T105 key list done; T105 and T101 BLOCKED on Kirtan's answers
+- **Files Changed:** HelpClient, TASKS.md, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: synced by Rojo
+- **Left over:** Kirtan: what M should do; which piece T101 means

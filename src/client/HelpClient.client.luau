@@ -2,6 +2,7 @@
 -- How-to-play cards. The card for your role shows once, when your first round with that role starts, and any time on the
 -- Help key (or the button, which is there in the lobby). It never takes over the screen: one tap closes it, it hides
 -- itself after a while, and it doesn't block movement. Key names are read from the input actions, not written here.
+-- On a computer the keys for your role are also listed in the bottom left corner for the whole round.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -270,6 +271,60 @@ local shownAt = 0
 local openedInRound = false -- read at round end, when the team is already gone
 local bannerId = 0 -- each banner shown or closed invalidates the earlier one's fade timer
 
+local strip = Instance.new("TextLabel")
+strip.AnchorPoint = Vector2.new(0, 1)
+strip.Position = UDim2.new(0, 12, 1, -12)
+strip.AutomaticSize = Enum.AutomaticSize.XY
+strip.BackgroundColor3 = PANEL
+strip.BackgroundTransparency = 0.35
+strip.Font = Enum.Font.Gotham
+strip.TextSize = 13
+strip.TextColor3 = WHITE
+strip.TextXAlignment = Enum.TextXAlignment.Left
+strip.RichText = true
+strip.Visible = false
+strip.Parent = gui
+Instance.new("UICorner", strip).CornerRadius = UDim.new(0, 8)
+local stripPadding = Instance.new("UIPadding")
+stripPadding.PaddingTop, stripPadding.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
+stripPadding.PaddingLeft, stripPadding.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
+stripPadding.Parent = strip
+
+local function stripText(role: string): string
+	local rows = if role == "Guards"
+		then {
+			"<b>[1, 2, 3]</b> tools, click to use",
+			`{key(Keys.Get("AccuseInput", "Accuse"))} accuse`,
+			`{key(Keys.Get("PowerInput", "Power"))} power`,
+		}
+		else {
+			`{key("E")} steal or grab (hold)`,
+			`{key(getPoseKey())} take over a figure`,
+			`{key(Keys.Get("MovementInput", "Camouflage"))} blend in`,
+			`{key(Keys.Get("ThiefInput", "NextPose"))} change pose`,
+			`{key(Keys.Get("ThiefInput", "TurnLeft"))} {key(Keys.Get("ThiefInput", "TurnRight"))} turn`,
+			`{key(Keys.Get("TauntInput", "Taunt"))} wave`,
+		}
+	table.insert(rows, `{key(Keys.Get("MovementInput", "Sprint"))} run`)
+	table.insert(rows, `{key(Keys.Get("MapInput", "Toggle"))} map`)
+	table.insert(rows, `{key(Keys.Get("HelpInput", "Help"))} how to play`)
+	return table.concat(rows, "\n")
+end
+
+local function placeStrip()
+	local team = localPlayer.Team
+	local visible = team ~= nil
+		and OBJECTIVES[team.Name] ~= nil
+		and workspace:GetAttribute("RoundState") == "InGame"
+		and Keys.Device() == "Keyboard"
+		and not shown -- the open card already lists them
+		and not localPlayer:GetAttribute("TabletOpen")
+	if visible and not strip.Visible then
+		strip.Text = stripText((team :: Team).Name)
+	end
+	strip.Visible = visible
+end
+
 local function nameHelpKey()
 	local small = localPlayer.Team ~= nil -- in a round: a small "?" for touch screens, which have no Help key
 	openButton.Size = if small then UDim2.fromOffset(44, 44) else UDim2.fromOffset(150, 38)
@@ -446,6 +501,7 @@ localPlayer:GetPropertyChangedSignal("Team"):Connect(function()
 end)
 
 RunService.Heartbeat:Connect(function()
+	placeStrip()
 	local tablet = localPlayer:GetAttribute("TabletOpen") -- the cards would draw over it
 	if tablet then
 		banner.Visible = false

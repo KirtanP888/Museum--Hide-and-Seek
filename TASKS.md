@@ -141,9 +141,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Locks:** src/client/HelpClient.client.luau · since 2026-12-13 23:50 (Claude, Ben's session)
-- **Next:** Kirtan to say what the M key should do.
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
+- **Next:** Kirtan: what should the M key do? The key list for each role is done (bottom left on a computer).
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
@@ -169,8 +168,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T112.md](docs/tasks/T112.md) (from T57's notes, 2026-12-13)
 
 ### T101. Exhibits that have been taken are too bright (the rotating centre piece)
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** overlaps T60
-- **Next:** Dim the spotlight of a gone exhibit to room level; a museum rebuild is needed.
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
+- **Next:** Kirtan: which piece stays too bright after it is taken? The atrium centrepiece is never removed and loot stands have no light of their own.
 - Details: [docs/tasks/T101.md](docs/tasks/T101.md)
 
 ### T102. Opening entrance: a hidden painting swings open
