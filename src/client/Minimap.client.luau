@@ -311,7 +311,7 @@ notice.AnchorPoint = Vector2.new(0.5, 0)
 notice.ZIndex = 11
 notice.Size = UDim2.new(1, 0, 0, 24)
 notice.BackgroundColor3 = CONFIG.BackColor
-notice.BackgroundTransparency = 0.25
+notice.BackgroundTransparency = 0
 notice.Font = CONFIG.Font
 notice.TextScaled = true
 notice.TextWrapped = false
@@ -342,7 +342,8 @@ local function layout()
 		then UDim2.new(0.5, 0, 0.5, (CONFIG.TopBar - 24) / 2)
 		elseif short then UDim2.new(1, -CONFIG.Margin, 0, 32)
 		else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
-	notice.Position = UDim2.new(0.5, 0, 1, if short then 2 else 26)
+	-- In landscape the guard controls start immediately below the map. Use the floor header during a ping.
+	notice.Position = if short then UDim2.new(0.5, 0, 0, -28) else UDim2.new(0.5, 0, 1, 26)
 	floorButton.Position = if large then UDim2.fromOffset(0, -CONFIG.TopBar) else UDim2.fromOffset(0, -30)
 	closeButton.Position = if large then UDim2.new(1, 0, 0, -CONFIG.TopBar) else UDim2.new(1, -4, 0, 4)
 	floorButton.Size =
@@ -745,8 +746,7 @@ RunService.RenderStepped:Connect(function()
 
 	ring.Visible = target ~= nil
 	tag.Visible = large and target ~= nil and root ~= nil
-	local shortPing = notice.Visible and not large and camera.ViewportSize.Y <= 500
-	caption.Visible = CONFIG.ShowCaption and target ~= nil and root ~= nil and not shortPing
+	caption.Visible = CONFIG.ShowCaption and target ~= nil and root ~= nil
 	route.Visible = false
 	if target then
 		ring.Position = toMap(target)
