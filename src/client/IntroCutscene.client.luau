@@ -932,11 +932,8 @@ local function play(kind: string, entry: CFrame)
 	end
 
 	endScene()
-	local swooped, swoopError = pcall(
-		swoopBehindCharacter,
-		if skipped then SWOOP_SKIPPED else SWOOP,
-		kind == "WallBlast"
-	)
+	local swooped, swoopError =
+		pcall(swoopBehindCharacter, if skipped then SWOOP_SKIPPED else SWOOP, kind == "WallBlast")
 	if not swooped then
 		warn(`Intro cutscene swoop failed: {swoopError}`)
 	end
