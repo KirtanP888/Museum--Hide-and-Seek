@@ -150,29 +150,36 @@ for _, name in { "PlayerDataService", "ChestService", "MonetizationService" } do
 	load("server", name)
 end
 
--- IDs are assigned only to these isolated copies, even after the real catalogue goes on sale.
+-- Use the live catalogue IDs against the local MarketplaceService stub.
 local catalogue = modules.CosmeticCatalogue
+local ids = {}
+local used = {}
+local function register(id)
+	assert(type(id) == "number" and id > 0 and id % 1 == 0 and not used[id], "invalid or duplicate store ID")
+	used[id] = true
+	return id
+end
 for index, pack in catalogue.CoinPacks do
-	pack.ProductId = index
+	ids[index] = register(pack.ProductId)
 end
-for index, pass in catalogue.Passes do
-	pass.GamePassId = 100 + index
+for _, pass in catalogue.Passes do
+	register(pass.GamePassId)
 end
-catalogue.Get("CuratorsCrown").ProductId = 4
-catalogue.GetBundle("NightShift").ProductId = 5
-modules.ChestCatalogue.Get("Royal").ProductId = 6
+ids[4] = register(catalogue.Get("CuratorsCrown").ProductId)
+ids[5] = register(catalogue.GetBundle("NightShift").ProductId)
+ids[6] = register(modules.ChestCatalogue.Get("Royal").ProductId)
 modules.PlayerDataService.Start()
 modules.MonetizationService.Start()
 local function receipt(id)
-	return market.ProcessReceipt({ PlayerId = 1, ProductId = id, PurchaseId = `order-{id}` })
+	return market.ProcessReceipt({ PlayerId = 1, ProductId = ids[id] or id, PurchaseId = `order-{id}` })
 end
 players.PlayerAdded.fire(player)
 assert(player.DataReady and player.Coins == 0 and player.ChestsAllowed)
 assert(receipt(0) == "pending" and receipt(99) == "pending" and player.Coins == 0)
-for index, pass in catalogue.Passes do
-	market.PromptGamePassPurchaseFinished.fire(player, 100 + index, false)
+for _, pass in catalogue.Passes do
+	market.PromptGamePassPurchaseFinished.fire(player, pass.GamePassId, false)
 	assert(not player[`Has{pass.Key}`], "cancel granted a pass")
-	market.PromptGamePassPurchaseFinished.fire(player, 100 + index, true)
+	market.PromptGamePassPurchaseFinished.fire(player, pass.GamePassId, true)
 	assert(player[`Has{pass.Key}`], "purchase did not grant pass")
 end
 failOnce = true
@@ -200,12 +207,12 @@ assert(saved.Coins == balance and #saved.ProcessedReceipts == 6 and rolls == 1, 
 -- A delayed decision must not block direct products or replays already fulfilled.
 player.ChestsAllowed = nil
 assert(receipt(6) == "ok" and rolls == 1)
-local order = { PlayerId = 1, ProductId = 6, PurchaseId = "awaiting-policy" }
+local order = { PlayerId = 1, ProductId = ids[6], PurchaseId = "awaiting-policy" }
 assert(market.ProcessReceipt(order) == "pending" and rolls == 1)
 player.ChestsAllowed = false
 assert(market.ProcessReceipt(order) == "pending" and rolls == 1)
 assert(not modules.PlayerDataService.HasReceipt(player, order.PurchaseId))
-assert(market.ProcessReceipt({ PlayerId = 1, ProductId = 1, PurchaseId = "direct" }) == "ok")
+assert(market.ProcessReceipt({ PlayerId = 1, ProductId = ids[1], PurchaseId = "direct" }) == "ok")
 assert(saved.Coins == balance + 500 and #saved.ProcessedReceipts == 7)
 player.ChestsAllowed = true
 assert(market.ProcessReceipt(order) == "ok" and rolls == 2)

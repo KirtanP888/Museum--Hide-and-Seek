@@ -1,10 +1,7 @@
 --!strict
--- Everything the lobby shop sells, in one place: cosmetics (priced in Coins), the two Robux game passes and the Robux Coin
--- Packs. Read by PlayerDataService and MonetizationService (server) and LobbyShop (client). Everything here is cosmetic:
--- no item changes speed, stealth, vision range, beam size or anything else that decides a round.
---
--- PLACE OWNER: paste the real ids from the Creator Dashboard (Monetization) into the three places marked `PASTE ID`.
--- An id of 0 means "not for sale yet": the shop shows the button greyed out and nothing is ever prompted.
+-- Pass and developer product IDs are specific to universe 10784536876.
+-- PlayerDataService and MonetizationService use the same catalogue as LobbyShop.
+-- A zero ID keeps the associated Robux prompt disabled.
 
 export type Category = "Outfit" | "Flashlight" | "Flair" | "Hat" | "Trail" | "Emote"
 export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"
@@ -293,7 +290,7 @@ CosmeticCatalogue.Items = {
 		Price = 0,
 		Rarity = "Legendary",
 		Shape = "Crown",
-		ProductId = 0,
+		ProductId = 3746002490,
 		Exclusive = true,
 		Color = Color3.fromRGB(240, 200, 90),
 		Description = "The whole collection, on your head",
@@ -440,28 +437,28 @@ CosmeticCatalogue.Passes = {
 	{
 		Key = "VIP",
 		Name = "VIP",
-		GamePassId = 0, -- PASTE ID: the VIP game pass id from the Creator Dashboard
+		GamePassId = 2120366088,
 		Description = "Unlocks the VIP-only cosmetics and a gold VIP tag in the lobby",
 	},
 	{
 		Key = "2xCoins",
 		Name = "2x Gems",
-		GamePassId = 0, -- PASTE ID: the 2x Coins game pass id
+		GamePassId = 2123632299,
 		Description = "Double Gems from every round",
 	},
 	{
 		Key = "RoleGuarantee",
 		Name = "Role Guarantee",
-		GamePassId = 0, -- PASTE ID: the Role Guarantee game pass id
+		GamePassId = 2120647877,
 		Description = "Choose to guard or steal: guaranteed when there is room",
 	},
 } :: { Pass }
 
 -- Robux developer products that give Gems (`Coins` in code). Handled by the one ProcessReceipt in MonetizationService.
 CosmeticCatalogue.CoinPacks = {
-	{ Key = "Small", Name = "Pile of Gems", ProductId = 0, Coins = 500 }, -- PASTE ID: the small pack's product id
-	{ Key = "Medium", Name = "Bag of Gems", ProductId = 0, Coins = 1500 }, -- PASTE ID: the medium pack's product id
-	{ Key = "Large", Name = "Chest of Gems", ProductId = 0, Coins = 4000 }, -- PASTE ID: the large pack's product id
+	{ Key = "Small", Name = "Pile of Gems", ProductId = 3746002213, Coins = 500 },
+	{ Key = "Medium", Name = "Bag of Gems", ProductId = 3746002322, Coins = 1500 },
+	{ Key = "Large", Name = "Chest of Gems", ProductId = 3746002415, Coins = 4000 },
 } :: { CoinPack }
 
 CosmeticCatalogue.Bundles = {
@@ -469,7 +466,7 @@ CosmeticCatalogue.Bundles = {
 		Id = "NightShift",
 		Name = "Night Shift",
 		ItemIds = { "NightCap", "ChalkTrail", "Salute" },
-		ProductId = 0, -- PASTE ID: the Night Shift bundle's product id
+		ProductId = 3746002466,
 		GemPrice = 700,
 	},
 } :: { Bundle }

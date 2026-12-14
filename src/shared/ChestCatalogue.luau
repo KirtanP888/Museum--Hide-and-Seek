@@ -36,7 +36,7 @@ ChestCatalogue.Chests = {
 		Id = "Royal",
 		Name = "Royal Chest",
 		Price = 0,
-		ProductId = 0, -- PASTE ID: the Royal Chest's product id (99 Robux)
+		ProductId = 3746002518,
 		Exclusives = true,
 		Weights = { Rare = 50, Epic = 35, Legendary = 15 },
 	},
