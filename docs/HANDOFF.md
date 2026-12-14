@@ -515,3 +515,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** attribute `BreachType` gained the values `Painting` and `Stragglers` (no new names)
 - **Studio Sync Needed:** no: synced by Rojo, then Rojo disconnected
 - **Left over:** both new intros untried on a phone and with 3+ players
+
+### 2026-12-13 23:15 · T83 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** T83 sounds (released, BLOCKED on passes and Gem packs)
+- **Files Changed:** src/shared/SoundBank.luau
+- **Contract Changes:** none
+- **Studio Sync Needed:** no: SoundBank copied into the shared place and matches the repo
+- **Left over:** nobody has listened to the 8 sounds in a round; `AmbientWind` measures much quieter than the others
