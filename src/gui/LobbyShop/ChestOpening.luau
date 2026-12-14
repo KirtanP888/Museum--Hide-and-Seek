@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+local StarterPlayer = game:GetService("StarterPlayer")
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -22,14 +23,25 @@ local ChestOpening = {}
 
 local current: (() -> ())? = nil -- closes the one that is showing
 
+local held: { InputContext } = {} -- the player script contexts switched off while this is up
+
+-- Movement and camera input, off while it plays and back after
 local function controls(on: boolean)
-	local module = Players.LocalPlayer:WaitForChild("PlayerScripts"):FindFirstChild("PlayerModule")
-	if module then
-		local found = (require :: any)(module):GetControls()
-		if on then
-			found:Enable()
-		else
-			found:Disable()
+	if on then
+		for _, context in held do
+			context.Enabled = true
+		end
+		table.clear(held)
+		return
+	end
+	-- Roblox's player scripts read these (StarterPlayer.PlayerModule, not the PlayerScripts copy they used to)
+	local module = StarterPlayer:FindFirstChild("PlayerModule")
+	local contexts = module and module:FindFirstChild("InputContexts")
+	for _, name in { "CharacterContext", "CameraContext" } do
+		local context = contexts and contexts:FindFirstChild(name)
+		if context and context:IsA("InputContext") and context.Enabled then
+			context.Enabled = false
+			table.insert(held, context)
 		end
 	end
 end
@@ -66,8 +78,14 @@ function ChestOpening.Play(
 		BackgroundTransparency = 0.12,
 		ZIndex = 20,
 		Selectable = false,
+		SelectionGroup = true, -- a gamepad cannot wander to the shop behind
+		SelectionBehaviorUp = Enum.SelectionBehavior.Stop,
+		SelectionBehaviorDown = Enum.SelectionBehavior.Stop,
+		SelectionBehaviorLeft = Enum.SelectionBehavior.Stop,
+		SelectionBehaviorRight = Enum.SelectionBehavior.Stop,
 		Parent = gui,
 	})
+	local before = GuiService.SelectedObject -- what the gamepad was on, to go back to
 	local stage = Ui.create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.42),
@@ -103,12 +121,13 @@ function ChestOpening.Play(
 		current = nil
 		controls(true)
 		overlay:Destroy()
-		GuiService.SelectedObject = nil
+		GuiService.SelectedObject = if before and before:IsDescendantOf(gui) then before else nil
 	end
 	-- Out of the lobby: the animation goes, the item stays
 	local moved = Players.LocalPlayer:GetPropertyChangedSignal("Team"):Connect(ChestOpening.Close)
 	overlay.Destroying:Connect(function()
 		moved:Disconnect()
+		controls(true) -- also when the whole screen is rebuilt under it
 	end)
 
 	-- Waits `seconds` unless Skip is pressed, calling `each` with the fraction done

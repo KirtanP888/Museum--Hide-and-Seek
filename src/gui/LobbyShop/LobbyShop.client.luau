@@ -161,6 +161,7 @@ local function scroller(position: UDim2, size: UDim2): ScrollingFrame
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Selectable = false, -- a gamepad goes straight to the buttons in it
 		Parent = panel,
 	})
 	Ui.create("UIPadding", {
@@ -685,8 +686,21 @@ local function questsTab()
 	end
 end
 
+local function contentButtons(): { GuiObject }
+	local found = {}
+	for _, child in content:GetDescendants() do
+		if child:IsA("GuiButton") then
+			table.insert(found, child)
+		end
+	end
+	return found
+end
+
 function render()
 	local scroll = content.CanvasPosition
+	-- The cards are rebuilt, so a gamepad's selection is put back on the button in the same place
+	local selected = GuiService.SelectedObject
+	local place = if selected then table.find(contentButtons(), selected) else nil
 	for _, child in content:GetChildren() do
 		if not (child:IsA("UIListLayout") or child:IsA("UIPadding")) then
 			child:Destroy()
@@ -729,6 +743,13 @@ function render()
 		questsTab()
 	end
 	content.CanvasPosition = scroll
+	for _, tabButton in tabButtons do
+		tabButton.NextSelectionRight = contentButtons()[1] -- else a gamepad's right from a tab goes up to the X
+	end
+	if place then
+		local buttons = contentButtons()
+		GuiService.SelectedObject = buttons[math.min(place, #buttons)] or tabButtons[tab]
+	end
 end
 
 local function refresh()
