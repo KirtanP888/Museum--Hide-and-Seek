@@ -292,6 +292,51 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** T54 has a card and an owner, or is closed. T64 may close it when it lands.
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
+### T104. Thief HUD: fix the top-left corner
+- **Status:** OPEN · **Owner:** (none)
+- **Next:** Kirtan to send a screenshot of the overlap.
+- Details: [docs/tasks/T104.md](docs/tasks/T104.md)
+
+### T105. Show the key binds in the game, and fix the M map key
+- **Status:** OPEN · **Owner:** (none)
+- **Next:** Kirtan to say what the M key should do.
+- Details: [docs/tasks/T105.md](docs/tasks/T105.md)
+
+### T106. Every action works on mobile and console, not only with a keyboard
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T36
+- **Next:** Audit checklist of every action, touch and gamepad.
+- Details: [docs/tasks/T106.md](docs/tasks/T106.md)
+
+### T107. Green blob on top of the museum in the helicopter intro
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T52, T64, T65
+- **Next:** Find the green part over the roof and move or remove it.
+- Details: [docs/tasks/T107.md](docs/tasks/T107.md)
+
+### T108. First-time tutorial on load: skippable, 90 seconds at most
+- **Status:** OPEN · **Owner:** (none)
+- **Next:** Write the script and the example round, with a Skip button on every input.
+- Details: [docs/tasks/T108.md](docs/tasks/T108.md)
+
+### T109. Thieves can take things out of glass display cases
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T43
+- **Next:** Check T43's grab change first, then make the case items grabbable.
+- Details: [docs/tasks/T109.md](docs/tasks/T109.md)
+
+### T101. Exhibits that have been taken are too bright (the rotating centre piece)
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** overlaps T60
+- **Next:** Dim the spotlight of a gone exhibit to room level; a museum rebuild is needed.
+- Details: [docs/tasks/T101.md](docs/tasks/T101.md)
+
+### T102. Opening entrance: a hidden painting swings open
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T3, T64
+- **Next:** Pick an existing painting for the shot and add it to the breach choices.
+- Details: [docs/tasks/T102.md](docs/tasks/T102.md)
+
+### T103. Opening entrance: "After-Hours Stragglers" fake-out
+- **Status:** OPEN · **Owner:** (none) · **Depends on:** T3, T18, T57
+- **Next:** Pick four statues near the front entrance and script the drop-and-scatter tween.
+- Details: [docs/tasks/T103.md](docs/tasks/T103.md)
+
 ## Notes and follow-ups
 
 Older dated notes are in `docs/TASKS_ARCHIVE.md`. Add short notes here (date, agent, finding); move finished tasks' leftovers into new `OPEN` tasks.
