@@ -1152,6 +1152,9 @@ local function play(kind: string, entry: CFrame)
 		local needed = workspace:GetAttribute("IntroSkipNeeded") or 1
 		local count = if needed > 1 then ` {workspace:GetAttribute("IntroSkipVotes") or 0}/{needed}` else ""
 		skipButton.Text = (if voted then "Voted to skip" else "[Space / A / Tap to Skip]") .. count
+		-- On a touch screen the jump button is in the corner: sit to the left of it
+		local touch = game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
+		skipButton.Position = UDim2.new(1, if touch then -110 else -16, 1 - BARS, -8)
 	end
 	local function vote()
 		if not voted then
