@@ -168,7 +168,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T112.md](docs/tasks/T112.md) (from T57's notes, 2026-12-13)
 
 ### T109. Thieves can take things out of glass display cases
-- **Status:** OPEN · **Owner:** (none) · **Depends on:** T43
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T43
+- **Locks:** src/server/ArtifactService.luau · since 2026-12-13 23:50 (Claude, Ben's session)
 - **Next:** Check T43's grab change first, then make the case items grabbable.
 - Details: [docs/tasks/T109.md](docs/tasks/T109.md)
 
