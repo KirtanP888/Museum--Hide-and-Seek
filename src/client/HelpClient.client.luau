@@ -17,8 +17,8 @@ local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local SHOW_TIME = 30 -- seconds before a card hides itself
 local OBJECTIVE_TIME = 6 -- seconds before the role objective banner fades out
 local OBJECTIVES = {
-	Thieves = "Steal loot and carry it out an exit before time runs out, and blend in whenever a guard is near.",
-	Guards = "Find and catch every thief before time runs out: statues, props and walls can be thieves.",
+	Thieves = "Hold to steal at a gold diamond, then hold again at a green E to get the loot out.",
+	Guards = "Watch the gold diamonds. Hold the beam on moving thieves and accuse suspicious statues.",
 }
 local PANEL = Color3.fromRGB(18, 20, 26)
 local WHITE = Color3.fromRGB(240, 240, 245)
@@ -82,24 +82,24 @@ local function getCards(): { [string]: { string } }
 	local alerts, alarm = Keys.Get("TabletInput", "Alerts"), Keys.Get("TabletInput", "Alarm")
 	return {
 		Thieves = {
-			"Steal loot (hold the prompt on a stand) and carry it out an exit until the team reaches the money quota. Almost anything else can be grabbed for a little cash: vases, lanterns, even benches. You can carry several pieces; heavy loot slows you and is easier to spot.",
-			`Take the place of any statue or figure (not furniture): walk up and press {key(pose)}. Face the way it faces: {key(
-				left
-			)} and {key(right)} turn, {key(nextPose)} changes pose (a statue needs its own pose). Turn until your marker on the floor ring is in the green arc: you are then locked in, stamina starts to run, and no flashlight can catch you unless you move or wave.`,
-			`Blend in anywhere: press {key(camouflage)} next to a wall or any object and you take on its colours (plain walls hide best). It does nothing with nothing near you.`,
-			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
-			"A guard's flashlight catches you in the open, and catches a posed thief who moves or is not lined up.",
-			`Feeling bold? While posed, press {Keys.Get("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Gems (three a round). The beam catches you mid-wave. A wave you get away with gives back some stamina.`,
-			"Your lobby perk shows top left. Smoke bombs, decoys and coins: hold it and click. Smoke and decoys work twice.",
-			"Surprise: moving your camera while posed wears the disguise down. Stay still.",
+			"Follow the gold diamond to loot. Hold the prompt to steal, then follow the green E and hold again to smuggle. Only loot you get out counts.",
+			"Carry several pieces to fill the team quota faster. Heavy loot slows you down and makes you easier to spot.",
+			`Use {key(pose)} beside a statue. Turn with {key(left)} and {key(right)} until the marker reaches the green arc. Match the pose with {key(
+				nextPose
+			)}.`,
+			"LOCKED IN means only an accusation can catch you while you stay still. Moving or waving exposes you. Watch your stamina.",
+			`Press {key(camouflage)} by a plain wall to blend in. Keep the camera still to protect your disguise.`,
+			`Use {key(sprint)} to run. Running and holding a pose cost stamina.`,
+			`Wave with {key(Keys.Get("TauntInput", "Taunt"))} while posing. Finish for 10 stamina. Stay free for 5 seconds near a guard for Gems, up to three times.`,
+			"Your perk is at the top left. Equip a tool to use it. Smoke and decoys each have two uses.",
 			keyList("Thieves"),
 		},
 		Guards = {
-			"Catch every thief before time runs out. If the thieves carry out enough money in loot, they win.",
-			"Flashlight: aim with your camera. A thief is caught when the beam stays on them, or at once when you are close.",
-			"Statues and walls can be thieves. Look for a statue that turned, changed or went missing, and for a shape on a wall.",
-			"Your flashlight does not catch a thief who is lined up in a statue's or figure's place. Find the right one and accuse it.",
-			`Sure of one? Face it up close and press {Keys.Get("AccuseInput", "Accuse")} to accuse it: three a round, and a wrong guess puts your flashlight out for 4 seconds.`,
+			"Protect the gold diamonds. Catch every thief or keep the team below its quota until time runs out.",
+			"Aim your flashlight with the camera. Hold the beam on an exposed thief to catch them. Up close the catch is instant.",
+			"Watch for a statue that turns or waves, or a silhouette against a wall.",
+			"A still, locked-in statue needs an accusation. The flashlight alone cannot catch it.",
+			`Face the figure up close and press {key(Keys.Get("AccuseInput", "Accuse"))}. You get three guesses. A miss costs 4 seconds of light.`,
 			`Your lobby choice shows by the ACCUSE button. Flood lights all round you and Focus catches at once: {Keys.Get(
 				"PowerInput",
 				"Power"
@@ -466,7 +466,7 @@ local function showBanner()
 	if localPlayer.Team ~= team or workspace:GetAttribute("RoundState") ~= "InGame" then
 		return
 	end
-	if shown and Keys.Device() == "Touch" then
+	if shown or localPlayer:GetAttribute("BlendMode") then
 		return -- the open card already says the goal
 	end
 	bannerTitle.Text = if team.Name == "Thieves" then "YOUR GOAL: STEAL" else "YOUR GOAL: CATCH"
@@ -572,7 +572,7 @@ end)
 RunService.Heartbeat:Connect(function()
 	placeStrip()
 	local tablet = localPlayer:GetAttribute("TabletOpen") -- the cards would draw over it
-	if tablet then
+	if tablet or localPlayer:GetAttribute("BlendMode") then
 		banner.Visible = false
 	end
 	if shown and (tablet or (localPlayer.Team and os.clock() - shownAt > SHOW_TIME)) then -- a lobby card stays

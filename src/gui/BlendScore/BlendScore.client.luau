@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local PANEL = Color3.fromRGB(17, 22, 33)
@@ -107,26 +108,41 @@ local function update()
 	fill.BackgroundColor3 = BAD:Lerp(GOOD, score / 100)
 	local mode = player:GetAttribute("BlendMode") or "Prop"
 	local aligned = player:GetAttribute("BlendAligned")
-	if mode == "Takeover" and player:GetAttribute("BlendPoseMatch") == false then
-		hint.Text = if aligned
-			then "Not this statue's pose: change pose until it fits"
-			else `Change pose  ·  {turnText()}`
+	if player.Character and player.Character:GetAttribute("Taunting") then
+		title.Text = "WAVING"
+		hint.Text = "The beam can catch you until the wave ends."
+		fill.BackgroundColor3 = BAD
+	elseif mode == "Takeover" and player:GetAttribute("BlendLocked") then
+		title.Text = `✓ LOCKED IN   {math.ceil(score)}%`
+		fill.BackgroundColor3 = GOOD
+		hint.Text = "Stay still. Only an accusation can catch you."
+	elseif mode == "Takeover" and player:GetAttribute("BlendPoseMatch") == false then
+		local key = Keys.Get("ThiefInput", "NextPose")
+		hint.Text = if aligned then `[{key}] Change pose to lock in` else `[{key}] Change pose  ·  {turnText()}`
 	elseif not aligned then
 		hint.Text = if mode == "Takeover" then turnText() else UNDER_TEXT[mode] or UNDER_TEXT.Prop
 	elseif mode == "Wall" and (player:GetAttribute("BlendCap") or 100) < BUSY_WALL then
 		hint.Text = "Busy wall: you can only blend in so well here"
 	elseif player:GetAttribute("CarryWeight") then
 		hint.Text = "Aligned. The loot on your back gives you away a little"
-	elseif mode == "Takeover" then
-		hint.Text = "✓ You match it. Keep your mouse still"
 	else
-		hint.Text = "Aligned. Keep your mouse still"
+		hint.Text = "Aligned. Keep your camera still"
 	end
 end
 
-for _, attribute in { "BlendScore", "BlendAligned", "BlendPoseMatch", "BlendTurn", "BlendMessage" } do
+for _, attribute in
+	{ "BlendScore", "BlendAligned", "BlendPoseMatch", "BlendTurn", "BlendMessage", "BlendLocked", "CarryWeight" }
+do
 	player:GetAttributeChangedSignal(attribute):Connect(update)
 end
+local function watch(character: Model)
+	character:GetAttributeChangedSignal("Taunting"):Connect(update)
+end
+player.CharacterAdded:Connect(watch)
+if player.Character then
+	watch(player.Character)
+end
+game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(update)
 workspace:GetAttributeChangedSignal("RoundState"):Connect(updateSilhouette)
 player.CharacterRemoving:Connect(function()
 	if silhouette then

@@ -29,7 +29,7 @@ local SKIP_KEYS = {
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
 
--- The key a player presses to take a pose or grab (the engine's prompt key: E, or X on a gamepad).
+-- The key a player presses to steal, grab or smuggle (the engine's prompt key: E, or X on a gamepad).
 local function promptKey(): string
 	return if Keys.Device() == "Gamepad" then "X" else "E"
 end
@@ -51,19 +51,19 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		title = "THIEVES: BLEND IN",
 		seconds = 16,
 		body = function()
-			local how = if touch() then "tap its prompt" else `[{promptKey()}] or the take-over key`
-			return `Stand by a figure and take its pose ({how}). Example: a thief copies a statue's pose and stands `
-				.. `still. A guard who looks closely sees a person, not a statue.`
+			local pose = Keys.Get("ThiefInput", "NextPose")
+			return `Use Take over beside a statue. Turn into the green arc and match its pose with [{pose}]. `
+				.. "Once locked in, stay still. Only an accusation can catch you."
 		end,
 	},
 	{
 		title = "GUARDS: SEARCH",
 		seconds = 16,
 		body = function()
-			local pick = if touch() then "from the toolbar" else "with the number keys"
+			local pick = if Keys.Device() == "Keyboard" then "with the number keys" else "from the toolbar"
 			local accuse = if touch() then "the ACCUSE button" else `[{Keys.Get("AccuseInput", "Accuse")}]`
 			return `Pick a tool {pick} (flashlight, tablet, sensor). The flashlight catches thieves in the open. `
-				.. `A thief lined up as a statue can only be accused, with {accuse}.`
+				.. `Face a suspicious statue up close and use {accuse}. You get three guesses.`
 		end,
 	},
 	{
@@ -71,9 +71,9 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		seconds = 14,
 		body = function()
 			local rest = if touch()
-				then "Hold a prompt to grab. Tap the minimap for the large map."
-				else `Hold [{promptKey()}] to grab. Press [{Keys.Get("MapInput", "Toggle")}] for the large map.`
-			return `The minimap shows the nearest loot or exit. {rest}`
+				then "Hold to steal and again to smuggle. Tap the map to expand it."
+				else `Hold [{promptKey()}] at both. Expand the map with [{Keys.Get("MapInput", "Toggle")}].`
+			return `Follow the gold diamond to loot, then the green E to an exit. {rest}`
 		end,
 	},
 	{
