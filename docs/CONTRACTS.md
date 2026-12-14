@@ -117,7 +117,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `ShopOpen` | player | `gui/LobbyShop/LobbyShop.client.luau` |
 | `Spectating` | player, thief | `server/RoundManager.luau` |
 | `SpeedMultiplier` | guard | `server/TensionEvents.luau` |
-| `Stamina` | player | `shared/ThiefController.luau` |
+| `Stamina` | player, 0–100, guards stay at 100 while sprinting | `shared/ThiefController.luau` |
 | `StandardFigure` | character | `server/ThiefOutfit.luau` |
 | `StormActive` | workspace | `server/TensionEvents.luau` |
 | `SweepPulse` | workspace | `server/TensionEvents.luau` |

@@ -5,6 +5,8 @@
 -- A role entry only needs the fields it wants to change. Anything left out keeps the look the place was built with
 -- (`Build.Lighting`), so `Lobby = {}` means "leave the lobby and the old night look as they are".
 
+local GUARD_EXPOSURE = -0.25 -- stops, applied only to the guard camera
+
 export type Look = {
 	-- Lighting
 	Ambient: Color3?, -- fill light on everything, indoors
@@ -63,7 +65,7 @@ local LightingConfig = {
 			Brightness = 0.85,
 			EnvironmentDiffuseScale = 0.12,
 			EnvironmentSpecularScale = 0.25,
-			ExposureCompensation = -0.1,
+			ExposureCompensation = GUARD_EXPOSURE,
 			GradeBrightness = 0,
 			GradeContrast = 0.1,
 			GradeSaturation = -0.08,
