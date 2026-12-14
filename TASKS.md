@@ -152,9 +152,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, this session) · **Depends on:** T52, T64, T65
-- **Locks:** src/client/IntroCutscene.client.luau, studio/museum/Exterior.luau, studio/museum/ · since 2026-12-13 (Claude, this session)
-- **Next:** Find the green part over the roof and move or remove it. Kirtan approved this on 2026-12-13.
+- **Status:** OPEN · **Owner:** (none, released 2026-12-13 by Claude) · **Depends on:** T52, T64, T65
+- **Next:** Kirtan approved the fix. Likely source: `Workspace.Museum.Room_Garden` (green Grass shrubs at about y 42, x 94 to 165, z -65 to -128; the room runs y 26 to 68). Not confirmed: the shrubs look inside the building, not on the roof. Someone in Studio should point at the blob, or send a screenshot, before any edit.
 - Details: [docs/tasks/T107.md](docs/tasks/T107.md)
 
 ### T108. First-time tutorial on load: skippable, 90 seconds at most

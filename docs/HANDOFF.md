@@ -435,3 +435,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** BLOCKED cards still need a real phone or gamepad, Studio runs or Creator Hub ids; T60, T64, T65, T67 still IN PROGRESS
+
+### 2026-12-13 · T107 · Claude (Code, this session)
+- **Agent:** Claude (Code, this session)
+- **Task:** T107 green blob (released to OPEN, not changed)
+- **Files Changed:** TASKS.md (claim, decisions, release)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** Read-only Studio query: the only large green parts above y 30 are the shrubs in `Workspace.Museum.Room_Garden` (inside the building, y 42 to 43). The blob on the roof is not found yet. Need a screenshot or Studio pointer from Kirtan before editing.
