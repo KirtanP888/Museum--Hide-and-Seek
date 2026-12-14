@@ -55,6 +55,20 @@ Keys.Quest = {
 	Attribute = "Quests",
 }
 
+-- The player's saved settings, each a boolean player attribute that is true or nil (PlayerDataService; the settings card in
+-- HelpClient). "name" is also the attribute.
+Keys.SETTINGS = {
+	{ name = "ReducedMotion", label = "Reduce flashing and shake" },
+	{ name = "LargeText", label = "Larger text" },
+	{ name = "SoundOff", label = "Mute sounds" },
+}
+Keys.SettingRemote = "SetSetting"
+
+-- How much bigger the local player wants the game's text. Client only.
+function Keys.TextScale(): number
+	return if game:GetService("Players").LocalPlayer:GetAttribute("LargeText") then 1.5 else 1
+end
+
 function Keys.Device(): Device
 	local preferred = UserInputService.PreferredInput
 	return if preferred == Enum.PreferredInput.Touch

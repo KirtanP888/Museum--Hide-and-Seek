@@ -161,6 +161,10 @@ RunService.RenderStepped:Connect(function()
 	local strength = look.PulseStrength
 	local sweep = (workspace:GetAttribute("SweepPulse") or 0) * strength
 	local flash = (workspace:GetAttribute("FlashPulse") or 0) * look.FlashStrength
+	if localPlayer:GetAttribute("ReducedMotion") then
+		flash = 0 -- no lightning, and the alarm glows steadily instead of pulsing
+		sweep = if workspace:GetAttribute("SweepPulse") then 0.35 * strength else 0
+	end
 	local function pulse(color: Color3): Color3
 		return scale(color, storm):Lerp(LightingConfig.SweepColor, sweep):Lerp(LightingConfig.FlashColor, flash)
 	end

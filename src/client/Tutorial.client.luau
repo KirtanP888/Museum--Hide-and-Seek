@@ -87,13 +87,14 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 	local panel = Instance.new("Frame")
 	panel.AnchorPoint = Vector2.new(0.5, 1)
 	panel.Position = UDim2.fromScale(0.5, 0.97)
-	panel.Size = UDim2.fromScale(0.6, 0.3)
+	panel.Size = UDim2.fromScale(0.6, 0.3 * Keys.TextScale()) -- larger text gets a taller panel
 	panel.BackgroundColor3 = PANEL
 	panel.BackgroundTransparency = 0.1
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
 	local panelSize = Instance.new("UISizeConstraint")
-	panelSize.MaxSize = Vector2.new(640, 230)
+	local textScale = Keys.TextScale()
+	panelSize.MaxSize = Vector2.new(640, 230) * textScale
 	panelSize.MinSize = Vector2.new(280, 150)
 	panelSize.Parent = panel
 	local corner = Instance.new("UICorner")
@@ -132,7 +133,7 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 	body.TextYAlignment = Enum.TextYAlignment.Top
 	body.Parent = panel
 	local bodySize = Instance.new("UITextSizeConstraint")
-	bodySize.MaxTextSize = 18
+	bodySize.MaxTextSize = 18 * textScale
 	bodySize.MinTextSize = 11
 	bodySize.Parent = body
 
@@ -150,7 +151,7 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 		button.AutoButtonColor = true
 		button.Parent = panel
 		local buttonSize = Instance.new("UITextSizeConstraint")
-		buttonSize.MaxTextSize = 16
+		buttonSize.MaxTextSize = 16 * textScale
 		buttonSize.MinTextSize = 10
 		buttonSize.Parent = button
 		return button

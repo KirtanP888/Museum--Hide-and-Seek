@@ -20,6 +20,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `IntroSkipVote` | RemoteEvent | client fires no args | `server/BreachService.luau` | `client/IntroCutscene.client.luau` |
 | `AfkNotice` | RemoteEvent | server fires `FireClient(player, text: string)` (idle warning, outside a round) | `server/AfkService.luau` | `client/AfkNotice.client.luau` |
 | `TutorialDone` | RemoteEvent | client fires no args once its tutorial is skipped or finished; the server only marks that player's own save | `server/PlayerDataService.luau` | `client/Tutorial.client.luau` |
+| `SetSetting` | RemoteEvent | client to server: `(name: string, on: boolean)`, `name` from `Keys.SETTINGS`; anything else is ignored; it only changes the sender's own save | `server/PlayerDataService.luau` | `client/HelpClient.client.luau` |
 | `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean, tag: string?)` (`tag` names a motion sensor) | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `client/Minimap.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
 | `OpenShop` | RemoteEvent | server to client, no args | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `ThiefAction` | RemoteEvent | client to server: action string `"Taunt"`, `"NextPose"`, `"SprintStart"`, `"SprintStop"`, `"Camouflage"`, `"TurnLeft"`, `"TurnRight"` (`"Camouflage"` starts a blend in `InGame` only) | `shared/ThiefController.luau` | same file |
@@ -65,6 +66,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `DataReady` | player | `server/PlayerDataService.luau` |
 | `TutorialSeen` | player (`true` once the tutorial is done; also set locally by `client/Tutorial.client.luau`) | `server/PlayerDataService.luau` |
 | `ReplayTutorial` | localPlayer (client only; a new value replays the tutorial) | `client/HelpClient.client.luau` |
+| `ReducedMotion`, `LargeText`, `SoundOff` | player (`true` or nil; names in `Keys.SETTINGS`) | `server/PlayerDataService.luau` |
 | `DisabledUntil` | camera | `server/CameraSabotage.luau` |
 | `EquippedFlair` | player | `server/PlayerDataService.luau` |
 | `EquippedFlashlight` | player | `server/PlayerDataService.luau` |
@@ -136,6 +138,7 @@ DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with
 | `Equipped` | `{Outfit: string, Flashlight: string, Flair: string}` | defaults from `CosmeticCatalogue.Defaults`; one id per category |
 | `ProcessedReceipts` | `{string}` | newest 200 Robux receipt ids (idempotency) |
 | `TutorialSeen` | boolean | missing in old saves, which reads as `false` |
+| `Settings` | `{[name: string]: true}` | the names in `Keys.SETTINGS` that are on; missing in old saves, which reads as all off |
 | `Record` | `Challenges.Record` = `{Wins, StarterQuestStep (1 to 4), StarterQuestProgress, DailyQuestDay (UTC "YYYY-MM-DD"), DailyQuests ({Id, Progress} x3), ClaimedDailyQuests}` | built by `shared/Challenges.luau` (`New`, `Sanitize`); T80 dropped the old `Day`, `Progress`, `Paid` (old saves load with the new defaults) |
 
 Removing or retyping a key needs a migration in `sanitize`, and a new entry here.

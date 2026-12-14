@@ -7,8 +7,10 @@
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local gui = script.Parent :: ScreenGui
+local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local localPlayer = Players.LocalPlayer
 
 local CONFIG = {
@@ -57,6 +59,11 @@ layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	card.Size = UDim2.new(0.9, 0, 0, layout.AbsoluteContentSize.Y + 24)
 end)
 
+-- "Larger text" enlarges the reading text only: the big headings would push the page off a phone screen.
+local function textSize(base: number): number
+	return if base < 24 then base * Keys.TextScale() else base
+end
+
 local function createText(parent: Instance, order: number, size: number, font: Enum.Font): TextLabel
 	local label = Instance.new("TextLabel")
 	label.LayoutOrder = order
@@ -64,7 +71,8 @@ local function createText(parent: Instance, order: number, size: number, font: E
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.BackgroundTransparency = 1
 	label.Font = font
-	label.TextSize = size
+	label.TextSize = textSize(size)
+	label:SetAttribute("BaseTextSize", size)
 	label.TextColor3 = CONFIG.TextColor
 	label.TextWrapped = true
 	label.RichText = true
@@ -119,6 +127,15 @@ close.TextColor3 = CONFIG.TextColor
 close.Text = "Close"
 close.Parent = card
 Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
+
+localPlayer:GetAttributeChangedSignal("LargeText"):Connect(function()
+	for _, label in card:GetDescendants() do
+		local size = label:GetAttribute("BaseTextSize")
+		if label:IsA("TextLabel") and size then
+			label.TextSize = textSize(size)
+		end
+	end
+end)
 
 -- Display names are typed by players, so their markup characters are escaped.
 local function escape(text: string): string

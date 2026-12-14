@@ -6,7 +6,8 @@
 -- when the player leaves and when the server shuts down.
 -- Player attributes (for the shop and the other services): "DataReady", "Coins", "OwnedCosmetics" (JSON list of ids) and
 -- "EquippedOutfit", "EquippedFlashlight", "EquippedFlair", and "TutorialSeen" once the first-time tutorial is done. The
--- server owns them; the only thing a client can ask for is that its own tutorial is marked seen (remote "TutorialDone").
+-- server owns them; the only things a client can ask for are that its own tutorial is marked seen (remote "TutorialDone")
+-- and that one of its own settings is turned on or off (remote "SetSetting"; the attributes are named in Keys.SETTINGS).
 
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
@@ -14,6 +15,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Challenges = require(ReplicatedStorage.Challenges)
+local Keys = require(ReplicatedStorage.Keys)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 
 local STORE_NAME = "PlayerData_v1"
@@ -31,6 +33,7 @@ export type Data = {
 	Record: Challenges.Record, -- quest state and badge counters (ChallengeService): StarterQuestStep, StarterQuestProgress,
 	-- DailyQuestDay, DailyQuests, ClaimedDailyQuests, Wins. Old saves without them get the defaults in Challenges.Sanitize.
 	TutorialSeen: boolean,
+	Settings: { [string]: true }, -- the settings that are on (Keys.SETTINGS)
 }
 
 local PlayerDataService = {}
@@ -54,6 +57,7 @@ local function newData(): Data
 		ProcessedReceipts = {},
 		Record = Challenges.New(),
 		TutorialSeen = false,
+		Settings = {},
 	}
 end
 
@@ -87,6 +91,10 @@ local function sanitize(raw: any): Data
 	end
 	data.Record = Challenges.Sanitize(raw.Record)
 	data.TutorialSeen = raw.TutorialSeen == true
+	local settings = if typeof(raw.Settings) == "table" then raw.Settings else {}
+	for _, setting in Keys.SETTINGS do
+		data.Settings[setting.name] = if settings[setting.name] == true then true else nil
+	end
 	local equipped = if typeof(raw.Equipped) == "table" then raw.Equipped else {}
 	for _, category in CosmeticCatalogue.Categories do
 		local item = CosmeticCatalogue.Resolve(equipped[category], category)
@@ -112,6 +120,9 @@ local function publish(player: Player)
 	player:SetAttribute("EquippedFlashlight", data.Equipped.Flashlight)
 	player:SetAttribute("EquippedFlair", data.Equipped.Flair)
 	player:SetAttribute("TutorialSeen", if data.TutorialSeen then true else nil)
+	for _, setting in Keys.SETTINGS do
+		player:SetAttribute(setting.name, data.Settings[setting.name])
+	end
 	player:SetAttribute("DataReady", true)
 end
 
@@ -170,6 +181,7 @@ function PlayerDataService.Save(player: Player): boolean
 				Equipped = data.Equipped,
 				Record = data.Record,
 				TutorialSeen = data.TutorialSeen,
+				Settings = data.Settings,
 				ProcessedReceipts = table.move(receipts, math.max(1, #receipts - MAX_RECEIPTS + 1), #receipts, 1, {}),
 			}
 		end)
@@ -278,6 +290,21 @@ function PlayerDataService.Start()
 			data.TutorialSeen = true
 			markDirty(player)
 			publish(player)
+		end
+	end)
+
+	local setSetting = ReplicatedStorage[Keys.SettingRemote] :: RemoteEvent
+	setSetting.OnServerEvent:Connect(function(player, name: unknown, on: unknown)
+		local data = profiles[player]
+		if not data or typeof(on) ~= "boolean" then
+			return
+		end
+		for _, setting in Keys.SETTINGS do
+			if setting.name == name and (data.Settings[setting.name] == true) ~= on then
+				data.Settings[setting.name] = if on then true else nil
+				markDirty(player)
+				publish(player)
+			end
 		end
 	end)
 

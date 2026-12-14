@@ -92,6 +92,9 @@ end
 
 -- A little shaking of the camera, `strength` studs.
 local function shake(cframe: CFrame, strength: number): CFrame
+	if player:GetAttribute("ReducedMotion") then
+		return cframe
+	end
 	return cframe * CFrame.new(rng:NextNumber(-1, 1) * strength, rng:NextNumber(-1, 1) * strength, 0)
 end
 
@@ -130,6 +133,11 @@ flash.BackgroundColor3 = Color3.new(1, 1, 1)
 flash.BorderSizePixel = 0
 flash.BackgroundTransparency = 1
 flash.Parent = gui
+local function applyReducedMotion()
+	flash.Visible = not player:GetAttribute("ReducedMotion")
+end
+player:GetAttributeChangedSignal("ReducedMotion"):Connect(applyReducedMotion)
+applyReducedMotion()
 
 local caption = Instance.new("TextLabel")
 caption.AnchorPoint = Vector2.new(0.5, 1)
@@ -142,7 +150,15 @@ caption.TextScaled = true
 caption.TextColor3 = Color3.fromRGB(235, 238, 245)
 caption.TextTransparency = 1
 caption.Parent = gui
-Instance.new("UITextSizeConstraint", caption).MaxTextSize = 30
+local captionLimit = Instance.new("UITextSizeConstraint")
+captionLimit.Parent = caption
+local function sizeCaption()
+	local size = if player:GetAttribute("LargeText") then 1.5 else 1
+	caption.Size = UDim2.fromScale(0.8, 0.06 * size)
+	captionLimit.MaxTextSize = 30 * size
+end
+player:GetAttributeChangedSignal("LargeText"):Connect(sizeCaption)
+sizeCaption()
 
 local skipButton = Instance.new("TextButton")
 skipButton.AnchorPoint = Vector2.new(1, 1)

@@ -3,6 +3,7 @@
 -- Help key (or the button, which is there in the lobby). It never takes over the screen: one tap closes it, it hides
 -- itself after a while, and it doesn't block movement. Key names are read from the input actions, not written here.
 -- On a computer the keys for your role are also listed in the bottom left corner for the whole round.
+-- The card's Settings button turns it into the settings (Keys.SETTINGS), which are saved with the player's data.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -222,6 +223,35 @@ end
 local switchButton = createButton(7, "")
 local replayButton = createButton(8, "Replay the tutorial")
 local closeButton = createButton(9, "Got it")
+local settingsButton = createButton(10, "Settings")
+local buttonRow = Instance.new("Frame")
+buttonRow.LayoutOrder = 9
+buttonRow.Size = UDim2.new(1, 0, 0, 34)
+buttonRow.BackgroundTransparency = 1
+buttonRow.Parent = card
+local rowList = Instance.new("UIListLayout")
+rowList.FillDirection = Enum.FillDirection.Horizontal
+rowList.Padding = UDim.new(0, 8)
+rowList.SortOrder = Enum.SortOrder.LayoutOrder
+rowList.Parent = buttonRow
+closeButton.Size, settingsButton.Size = UDim2.new(0.65, -4, 1, 0), UDim2.new(0.35, -4, 1, 0)
+closeButton.Parent, settingsButton.Parent = buttonRow, buttonRow
+
+local toggles = {}
+for i, setting in Keys.SETTINGS do
+	local button = createButton(2 + i, "")
+	button.Visible = false
+	local function draw()
+		button.Text = `{setting.label}: {if localPlayer:GetAttribute(setting.name) then "ON" else "OFF"}`
+	end
+	draw()
+	localPlayer:GetAttributeChangedSignal(setting.name):Connect(draw)
+	button.Activated:Connect(function()
+		local remote = ReplicatedStorage:WaitForChild(Keys.SettingRemote) :: RemoteEvent
+		remote:FireServer(setting.name, not localPlayer:GetAttribute(setting.name))
+	end)
+	table.insert(toggles, button)
+end
 
 -- The objective banner: a small card at the top that says what to do this round, then fades away or closes on a tap.
 local banner = Instance.new("CanvasGroup")
@@ -319,6 +349,7 @@ local function placeStrip()
 		and Keys.Device() == "Keyboard"
 		and not shown -- the open card already lists them
 		and not localPlayer:GetAttribute("TabletOpen")
+	strip.TextSize = 13 * Keys.TextScale()
 	if visible and not strip.Visible then
 		strip.Text = stripText((team :: Team).Name)
 	end
@@ -355,6 +386,16 @@ end
 local function show(role: string)
 	local text = getCards()[role]
 	title.Text = TITLES[role]
+	local size = Keys.TextScale()
+	title.TextSize, bannerTitle.TextSize, bannerText.TextSize = 18 * size, 15 * size, 14 * size
+	for _, line in lines do
+		line.TextSize = 15 * size
+	end
+	for _, button in toggles do
+		button.Visible = false
+	end
+	scroller.Visible = true
+	settingsButton.Text = "Settings"
 	for i, line in lines do
 		line.Text = text[i] or ""
 		line.Visible = text[i] ~= nil
@@ -461,6 +502,21 @@ local function toggle()
 end
 
 closeButton.Activated:Connect(hide)
+settingsButton.Activated:Connect(function()
+	if not shown then
+		return
+	elseif not scroller.Visible then
+		show(shown) -- back to the card
+		return
+	end
+	title.Text = "SETTINGS"
+	scroller.Visible, switchButton.Visible, replayButton.Visible = false, false, false
+	for _, button in toggles do
+		button.Visible = true
+	end
+	settingsButton.Text = "Back"
+	shownAt = os.clock()
+end)
 replayButton.Activated:Connect(function()
 	hide()
 	localPlayer:SetAttribute("ReplayTutorial", os.clock()) -- Tutorial.client.luau listens

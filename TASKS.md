@@ -217,24 +217,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Old save, Gem and Robux purchases, chests, roles, mobile.
 - Details: [docs/tasks/T123.md](docs/tasks/T123.md)
 
-### T128. Reduce flashing and motion option
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T131
-- **Locks:** src/client/RoleLighting.client.luau, src/client/IntroCutscene.client.luau · since 2026-12-13 23:50 (Claude, Ben's session)
-- **Next:** Turn off the storm lightning, the screen flashes and the camera shake for players who opt in. Needs the settings store from T131.
-- Details: [docs/tasks/T128.md](docs/tasks/T128.md)
-
-### T130. Text size and subtitles for the key narration
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T131
-- **Locks:** src/client/Tutorial.client.luau, src/gui/RoundSummary/SummaryController.client.luau · since 2026-12-13 23:50 (Claude, Ben's session)
-- **Next:** A text-size setting and captions for the intro, tutorial and win page.
-- Details: [docs/tasks/T130.md](docs/tasks/T130.md)
-
-### T131. Settings menu
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T121 (lobby UI)
-- **Locks:** src/server/PlayerDataService.luau, src/client/HelpClient.client.luau, src/shared/Keys.luau · since 2026-12-13 23:50 (Claude, Ben's session)
-- **Next:** One settings panel for sound, reduced motion and text size, saved with the player's data. Wait until the shop overhaul (T121) is in.
-- Details: [docs/tasks/T131.md](docs/tasks/T131.md)
-
 ### T134. Telemetry review checklist and round dashboard
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Added:** 2026-12-13 · **Depends on:** T35
 - **Next:** The checklist is in `docs/telemetry-review.md`. The last-20-rounds view needs real playtest data from the Creator Hub.

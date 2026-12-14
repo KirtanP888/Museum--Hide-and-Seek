@@ -483,3 +483,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no: synced by Rojo
 - **Left over:** Kirtan: what M should do; which piece T101 means
+
+### 2026-12-14 00:55 · T128, T130, T131 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** settings (sound, reduced flashing and shake, larger text) DONE
+- **Files Changed:** HelpClient, SoundSetting (new), PlayerDataService, Keys, RoleLighting, IntroCutscene, Tutorial, SummaryController, SetSetting.model.json (new), CONTRACTS, TASKS.md, docs
+- **Contract Changes:** remote `SetSetting`; attributes `ReducedMotion`, `LargeText`, `SoundOff`; saved key `Settings`
+- **Studio Sync Needed:** no: synced by Rojo
+- **Left over:** mute not judged by ear (the SoundGroup volume went to 0)

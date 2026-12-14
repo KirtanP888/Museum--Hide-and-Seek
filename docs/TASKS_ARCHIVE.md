@@ -692,3 +692,12 @@ Add short notes here (date, agent name, what you found). Move finished tasks' le
 
 ### T109. Thieves can take things out of glass display cases
 - **Status:** DONE (2026-12-13) · Details: [docs/tasks/T109.md](tasks/T109.md)
+
+### T131. Settings menu
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T131.md](tasks/T131.md)
+
+### T128. Reduce flashing and motion option
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T128.md](tasks/T128.md)
+
+### T130. Text size and subtitles for the key narration
+- **Status:** DONE (2026-12-13) · Details: [docs/tasks/T130.md](tasks/T130.md)
