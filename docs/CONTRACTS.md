@@ -11,6 +11,11 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `Accuse` | RemoteEvent | client fires no args (guard, `InGame`, 1 s between tries); server replies `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
 | `BlendMotion` | UnreliableRemoteEvent | client to server: `pixels: number` (camera motion; server ignores non-numbers, caps at `MAX_MOTION`) | `shared/ThiefController.luau` | same file |
 | `BuyCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `BuyBundle` | RemoteFunction | client invokes `(id: string)` (a bundle id); returns `(ok: boolean, message: string)`; Gem price only | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `OpenChest` | RemoteFunction | client invokes `(id: string)` (a chest id); returns `(ok: boolean, message: string, result: {ItemId, Duplicate: boolean, Gems: number}?)` | `server/MonetizationService.luau`, `server/ChestService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `ChestResult` | RemoteEvent | server to client after a Robux chest: `(chestId: string, result: {ItemId, Duplicate, Gems})` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `SetGuarantee` | RemoteEvent | client to server: `"Guard"`, `"Thief"` or `"Off"`; ignored without the pass or outside the lobby | `server/LobbyService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `PlayEmote` | RemoteEvent | client fires no args; plays the equipped emote, lobby only | `server/LobbyCosmetics.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `ClaimQuest` | RemoteFunction | client invokes `(id: string)` (a quest id); returns `(ok: boolean, message: string)`; the server checks it is finished, unclaimed and the player is in the lobby | `server/ChallengeService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `EquipCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `FlashlightAim` | RemoteEvent | client to server: `pitch: number` | `server/FlashlightService.luau` | `client/FlashlightAim.client.luau` |
@@ -65,6 +70,10 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `PowerReadyAt` | guard, player (server time) | `server/GuardPowers.luau` |
 | `Quests` | player | `server/ChallengeService.luau` (JSON of `Challenges.View`: `{starter, step, daily, ready}`; name in `Keys.Quest.Attribute`) |
 | `Coins` | player | `server/PlayerDataService.luau` |
+| `ChestsAllowed` | player (`false` where paid random items are restricted or the check failed) | `server/MonetizationService.luau` |
+| `HasRoleGuarantee` | player | `server/MonetizationService.luau` (with `HasVIP`, `Has2xCoins`) |
+| `GuaranteeChoice` | player (`"Guard"`, `"Thief"`, `"Off"`; not saved) | `server/LobbyService.luau` |
+| `Emote` | character (the emote playing, cleared after 2.5 s; read by `client/EmoteClient.client.luau`) | `server/LobbyCosmetics.luau` |
 | `DataReady` | player | `server/PlayerDataService.luau` |
 | `TutorialSeen` | player (`true` once the tutorial is done; also set locally by `client/Tutorial.client.luau`) | `server/PlayerDataService.luau` |
 | `ReplayTutorial` | localPlayer (client only; a new value replays the tutorial) | `client/HelpClient.client.luau` |
@@ -73,6 +82,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `EquippedFlair` | player | `server/PlayerDataService.luau` |
 | `EquippedFlashlight` | player | `server/PlayerDataService.luau` |
 | `EquippedOutfit` | player | `server/PlayerDataService.luau` |
+| `EquippedHat`, `EquippedTrail`, `EquippedEmote` | player | `server/PlayerDataService.luau` (worn in the lobby only, `server/LobbyCosmetics.luau`) |
 | `Exhibit` | bay | `server/ExhibitService.luau` |
 | `Feed` | box, camera | `server/CameraSabotage.luau`, `server/SecurityCameras.server.luau` |
 | `FlashPulse` | workspace | `server/TensionEvents.luau` |
@@ -122,7 +132,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `Value` | stand | `server/MuseumSetup.luau` |
 | `Weight` | stand | `server/MuseumSetup.luau` |
 
-Other readers are found with `Grep`. The saved-data attributes (`Coins`, `OwnedCosmetics`, `EquippedOutfit`, `EquippedFlashlight`, `EquippedFlair`, `DataReady`)
+Other readers are found with `Grep`. The saved-data attributes (`Coins`, `OwnedCosmetics`, `EquippedOutfit`, `EquippedFlashlight`, `EquippedFlair`, `EquippedHat`, `EquippedTrail`, `EquippedEmote`, `DataReady`)
 mirror section 4 and are read by the shop and the round code.
 
 CollectionService tag `SmokeCloud`: a smoke bomb's cloud (a ball), added by `storage/SmokeBomb/Pop.server.luau`, read by
@@ -138,7 +148,7 @@ DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with
 |---|---|---|
 | `Coins` | number, whole, >= 0 | `sanitize` floors it and rejects NaN |
 | `OwnedCosmetics` | `{[id: string]: true}` | ids must exist in `shared/CosmeticCatalogue.luau`, else dropped |
-| `Equipped` | `{Outfit: string, Flashlight: string, Flair: string}` | defaults from `CosmeticCatalogue.Defaults`; one id per category |
+| `Equipped` | `{Outfit, Flashlight, Flair, Hat, Trail, Emote: string}` | defaults from `CosmeticCatalogue.Defaults` (a key missing in an old save gets its default); one id per category |
 | `ProcessedReceipts` | `{string}` | newest 200 Robux receipt ids (idempotency) |
 | `TutorialSeen` | boolean | missing in old saves, which reads as `false` |
 | `Settings` | `{[name: string]: true}` | the names in `Keys.SETTINGS` that are on; missing in old saves, which reads as all off |

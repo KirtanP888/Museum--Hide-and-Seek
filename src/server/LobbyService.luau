@@ -1,9 +1,11 @@
 --!strict
 -- Gift shop lobby: the map vote board, the loadout and role stations and the statues to practise poses at in Workspace.Lobby
 -- (built by studio/build_lobby.luau).
--- Player attributes "GuardLoadout", "ThiefPerk" and "RolePreference" hold each player's choices.
+-- Player attributes "GuardLoadout", "ThiefPerk" and "RolePreference" hold each player's choices. A Role Guarantee pass
+-- holder also has "GuaranteeChoice" ("Guard", "Thief" or "Off"), sent with the remote "SetGuarantee" from the lobby shop.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DEFAULT_MAP = "Standard"
 local DEFAULT_LOADOUT = { GuardLoadout = "WideBeam", ThiefPerk = "SilentFootsteps", RolePreference = "Any" }
@@ -117,6 +119,16 @@ function LobbyService.Start()
 			player:SetAttribute(part:GetAttribute("Slot") :: string, part.Name)
 		end)
 	end
+
+	(ReplicatedStorage.SetGuarantee :: RemoteEvent).OnServerEvent:Connect(function(player, choice: unknown)
+		if
+			(choice == "Guard" or choice == "Thief" or choice == "Off")
+			and player:GetAttribute("HasRoleGuarantee")
+			and not player.Team
+		then
+			player:SetAttribute("GuaranteeChoice", choice)
+		end
+	end)
 
 	local function addPlayer(player: Player)
 		for slot, choice in DEFAULT_LOADOUT do

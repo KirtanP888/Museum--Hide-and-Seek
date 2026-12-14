@@ -98,16 +98,24 @@ local function runIntermission(): string
 end
 
 local sinceGuard: { [Player]: number } = {} -- rounds since each player last guarded, on this server
+local paidForPasses: { [Player]: number } = {} -- rounds in a row others' Role Guarantee passes changed their role
 
 local function assignRoles(players: { Player }, spawnCount: number): { Player }
 	local guardCount = RoundRules.CountGuards(#players, spawnCount)
 	local candidates = {}
 	for i, player in players do
-		candidates[i] = { waited = sinceGuard[player] or 0, preference = player:GetAttribute("RolePreference") }
+		local choice = player:GetAttribute("HasRoleGuarantee") and player:GetAttribute("GuaranteeChoice")
+		candidates[i] = {
+			waited = sinceGuard[player] or 0,
+			preference = player:GetAttribute("RolePreference"),
+			guarantee = if choice == "Guard" or choice == "Thief" then choice else nil,
+			paid = paidForPasses[player],
+		}
 	end
 	local guards = {}
 	local picked = {}
-	for _, i in RolePicker.Pick(candidates, guardCount, math.random) do
+	local chosen, paying = RolePicker.Pick(candidates, guardCount, math.random)
+	for _, i in chosen do
 		picked[players[i]] = true
 		table.insert(guards, players[i])
 	end
@@ -115,6 +123,8 @@ local function assignRoles(players: { Player }, spawnCount: number): { Player }
 		player.Team = if picked[player] then Guards else Thieves
 		if guardCount > 0 then -- a practice round is nobody's turn
 			sinceGuard[player] = if picked[player] then 0 else (sinceGuard[player] or 0) + 1
+			local index = table.find(players, player) :: number
+			paidForPasses[player] = if paying[index] then (paidForPasses[player] or 0) + 1 else 0
 		end
 	end
 	return guards
@@ -516,6 +526,7 @@ function RoundManager.Start()
 	Players.PlayerAdded:Connect(addPlayer)
 	Players.PlayerRemoving:Connect(function(player)
 		sinceGuard[player] = nil
+		paidForPasses[player] = nil
 	end)
 	for _, player in Players:GetPlayers() do
 		addPlayer(player)

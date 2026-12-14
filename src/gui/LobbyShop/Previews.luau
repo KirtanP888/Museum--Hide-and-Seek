@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
+local HatModel = require(ReplicatedStorage:WaitForChild("HatModel"))
 local HeliModel = require(ReplicatedStorage:WaitForChild("HeliModel"))
 
 local GOLD = Color3.fromRGB(212, 160, 52)
@@ -179,8 +180,56 @@ local function frame(model: Model, from: Vector3): ViewportFrame
 	return view
 end
 
+local CHESTS = {
+	Bronze = { body = WOOD, band = Color3.fromRGB(150, 98, 56) },
+	Silver = { body = Color3.fromRGB(70, 74, 82), band = Color3.fromRGB(196, 200, 208) },
+	Gold = { body = Color3.fromRGB(96, 30, 34), band = GOLD },
+	Royal = { body = Color3.fromRGB(30, 40, 90), band = GOLD },
+} :: { [string]: { body: Color3, band: Color3 } }
+
+-- A banded museum crate with a lock plate, in the chest's own colours.
+function Previews.Chest(id: string): ViewportFrame
+	local look = CHESTS[id] or CHESTS.Bronze
+	local model = Instance.new("Model")
+	add(model, Vector3.new(3, 1.4, 2), CFrame.new(0, 0.7, 0), look.body, Enum.Material.Wood)
+	add(model, Vector3.new(3.1, 0.55, 2.1), CFrame.new(0, 1.68, 0), look.body, Enum.Material.Wood)
+	for _, x in { -1.1, 1.1 } do
+		add(model, Vector3.new(0.3, 2, 2.16), CFrame.new(x, 0.98, 0), look.band, Enum.Material.Metal)
+	end
+	add(model, Vector3.new(0.55, 0.65, 0.12), CFrame.new(0, 1.3, -1.08), look.band, Enum.Material.Metal)
+	add(model, Vector3.new(0.14, 0.26, 0.05), CFrame.new(0, 1.26, -1.15), Color3.fromRGB(30, 26, 20))
+	if id == "Royal" then
+		add(model, Vector3.one * 0.5, CFrame.new(0, 2.15, 0), RUBY, Enum.Material.Glass, Enum.PartType.Ball)
+	end
+	return frame(model, Vector3.new(0.5, 0.45, -1))
+end
+
 function Previews.Item(item: CosmeticCatalogue.Item): ViewportFrame
-	if item.Category == "Outfit" then
+	if item.Category == "Hat" then
+		local hat = Instance.new("Model")
+		add(hat, Vector3.one * 1.2, CFrame.new(0, -0.6, 0), Color3.fromRGB(150, 154, 162))
+		for _, piece in HatModel.Pieces(item.Shape or "None", item.Color) do
+			local part = HatModel.Part(piece)
+			part.CFrame = piece.offset
+			part.Anchored = true
+			part.Parent = hat
+		end
+		return frame(hat, Vector3.new(0.45, 0.35, -1))
+	elseif item.Category == "Trail" then
+		local ribbon = Instance.new("Model")
+		local fade = item.Handle or item.Color
+		for i = 0, 7 do
+			local height = 1.5 - i * 0.14
+			local piece = add(
+				ribbon,
+				Vector3.new(0.42, height, 0.1),
+				CFrame.new(i * 0.42, math.sin(i * 0.8) * 0.4, 0),
+				item.Color:Lerp(fade, i / 7)
+			)
+			piece.Transparency = if item.Default then 0.8 else i * 0.07
+		end
+		return frame(ribbon, Vector3.new(0, 0.1, 1))
+	elseif item.Category == "Outfit" or item.Category == "Emote" then
 		local figure = HeliModel.Figure(item.Color)
 		figure.Pose(CFrame.new(), 0, 0, 0)
 		return frame(figure.Model, Vector3.new(0.45, 0.2, -1))
@@ -198,6 +247,16 @@ function Previews.Pass(key: string): ViewportFrame
 	local model = Instance.new("Model")
 	if key == "VIP" then
 		crown(model)
+	elseif key == "RoleGuarantee" then -- a brass torch and a sack: guard or thief
+		add(
+			model,
+			Vector3.new(1.6, 0.5, 0.5),
+			CFrame.new(-0.8, 0.9, 0),
+			GOLD,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder
+		)
+		add(model, Vector3.one * 1.4, CFrame.new(1, 0.6, 0), SACK, Enum.Material.Fabric, Enum.PartType.Ball)
 	else -- 2x Gems: two big ones
 		gem(model, -0.8, 0, 0, 1.5)
 		gem(model, 0.8, 0, 0, 1.5)

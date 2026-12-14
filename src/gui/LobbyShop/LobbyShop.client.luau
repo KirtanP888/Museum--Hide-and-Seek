@@ -1,11 +1,12 @@
 --!strict
--- The lobby's cosmetic shop: outfits, flashlight skins, ghost flair, game passes and Gem Packs (see CosmeticCatalogue).
--- It only exists in the lobby: the SHOP button hides, and the panel closes, as soon as the player is on a team, is a
--- spectating ghost or the intro cutscene starts. The server checks every purchase again (MonetizationService), so this only
--- draws the state it reads from the player attributes and sends requests. Sizes are scale-based, with size and text
--- constraints so buttons stay at least 44 px for a thumb on a phone.
+-- The lobby's cosmetic shop (see CosmeticCatalogue and ChestCatalogue): a Featured tab for bundles and limited offers, a
+-- tab of cards for each kind of cosmetic, the chests with their odds, game passes and Gem Packs, and the quests.
+-- It only exists in the lobby: the buttons hide, and the panel closes, as soon as the player is on a team, is a spectating
+-- ghost or the intro cutscene starts. The server checks every purchase again (MonetizationService), so this only draws the
+-- state it reads from the player attributes and sends requests. Sizes keep buttons at least 44 px for a thumb on a phone.
 -- The QUESTS button (with a badge counting finished quests) opens the same panel on its Quests tab: the Starter quest in
 -- progress, then today's three daily quests, each with a progress bar and a CLAIM button. The server decides what pays.
+-- EMOTE plays the equipped lobby emote.
 
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
@@ -14,110 +15,82 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local ChestCatalogue = require(ReplicatedStorage:WaitForChild("ChestCatalogue"))
 local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
 local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
+local ChestOpening = require(script.Parent:WaitForChild("ChestOpening"))
 local Previews = require(script.Parent:WaitForChild("Previews"))
+local Theme = require(script.Parent:WaitForChild("Theme"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
-local PANEL = Color3.fromRGB(17, 22, 33)
-local ROW = Color3.fromRGB(30, 38, 54)
-local GOLD = Color3.fromRGB(212, 175, 85)
-local TEXT = Color3.fromRGB(226, 228, 232)
-local MUTED = Color3.fromRGB(150, 156, 168)
-local GREEN = Color3.fromRGB(70, 150, 96)
-local BLUE = Color3.fromRGB(58, 98, 160)
-local GREY = Color3.fromRGB(62, 68, 82)
-local FONT = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium)
-local TOUCH = Vector2.new(70, 44) -- smallest a button gets, in pixels
+local ROBUX = utf8.char(0xE002) -- the Robux mark in Roblox's fonts
+local GEM = "💎"
 
 local TABS = {
+	{ name = "Featured" },
 	{ name = "Outfits", category = "Outfit" },
 	{ name = "Flashlights", category = "Flashlight" },
 	{ name = "Ghost Flair", category = "Flair" },
-	{ name = "Passes", category = nil },
-	{ name = "Quests", category = nil },
+	{ name = "Lobby Hats", category = "Hat" },
+	{ name = "Trails", category = "Trail" },
+	{ name = "Emotes", category = "Emote" },
+	{ name = "Chests" },
+	{ name = "Passes & Gems" },
+	{ name = "Quests" },
 }
+local FEATURED_TAB, CHESTS_TAB, PASSES_TAB, QUESTS_TAB = 1, #TABS - 2, #TABS - 1, #TABS
 
 local gui = script.Parent :: ScreenGui
 local player = Players.LocalPlayer
 local buy = ReplicatedStorage:WaitForChild("BuyCosmetic") :: RemoteFunction
+local buyBundle = ReplicatedStorage:WaitForChild("BuyBundle") :: RemoteFunction
 local equip = ReplicatedStorage:WaitForChild("EquipCosmetic") :: RemoteFunction
+local openChest = ReplicatedStorage:WaitForChild("OpenChest") :: RemoteFunction
+local chestResult = ReplicatedStorage:WaitForChild("ChestResult") :: RemoteEvent
+local setGuarantee = ReplicatedStorage:WaitForChild("SetGuarantee") :: RemoteEvent
+local playEmote = ReplicatedStorage:WaitForChild("PlayEmote") :: RemoteEvent
 local claimQuest = ReplicatedStorage:WaitForChild(Keys.Quest.Remote) :: RemoteFunction
 local openRemote = ReplicatedStorage:WaitForChild("OpenShop") :: RemoteEvent
 
-local QUESTS_TAB = #TABS
-local tab = 1
-local shownTab = tab -- the tab the list is scrolled for
+local tab = FEATURED_TAB
+local shownTab = tab -- the tab the content is scrolled for
+local oddsFor: string? = nil -- the chest whose odds are showing
 local busy = false
 
--- Building blocks ------------------------------------------------------------------------------------------------
+-- The buttons that are always on screen in the lobby -------------------------------------------------------------
 
-local function text(parent: Instance, properties: { [string]: any }): TextLabel
-	local maxSize = properties.MaxTextSize or 22 -- not a TextLabel property: it goes on the constraint
-	properties.MaxTextSize = nil
-	properties.Parent = parent
-	properties.BackgroundTransparency = 1
-	properties.FontFace = FONT
-	properties.TextColor3 = properties.TextColor3 or TEXT
-	properties.TextScaled = true
-	local label = Ui.create("TextLabel", properties)
-	Ui.create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = maxSize, Parent = label })
-	return label
-end
-
-local function button(parent: Instance, label: string, color: Color3): TextButton
-	local result = Ui.create("TextButton", {
-		Text = label,
-		FontFace = FONT,
-		TextColor3 = Color3.new(1, 1, 1),
-		TextScaled = true,
-		BackgroundColor3 = color,
-		AutoButtonColor = true,
-		Parent = parent,
-	})
-	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = result })
-	Ui.create("UISizeConstraint", { MinSize = TOUCH, Parent = result })
-	Ui.create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = 20, Parent = result })
-	Ui.create("UIPadding", {
-		PaddingLeft = UDim.new(0.06, 0),
-		PaddingRight = UDim.new(0.06, 0),
-		PaddingTop = UDim.new(0.12, 0),
-		PaddingBottom = UDim.new(0.12, 0),
-		Parent = result,
-	})
-	return result
-end
-
--- The SHOP button, always on screen in the lobby
-local toggle = button(gui, "SHOP", GOLD)
+local toggle = Theme.button(gui, "SHOP", Theme.OXBLOOD)
 toggle.Name = "ShopToggle"
-toggle.TextColor3 = Color3.fromRGB(20, 20, 24)
 toggle.Position = UDim2.fromScale(0.012, 0.6)
 toggle.Size = UDim2.fromScale(0.09, 0.08)
 toggle.Visible = false
 
 -- The QUESTS button, under SHOP, with a red badge when something is ready to claim
-local questToggle = button(gui, "QUESTS", GREEN)
+local questToggle = Theme.button(gui, "QUESTS", Theme.BOTTLE)
 questToggle.Name = "QuestToggle"
 questToggle.Size = UDim2.fromScale(0.09, 0.08)
 questToggle.Visible = false
--- Under SHOP, except on a phone, where the smallest button size leaves no room there above the movement stick:
--- then beside it
-local function placeQuestToggle()
-	local small = toggle.AbsoluteSize.Y > gui.AbsoluteSize.Y * 0.1 - 4 -- the two are 0.1 of the screen apart
-	questToggle.Position = if small
-		then UDim2.new(0.012, toggle.AbsoluteSize.X + 8, 0.6, 0)
-		else UDim2.fromScale(0.012, 0.7)
+local emoteButton = Theme.button(gui, "EMOTE", Theme.NAVY)
+emoteButton.Name = "EmoteButton"
+emoteButton.Size = UDim2.fromScale(0.09, 0.08)
+emoteButton.Visible = false
+-- One under the other, except on a phone, where the smallest button size leaves no room there above the movement stick:
+-- then side by side
+local function placeToggles()
+	local small = toggle.AbsoluteSize.Y > gui.AbsoluteSize.Y * 0.1 - 4 -- the buttons are 0.1 of the screen apart
+	local width = toggle.AbsoluteSize.X + 8
+	questToggle.Position = if small then UDim2.new(0.012, width, 0.6, 0) else UDim2.fromScale(0.012, 0.7)
+	emoteButton.Position = if small then UDim2.new(0.012, width * 2, 0.6, 0) else UDim2.fromScale(0.012, 0.8)
 end
-toggle:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeQuestToggle)
-gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeQuestToggle)
-placeQuestToggle()
+toggle:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeToggles)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeToggles)
+placeToggles()
 local badge = Ui.create("Frame", {
 	Name = "Badge",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(1, 0),
 	Size = UDim2.fromScale(0.32, 0.5),
-	BackgroundColor3 = Color3.fromRGB(215, 60, 60),
+	BackgroundColor3 = Color3.fromRGB(190, 52, 52),
 	BorderSizePixel = 0,
 	Visible = false,
 	Parent = questToggle,
@@ -126,82 +99,103 @@ Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = badge })
 Ui.create("UIAspectRatioConstraint", { AspectRatio = 1, Parent = badge })
 Ui.create("UISizeConstraint", { MinSize = Vector2.new(22, 22), Parent = badge })
 local badgeCount =
-	text(badge, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, MaxTextSize = 16 })
+	Theme.text(badge, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, MaxTextSize = 16 })
 
--- The panel
+-- The panel ------------------------------------------------------------------------------------------------------
+
 local panel = Ui.create("Frame", {
 	Name = "Panel",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromScale(0.92, 0.92),
-	BackgroundColor3 = PANEL,
+	Size = UDim2.fromScale(0.94, 0.92),
+	BackgroundColor3 = Theme.FELT,
 	BorderSizePixel = 0,
 	Visible = false,
 	Parent = gui,
 })
-Ui.create("UICorner", { CornerRadius = UDim.new(0, 12), Parent = panel })
-Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = panel })
-Ui.create("UIAspectRatioConstraint", { AspectRatio = 1.6, Parent = panel })
-Ui.create("UISizeConstraint", { MaxSize = Vector2.new(920, 575), MinSize = Vector2.new(300, 190), Parent = panel })
+Theme.rule(panel, 3)
+Ui.create("UISizeConstraint", { MaxSize = Vector2.new(980, 640), Parent = panel })
 
-local coins = text(panel, {
-	Position = UDim2.fromScale(0.03, 0.025),
-	Size = UDim2.fromScale(0.4, 0.09),
+local header = Ui.create("Frame", {
+	Size = UDim2.new(1, 0, 0, 52),
+	BackgroundColor3 = Theme.FELT_DARK,
+	BorderSizePixel = 0,
+	Parent = panel,
+})
+Theme.text(header, {
+	Position = UDim2.fromOffset(12, 8),
+	Size = UDim2.new(0.45, -12, 1, -16),
+	Text = "THE GIFT SHOP",
+	FontFace = Theme.TITLE,
+	TextColor3 = Theme.BRASS,
 	TextXAlignment = Enum.TextXAlignment.Left,
-	TextColor3 = GOLD,
 	MaxTextSize = 26,
 })
-local close = button(panel, "X", GREY)
-close.AnchorPoint = Vector2.new(1, 0)
-close.Position = UDim2.fromScale(0.975, 0.025)
-close.Size = UDim2.fromScale(0.07, 0.1)
+local balance = Theme.text(header, {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -84, 0, 10),
+	Size = UDim2.new(0.4, 0, 1, -20),
+	TextXAlignment = Enum.TextXAlignment.Right,
+	MaxTextSize = 24,
+})
+local close = Theme.button(header, "X", Theme.STONE)
+close.AnchorPoint = Vector2.new(1, 0.5)
+close.Position = UDim2.new(1, -6, 0.5, 0)
+close.Size = UDim2.fromOffset(64, 44)
+Ui.create("Frame", { -- a brass rule under the header
+	Position = UDim2.fromScale(0, 1),
+	Size = UDim2.new(1, 0, 0, 2),
+	BackgroundColor3 = Theme.BRASS,
+	BorderSizePixel = 0,
+	Parent = header,
+})
+
+local function scroller(position: UDim2, size: UDim2): ScrollingFrame
+	local frame = Ui.create("ScrollingFrame", {
+		Position = position,
+		Size = size,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 5,
+		ScrollBarImageColor3 = Theme.BRASS,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Parent = panel,
+	})
+	Ui.create("UIPadding", {
+		PaddingLeft = UDim.new(0, 4),
+		PaddingRight = UDim.new(0, 8),
+		PaddingTop = UDim.new(0, 8),
+		PaddingBottom = UDim.new(0, 8),
+		Parent = frame,
+	})
+	return frame
+end
+
+local sidebar = scroller(UDim2.fromOffset(4, 56), UDim2.new(0.19, 0, 1, -92))
+local content = scroller(UDim2.new(0.19, 10, 0, 56), UDim2.new(0.81, -14, 1, -92))
+Ui.create("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder, Parent = sidebar })
+Ui.create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = content })
 
 local tabButtons: { TextButton } = {}
 for i, entry in TABS do
-	local tabButton = button(panel, entry.name, GREY)
-	tabButton.Position = UDim2.fromScale(0.03 + (i - 1) * 0.189, 0.14)
-	tabButton.Size = UDim2.fromScale(0.18, 0.095)
+	local tabButton = Theme.button(sidebar, entry.name, Theme.FELT_DARK)
+	tabButton.LayoutOrder = i
+	tabButton.Size = UDim2.new(1, 0, 0, 44)
 	tabButtons[i] = tabButton
 end
 
-local list = Ui.create("ScrollingFrame", {
-	Position = UDim2.fromScale(0.03, 0.26),
-	Size = UDim2.fromScale(0.94, 0.6),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ScrollBarThickness = 6,
-	CanvasSize = UDim2.new(),
-	AutomaticCanvasSize = Enum.AutomaticSize.Y,
-	Parent = panel,
+local message = Theme.text(panel, {
+	Position = UDim2.new(0, 12, 1, -30),
+	Size = UDim2.new(1, -24, 0, 24),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	MaxTextSize = 17,
 })
-Ui.create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
 
--- On a small screen the X and the tabs stay at their smallest button size, so what is under them moves down
-local function fitPanel()
-	local height = panel.AbsoluteSize.Y
-	local tabTop = math.max(height * 0.14, height * 0.025 + close.AbsoluteSize.Y + 4)
-	local listTop = math.max(height * 0.26, tabTop + tabButtons[1].AbsoluteSize.Y + 4)
-	for i, tabButton in tabButtons do
-		tabButton.Position = UDim2.new(0.03 + (i - 1) * 0.189, 0, 0, tabTop)
-	end
-	list.Position = UDim2.new(0.03, 0, 0, listTop)
-	list.Size = UDim2.new(0.94, 0, 0.86, -listTop)
-end
-for _, part in { panel, close, tabButtons[1] } :: { GuiObject } do
-	part:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPanel)
-end
-fitPanel()
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	player:SetAttribute("ShopOpen", panel.Visible)
 end)
-
-local message = text(panel, {
-	Position = UDim2.fromScale(0.03, 0.88),
-	Size = UDim2.fromScale(0.94, 0.08),
-	TextXAlignment = Enum.TextXAlignment.Left,
-	TextColor3 = MUTED,
-	MaxTextSize = 18,
-})
 
 -- State ----------------------------------------------------------------------------------------------------------
 
@@ -223,52 +217,16 @@ local function getOwned(): { [string]: boolean }
 			end
 		end
 	end
+	for _, item in CosmeticCatalogue.Items do
+		if item.Default then
+			owned[item.Id] = true
+		end
+	end
 	return owned
 end
 
 local function say(value: string)
 	message.Text = value
-end
-
--- Rows -----------------------------------------------------------------------------------------------------------
-
-local order = 0
-
-local function row(title: string, subtitle: string, preview: ViewportFrame): (Frame, TextButton)
-	order += 1
-	local frame = Ui.create("Frame", {
-		LayoutOrder = order,
-		Size = UDim2.new(1, -8, 0.34, 0),
-		BackgroundColor3 = ROW,
-		BorderSizePixel = 0,
-		Parent = list,
-	})
-	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = frame })
-	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 72), Parent = frame })
-	preview.AnchorPoint = Vector2.new(0, 0.5)
-	preview.Position = UDim2.fromScale(0.012, 0.5)
-	preview.Size = UDim2.fromScale(0.92, 0.92)
-	preview.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	preview.Parent = frame
-	text(frame, {
-		Position = UDim2.fromScale(0.19, 0.08),
-		Size = UDim2.fromScale(0.48, 0.42),
-		Text = title,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-	text(frame, {
-		Position = UDim2.fromScale(0.19, 0.5),
-		Size = UDim2.fromScale(0.48, 0.38),
-		Text = subtitle,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = MUTED,
-		MaxTextSize = 16,
-	})
-	local action = button(frame, "", GREY)
-	action.AnchorPoint = Vector2.new(1, 0.5)
-	action.Position = UDim2.fromScale(0.985, 0.5)
-	action.Size = UDim2.fromScale(0.27, 0.66)
-	return frame, action
 end
 
 local function request(remote: RemoteFunction, id: string)
@@ -283,71 +241,350 @@ local function request(remote: RemoteFunction, id: string)
 	say(if ok and typeof(reply) == "string" then reply else "Something went wrong, try again")
 end
 
-local function cosmeticRow(item: CosmeticCatalogue.Item, owned: { [string]: boolean })
-	local isOwned = item.Default == true or owned[item.Id] == true
-	local equippedId = player:GetAttribute(`Equipped{item.Category}`)
-	local _, action = row(item.Name, item.Description, Previews.Item(item))
-	if equippedId == item.Id then
-		action.Text, action.BackgroundColor3 = "Equipped", GREEN
-		action.AutoButtonColor = false
-	elseif isOwned then
-		action.Text, action.BackgroundColor3 = "Equip", BLUE
-		action.Activated:Connect(function()
+-- "2d 4h" or "35 min" until `endsAt`, by the server's clock.
+local function timeLeft(endsAt: number): string
+	local left = math.max(0, endsAt - workspace:GetServerTimeNow())
+	if left >= 86400 then
+		return `{left // 86400}d {left % 86400 // 3600}h left`
+	elseif left >= 3600 then
+		return `{left // 3600}h {left % 3600 // 60}m left`
+	end
+	return `{math.ceil(left / 60)} min left`
+end
+
+-- Pieces ---------------------------------------------------------------------------------------------------------
+
+local order = 0
+
+local function nextOrder(): number
+	order += 1
+	return order
+end
+
+local function heading(value: string)
+	Theme.text(content, {
+		LayoutOrder = nextOrder(),
+		Size = UDim2.new(1, 0, 0, 26),
+		Text = value,
+		FontFace = Theme.TITLE,
+		TextColor3 = Theme.BRASS,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		MaxTextSize = 20,
+	})
+end
+
+local function note(value: string)
+	Theme.text(content, {
+		LayoutOrder = nextOrder(),
+		Size = UDim2.new(1, 0, 0, 40),
+		Text = value,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		MaxTextSize = 17,
+	})
+end
+
+-- A grid of cards `height` tall. Returns a function that adds one and gives back its card.
+local function grid(height: number): () -> Frame
+	local holder = Ui.create("Frame", {
+		LayoutOrder = nextOrder(),
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = content,
+	})
+	local width = math.max(content.AbsoluteSize.X - 16, 200)
+	local columns = math.clamp(width // 160, 2, 5)
+	Ui.create("UIGridLayout", {
+		CellSize = UDim2.fromOffset((width - (columns - 1) * 10) // columns, height),
+		CellPadding = UDim2.fromOffset(10, 10),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = holder,
+	})
+	local count = 0
+	return function(): Frame
+		count += 1
+		local cell =
+			Ui.create("Frame", { LayoutOrder = count, BackgroundTransparency = 1, Size = UDim2.new(), Parent = holder })
+		return Theme.card(cell)
+	end
+end
+
+-- The picture, name and line under it that every card starts with; `foot` pixels are left below for buttons.
+local function face(card: Frame, preview: ViewportFrame, title: string, line: string, color: Color3?, foot: number)
+	preview.Position = UDim2.fromOffset(6, 6)
+	preview.Size = UDim2.new(1, -12, 1, -(foot + 56))
+	preview.Parent = card
+	Theme.text(card, {
+		Position = UDim2.new(0, 6, 1, -(foot + 48)),
+		Size = UDim2.new(1, -12, 0, 22),
+		Text = title,
+		FontFace = Theme.TITLE,
+		TextColor3 = Theme.INK,
+		MaxTextSize = 17,
+	})
+	Theme.text(card, {
+		Position = UDim2.new(0, 6, 1, -(foot + 25)),
+		Size = UDim2.new(1, -12, 0, 20),
+		Text = line,
+		TextColor3 = if color then color:Lerp(Theme.INK, 0.45) else Theme.FADED,
+		MaxTextSize = 15,
+	})
+end
+
+-- A card's button, `rise` buttons above the bottom one. With no `run` it is only a label of the state.
+local function action(card: Frame, label: string, tint: Color3, run: (() -> ())?, rise: number?)
+	local button = Theme.button(card, label, tint)
+	button.Position = UDim2.new(0, 6, 1, -50 - (rise or 0) * 48)
+	button.Size = UDim2.new(1, -12, 0, 44)
+	if run then
+		button.Activated:Connect(run)
+	else
+		button.AutoButtonColor = false
+	end
+end
+
+local function robuxAction(card: Frame, productId: number?, rise: number?)
+	if not productId or productId == 0 then
+		action(card, "Soon", Theme.STONE, nil, rise) -- no id pasted into the catalogue yet
+	else
+		action(card, `Buy {ROBUX}`, Theme.NAVY, function()
+			MarketplaceService:PromptProductPurchase(player, productId)
+		end, rise)
+	end
+end
+
+local function itemCard(add: () -> Frame, item: CosmeticCatalogue.Item, owned: { [string]: boolean })
+	local card = add()
+	local rarity = CosmeticCatalogue.Rarity(item.Rarity)
+	local line = if rarity then rarity.Name else item.Description
+	if item.EndsAt then
+		line = `{line} · {timeLeft(item.EndsAt)}`
+	end
+	face(card, Previews.Item(item), item.Name, line, if rarity then rarity.Color else nil, 56)
+	if player:GetAttribute(`Equipped{item.Category}`) == item.Id then
+		action(card, "Equipped", Theme.BOTTLE)
+	elseif owned[item.Id] then
+		action(card, "Equip", Theme.NAVY, function()
 			request(equip, item.Id)
 		end)
+	elseif not CosmeticCatalogue.IsOpen(item, workspace:GetServerTimeNow()) then
+		action(card, "Locked", Theme.STONE)
+	elseif item.Price <= 0 then
+		robuxAction(card, item.ProductId)
 	elseif item.VipOnly and not player:GetAttribute("HasVIP") then
-		action.Text, action.BackgroundColor3 = "VIP only", GREY
-		action.Activated:Connect(function()
-			say("This item needs the VIP pass (Passes tab)")
+		action(card, "VIP only", Theme.STONE, function()
+			say("This item needs the VIP pass (Passes & Gems tab)")
 		end)
 	else
-		action.Text, action.BackgroundColor3 = `Buy {item.Price}`, GOLD
-		action.TextColor3 = Color3.fromRGB(20, 20, 24)
-		action.Activated:Connect(function()
+		action(card, `{GEM} {item.Price}`, Theme.OXBLOOD, function()
 			request(buy, item.Id)
 		end)
 	end
 end
 
-local function heading(value: string)
-	order += 1
-	text(list, {
-		LayoutOrder = order,
-		Size = UDim2.fromScale(1, 0.1),
-		Text = value,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = GOLD,
-		MaxTextSize = 20,
+local function bundleCard(add: () -> Frame, bundle: CosmeticCatalogue.Bundle, owned: { [string]: boolean })
+	local card = add()
+	local names, missing = {}, false
+	local lead: CosmeticCatalogue.Item? = nil
+	for _, id in bundle.ItemIds do
+		local item = CosmeticCatalogue.Get(id) :: CosmeticCatalogue.Item
+		table.insert(names, item.Name)
+		missing = missing or not owned[id]
+		lead = lead or item
+	end
+	local line = if bundle.EndsAt then timeLeft(bundle.EndsAt) else table.concat(names, ", ")
+	face(card, Previews.Item(lead :: CosmeticCatalogue.Item), `{bundle.Name} bundle`, line, nil, 104)
+	if not missing then
+		action(card, "Owned", Theme.BOTTLE)
+		return
+	end
+	if bundle.GemPrice then
+		action(card, `{GEM} {bundle.GemPrice}`, Theme.OXBLOOD, function()
+			request(buyBundle, bundle.Id)
+		end, 1)
+	end
+	robuxAction(card, bundle.ProductId)
+end
+
+-- Chests ---------------------------------------------------------------------------------------------------------
+
+local render: () -> ()
+
+local showResult: (chestId: string, result: any) -> ()
+
+local function open(chest: ChestCatalogue.Chest)
+	if busy then
+		return
+	end
+	busy = true
+	local ok, success, reply, result = pcall(function()
+		return openChest:InvokeServer(chest.Id)
+	end)
+	busy = false
+	say(if ok and typeof(reply) == "string" then reply else "Something went wrong, try again")
+	if ok and success and result then
+		showResult(chest.Id, result)
+	end
+end
+
+function showResult(chestId: string, result: any)
+	local chest = ChestCatalogue.Get(chestId)
+	ChestOpening.Play(gui, chestId, result, {
+		equip = function(id: string)
+			request(equip, id)
+		end,
+		another = if chest and chest.Price > 0
+			then function()
+				open(chest)
+			end
+			else nil,
 	})
+end
+
+local function chestCard(add: () -> Frame, chest: ChestCatalogue.Chest)
+	local card = add()
+	face(card, Previews.Chest(chest.Id), chest.Name, "A random cosmetic", nil, 104)
+	action(card, "See odds", Theme.NAVY, function()
+		oddsFor = chest.Id
+		render()
+	end, 1)
+	if chest.Price > 0 then
+		action(card, `Open {GEM} {chest.Price}`, Theme.OXBLOOD, function()
+			open(chest)
+		end)
+	else
+		robuxAction(card, chest.ProductId)
+	end
+end
+
+-- Every outcome with its chance, before anything is paid
+local function oddsView(chest: ChestCatalogue.Chest)
+	local back = Theme.button(content, "◀ Back to chests", Theme.STONE)
+	back.LayoutOrder = nextOrder()
+	back.Size = UDim2.fromOffset(200, 44)
+	back.Activated:Connect(function()
+		oddsFor = nil
+		render()
+	end)
+	heading(`{chest.Name}: what can come out`)
+	note("A duplicate pays Gems instead. No pity rule: these are the exact chances every time.")
+	for _, rarity in CosmeticCatalogue.Rarities do
+		local weight = chest.Weights[rarity.Name]
+		if weight then
+			local pool = ChestCatalogue.Pool(chest, rarity.Name, workspace:GetServerTimeNow())
+			heading(`{rarity.Name}: {weight}% · duplicate {GEM} {rarity.Duplicate}`)
+			local each = string.format("%.2f", weight / math.max(#pool, 1))
+			for _, item in pool do
+				Theme.text(content, {
+					LayoutOrder = nextOrder(),
+					Size = UDim2.new(1, 0, 0, 20),
+					Text = `{item.Name} ({CosmeticCatalogue.CategoryTitles[item.Category]}) · {each}%`,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					MaxTextSize = 16,
+				})
+			end
+		end
+	end
+end
+
+-- Tabs -----------------------------------------------------------------------------------------------------------
+
+local function featuredTab()
+	local owned = getOwned()
+	local now = workspace:GetServerTimeNow()
+	heading("Bundles and offers")
+	local add = grid(262)
+	for _, bundle in CosmeticCatalogue.Bundles do
+		if CosmeticCatalogue.IsOpen(bundle, now) then
+			bundleCard(add, bundle, owned)
+		end
+	end
+	local limited = {}
+	for _, item in CosmeticCatalogue.Items do
+		if item.EndsAt and CosmeticCatalogue.IsOpen(item, now) then
+			table.insert(limited, item)
+		end
+	end
+	if #limited > 0 then
+		heading("Here for a short time")
+		local more = grid(214)
+		for _, item in limited do
+			itemCard(more, item, owned)
+		end
+	end
+	heading("The finest pieces")
+	local best = grid(214)
+	for _, item in CosmeticCatalogue.Items do
+		if item.Rarity == "Legendary" and CosmeticCatalogue.IsOpen(item, now) then
+			itemCard(best, item, owned)
+		end
+	end
+end
+
+local function chestsTab()
+	if not player:GetAttribute("ChestsAllowed") then
+		note("Chests are not available to your account. Everything in them can also be bought on its own tab.")
+		return
+	end
+	local chest = ChestCatalogue.Get(oddsFor)
+	if chest then
+		oddsView(chest)
+		return
+	end
+	heading("Chests")
+	local add = grid(262)
+	for _, entry in ChestCatalogue.Chests do
+		chestCard(add, entry)
+	end
 end
 
 local function passesTab()
 	heading("Game passes")
+	local add = grid(214)
 	for _, pass in CosmeticCatalogue.Passes do
-		local _, action = row(pass.Name, pass.Description, Previews.Pass(pass.Key))
+		local card = add()
+		face(card, Previews.Pass(pass.Key), pass.Name, pass.Description, nil, 56)
 		if player:GetAttribute(`Has{pass.Key}`) then
-			action.Text, action.BackgroundColor3 = "Owned", GREEN
-			action.AutoButtonColor = false
+			action(card, "Owned", Theme.BOTTLE)
 		elseif pass.GamePassId == 0 then
-			action.Text = "Soon" -- no id pasted into CosmeticCatalogue yet
+			action(card, "Soon", Theme.STONE)
 		else
-			action.Text, action.BackgroundColor3 = "Get", BLUE
-			action.Activated:Connect(function()
+			action(card, `Get {ROBUX}`, Theme.NAVY, function()
 				MarketplaceService:PromptGamePassPurchase(player, pass.GamePassId)
 			end)
 		end
 	end
-	heading("Gem Packs")
-	for _, pack in CosmeticCatalogue.CoinPacks do
-		local _, action = row(pack.Name, `{pack.Coins} Gems`, Previews.Pack(pack.Key))
-		if pack.ProductId == 0 then
-			action.Text = "Soon"
-		else
-			action.Text, action.BackgroundColor3 = "Buy", BLUE
-			action.Activated:Connect(function()
-				MarketplaceService:PromptProductPurchase(player, pack.ProductId)
+	if player:GetAttribute("HasRoleGuarantee") then
+		heading("Your role (guaranteed when there is room)")
+		local row = Ui.create("Frame", {
+			LayoutOrder = nextOrder(),
+			Size = UDim2.new(1, 0, 0, 44),
+			BackgroundTransparency = 1,
+			Parent = content,
+		})
+		Ui.create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Parent = row,
+		})
+		local chosen = player:GetAttribute("GuaranteeChoice") or "Off"
+		for i, choice in { "Guard", "Thief", "Off" } do
+			local button = Theme.button(row, choice, if chosen == choice then Theme.BOTTLE else Theme.STONE)
+			button.LayoutOrder = i
+			button.Size = UDim2.fromScale(0.3, 1)
+			button.Activated:Connect(function()
+				setGuarantee:FireServer(choice)
 			end)
 		end
+	end
+	heading("Gem Packs")
+	local packs = grid(214)
+	for _, pack in CosmeticCatalogue.CoinPacks do
+		local card = packs()
+		face(card, Previews.Pack(pack.Key), pack.Name, `{pack.Coins} Gems`, nil, 56)
+		robuxAction(card, pack.ProductId)
 	end
 end
 
@@ -363,13 +600,13 @@ local function questRow(entry: any)
 	local frame = Ui.create("Frame", {
 		LayoutOrder = order,
 		Size = UDim2.new(1, -8, 0.3, 0),
-		BackgroundColor3 = ROW,
+		BackgroundColor3 = Theme.FELT_DARK,
 		BorderSizePixel = 0,
-		Parent = list,
+		Parent = content,
 	})
-	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = frame })
+	Theme.rule(frame, 1)
 	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 64), Parent = frame })
-	text(frame, {
+	Theme.text(frame, {
 		Position = UDim2.fromScale(0.03, 0.08),
 		Size = UDim2.fromScale(0.66, 0.38),
 		Text = entry.text,
@@ -378,46 +615,46 @@ local function questRow(entry: any)
 	local track = Ui.create("Frame", {
 		Position = UDim2.fromScale(0.03, 0.54),
 		Size = UDim2.fromScale(0.5, 0.16),
-		BackgroundColor3 = GREY,
+		BackgroundColor3 = Theme.STONE,
 		BorderSizePixel = 0,
 		Parent = frame,
 	})
 	Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = track })
 	local fill = Ui.create("Frame", {
 		Size = UDim2.fromScale(math.clamp(entry.progress / entry.goal, 0, 1), 1),
-		BackgroundColor3 = if entry.ready or entry.claimed then GREEN else GOLD,
+		BackgroundColor3 = if entry.ready or entry.claimed then Theme.BOTTLE else Theme.BRASS,
 		BorderSizePixel = 0,
 		Parent = track,
 	})
 	Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = fill })
-	text(frame, {
+	Theme.text(frame, {
 		Position = UDim2.fromScale(0.55, 0.46),
 		Size = UDim2.fromScale(0.15, 0.32),
 		Text = `{entry.progress} / {entry.goal}`,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = MUTED,
+		TextColor3 = Theme.CREAM,
 		MaxTextSize = 16,
 	})
-	text(frame, {
+	Theme.text(frame, {
 		Position = UDim2.fromScale(0.03, 0.74),
 		Size = UDim2.fromScale(0.6, 0.2),
 		Text = `Reward: {entry.reward} Gems`,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = GOLD,
+		TextColor3 = Theme.BRASS,
 		MaxTextSize = 14,
 	})
-	local action = button(frame, "", GREY)
-	action.AnchorPoint = Vector2.new(1, 0.5)
-	action.Position = UDim2.fromScale(0.985, 0.5)
-	action.Size = UDim2.fromScale(0.25, 0.66)
+	local claim = Theme.button(frame, "", Theme.STONE)
+	claim.AnchorPoint = Vector2.new(1, 0.5)
+	claim.Position = UDim2.fromScale(0.985, 0.5)
+	claim.Size = UDim2.fromScale(0.25, 0.66)
 	if entry.ready then
-		action.Text, action.BackgroundColor3 = "CLAIM", GREEN
-		action.Activated:Connect(function()
+		claim.Text, claim.BackgroundColor3 = "CLAIM", Theme.BOTTLE
+		claim.Activated:Connect(function()
 			request(claimQuest, entry.id)
 		end)
 	else
-		action.Text = if entry.claimed then "Claimed" else "Locked"
-		action.AutoButtonColor = false
+		claim.Text = if entry.claimed then "Claimed" else "Locked"
+		claim.AutoButtonColor = false
 	end
 end
 
@@ -435,60 +672,74 @@ local function questsTab()
 	end
 end
 
-local function render()
-	for _, child in list:GetChildren() do
-		if not child:IsA("UIListLayout") then
+function render()
+	local scroll = content.CanvasPosition
+	for _, child in content:GetChildren() do
+		if not (child:IsA("UIListLayout") or child:IsA("UIPadding")) then
 			child:Destroy()
 		end
 	end
 	order = 0
-	coins.Text = `💎 Gems: {player:GetAttribute("Coins") or 0}`
+	balance.Text = `{GEM} {player:GetAttribute("Coins") or 0} Gems`
 	for i, tabButton in tabButtons do
-		tabButton.BackgroundColor3 = if i == tab then GOLD else GREY
-		tabButton.TextColor3 = if i == tab then Color3.fromRGB(20, 20, 24) else Color3.new(1, 1, 1)
+		tabButton.BackgroundColor3 = if i == tab then Theme.BRASS else Theme.FELT_DARK
+		tabButton.TextColor3 = if i == tab then Theme.INK else Theme.CREAM
 	end
 	if player:GetAttribute("DataReady") == false then
 		say("Your saved data couldn't load, so the shop is closed for you this session")
 		return
 	end
-	local category = TABS[tab].category
 	if shownTab ~= tab then
 		shownTab = tab
-		list.CanvasPosition = Vector2.zero
+		scroll = Vector2.zero
 	end
+	local category = TABS[tab].category
 	if category then
 		local owned = getOwned()
+		heading(CosmeticCatalogue.CategoryTitles[category])
+		if tab >= 5 and tab <= 7 then
+			note("Lobby wear: it comes off when a round starts.")
+		end
+		local add = grid(214)
 		for _, item in CosmeticCatalogue.Items do
 			if item.Category == category then
-				cosmeticRow(item, owned)
+				itemCard(add, item, owned)
 			end
 		end
-	elseif tab == QUESTS_TAB then
-		questsTab()
-	else
+	elseif tab == FEATURED_TAB then
+		featuredTab()
+	elseif tab == CHESTS_TAB then
+		chestsTab()
+	elseif tab == PASSES_TAB then
 		passesTab()
+	else
+		questsTab()
 	end
+	content.CanvasPosition = scroll
 end
 
 local function refresh()
 	local allowed = canShop()
 	toggle.Visible = allowed
 	questToggle.Visible = allowed
+	emoteButton.Visible = allowed
 	local ready = if allowed then getQuests().ready or 0 else 0
 	badge.Visible = ready > 0
 	badgeCount.Text = tostring(ready)
 	if not allowed then
 		panel.Visible = false
+		ChestOpening.Close()
 	elseif panel.Visible then
 		render()
 	end
 end
 
-local function setOpen(open: boolean, openTab: number?)
-	panel.Visible = open and canShop()
+local function setOpen(openIt: boolean, openTab: number?)
+	panel.Visible = openIt and canShop()
 	tab = if panel.Visible and openTab then openTab else tab
 	if panel.Visible then
 		say("")
+		oddsFor = nil
 		render()
 		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 			GuiService.SelectedObject = tabButtons[tab] -- so the pad can move around the shop
@@ -506,12 +757,16 @@ end)
 questToggle.Activated:Connect(function()
 	setOpen(not (panel.Visible and tab == QUESTS_TAB), QUESTS_TAB)
 end)
+emoteButton.Activated:Connect(function()
+	playEmote:FireServer()
+end)
 close.Activated:Connect(function()
 	setOpen(false)
 end)
 for i, tabButton in tabButtons do
 	tabButton.Activated:Connect(function()
 		tab = i
+		oddsFor = nil
 		say("")
 		render()
 	end)
@@ -519,23 +774,32 @@ end
 openRemote.OnClientEvent:Connect(function()
 	setOpen(true)
 end)
+chestResult.OnClientEvent:Connect(showResult)
+-- The card grid is measured from the content, so it is laid out again when the screen changes
+content:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	if panel.Visible then
+		render()
+	end
+end)
 
 player:GetPropertyChangedSignal("Team"):Connect(refresh)
 workspace:GetAttributeChangedSignal("RoundState"):Connect(refresh)
-for _, attribute in
-	{
-		"Spectating",
-		"Coins",
-		"OwnedCosmetics",
-		"EquippedOutfit",
-		"EquippedFlashlight",
-		"EquippedFlair",
-		"HasVIP",
-		"Has2xCoins",
-		"DataReady",
-		Keys.Quest.Attribute,
-	}
-do
+local watched = {
+	"Spectating",
+	"Coins",
+	"OwnedCosmetics",
+	"HasVIP",
+	"Has2xCoins",
+	"HasRoleGuarantee",
+	"GuaranteeChoice",
+	"ChestsAllowed",
+	"DataReady",
+	Keys.Quest.Attribute,
+}
+for _, category in CosmeticCatalogue.Categories do
+	table.insert(watched, `Equipped{category}`)
+end
+for _, attribute in watched do
 	player:GetAttributeChangedSignal(attribute):Connect(refresh)
 end
 refresh()
