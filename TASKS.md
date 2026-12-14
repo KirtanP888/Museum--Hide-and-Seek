@@ -132,7 +132,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T99.md](docs/tasks/T99.md)
 
 ### T54. Unclaimed task referenced in the notes (take over or close)
-- **Status:** OPEN
+- **Status:** IN PROGRESS · **Owner:** Ben's Codex
+- Locks: docs/tasks/T54.md · since 2026-12-14 15:14 (Ben's Codex)
 - **Goal:** T54 has a card and an owner, or is closed. T64 may close it when it lands.
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
@@ -242,6 +243,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** DONE · **Owner:** Claude (Code, Ben's session) · **Depends on:** T137, T136
 - **Next:** Done: only an accusation catches a locked-in thief.
 - Details: [docs/tasks/T139.md](docs/tasks/T139.md)
+
+### T140. Two-client rounds, first-play clarity and polish
+- **Status:** IN PROGRESS · **Owner:** Ben's Codex
+- Locks: docs/tasks/T140.md · since 2026-12-14 15:14 (Ben's Codex)
+- **Goal:** Verify the live round loop, investigate the Blend and waypoint reports below and fix reproduced issues.
+- Details: [docs/tasks/T140.md](docs/tasks/T140.md)
 
 ## Notes and follow-ups
 
