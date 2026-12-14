@@ -66,6 +66,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T34. Badges and daily challenges
 - **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T22 (shop and saved data)
 - **Goal:** Players have a reason to come back tomorrow.
+- **Notes:** Ben's Codex · T141 will connect the four approved badge IDs created at zero Robux. Original owner retained.
 - Details: [docs/tasks/T34.md](docs/tasks/T34.md)
 
 ### T36. Gamepad and touch pass
@@ -115,6 +116,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T67. Lit car park in front of the museum
 - **Status:** IN PROGRESS (built in Studio, unsaved; needs a frame-rate check) · **Owner:** Kirtan's Claude · **Depends on:** T65
 - **Goal:** The ground in front of the museum was dark: an asphalt lot (z 262 to 346) with 14 street lights and about 14 par…
+- **Notes:** Ben's Codex · T141 will refresh the saved snapshot of the preserved exterior and lot. Original owner retained.
 - Details: [docs/tasks/T67.md](docs/tasks/T67.md)
 
 ### T83. Remote validation audit, SoundBank and catalogue IDs
@@ -263,9 +265,39 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T141. Museum and paid shop release
 - **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- Locks: docs/tasks/T141.md, studio/museum/Furnish.luau, docs/RELEASE_NOTES.md, src/server/MonetizationService.luau, src/shared/CosmeticCatalogue.luau, src/shared/ChestCatalogue.luau, tests/receipts.luau, .github/workflows/ci.yml, graphify-out/ · since 2026-12-14 16:35 (Ben's Codex)
+- Locks: docs/tasks/T141.md, src/server/ChallengeService.luau, studio/MuseumHeist.rbxl, studio/museum/Furnish.luau, docs/RELEASE_NOTES.md, src/server/MonetizationService.luau, src/shared/CosmeticCatalogue.luau, src/shared/ChestCatalogue.luau, tests/receipts.luau, .github/workflows/ci.yml, graphify-out/ · since 2026-12-14 16:35 (Ben's Codex)
 - **Notes:** Ben confirmed clearance to back up, rebuild and publish including T64 exterior and T67 lot (marked unsaved). One Studio and builder reservation for this release only. Existing owners unchanged.
 - Details: [docs/tasks/T141.md](docs/tasks/T141.md)
+
+### T142. Players stuck in the game after a round: send everyone back to the lobby
+- **Status:** OPEN · **Owner:** none
+- **Next:** Reproduce it in a two-client round: find which end paths leave players behind (win, time out, last thief caugh…
+- Details: [docs/tasks/T142.md](docs/tasks/T142.md)
+
+### T143. Catch and caught moment: a message or animation says who you caught or who caught you
+- **Status:** OPEN · **Owner:** none
+- **Next:** When a guard catches a thief, fire one server-to-client event to the guard and the caught thief (and a quieter…
+- Details: [docs/tasks/T143.md](docs/tasks/T143.md)
+
+### T144. Guards: a slightly darker look
+- **Status:** OPEN · **Owner:** none
+- **Next:** Apply a client-only change for guards: slightly lower ambient and exposure, or a mild ColorCorrection and vign…
+- Details: [docs/tasks/T144.md](docs/tasks/T144.md)
+
+### T145. Guards have no stamina
+- **Status:** OPEN · **Owner:** none · **Depends on:** T146
+- **Next:** Find where guards use stamina (sprint drain, any bar) and remove it for the guard role only: no drain, no bar,…
+- Details: [docs/tasks/T145.md](docs/tasks/T145.md)
+
+### T146. Remove the special sprint animations
+- **Status:** OPEN · **Owner:** none
+- **Next:** Find every sprint-only animation, effect and sound hook and remove them. Sprinting uses the normal run animati…
+- Details: [docs/tasks/T146.md](docs/tasks/T146.md)
+
+### T147. Special round: a 1 in 10 chance, one item worth the whole quota, shown on the map to everyone
+- **Status:** OPEN · **Owner:** none · **Depends on:** T142
+- **Next:** At round start roll 1 in 10 for a special round (server only, one constant for the chance). Test hook: a Works…
+- Details: [docs/tasks/T147.md](docs/tasks/T147.md)
 
 ## Notes and follow-ups
 
