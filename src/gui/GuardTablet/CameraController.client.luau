@@ -462,19 +462,17 @@ local function drawPlan()
 			local box = Ui.box(plan, corner.X + 1, corner.Y + 1, w - 2, h - 2, color, 3)
 			local narrow = w < h / 2 -- its name runs up the room
 			local long = (if narrow then h else w) - 4
-			local longest = 1 -- letters in its longest word, which must fit on a line
-			for word in room.Title:gmatch("%S+") do
-				longest = math.max(longest, #word)
-			end
-			label(box, room.Title, math.min(8, long / longest / 0.68), {
+			local roomName = label(box, room.Title, 8, {
+				TextScaled = true,
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(0.5, 0, 0.5, 8), -- below the camera's button
 				Size = if narrow then UDim2.fromOffset(long - 20, w - 4) else UDim2.fromOffset(long, h - 22),
 				Rotation = if narrow then -90 else 0,
 				TextWrapped = true,
 				LineHeight = 0.9,
-				TextTransparency = 0.15,
+				TextTransparency = 0.05,
 			})
+			Instance.new("UITextSizeConstraint", roomName).MaxTextSize = 8
 		end
 	end
 	for _, door in MuseumPlan.Doorways do

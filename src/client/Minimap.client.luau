@@ -89,7 +89,7 @@ local panelCorner = Instance.new("UICorner")
 panelCorner.CornerRadius = UDim.new(0, 8)
 panelCorner.Parent = panel
 
--- The map fills the panel; the floor label and caption sit on top of it.
+-- Keep text outside the plan so it cannot cover a marker against an outer wall.
 local map = Instance.new("TextButton") -- a button so it can be tapped or clicked
 map.Size = UDim2.fromScale(1, 1)
 map.BackgroundTransparency = 1
@@ -162,20 +162,20 @@ floorButton.Parent = panel
 local floorCorner = Instance.new("UICorner")
 floorCorner.CornerRadius = UDim.new(0, 6)
 floorCorner.Parent = floorButton
-local caption = createLabel(14, UDim2.new(1, -6, 1, -4), Vector2.new(1, 1))
-caption.Size = UDim2.new(1, -12, 0, 18)
-caption.AnchorPoint = Vector2.new(1, 1)
-caption.TextXAlignment = Enum.TextXAlignment.Right
+local caption = createLabel(14, UDim2.new(0.5, 0, 1, 2), Vector2.new(0.5, 0))
+caption.BackgroundColor3 = CONFIG.BackColor
+caption.BackgroundTransparency = 0.08
+Instance.new("UICorner", caption).CornerRadius = UDim.new(0, 6)
 caption.TextColor3 = CONFIG.WaypointColor
 caption.TextScaled = true -- shrinks "LOOT 119 (UPSTAIRS)" to fit the map on a phone (T95)
 local captionSize = Instance.new("UITextSizeConstraint")
 captionSize.MaxTextSize = 16
 captionSize.MinTextSize = 9
 captionSize.Parent = caption
-caption.Size = UDim2.new(1, -12, 0, 22)
+caption.Size = UDim2.new(1, 0, 0, 22)
 caption.TextStrokeTransparency = 0.2
 local toggleAction = ReplicatedStorage:WaitForChild("MapInput"):WaitForChild("Toggle") :: InputAction
-local keyHint = createLabel(12, UDim2.new(1, -6, 0, 4), Vector2.new(1, 0))
+local keyHint = createLabel(12, UDim2.new(1, -4, 0, -24), Vector2.new(1, 0))
 keyHint.Size = UDim2.fromOffset(20, 16)
 keyHint.Text = `[{(toggleAction:WaitForChild("Keyboard") :: InputBinding).KeyCode.Name}]`
 
@@ -309,14 +309,15 @@ local function layout()
 	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
 	local height = math.clamp(viewport.Y * CONFIG.HeightFraction, CONFIG.MinHeight, CONFIG.MaxHeight)
 	if large then
-		height = math.min(viewport.Y * CONFIG.LargeFraction - CONFIG.TopBar, viewport.X * 0.9 * planHeight / planWidth)
+		height =
+			math.min(viewport.Y * CONFIG.LargeFraction - CONFIG.TopBar - 24, viewport.X * 0.9 * planHeight / planWidth)
 	end
 	panel.Size = UDim2.fromOffset(height * planWidth / planHeight, height)
 	panel.AnchorPoint = if large then Vector2.new(0.5, 0.5) else Vector2.new(1, 0)
 	panel.Position = if large
-		then UDim2.new(0.5, 0, 0.5, CONFIG.TopBar / 2)
+		then UDim2.new(0.5, 0, 0.5, (CONFIG.TopBar - 24) / 2)
 		else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
-	floorButton.Position = if large then UDim2.fromOffset(0, -CONFIG.TopBar) else UDim2.fromOffset(4, 4)
+	floorButton.Position = if large then UDim2.fromOffset(0, -CONFIG.TopBar) else UDim2.fromOffset(0, -30)
 	closeButton.Position = if large then UDim2.new(1, 0, 0, -CONFIG.TopBar) else UDim2.new(1, -4, 0, 4)
 	floorButton.Size = UDim2.fromOffset(if large then 160 else 120, if large then 44 else 28)
 	gui.DisplayOrder = if large then CONFIG.LargeDisplayOrder else CONFIG.DisplayOrder
@@ -325,7 +326,7 @@ local function layout()
 	for _, room in roomFrames do
 		room.label.Visible = large
 	end
-	keyHint.Visible = not large and UserInputService.KeyboardEnabled
+	keyHint.Visible = not large and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 end
 
 local function setLarge(value: boolean)
@@ -338,6 +339,7 @@ end)
 layout()
 local camera = workspace.CurrentCamera :: Camera
 camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layout)
 
 -- Markers ---------------------------------------------------------------------
 
@@ -508,15 +510,17 @@ pingSound.Parent = SoundService
 
 local notice = Instance.new("TextLabel")
 notice.AnchorPoint = Vector2.new(0.5, 0)
-notice.Position = UDim2.new(0.5, 0, 0, 70)
-notice.Size = UDim2.fromOffset(280, 30)
+notice.Position = UDim2.new(0.5, 0, 1, 26)
+notice.Size = UDim2.new(1, 0, 0, 24)
 notice.BackgroundColor3 = CONFIG.BackColor
 notice.BackgroundTransparency = 0.25
 notice.Font = CONFIG.Font
-notice.TextSize = 18
+notice.TextScaled = true
+notice.TextWrapped = false
+Instance.new("UITextSizeConstraint", notice).MaxTextSize = 15
 notice.TextColor3 = CONFIG.PingColor
 notice.Visible = false
-notice.Parent = gui
+notice.Parent = panel
 local noticeCorner = Instance.new("UICorner")
 noticeCorner.CornerRadius = UDim.new(0, 8)
 noticeCorner.Parent = notice
@@ -527,7 +531,7 @@ local pings = 0
 local function showPing(positions: { Vector3 }?, duration: number, text: string?)
 	pings += 1
 	local this = pings
-	notice.Text = text or (if positions then "THIEF PING: check the map" else "THE GUARD PINGED YOU")
+	notice.Text = text or (if positions then "THIEF SPOTTED  ·  Check map" else "POSITION REVEALED")
 	notice.Visible = true
 	task.delay(duration + 0.5, function()
 		if this == pings then
@@ -573,7 +577,15 @@ local lastRefresh = 0
 local lastDraw = 0
 RunService.RenderStepped:Connect(function()
 	local mode = getMode()
-	gui.Enabled = mode ~= nil
+	-- Equipping the tablet from the large map used to trap its modal button over the feeds.
+	local tablet = localPlayer:GetAttribute("TabletOpen") == true
+	gui.Enabled = mode ~= nil and not tablet
+	if tablet and mode then
+		if large then
+			setLarge(false)
+		end
+		return -- preserve this round's floor and pin
+	end
 	if not mode then
 		floorOverride = nil
 		pin = nil
@@ -664,7 +676,7 @@ RunService.RenderStepped:Connect(function()
 	end
 
 	ring.Visible = target ~= nil
-	tag.Visible = target ~= nil and root ~= nil
+	tag.Visible = large and target ~= nil and root ~= nil
 	caption.Visible = CONFIG.ShowCaption and target ~= nil and root ~= nil
 	route.Visible = false
 	if target then
@@ -690,7 +702,12 @@ RunService.RenderStepped:Connect(function()
 		local from = Vector2.new(selfArrow.Position.X.Scale * mapSize.X, selfArrow.Position.Y.Scale * mapSize.Y)
 		local goal = ring.Position
 		local to = Vector2.new(goal.X.Scale * mapSize.X, goal.Y.Scale * mapSize.Y)
-		tag.Position = UDim2.fromOffset(to.X, math.max(to.Y - 14 * scale, 18 * scale))
+		if large then
+			-- The tag is bottom-centred. Flip it below a waypoint along the north wall.
+			local halfWidth = math.min(mapSize.X / 2, tag.Size.X.Offset / 2 + 2)
+			local y = if to.Y < 32 * scale then to.Y + 32 * scale else to.Y - 14 * scale
+			tag.Position = UDim2.fromOffset(math.clamp(to.X, halfWidth, mapSize.X - halfWidth), y)
+		end
 		if storeyOf(target) == shown and storeyOf(root.Position) == shown then
 			local delta = to - from
 			route.Visible = delta.Magnitude > 6
