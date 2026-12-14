@@ -555,3 +555,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** attributes `BlendLocked`, `BlendFacing`, `TakeoverMatch`
 - **Studio Sync Needed:** no: synced by Rojo, then Rojo disconnected
 - **Left over:** phone and gamepad look at the ring; astronaut figure; game not published
+
+### 2026-12-14 12:10 · T118 to T122 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** shop overhaul drafted on branch `claude/shop-overhaul`, draft PR, not merged (all five BLOCKED on T117)
+- **Files Changed:** on main: board and notes only; on the branch: catalogue, chests, shop server and screen, lobby cosmetics, CONTRACTS
+- **Contract Changes:** none on main (the branch adds five Remotes and six attributes)
+- **Studio Sync Needed:** no: tested by Rojo from the branch, place put back to main, Rojo disconnected, lock released
+- **Left over:** Kirtan's four answers; product and pass ids; untested items are in each card's Notes
