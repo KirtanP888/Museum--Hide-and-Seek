@@ -46,6 +46,8 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `AlarmReadyAt` | workspace | `server/AlarmService.luau` |
 | `BlendAligned` | player | `shared/ThiefController.luau` |
 | `BlendCap` | player | `shared/ThiefController.luau` |
+| `BlendFacing` | player | `shared/ThiefController.luau` |
+| `BlendLocked` | player | `shared/ThiefController.luau` |
 | `BlendMessage` | player | `server/DecoyService.luau`, `shared/ThiefController.luau` |
 | `BlendMode` | player | `shared/ThiefController.luau` |
 | `BlendPoseMatch` | player | `shared/ThiefController.luau` |
@@ -111,6 +113,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `SweepPulse` | workspace | `server/TensionEvents.luau` |
 | `TabletOpen` | player | `gui/GuardTablet/CameraController.client.luau` |
 | `TakenOver` | statue | `shared/ThiefController.luau` |
+| `TakeoverMatch` | player | `shared/ThiefController.luau` |
 | `Taunting` | character | `shared/ThiefController.luau` |
 | `Thickness` | path | `shared/Ui.luau` |
 | `ThiefDrainMultiplier` | workspace | `server/TensionEvents.luau` |

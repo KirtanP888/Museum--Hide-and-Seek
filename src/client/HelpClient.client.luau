@@ -85,11 +85,11 @@ local function getCards(): { [string]: { string } }
 			"Steal loot (hold the prompt on a stand) and carry it out an exit until the team reaches the money quota. Almost anything else can be grabbed for a little cash: vases, lanterns, even benches. You can carry several pieces; heavy loot slows you and is easier to spot.",
 			`Take the place of any statue or figure (not furniture): walk up and press {key(pose)}. Face the way it faces: {key(
 				left
-			)} and {key(right)} turn, {key(nextPose)} changes pose (a statue needs its own pose).`,
+			)} and {key(right)} turn, {key(nextPose)} changes pose (a statue needs its own pose). Turn until your marker on the floor ring is in the green arc: you are then locked in, stamina starts to run, and no flashlight can catch you unless you move or wave.`,
 			`Blend in anywhere: press {key(camouflage)} next to a wall or any object and you take on its colours (plain walls hide best). It does nothing with nothing near you.`,
 			`Run with {key(sprint)}. It uses stamina, and so does posing.`,
-			"A guard's flashlight catches you in the open, and catches a posed thief who moves.",
-			`Feeling bold? While posed, press {Keys.Get("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Gems (three a round). The beam catches you mid-wave.`,
+			"A guard's flashlight catches you in the open, and catches a posed thief who moves or is not lined up.",
+			`Feeling bold? While posed, press {Keys.Get("TauntInput", "Taunt")} to wave. Do it near a guard and stay free 5 seconds for Gems (three a round). The beam catches you mid-wave. A wave you get away with gives back some stamina.`,
 			"Your lobby perk shows top left. Smoke bombs, decoys and coins: hold it and click. Smoke and decoys work twice.",
 			"Surprise: moving your camera while posed wears the disguise down. Stay still.",
 			keyList("Thieves"),
@@ -98,6 +98,7 @@ local function getCards(): { [string]: { string } }
 			"Catch every thief before time runs out. If the thieves carry out enough money in loot, they win.",
 			"Flashlight: aim with your camera. A thief is caught when the beam stays on them, or at once when you are close.",
 			"Statues and walls can be thieves. Look for a statue that turned, changed or went missing, and for a shape on a wall.",
+			"Your flashlight does not catch a thief who is lined up in a statue's or figure's place. Find the right one and accuse it.",
 			`Sure of one? Face it up close and press {Keys.Get("AccuseInput", "Accuse")} to accuse it: three a round, and a wrong guess puts your flashlight out for 4 seconds.`,
 			`Your lobby choice shows by the ACCUSE button. Flood lights all round you and Focus catches at once: {Keys.Get(
 				"PowerInput",

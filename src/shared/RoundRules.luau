@@ -67,4 +67,10 @@ function RoundRules.PoseFits(poses: { { Statue: string? } }, statue: string?, in
 	return true
 end
 
+-- How much of a figure's look a thief in its place shows: all of it within `tolerance` degrees of the figure's facing,
+-- none of it facing the opposite way.
+function RoundRules.TakeoverMatch(degreesOff: number, tolerance: number): number
+	return math.clamp((180 - degreesOff) / (180 - tolerance), 0, 1)
+end
+
 return RoundRules

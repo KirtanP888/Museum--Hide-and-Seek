@@ -62,8 +62,8 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		body = function()
 			local pick = if touch() then "from the toolbar" else "with the number keys"
 			local accuse = if touch() then "the ACCUSE button" else `[{Keys.Get("AccuseInput", "Accuse")}]`
-			return `Pick a tool {pick} (flashlight, tablet, sensor). Shine the flashlight on a thief to break its pose. `
-				.. `Accuse with {accuse} only when you are sure.`
+			return `Pick a tool {pick} (flashlight, tablet, sensor). The flashlight catches thieves in the open. `
+				.. `A thief lined up as a statue can only be accused, with {accuse}.`
 		end,
 	},
 	{

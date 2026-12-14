@@ -1,7 +1,7 @@
 --!strict
 -- The guard's flashlight. Its beam catches any thief who isn't disguised, and disguised ones who move or blend in badly
--- (a blend score under EXPOSED_BELOW), once it has been on them for a moment or the guard is close. A passing flash
--- catches nobody. Loot on a thief's back makes them a bigger target: the beam reaches a little further around them.
+-- (a blend score under EXPOSED_BELOW; in a figure's place, not being locked in), once it has been on them for a moment
+-- or the guard is close. A passing flash catches nobody. Loot on a thief's back makes them a bigger target: the beam reaches a little further around them.
 -- A practice guard (GuardBot) carries the same beam and catches by the same rules.
 
 local CollectionService = game:GetService("CollectionService")
@@ -72,7 +72,12 @@ local function getExposedThieves(): { [Player]: boolean }
 				end
 			end
 			local score = player:GetAttribute("BlendScore")
-			if character:GetAttribute("Taunting") or (typeof(score) == "number" and score < EXPOSED_BELOW) then
+			local faint = typeof(score) == "number" and score < EXPOSED_BELOW
+			-- In a figure's place the score does not matter: not locked in is in the open, locked in only an accusation catches
+			if player:GetAttribute("BlendMode") == "Takeover" then
+				faint = not player:GetAttribute("BlendLocked")
+			end
+			if character:GetAttribute("Taunting") or faint then
 				exposed[player] = true
 			end
 		else

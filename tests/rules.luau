@@ -58,4 +58,9 @@ outcome(true, true, 0, 0, 0, nil, true, true) -- everyone left
 outcome(false, false, 0, 0, 1, "Guards", false, false) -- the practice guard caught the player
 outcome(true, false, 0, 1, 0, "Thieves", false, false) -- the quota got out past the practice guard
 
+assert(RoundRules.TakeoverMatch(0, 12) == 1, "facing the figure's way shows all of its look")
+assert(RoundRules.TakeoverMatch(12, 12) == 1, "the whole green arc counts")
+assert(RoundRules.TakeoverMatch(96, 12) == 0.5, "half way round shows half")
+assert(RoundRules.TakeoverMatch(180, 12) == 0, "facing away shows none")
+
 print("Round rules hold")
