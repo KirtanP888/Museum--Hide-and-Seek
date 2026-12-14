@@ -15,6 +15,10 @@ local TITLES = {
 	PostGame = "ROUND OVER",
 }
 local ROLES = { Guards = "You are a GUARD", Thieves = "You are a THIEF" }
+local GETAWAY: { [string]: string } = {
+	Guards = "GETAWAY! Stop a carrier",
+	Thieves = "GETAWAY! Take the loot to an exit",
+}
 local LOADOUT_NAMES = {
 	WideBeam = "Wide-Beam",
 	Spotlight = "Spotlight",
@@ -86,12 +90,13 @@ end
 
 RunService.Heartbeat:Connect(function()
 	local state = workspace:GetAttribute("RoundState")
-	gui.Enabled = state ~= nil
+	gui.Enabled = state ~= nil and not localPlayer:GetAttribute("IntroPlaying")
 	if not state then
 		return
 	end
 	local endsAt = workspace:GetAttribute("RoundEndsAt")
 	local left = endsAt and math.max(0, math.ceil(endsAt - workspace:GetServerTimeNow()))
+	local getaway = state == "InGame" and workspace:GetAttribute("Getaway") == true
 	local sweeping = state == "InGame" and left ~= nil and left <= SWEEP_TIME
 
 	local alarm = workspace:GetServerTimeNow() < (workspace:GetAttribute("AlarmEndsAt") or 0)
@@ -110,7 +115,13 @@ RunService.Heartbeat:Connect(function()
 		clock.Text = clockText
 	end
 	clock.TextColor3 = if alarm or sweeping then RED else WHITE
-	local detailText = if left then getDetail(state) else getWaitingText()
+	local team = localPlayer.Team
+	local detailText = if getaway
+		then (team and GETAWAY[team.Name]) or "GETAWAY! Thieves can win now"
+		elseif left then getDetail(state)
+		else getWaitingText()
+	detail.TextColor3 = if getaway then Color3.fromRGB(255, 220, 145) else WHITE
+	panel.BackgroundColor3 = if getaway then Color3.fromRGB(99, 23, 30) else Color3.fromRGB(18, 20, 26)
 	if detail.Text ~= detailText then
 		detail.Text = detailText
 	end

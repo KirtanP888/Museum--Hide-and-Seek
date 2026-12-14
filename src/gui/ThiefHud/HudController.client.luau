@@ -1,7 +1,7 @@
 --!strict
 -- The thief's HUD, shown while the player is on the Thieves team. It only displays state owned elsewhere:
--- "Stamina", "CarryValue" and "CarryWeight" on the player, "Pose" on the character, and "MoneyEscaped", "MoneyNeeded"
--- and "TimeRemaining" (seconds) on Workspace, which read "--" until something sets them.
+-- "Stamina", "CarryValue", "CarryWeight" and "GuardCloseness" on the player, "Pose" on the character and the
+-- "MoneyEscaped" and "MoneyNeeded" quota on Workspace. RoundClient owns the clock.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -97,18 +97,21 @@ local bagText = Ui.create("TextLabel", { -- what the thief carries: its value, a
 	Size = UDim2.fromOffset(250, 54),
 	BackgroundTransparency = 1,
 	FontFace = FONT,
-	TextSize = 21,
+	TextScaled = true,
+	TextWrapped = false,
 	TextColor3 = TEXT,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	RichText = true,
 	Parent = topLeft,
 })
 
+Instance.new("UITextSizeConstraint", bagText).MaxTextSize = 21
+
 local perkText = pointedPanel(topLeft, 24, 138, 300, 50, "Right") -- the lobby perk: uses left, or what it does
 perkText.TextSize = 21 -- "walk past sensors" is cut off at the panels' 25
 
 local topRight = anchored(1, 0, Vector2.new(400, 140))
-local timeRemaining = pointedPanel(topRight, 36, 12, 340, 50, "Left")
+local objective = pointedPanel(topRight, 36, 12, 340, 50, "Left")
 
 local bottom = anchored(0.5, 1, Vector2.new(700, 286))
 local staminaText = pointedPanel(bottom, 0, 206, 350, 50, "Left")
@@ -146,18 +149,6 @@ for i = 1, SEGMENTS do
 	fill.ZIndex = 2
 	segments[i] = { fill = fill, from = from, to = to }
 end
-
-local gaugeText = Ui.create("TextLabel", {
-	Position = UDim2.fromOffset(32, 242),
-	Size = UDim2.fromOffset(220, 26),
-	BackgroundTransparency = 1,
-	FontFace = FONT,
-	TextSize = 20,
-	TextColor3 = TEXT,
-	RichText = true,
-	ZIndex = 3,
-	Parent = disc,
-})
 
 -- Status icon: a figure standing like a statue while posing and running otherwise.
 local FIGURE = Color3.fromRGB(176, 179, 186)
@@ -229,15 +220,14 @@ local function updateStamina()
 			)
 		end
 	end
-	local text = `STAMINA: <font color="{ACCENT}">{math.ceil(fraction * 100)}%</font>`
-	staminaText.Text = text
-	gaugeText.Text = text
+	staminaText.Text = `STAMINA: <font color="{ACCENT}">{math.ceil(fraction * 100)}%</font>`
 end
 
 local function updatePose()
 	local character = player.Character
-	local posing = character ~= nil and character:GetAttribute("Pose") ~= nil
-	poseText.Text = `POSE: <font color="{ACCENT}">{if posing then "STATIC" else "MOVING"}</font>`
+	local pose = character and character:GetAttribute("Pose")
+	local posing = pose ~= nil
+	poseText.Text = `POSE: <font color="{ACCENT}">{if posing then string.upper(pose) else "MOVING"}</font>`
 	for _, limb in limbs do
 		local angles = if posing then limb.static else limb.moving
 		swing(limb.lower, swing(limb.upper, limb.joint, angles[1]), angles[2])
@@ -247,14 +237,18 @@ end
 local function updateObjectives()
 	local escaped, needed = workspace:GetAttribute("MoneyEscaped"), workspace:GetAttribute("MoneyNeeded")
 	artifacts.Text = `{if escaped then Loot.money(escaped) else "--"} / {if needed then Loot.money(needed) else "--"}`
-	local seconds = workspace:GetAttribute("TimeRemaining")
-	local clock = if seconds then string.format("%02d:%02d", seconds // 60, seconds % 60) else "--:--"
-	timeRemaining.Text = `TIME REMAINING: {clock}`
+	-- Mirror the heartbeat for players playing without sound, without giving away a direction.
+	local nearby = (player:GetAttribute("GuardCloseness") or 0) > 0
+	objective.Text = if nearby
+		then "GUARD NEARBY"
+		elseif player:GetAttribute("Carrying") then "FIND AN EXIT"
+		else "FIND LOOT"
+	objective.TextColor3 = if nearby then Color3.fromRGB(255, 160, 105) else TEXT
 end
 
 local function updateBag()
 	local value, weight = player:GetAttribute("CarryValue") or 0, player:GetAttribute("CarryWeight") or 0
-	local heavy = if Loot.canSprint(weight) then "" else "  (no running)"
+	local heavy = if Loot.canSprint(weight) then "" else "  WALK ONLY"
 	bagText.Text = `{Loot.money(value)}  <font color="{ACCENT}">{weight}/{Loot.MAX_CARRY}</font>{heavy}`
 end
 
@@ -304,8 +298,8 @@ end
 local function updateRole()
 	local thief = player.Team ~= nil and player.Team.Name == "Thieves"
 	-- The intro cutscene has the screen to itself.
-	gui.Enabled = thief and workspace:GetAttribute("RoundState") ~= "Cutscene"
-	-- The player list sits where the time panel goes.
+	gui.Enabled = thief and workspace:GetAttribute("RoundState") == "InGame" and not player:GetAttribute("IntroPlaying")
+	-- The player list sits where the objective panel goes.
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not thief)
 end
 
@@ -319,9 +313,12 @@ end
 StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 
 player:GetAttributeChangedSignal("Stamina"):Connect(updateStamina)
-for _, attribute in { "MoneyEscaped", "MoneyNeeded", "TimeRemaining" } do
+for _, attribute in { "MoneyEscaped", "MoneyNeeded" } do
 	workspace:GetAttributeChangedSignal(attribute):Connect(updateObjectives)
 end
+player:GetAttributeChangedSignal("Carrying"):Connect(updateObjectives)
+player:GetAttributeChangedSignal("GuardCloseness"):Connect(updateObjectives)
+player:GetAttributeChangedSignal("IntroPlaying"):Connect(updateRole)
 player:GetAttributeChangedSignal("CarryValue"):Connect(updateBag)
 player:GetAttributeChangedSignal("CarryWeight"):Connect(updateBag)
 updateBag()
