@@ -406,7 +406,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T126. Thief distraction item
 - **Status:** BLOCKED · **Owner:** Claude (Code, this session) · **Added:** 2026-12-13 · **Depends on:** T91
-- **Locks:** src/storage/Distraction/ (new), src/server/RoundManager.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
+- **Locks:** src/storage/Distraction/ (new), src/server/RoundManager.luau, src/client/RoundClient.client.luau, src/gui/ThiefHud/HudController.client.luau, studio/build_lobby.luau (thief plinth), docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
 - **Next:** Code in: Noise Canister tool (`storage/Distraction`), pops after it settles and pings guards 3 times. No lobby plinth yet, so no player can pick it: add a 6th thief plinth in `studio/build_lobby.luau` (the thief wall spacing needs a decision), then Rojo sync and a two-client Studio check that a guard walks to the bang.
 - **Next:** A cheap throwable that makes a noise and pulls guards for a few seconds.
 - Details: [docs/tasks/T126.md](docs/tasks/T126.md)
@@ -438,7 +438,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T131.md](docs/tasks/T131.md)
 
 ### T132. Ready-up countdown in the lobby
-- **Status:** OPEN · **Owner:** (none) · **Added:** 2026-12-13
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, this session) · **Added:** 2026-12-13
+- **Locks:** src/server/ReadyService.luau (new), src/client/ReadyClient.client.luau (new), src/shared/SetReady.model.json (new), src/server/RoundManager.luau, docs/CONTRACTS.md · since 2026-12-13 (Claude, this session)
 - **Next:** Show who is ready and start a countdown when enough players are ready. Not started (2026-12-13): needs decisions first (what counts as ready, and whether the 30 s intermission timer stays), and the lobby sign needs a rebuild.
 - Details: [docs/tasks/T132.md](docs/tasks/T132.md)
 
