@@ -675,3 +675,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** new CollectionService tag `DroppedLoot`; see docs/CONTRACTS.md
 - **Studio Sync Needed:** yes: Rojo sync. HelpClient and Tutorial also have #112 drafts there
 - **Left over:** no real third player, gamepad, real phone or live test; #112 will need these help and tutorial lines merged
+
+### 2026-12-14 23:09 · T150 and shared-place sync · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** synced all merged work to the shared place and ran the T150 lobby builder (snapshot still to do)
+- **Files Changed:** STATUS.md, TASKS.md, docs/tasks/T150.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no, except HelpClient and Tutorial: the place keeps the #112 drafts, without T164's two new lines
+- **Left over:** merge or close #112, then sync those two; re-export `studio/MuseumHeist.rbxl`; not published

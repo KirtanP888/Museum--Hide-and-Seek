@@ -311,7 +311,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T150. Improve the lobby
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Merged. Left: run `studio/build_lobby.luau` in the shared place and re-export the snapshot. Waits for Cbas Codex's Studio lock (retaken 22:20 on 12-14). The same session should sync everything merged on 12-14 (T142–T160), but not over the unmerged #112 drafts in the place: merge or close #112 first.
+- **Next:** Lobby built in the shared place and everything merged on 12-14 synced there (#112 drafts kept). Left: re-export the snapshot (needs Ben's OK to download) and check the phone frame rate.
 - Details: [docs/tasks/T150.md](docs/tasks/T150.md)
 
 ### T151. Rain sound: quieter and muffled

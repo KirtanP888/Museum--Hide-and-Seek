@@ -11,7 +11,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
 | Cbas Codex | T161 tested, T159 code only, T158 done, T156 partial | [#114](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/114), #112 | 2026-12-14 22:45 | Both drafts in shared Studio. Tests closed. Preserve during sync. No locks. |
-| Ben's Claude | T42, T99, T102, T103, T83 sounds and T106 phone checks done; T118 first slice in draft #96 | `main` | 2026-12-13 | Shared place scripts match `main`. The `.rbxl` snapshot is older. Not published. No locks |
+| Ben's Claude | T162–T166 done, T150 lobby built in the place; snapshot not re-exported | `main` | 2026-12-14 | Shared place matches `main`, except six scripts that hold the #112 drafts. Not published. No locks |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T141 done, T142–147 handed off | `codex/round-followup` | 2026-12-14 | Private v162 published, nine offers on sale. Resume draft #104. No locks. |
 
@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Claude (Code, Ben's session) | 2026-12-14 23:05 | Sync merged work (keeping #112 drafts) and build the T150 lobby. No publish. |
+| Roblox Studio (shared place) | — | — | — |
 | Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked
