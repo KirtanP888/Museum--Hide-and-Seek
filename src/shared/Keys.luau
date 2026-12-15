@@ -61,6 +61,7 @@ Keys.SETTINGS = {
 	{ name = "ReducedMotion", label = "Reduce flashing and shake" },
 	{ name = "LargeText", label = "Larger text" },
 	{ name = "SoundOff", label = "Mute sounds" },
+	{ name = "MusicOff", label = "Mute music" },
 }
 Keys.SettingRemote = "SetSetting"
 

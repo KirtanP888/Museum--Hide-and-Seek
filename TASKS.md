@@ -327,27 +327,23 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T150.md](docs/tasks/T150.md)
 
 ### T151. Rain sound: quieter and muffled
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/shared/SoundBank.luau, src/server/TensionEvents.luau, src/server/ArtifactService.luau, src/client/ThiefAudio.client.luau, src/client/MusicClient.client.luau, src/client/SoundSetting.client.luau, src/shared/Keys.luau, docs/CONTRACTS.md, docs/tasks/T151.md · since 2026-12-14 21:17 (Claude, Ben's session)
-- **Next:** Lower the rain volume a lot (start at about 40% of today's 0.25) and add a muffled feel: a `SoundService`…
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done; Kirtan can tune the volume and filter constants.
 - Details: [docs/tasks/T151.md](docs/tasks/T151.md)
 
 ### T152. Quiet background music
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/shared/SoundBank.luau, src/server/TensionEvents.luau, src/server/ArtifactService.luau, src/client/ThiefAudio.client.luau, src/client/MusicClient.client.luau, src/client/SoundSetting.client.luau, src/shared/Keys.luau, docs/CONTRACTS.md, docs/tasks/T152.md · since 2026-12-14 21:17 (Claude, Ben's session)
-- **Next:** Pick a quiet, loopable track licensed for Roblox (Creator Store audio). Do not use a track you cannot ver…
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done; worth a listen.
 - Details: [docs/tasks/T152.md](docs/tasks/T152.md)
 
 ### T153. Glass-breaking sound when someone steals an item
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/shared/SoundBank.luau, src/server/TensionEvents.luau, src/server/ArtifactService.luau, src/client/ThiefAudio.client.luau, src/client/MusicClient.client.luau, src/client/SoundSetting.client.luau, src/shared/Keys.luau, docs/CONTRACTS.md, docs/tasks/T153.md · since 2026-12-14 21:17 (Claude, Ben's session)
-- **Next:** Add a glass-and-vase-break sound to the bank (a verified Roblox audio id, or ask Kirtan for one).…
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done.
 - Details: [docs/tasks/T153.md](docs/tasks/T153.md)
 
 ### T154. Thief heartbeat: only when a guard is close, faster the closer
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/shared/SoundBank.luau, src/server/TensionEvents.luau, src/server/ArtifactService.luau, src/client/ThiefAudio.client.luau, src/client/MusicClient.client.luau, src/client/SoundSetting.client.luau, src/shared/Keys.luau, docs/CONTRACTS.md, docs/tasks/T154.md · since 2026-12-14 21:17 (Claude, Ben's session)
-- **Next:** Thieves only (never guards, never spectators). It starts when a guard is within a set range (one constant…
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done.
 - Details: [docs/tasks/T154.md](docs/tasks/T154.md)
 
 ### T155. More good loot on the second floor

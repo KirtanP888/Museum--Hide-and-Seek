@@ -77,7 +77,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `DataReady` | player | `server/PlayerDataService.luau` |
 | `TutorialSeen` | player (`true` once the tutorial is done; also set locally by `client/Tutorial.client.luau`) | `server/PlayerDataService.luau` |
 | `ReplayTutorial` | localPlayer (client only; a new value replays the tutorial) | `client/HelpClient.client.luau` |
-| `ReducedMotion`, `LargeText`, `SoundOff` | player (`true` or nil; names in `Keys.SETTINGS`) | `server/PlayerDataService.luau` |
+| `ReducedMotion`, `LargeText`, `SoundOff`, `MusicOff` | player (`true` or nil; names in `Keys.SETTINGS`) | `server/PlayerDataService.luau` |
 | `DisabledUntil` | camera | `server/CameraSabotage.luau` |
 | `EquippedFlair` | player | `server/PlayerDataService.luau` |
 | `EquippedFlashlight` | player | `server/PlayerDataService.luau` |

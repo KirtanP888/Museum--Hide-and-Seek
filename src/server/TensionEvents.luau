@@ -27,6 +27,7 @@ local FLASH_HOLD = 0.4 -- seconds at full brightness
 local FLASH_FADE = 1
 local STORM_CLOCK_TIME = 0
 local RAIN_FADE = 2 -- seconds the rain takes to die away at the end
+local RAIN_MUFFLE = -24 -- decibels taken off the rain's high end (and a third of that off the middle)
 
 local SWEEP_TIME = 60 -- seconds left when the alarm starts
 local SWEEP_PERIOD = 2
@@ -35,7 +36,7 @@ local SWEEP_THIEF_DRAIN = 1.15
 
 local GETAWAY_PERIOD = 0.9 -- seconds per red pulse
 
-local HEARTBEAT_RANGE = 25 -- studs from a guard at which a thief starts to hear their own heart
+local HEARTBEAT_RANGE = 40 -- studs from a guard at which a thief starts to hear their own heart
 local PROXIMITY_TICK = 0.1 -- seconds between checks
 local CLOSENESS_STEP = 0.02 -- publish only changes this large, so the attribute doesn't spam replication
 
@@ -98,6 +99,9 @@ function TensionEvents.Start(guards: { Instance }, isStorm: boolean, endsAt: num
 	if rain then
 		-- AmbientAudio clears every round sound just after this; the rain is stopped below instead.
 		CollectionService:RemoveTag(rain, SoundBank.ROUND_TAG)
+		local muffle = Instance.new("EqualizerSoundEffect")
+		muffle.HighGain, muffle.MidGain, muffle.LowGain = RAIN_MUFFLE, RAIN_MUFFLE / 3, 0
+		muffle.Parent = rain
 		rain:Play()
 	end
 
