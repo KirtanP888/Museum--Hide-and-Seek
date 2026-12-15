@@ -172,7 +172,8 @@ local function drawScreen(floor: CFrame, turn: number, dt: number)
 		local word = if touch then "TURN" else `[{key}]`
 		turnHint.Text = if left then `◀ {word}` else `{word} ▶`
 		turnHint.TextSize = textSize
-		local side = middle + Vector2.new((if left then -1 else 1) * (radius + textSize * 2.5), 0)
+		-- Beside the ring, or inside it on a phone, where the buttons are beside it.
+		local side = middle + Vector2.new(if touch then 0 else (if left then -1 else 1) * (radius + textSize * 2.5), 0)
 		turnHint.Position = UDim2.fromOffset(side.X, side.Y)
 	end
 	poseHint.Visible = aligned and not locked and player:GetAttribute("BlendPoseMatch") == false
