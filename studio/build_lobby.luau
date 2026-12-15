@@ -16,6 +16,12 @@ local GOLD = Color3.fromRGB(212, 175, 85)
 local TEAL = Color3.fromRGB(38, 110, 118)
 local CORAL = Color3.fromRGB(222, 104, 84)
 local CREAM = Color3.fromRGB(245, 240, 228)
+-- The grand finish (T169): marble, gold and red velvet
+local MARBLE_WHITE = Color3.fromRGB(236, 232, 224)
+local MARBLE_DARK = Color3.fromRGB(46, 44, 50)
+local PLASTER = Color3.fromRGB(240, 232, 214)
+local VELVET = Color3.fromRGB(140, 24, 40)
+local PANEL_GREEN = Color3.fromRGB(38, 78, 64)
 
 local old = workspace:FindFirstChild("Lobby")
 if old then
@@ -73,8 +79,18 @@ end
 
 -- Shell
 local T = 1
-part(shell, "Floor", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, -0.5, 0, OAK, Enum.Material.WoodPlanks)
-part(shell, "Ceiling", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, HEIGHT + 0.5, 0, BLACK)
+-- A checker of white and black marble tiles over a dark base, so no two faces share a plane
+part(shell, "FloorBase", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, -0.6, 0, MARBLE_DARK, Enum.Material.Marble)
+local TILE = 8
+for i = 0, WIDTH / TILE - 1 do
+	for j = 0, DEPTH / TILE - 1 do
+		local color = if (i + j) % 2 == 0 then MARBLE_WHITE else MARBLE_DARK
+		local x, z = -WIDTH / 2 + TILE / 2 + i * TILE, -DEPTH / 2 + TILE / 2 + j * TILE
+		part(shell, "FloorTile", Vector3.new(TILE, 0.2, TILE), x, -0.1, z, color, Enum.Material.Marble).Reflectance =
+			0.08
+	end
+end
+part(shell, "Ceiling", Vector3.new(WIDTH + 2 * T, 1, DEPTH + 2 * T), 0, HEIGHT + 0.5, 0, PLASTER)
 part(shell, "WallNorth", Vector3.new(WIDTH + 2 * T, HEIGHT, T), 0, HEIGHT / 2, -(DEPTH + T) / 2, WALL)
 part(shell, "WallSouth", Vector3.new(WIDTH + 2 * T, HEIGHT, T), 0, HEIGHT / 2, (DEPTH + T) / 2, WALL)
 -- The side walls, each with a doorway to its wing
@@ -777,3 +793,252 @@ if template then
 	template:Destroy() -- the default template's spawn, inside the museum
 end
 lobby.Parent = workspace
+
+-- The grand finish (T169) ---------------------------------------------------------------------------------------
+-- Built last, from the room's own numbers, and every piece that could land on something already in the hall is
+-- skipped if it would (so the stations, shelves and signs keep their places).
+local overlap = OverlapParams.new()
+overlap.FilterType = Enum.RaycastFilterType.Include
+overlap.FilterDescendantsInstances = { lobby }
+local function free(x, y, z, size)
+	local at = ORIGIN * CFrame.new(x, FLOOR + y, z)
+	return #workspace:GetPartBoundsInBox(at, size, overlap) == 0
+end
+local function trim(name, size, x, y, z)
+	return part(shell, name, size, x, y, z, GOLD, Enum.Material.Metal)
+end
+local function pillar(parent, name, diameter, height, x, y, z, color, material)
+	local p = part(
+		parent,
+		name,
+		Vector3.new(height, diameter, diameter),
+		x,
+		y,
+		z,
+		color,
+		material,
+		CFrame.Angles(0, 0, math.pi / 2)
+	)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+-- Marble walls, a gold cornice and a dark green marble dado with a gold rail
+for _, wall in shell:GetChildren() do
+	if wall.Name:sub(1, 4) == "Wall" then
+		wall.Material, wall.Reflectance = Enum.Material.Marble, 0.03
+	end
+end
+trim("Cornice", Vector3.new(WIDTH, 1.2, 0.7), 0, HEIGHT - 0.6, -DEPTH / 2 + 0.35)
+trim("Cornice", Vector3.new(WIDTH, 1.2, 0.7), 0, HEIGHT - 0.6, DEPTH / 2 - 0.35)
+for _, x in { -WIDTH / 2 + 0.35, WIDTH / 2 - 0.35 } do
+	trim("Cornice", Vector3.new(0.7, 1.2, DEPTH), x, HEIGHT - 0.6, 0)
+end
+local function dado(size: Vector3, x: number, z: number)
+	part(shell, "Dado", size, x, 1.75, z, PANEL_GREEN, Enum.Material.Marble).Reflectance = 0.05
+	local rail = size + Vector3.new(0.2, 0, 0.2)
+	trim("DadoRail", Vector3.new(rail.X, 0.25, rail.Z), x, 3.6, z)
+end
+dado(Vector3.new(WIDTH, 3.5, 0.25), 0, -DEPTH / 2 + 0.125)
+dado(Vector3.new(WIDTH, 3.5, 0.25), 0, DEPTH / 2 - 0.125)
+for _, x in { -WIDTH / 2 + 0.125, WIDTH / 2 - 0.125 } do
+	for _, run in { { -DEPTH / 2, DOOR_Z0 }, { DOOR_Z1, DEPTH / 2 } } do
+		dado(Vector3.new(0.25, 3.5, run[2] - run[1]), x, (run[1] + run[2]) / 2)
+	end
+end
+
+-- Gold frames round the two doorways
+for _, side in { -1, 1 } do
+	local x = side * (WIDTH / 2 - 0.3)
+	for _, z in { DOOR_Z0 + 0.4, DOOR_Z1 - 0.4 } do
+		trim("DoorPost", Vector3.new(0.6, DOOR_HEIGHT, 0.8), x, DOOR_HEIGHT / 2, z)
+	end
+	trim("DoorLintel", Vector3.new(0.6, 0.8, DOOR_Z1 - DOOR_Z0), x, DOOR_HEIGHT + 0.4, (DOOR_Z0 + DOOR_Z1) / 2)
+end
+
+-- Coffered ceiling: cream beams with a gold edge, between the light panels
+for _, x in { -WIDTH / 2, -24, 0, 24, WIDTH / 2 } do
+	part(shell, "CofferBeam", Vector3.new(1.4, 1.2, DEPTH), x, HEIGHT - 0.6, 0, PLASTER)
+	trim("CofferEdge", Vector3.new(1.7, 0.2, DEPTH), x, HEIGHT - 1.3, 0)
+end
+for _, z in { -DEPTH / 2, -12, 12, DEPTH / 2 } do
+	part(shell, "CofferBeam", Vector3.new(WIDTH, 1.2, 1.4), 0, HEIGHT - 0.6, z, PLASTER)
+	trim("CofferEdge", Vector3.new(WIDTH, 0.2, 1.7), 0, HEIGHT - 1.3, z)
+end
+
+-- Columns with a base and a gold capital, in two rows
+local COLUMN_X = { -20, 20 }
+local COLUMN_Z = { -27, -9, 9, 27 }
+for _, x in COLUMN_X do
+	for _, z in COLUMN_Z do
+		if free(x, HEIGHT / 2, z, Vector3.new(4.2, HEIGHT - 1, 4.2)) then
+			local column = folder("Column")
+			column.Parent = decor
+			local base =
+				part(column, "Plinth", Vector3.new(3.8, 1.2, 3.8), x, 0.6, z, MARBLE_WHITE, Enum.Material.Marble)
+			base.Reflectance = 0.08
+			trim("Torus", Vector3.new(3.2, 0.4, 3.2), x, 1.4, z).Parent = column
+			pillar(column, "Shaft", 2.4, HEIGHT - 4, x, HEIGHT / 2, z, MARBLE_WHITE, Enum.Material.Marble).Reflectance =
+				0.08
+			trim("Torus", Vector3.new(3.2, 0.4, 3.2), x, HEIGHT - 2.6, z).Parent = column
+			part(column, "Capital", Vector3.new(4, 1.4, 4), x, HEIGHT - 1.7, z, GOLD, Enum.Material.Metal)
+		end
+	end
+end
+
+-- A red velvet runner from the doors to the vote board, with a gold edge, and the old spawn rug made to match
+rug.Color, rug.Material = VELVET, Enum.Material.Fabric
+local function runner(z0: number, z1: number)
+	local length, z = math.abs(z1 - z0), (z0 + z1) / 2
+	local carpet = part(decor, "Runner", Vector3.new(8, 0.08, length), 0, 0.04, z, VELVET, Enum.Material.Fabric)
+	carpet.CanCollide = false
+	for _, dx in { -4.15, 4.15 } do
+		local edge = part(decor, "RunnerEdge", Vector3.new(0.3, 0.12, length), dx, 0.06, z, GOLD, Enum.Material.Metal)
+		edge.CanCollide = false
+	end
+end
+runner(DEPTH / 2 - 2, 14)
+runner(2, -DEPTH / 2 + 8)
+
+-- Brass posts and velvet rope along the runner
+local function post(x: number, z: number)
+	pillar(decor, "StanchionBase", 1.2, 0.3, x, 0.15, z, GOLD, Enum.Material.Metal)
+	pillar(decor, "StanchionPost", 0.35, 3, x, 1.8, z, GOLD, Enum.Material.Metal)
+	local top = part(decor, "StanchionTop", Vector3.one * 0.6, x, 3.4, z, GOLD, Enum.Material.Metal)
+	top.Shape = Enum.PartType.Ball
+end
+for _, run in { { DEPTH / 2 - 4, 16 }, { 0, -DEPTH / 2 + 10 } } do
+	for _, dx in { -5.5, 5.5 } do
+		local posts = {}
+		for z = run[1], run[2], if run[1] > run[2] then -6 else 6 do
+			table.insert(posts, z)
+		end
+		for i, z in posts do
+			post(dx, z)
+			if posts[i + 1] then
+				local length = math.abs(posts[i + 1] - z)
+				local middle = (z + posts[i + 1]) / 2
+				local rope =
+					part(decor, "Rope", Vector3.new(length, 0.18, 0.18), dx, 2.9, middle, VELVET, Enum.Material.Fabric)
+				rope.Shape = Enum.PartType.Cylinder
+				rope.CFrame = ORIGIN * CFrame.new(dx, FLOOR + 2.9, middle) * CFrame.Angles(0, math.pi / 2, 0)
+				rope.CanCollide = false
+			end
+		end
+	end
+end
+
+-- Chandeliers on the centre line and over each side aisle
+local function chandelier(x: number, z: number)
+	local group = folder("Chandelier")
+	group.Parent = decor
+	local top = HEIGHT - 1.2
+	local y = top - 5
+	part(group, "Chain", Vector3.new(0.25, 5, 0.25), x, top - 2.5, z, GOLD, Enum.Material.Metal)
+	pillar(group, "RingLarge", 5.6, 0.4, x, y, z, GOLD, Enum.Material.Metal)
+	pillar(group, "RingSmall", 3.2, 0.4, x, y + 1.6, z, GOLD, Enum.Material.Metal)
+	part(group, "Spine", Vector3.new(0.4, 1.8, 0.4), x, y + 0.8, z, GOLD, Enum.Material.Metal)
+	for i = 0, 7 do
+		local angle = i * math.pi / 4
+		local dx, dz = math.cos(angle) * 2.8, math.sin(angle) * 2.8
+		part(group, "Candle", Vector3.new(0.3, 0.8, 0.3), x + dx, y + 0.6, z + dz, CREAM)
+		local flame = part(
+			group,
+			"Flame",
+			Vector3.one * 0.5,
+			x + dx,
+			y + 1.25,
+			z + dz,
+			Color3.fromRGB(255, 226, 160),
+			Enum.Material.Neon
+		)
+		flame.Shape = Enum.PartType.Ball
+	end
+	local lamp = Instance.new("PointLight")
+	lamp.Color = Color3.fromRGB(255, 226, 170)
+	lamp.Brightness = 0.8
+	lamp.Range = 36
+	lamp.Shadows = false
+	lamp.Parent = group:FindFirstChild("RingSmall")
+end
+for _, spot in { { 0, -27 }, { 0, 24 }, { -32, 0 }, { 32, 0 } } do
+	chandelier(spot[1], spot[2])
+end
+
+-- Wall sconces and big framed paintings, only where the wall is clear
+local function sconce(x: number, z: number, facing: number, side: boolean)
+	local depth = 0.5
+	local size = if side then Vector3.new(depth, 1.4, 0.7) else Vector3.new(0.7, 1.4, depth)
+	if not free(x, 8, z, size + Vector3.new(0.4, 0.4, 0.4)) then
+		return
+	end
+	local group = folder("Sconce")
+	group.Parent = decor
+	local wallX, wallZ = if side then x - facing * 0.1 else x, if side then z else z - facing * 0.1
+	part(group, "Bracket", size, wallX, 8, wallZ, GOLD, Enum.Material.Metal)
+	local flameX, flameZ = if side then x + facing * 0.5 else x, if side then z else z + facing * 0.5
+	local flame = part(
+		group,
+		"Flame",
+		Vector3.new(0.5, 0.9, 0.5),
+		flameX,
+		8.9,
+		flameZ,
+		Color3.fromRGB(255, 214, 140),
+		Enum.Material.Neon
+	)
+	flame.Shape = Enum.PartType.Ball
+end
+for _, x in { -14, 14, -30, 30 } do
+	sconce(x, -DEPTH / 2 + 0.6, 1, false)
+	sconce(x, DEPTH / 2 - 0.6, -1, false)
+end
+for _, z in { -32, 32 } do
+	sconce(-WIDTH / 2 + 0.6, z, 1, true)
+	sconce(WIDTH / 2 - 0.6, z, -1, true)
+end
+
+local PAINTINGS = {
+	{ Color3.fromRGB(246, 196, 120), Color3.fromRGB(70, 96, 140), Color3.fromRGB(44, 62, 50) }, -- a sunset over hills
+	{ Color3.fromRGB(150, 190, 220), Color3.fromRGB(232, 232, 236), Color3.fromRGB(60, 90, 70) }, -- a bright day
+	{ Color3.fromRGB(40, 40, 90), Color3.fromRGB(220, 180, 90), Color3.fromRGB(20, 20, 40) }, -- a night scene
+	{ Color3.fromRGB(190, 90, 70), Color3.fromRGB(244, 214, 160), Color3.fromRGB(90, 50, 50) }, -- a warm evening
+}
+local function painting(x: number, z: number, facing: number, kind: { Color3 })
+	local width, height = 7, 5
+	local size = Vector3.new(width + 1, height + 1, 0.8)
+	if not free(x, 12, z + facing * 0.4, size) then
+		return
+	end
+	local group = folder("Painting")
+	group.Parent = decor
+	part(group, "Frame", Vector3.new(width + 1, height + 1, 0.4), x, 12, z, GOLD, Enum.Material.Metal)
+	local canvas = part(group, "Canvas", Vector3.new(width, height, 0.2), x, 12, z + facing * 0.25, kind[3])
+	local gui = surface(canvas, if facing > 0 then Enum.NormalId.Back else Enum.NormalId.Front)
+	gui.LightInfluence = 0.2
+	local sky = Instance.new("Frame")
+	sky.Size = UDim2.fromScale(1, 0.65)
+	sky.BorderSizePixel = 0
+	sky.BackgroundColor3 = Color3.new(1, 1, 1)
+	sky.Parent = gui
+	Instance.new("UIGradient", sky).Color = ColorSequence.new(kind[2], kind[1])
+	local sun = Instance.new("Frame")
+	sun.Position, sun.Size = UDim2.fromScale(0.62, 0.3), UDim2.fromScale(0.14, 0.2)
+	sun.AnchorPoint = Vector2.new(0, 0.5)
+	sun.BorderSizePixel = 0
+	sun.BackgroundColor3 = Color3.fromRGB(255, 240, 200)
+	sun.Parent = gui
+	Instance.new("UICorner", sun).CornerRadius = UDim.new(0.5, 0)
+	local hills = Instance.new("Frame")
+	hills.Position, hills.Size = UDim2.fromScale(0, 0.62), UDim2.fromScale(1, 0.38)
+	hills.BorderSizePixel = 0
+	hills.BackgroundColor3 = kind[3]
+	hills.Parent = gui
+end
+local index = 0
+for _, wall in { { -DEPTH / 2 + 0.5, 1 }, { DEPTH / 2 - 0.5, -1 } } do
+	for _, x in { -30, 30, -14, 14 } do
+		index += 1
+		painting(x, wall[1], wall[2], PAINTINGS[(index - 1) % #PAINTINGS + 1])
+	end
+end

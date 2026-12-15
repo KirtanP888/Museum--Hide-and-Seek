@@ -830,3 +830,10 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** `MapInput.Toggle` keyboard binding B to M (the binding is not listed in docs/CONTRACTS.md by letter, so no table row changed)
 - **Studio Sync Needed:** yes: Rojo sync for HudController and MapInput (new binding). No rebuild
 - **Left over:** T104/T105 not seen in a round. Z-fight scan: 15,576 block faces, 22 minor overlaps (8 atrium wall bottoms 5x1, 14 car park pole feet 0.9x0.9), lobby 0. Visible flicker Kirtan still sees is probably between Blender mesh pieces, which the scan does not cover; needs positions or screenshots. T150 snapshot re-export (Ben OK'd) not done yet
+### 2026-12-15 16:30 · T169 grand lobby · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T169 grand lobby built in the builder script (BLOCKED on a run in the shared place)
+- **Files Changed:** studio/build_lobby.luau, docs. A local copy of the snapshot only was used (scratchpad); the shared place was not touched
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: run `build_lobby.luau` in the shared place from the command bar in Edit mode, then re-export the snapshot
+- **Left over:** phone frame rate, a 2-player round, shared place
