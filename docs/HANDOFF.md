@@ -659,3 +659,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync (with everything else merged on 12-14)
 - **Left over:** not tried with two players, a skipped intro, or live
+
+### 2026-12-14 22:45 · T161 · Cbas Codex
+- **Agent:** Cbas Codex
+- **Task:** T161 guard-win camera and results (DONE in [draft #114](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/114), eebea30). CI passed.
+- **Files Changed:** `src/client/CatchReplay.client.luau`, `tests/catchReplay.luau`, `tests/rules.luau`, `docs/tasks/T161.md`, TASKS.md and STATUS.md.
+- **Contract Changes:** none
+- **Studio Sync Needed:** No for this fix. Shared draft holds CatchReplay from #114 and the six scripts from #112. Preserve both until reviewed. Other merged changes still need coordination. No builder, export or publication. Test clients and server closed.
+- **Left over:** Two-client tests passed for five catches after the fix, both skip roles, a quota win, timeout with hiding reveal, spectator return, lobby movement, vote prompts and a disconnect. No live, three-player or gamepad test. Recheck the older draft helicopter intro under T52. Asset 203785492 still warns. Graphify unavailable locally.

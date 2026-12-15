@@ -366,12 +366,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T160.md](docs/tasks/T160.md)
 
 ### T161. Guards win too: every player returns to the lobby and every camera is put back
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- **Files:** `src/client/CatchReplay.client.luau`
-- Locks: src/client/CatchReplay.client.luau, tests/rules.luau, tests/catchReplay.luau, docs/tasks/T161.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 22:27 (Cbas Codex)
-- **Goal:** Every player returns to the lobby with their own camera after any win. Keep Space skip working.
-- **Repro:** T160 follow-up. Two of four unskipped replays stuck in three two-player rounds, once per role. Both Space skips passed.
-- **Notes:** Combined the two T161 reports of the same guard-win failure. Kirtan’s full requirements remain in the task file. #111 plus the replay fix in Studio, preserving #112. Four guard wins and a quota win passed. Testing disconnect and timeout.
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** [Draft #114](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/114) ends the replay on time. CI passed. Two clients tested catches, skips, spectating, a quota win, timeout with reveal, a thief disconnect, lobby movement and both vote prompts. Preserve #112 and #114 during sync.
 - Details: [docs/tasks/T161.md](docs/tasks/T161.md)
 
 ### T162. No ping when a thief leaves camouflage or a statue, for any reason
