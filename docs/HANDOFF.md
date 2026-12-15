@@ -643,3 +643,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync (with everything else merged on 12-14)
 - **Left over:** skipping the replay with Space and a live server not tried
+
+### 2026-12-14 22:13 · T159, T158 and T156 first screens · Cbas Codex
+- **Agent:** Cbas Codex
+- **Task:** [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112) at 07b38c8. T159 code only, T158 done, T156 shop, guides and tutorial only.
+- **Files Changed:** CosmeticCatalogue, MonetizationService, LobbyShop, Theme, HelpClient, Tutorial, tests/catalogue, tests/receipts and the three task cards.
+- **Contract Changes:** none. ShopItems is the list for direct offers. No products created.
+- **Studio Sync Needed:** Six runtime scripts match #112 in the shared draft. Preserve those files during a main sync until reviewed. No builder, export or publication. Studio is free for the T150 owner. Other merged work, including #111, still needs a sync.
+- **Left over:** CI passed. Two clients got the correct guides, returned to the lobby after a forced catch and followed their current characters. Desktop and phone simulator captures saved. No physical phone or live-server test. Asset 203785492 reported a type mismatch. More T156 screens and visual sign-off remain. Graphify unavailable.
