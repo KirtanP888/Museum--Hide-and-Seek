@@ -29,14 +29,15 @@ local NOISE_TIME = 10 -- seconds a noise stays on the map and flashes its feed's
 local MAX_NOISES = 12 -- remembered at once
 
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
-local WHITE = Color3.fromRGB(236, 240, 246)
+-- The screen uses the shop's museum palette (sapphire felt, brass, cream); the bezel stays device grey.
+local WHITE = Color3.fromRGB(255, 247, 224)
 local ROOM_DARK = Color3.fromRGB(9, 11, 15)
-local SCREEN_BLUE = Color3.fromRGB(27, 37, 60)
+local SCREEN_BLUE = Color3.fromRGB(15, 34, 52)
 local EDGE = Color3.fromRGB(112, 116, 124)
-local BLUE = ColorSequence.new(Color3.fromRGB(78, 100, 142), Color3.fromRGB(38, 52, 84))
-local FLOOR = Color3.fromRGB(62, 78, 112)
-local OPEN_FLOOR = Color3.fromRGB(38, 50, 78) -- upstairs, a hall open to the floor below
-local GOLD = Color3.fromRGB(240, 190, 80)
+local BLUE = ColorSequence.new(Color3.fromRGB(46, 98, 170), Color3.fromRGB(24, 52, 79))
+local FLOOR = Color3.fromRGB(36, 66, 100)
+local OPEN_FLOOR = Color3.fromRGB(24, 45, 70) -- upstairs, a hall open to the floor below
+local GOLD = Color3.fromRGB(255, 208, 108)
 local CYAN = Color3.fromRGB(110, 215, 255)
 local NOISE_RED = Color3.fromRGB(200, 50, 45)
 local RED = ColorSequence.new(Color3.fromRGB(142, 84, 94), Color3.fromRGB(86, 46, 56))
@@ -253,7 +254,7 @@ end
 -- Status bar
 local statusBar = Ui.box(tablet, 0, 0, SCREEN.Width, 36, WHITE, 10)
 Ui.create("UIGradient", {
-	Color = ColorSequence.new(Color3.fromRGB(58, 76, 116), SCREEN_BLUE),
+	Color = ColorSequence.new(Color3.fromRGB(36, 81, 151), SCREEN_BLUE),
 	Rotation = 90,
 	Parent = statusBar,
 })
@@ -326,7 +327,7 @@ local function action(y: number, text: string, colors: ColorSequence): (TextButt
 	return holder, icon, caption, hint
 end
 
-local DARK = Color3.fromRGB(48, 60, 86)
+local DARK = Color3.fromRGB(24, 52, 79)
 
 local zoomButton, zoomIcon, _, zoomHint = action(44, "ZOOM", BLUE)
 stroke(Ui.box(zoomIcon, 4, 4, 23, 23, DARK, 12), WHITE, 3.5)

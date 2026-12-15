@@ -732,3 +732,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** no. Studio lock released. Not re-exported, not published
 - **Left over:** not played in a round after the sync; snapshot re-export needs Ben's OK. The older `rojo serve` (pid 56214) is still running
 
+### 2026-12-15 13:45 · T156 guard tablet · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T156 guard tablet screen colours restyled (rest of T156 stays OPEN)
+- **Files Changed:** src/gui/GuardTablet/CameraController.client.luau, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for CameraController. Not in the shared place
+- **Left over:** tab switching and a real museum feed not exercised, phone look, Kirtan's style review. BlendScore and ChestOpening not looked at
+
