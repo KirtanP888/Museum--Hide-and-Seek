@@ -860,3 +860,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** these nudges are place-only, so the next `Build.Museum()` undoes them: port the same 0.04 offset into `studio/museum/Shell.luau`/`Furnish.luau` before any rebuild. Worst rooms before: Atrium 15, Casts 17, Annexe 12, Echo 12, Modern 12, Explorers 10. 58 pairs remain (chained parts), mesh flicker like the wooden column and marble statue in Kirtan's screenshots untouched; needs the room names. Not looked at in a round
+
+### 2026-12-15 17:40 · Z-fight pass 2 (doorways, meshes) in the place · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** Kirtan: flicker is in the doorways. Widened the scan to MeshParts (axis-aligned bounding-box faces within 0.05 that point the same way and are exposed). 2,077 pairs before; three passes moved about 1,700 parts (the smaller of each pair, 0.04 studs per pass, up to 0.12) out along the face normal. 1,100 pairs remain, mostly large mesh bounding boxes that overlap without sharing a real surface. Excluded Exterior, ParkingLot, Surroundings. Saved; not published
+- **Files Changed:** none in the repo. Place only
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** place-only, so a `Build.Museum()` undoes it (port into the builder first). Not seen in a round; one still of the Portraits arch looks right. If anything looks wrong, the version before this pass is v198
