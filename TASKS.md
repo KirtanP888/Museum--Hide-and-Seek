@@ -269,46 +269,33 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Notes:** [PR #103](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/103) merged. Published v162 privately. Nine offers on sale at approved prices, four badges connected. See T141 for test scope.
 
 ### T142. Players stuck in the game after a round: send everyone back to the lobby
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/server/RoundManager.luau, docs/tasks/T142.md, docs/CONTRACTS.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 17:44 (Cbas Codex)
-- **Notes:** No outstanding unsaved work reported since v162. Verify source before syncing #104 for tests. No builder or publication.
-- **Next:** Reproduce it in a two-client round: find which end paths leave players behind (win, time out, last thief caugh…
-- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Two players returned to the lobby after catches, quota wins, timeout and guard departure. Tested practice and failed reloads. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T142.md](docs/tasks/T142.md)
 
 ### T143. Catch and caught moment: a message or animation says who you caught or who caught you
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/server/AccuseService.luau, src/client/CatchNotice.client.luau, src/shared/CatchNotice.model.json, docs/tasks/T143.md · since 2026-12-14 17:44 (Cbas Codex)
-- **Next:** When a guard catches a thief, fire one server-to-client event to the guard and the caught thief (and a quieter…
-- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Both roles saw one animated notice with the correct names. Tested flashlight, statue accusation, practice guard and phone. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T143.md](docs/tasks/T143.md)
 
 ### T144. Guards: a slightly darker look
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/shared/LightingConfig.luau, docs/tasks/T144.md · since 2026-12-14 17:44 (Cbas Codex)
-- **Next:** Apply a client-only change for guards: slightly lower ambient and exposure, or a mild ColorCorrection and vign…
-- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Role swap and lobby exposure verified on desktop and simulated phone. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T144.md](docs/tasks/T144.md)
 
 ### T145. Guards have no stamina
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex · **Depends on:** T146
-- Locks: src/shared/ThiefController.luau, src/client/HelpClient.client.luau, docs/tasks/T145.md · since 2026-12-14 17:44 (Cbas Codex)
-- **Next:** Find where guards use stamina (sprint drain, any bar) and remove it for the guard role only: no drain, no bar,…
-- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
+- **Status:** DONE · **Owner:** Cbas Codex · **Depends on:** T146
+- **Result:** Guard sprint stayed at 25.6 with full stamina. Thieves tired and recovered. Keyboard and simulated touch passed. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T145.md](docs/tasks/T145.md)
 
 ### T146. Remove the special sprint animations
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: docs/tasks/T146.md · since 2026-12-14 17:44 (Cbas Codex)
-- **Next:** Find every sprint-only animation, effect and sound hook and remove them. Sprinting uses the normal run animati…
-- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Continue on `codex/round-followup`. Studio verification outstanding.
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Checked both roles in Studio. Sprint used the ordinary run tracks with no separate sound or animation hook. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T146.md](docs/tasks/T146.md)
 
 ### T147. Special round: a 1 in 10 chance, one item worth the whole quota, shown on the map to everyone
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex · **Depends on:** T142
-- Locks: src/shared/Loot.luau, src/server/MuseumSetup.luau, src/server/ArtifactService.luau, src/client/Minimap.client.luau, src/client/RoundClient.client.luau, tests/loot.luau, docs/tasks/T147.md · since 2026-12-14 17:44 (Cbas Codex)
-- **Next:** At round start roll 1 in 10 for a special round (server only, one constant for the chance). Test hook: a Works…
-- **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Pending implementation after T142.
+- **Status:** DONE · **Owner:** Cbas Codex · **Depends on:** T142
+- **Result:** Both maps tracked the Midnight Crown. Extraction, stand return and a $3,300 ordinary win after crown loss passed. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T147.md](docs/tasks/T147.md)
 
 ### T148. Wall blend works from any direction, not only with your back to the wall
@@ -363,12 +350,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T157.md](docs/tasks/T157.md)
 
 ### T158. How to play: replace the massive block with a short, readable guide
-- **Status:** OPEN · **Owner:** none · **Depends on:** T145, T148
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex · **Depends on:** T145, T148
+- Locks: src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, docs/tasks/T158.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 21:31 (Cbas Codex)
 - **Next:** Cut it to the essentials for each role: goal, three or four controls, one tip. About 5 short lines per ro…
 - Details: [docs/tasks/T158.md](docs/tasks/T158.md)
 
 ### T159. More cosmetics, including some only buyable with Robux
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex
+- Locks: src/shared/MuseumCosmetics.luau, src/server/MonetizationService.luau, tests/receipts.luau, tests/catalogue.luau, docs/tasks/T159.md · since 2026-12-14 21:31 (Cbas Codex)
+- **Notes:** Reserving new item data and direct purchase work first. T157 holds the main catalogue and shop. Wait for that release before integrating them.
 - **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
 - Details: [docs/tasks/T159.md](docs/tasks/T159.md)
 
