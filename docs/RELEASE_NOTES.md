@@ -22,6 +22,8 @@ The release targets Night at the Museum (universe 10784536876, place 92148171243
 | Night Shift | Developer product | 3746002466 | 199 |
 | Curator's Crown | Developer product | 3746002490 | 149 |
 | Royal Chest | Developer product | 3746002518 | 99 |
+| Starlight Trail | Developer product | 3746423164 | 249 |
+| Imperial Jade | Developer product | 3746423299 | 349 |
 
 All nine were created off sale, and the prices and IDs were read back from Roblox. Check T141 for activation and publication status.
 

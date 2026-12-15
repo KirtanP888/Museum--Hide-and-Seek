@@ -906,3 +906,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none (pedestals are found by `lobby.Loadouts` children, not by position)
 - **Studio Sync Needed:** no (place already updated, v204, not published)
 - **Left over:** props (shelves, tables, guard vs thief gear, register/kiosk) are still different left and right on purpose. Not seen in a round
+
+### 2026-12-15 19:40 · Published v205+ for playtest; two legendary products created · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** Kirtan asked for a friend playtest and for me to make up prices for the two reserved legendaries. Rojo was held by Ben, so I applied the repo's T104 (HUD corner), T105 (map key M) and wall-blast-outside changes to the place scripts directly, then saved and published (v205, then a second publish with the new ids). Created developer products Starlight Trail 3746423164 (249 R$) and Imperial Jade 3746423299 (349 R$), set `ProductId` in `CosmeticCatalogue` (repo and place) and added both to RELEASE_NOTES
+- **Files Changed:** src/shared/CosmeticCatalogue.luau, docs/RELEASE_NOTES.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no (place script edits match the repo)
+- **Left over:** both new products were created on sale, unlike the first nine (created off sale); check T141 before real purchases. A Rojo sync from `main` will overwrite the place scripts with identical content. Not seen in a two-player round
