@@ -651,3 +651,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none. ShopItems is the list for direct offers. No products created.
 - **Studio Sync Needed:** Six runtime scripts match #112 in the shared draft. Preserve those files during a main sync until reviewed. No builder, export or publication. Studio is free for the T150 owner. Other merged work, including #111, still needs a sync.
 - **Left over:** CI passed. Two clients got the correct guides, returned to the lobby after a forced catch and followed their current characters. Desktop and phone simulator captures saved. No physical phone or live-server test. Asset 203785492 reported a type mismatch. More T156 screens and visual sign-off remain. Graphify unavailable.
+
+### 2026-12-14 22:38 · T166 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T166 picture covering the painting passage (DONE)
+- **Files Changed:** `src/client/IntroCutscene.client.luau`
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync (with everything else merged on 12-14)
+- **Left over:** not tried with two players, a skipped intro, or live

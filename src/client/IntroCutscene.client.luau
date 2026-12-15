@@ -893,8 +893,11 @@ local function paintingScene(wall: CFrame): Scene
 					part.LocalTransparencyModifier = 1
 					onCleanup(cleanup, function()
 						part.LocalTransparencyModifier = 0
-						for _, face in faces do
-							face.Enabled = true
+						-- The server takes the canvas down when the scene ends; turning its picture back on would cover the passage.
+						if part.Transparency < 1 then
+							for _, face in faces do
+								face.Enabled = true
+							end
 						end
 					end)
 				end
