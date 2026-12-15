@@ -716,3 +716,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** no. Studio lock released. Not re-exported, not published
 - **Left over:** not played in a round after the sync; snapshot re-export needs Ben's OK. The older `rojo serve` (pid 56214) is still running
 
+### 2026-12-15 13:34 · T156 thief HUD · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T156 thief HUD restyled (colours and font; rest of T156 stays OPEN)
+- **Files Changed:** src/gui/ThiefHud/HudController.client.luau, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for HudController. Not in the shared place
+- **Left over:** phone and touch-button overlap, Kirtan's style review. Guard tablet and other menus unstyled
+
