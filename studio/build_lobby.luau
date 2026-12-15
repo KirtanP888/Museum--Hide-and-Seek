@@ -468,7 +468,7 @@ end
 
 -- Which role they would rather play (north wall, beside the vote board). The same kind of plinth as the loadouts, so
 -- LobbyService handles them alike. A preference never guarantees a role: see RolePicker.
-local roleSign = part(decor, "RoleSign", Vector3.new(20, 2, 0.3), 30, 14, NORTH + 0.15, BLACK)
+local roleSign = part(decor, "RoleSign", Vector3.new(20, 2, 0.3), 34, 14, NORTH + 0.15, BLACK)
 text(surface(roleSign, Enum.NormalId.Back), "Title", "I'D RATHER PLAY...", 0.1, 0.8, CREAM)
 for i, role in
 	{
@@ -477,7 +477,7 @@ for i, role in
 		{ Name = "Thief", Label = "Thief", Blurb = "Ask to sneak", Color = CORAL },
 	}
 do
-	local x = 16 + i * 7
+	local x = 20 + i * 7 -- clear of the north-east column, which mirrors the north-west one
 	local plinth = part(loadouts, role.Name, Vector3.new(4, 3.4, 4), x, 1.7, NORTH + 7, CREAM, Enum.Material.Marble)
 	plinth:SetAttribute("Slot", "RolePreference")
 	plinth:SetAttribute("Label", role.Label)

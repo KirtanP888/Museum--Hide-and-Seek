@@ -899,3 +899,10 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** the snapshot's scripts match the place, which is behind `main` until the next Rojo sync
+### 2026-12-15 18:55 · Lobby: role pedestals moved, north-east column added · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** Kirtan: make the lobby symmetrical. Shell, trim, sconces, paintings, chandeliers already mirror across x = 0. The north-east column was missing because the role pedestals blocked it, so the Guard/Either/Thief pedestals, their tokens and the RoleSign moved 4 studs east (x 27/34/41, sign 34) and the column was added
+- **Files Changed:** studio/build_lobby.luau (role pedestal x, RoleSign x)
+- **Contract Changes:** none (pedestals are found by `lobby.Loadouts` children, not by position)
+- **Studio Sync Needed:** no (place already updated, v204, not published)
+- **Left over:** props (shelves, tables, guard vs thief gear, register/kiosk) are still different left and right on purpose. Not seen in a round
