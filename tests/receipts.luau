@@ -149,7 +149,7 @@ local function load(folder, name)
 	modules[name] =
 		luau.load(fs.readFile(path), { environment = environment, injectGlobals = true, debugName = path })()
 end
-for _, name in { "CosmeticCatalogue", "ChestCatalogue", "Keys", "Challenges" } do
+for _, name in { "CosmeticCatalogue", "ChestCatalogue", "Keys", "Challenges", "Referrals" } do
 	load("shared", name)
 end
 for _, name in { "PlayerDataService", "ChestService", "MonetizationService" } do

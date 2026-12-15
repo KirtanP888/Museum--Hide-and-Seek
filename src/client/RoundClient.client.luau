@@ -87,6 +87,8 @@ local function getDetail(state: string): string
 		return "You were caught! Spectating"
 	elseif state == "InGame" then
 		return "You'll join the next round"
+	elseif state == "Intermission" and #Players:GetPlayers() == 1 then
+		return "Playing alone? Tap INVITE for friends" -- the lobby's INVITE button (T167); a bot guard fills in meanwhile
 	end
 	local guard = LOADOUT_NAMES[localPlayer:GetAttribute("GuardLoadout")]
 	local thief = LOADOUT_NAMES[localPlayer:GetAttribute("ThiefPerk")]
