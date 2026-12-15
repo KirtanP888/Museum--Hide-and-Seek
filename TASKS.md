@@ -317,9 +317,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T148.md](docs/tasks/T148.md)
 
 ### T149. Intro: put something behind the paintings so it is not a black wall
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/client/IntroCutscene.client.luau, docs/tasks/T149.md · since 2026-12-14 21:03 (Claude, Ben's session)
-- **Next:** Find the painting or hole in the intro and what is behind it.…
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done: a lit passage now stands behind the swinging canvas, in the intro and the round.
 - Details: [docs/tasks/T149.md](docs/tasks/T149.md)
 
 ### T150. Improve the lobby

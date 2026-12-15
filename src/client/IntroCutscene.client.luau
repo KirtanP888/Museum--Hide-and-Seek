@@ -899,14 +899,6 @@ local function paintingScene(wall: CFrame): Scene
 					end)
 				end
 			end
-			local gap = makePart(
-				Vector3.new(0.06, 10, 16),
-				wall * CFrame.new(BreachLayout.PAINTING_CENTRE + Vector3.new(-0.15, 0, 0)),
-				Color3.new(),
-				Enum.Material.Neon,
-				cleanup
-			)
-			gap.Transparency = 0
 			local colors = thiefColors()
 			local plain = CosmeticCatalogue.Resolve(nil, "Outfit").Color
 			for i = 1, math.clamp(#colors, 2, 3) do

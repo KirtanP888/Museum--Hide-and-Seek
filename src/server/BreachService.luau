@@ -40,6 +40,7 @@ local WALL_SPAWN_SPACING = 4
 local ESCAPE_MIN_DISTANCE = 150 -- studs between ways out, so a guard can't cover two from one spot
 local THIRD_EXIT_PLAYERS = 4 -- from this many in the server there are two guards
 local ESCAPE_DOOR_SIZE = Vector3.new(0.4, 8, 5)
+local PASSAGE_SIZE = Vector3.new(16, 10, 12) -- the hole behind the painting: width, height, depth into the wall
 
 local BreachService = {}
 
@@ -238,12 +239,119 @@ local function buildSignedExit(at: CFrame, size: Vector3, folder: Folder): Part
 	return exit
 end
 
--- The painting stands open: a black passage inside its frame and a rope ladder down to the floor.
+-- A lit service passage behind the large painting. The gallery wall is redrawn around the hole (the real one stays solid,
+-- only unseen) and the facade behind it is hidden; both come back when the round folder goes.
+local function digPassage(breach: Breach, folder: Folder)
+	local wall = breach.CFrame
+	local centre = wall * BreachLayout.PAINTING_CENTRE
+	local halfWidth, halfHeight, depth = PASSAGE_SIZE.X / 2, PASSAGE_SIZE.Y / 2, PASSAGE_SIZE.Z
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace:FindFirstChild("Museum") }
+	local hidden: { [BasePart]: number } = {}
+	local region = wall * CFrame.new(BreachLayout.PAINTING_CENTRE + Vector3.new(-2.5, 0, 0))
+	for _, part in workspace:GetPartBoundsInBox(region, Vector3.new(4, halfHeight * 2 - 2, halfWidth * 2 - 2), params) do
+		if part.Name == "Painting" then
+			continue -- the canvas swings in the cutscene, and is hidden once it is over
+		end
+		hidden[part] = part.Transparency
+		if part:IsA("Part") and part.Name == "Wall" then
+			local size = part.Size
+			local hole = part.CFrame:PointToObjectSpace(centre)
+			local left, right = hole.X - halfWidth, hole.X + halfWidth
+			local bottom, top = hole.Y - halfHeight, hole.Y + halfHeight
+			for _, slab in
+				{
+					{ -size.X / 2, left, -size.Y / 2, size.Y / 2 },
+					{ right, size.X / 2, -size.Y / 2, size.Y / 2 },
+					{ left, right, top, size.Y / 2 },
+					{ left, right, -size.Y / 2, bottom },
+				}
+			do
+				local x0, x1, y0, y1 = table.unpack(slab)
+				if x1 - x0 > 0.05 and y1 - y0 > 0.05 then
+					local piece = part:Clone()
+					piece.Name = "PassageWall"
+					piece.Size = Vector3.new(x1 - x0, y1 - y0, size.Z)
+					piece.CFrame = part.CFrame * CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, 0)
+					piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
+					piece.Parent = folder
+				end
+			end
+		end
+		part.Transparency = 1
+	end
+	folder.Destroying:Connect(function()
+		for part, transparency in hidden do
+			part.Transparency = transparency
+		end
+	end)
+
+	local sill = BreachLayout.PAINTING_CENTRE.Y - halfHeight -- above the floor
+	local function add(size: Vector3, x: number, y: number, z: number, material: Enum.Material, color: Color3): Part
+		local part = makePart("Passage", size, wall * CFrame.new(x, sill + y, z), folder)
+		part.Material = material
+		part.Color = color
+		return part
+	end
+	local brick, wood = Color3.fromRGB(122, 74, 58), Color3.fromRGB(105, 74, 46)
+	local long, wide, tall = depth + 0.4, halfWidth * 2 + 0.8, halfHeight * 2
+	add(Vector3.new(long, 0.4, wide), -depth / 2, -0.2, 0, Enum.Material.WoodPlanks, wood)
+	add(Vector3.new(long, 0.4, wide), -depth / 2, tall + 0.2, 0, Enum.Material.WoodPlanks, wood)
+	for _, z in { -halfWidth - 0.2, halfWidth + 0.2 } do
+		add(Vector3.new(long, tall, 0.4), -depth / 2, tall / 2, z, Enum.Material.Brick, brick)
+	end
+	add(Vector3.new(0.4, tall, wide), -depth - 0.2, tall / 2, 0, Enum.Material.Brick, brick)
+	for _, x in { -3, -depth + 3 } do -- ceiling beams
+		add(Vector3.new(0.7, 0.6, halfWidth * 2), x, tall - 0.3, 0, Enum.Material.Wood, wood)
+	end
+	-- the door at the far end, ajar, with moonlight behind it
+	add(Vector3.new(0.3, 7.6, 3.8), -depth + 0.15, 3.8, -0.4, Enum.Material.Wood, wood)
+	add(Vector3.new(0.2, 7.6, 0.5), -depth + 0.1, 3.8, 1.75, Enum.Material.Neon, Color3.fromRGB(150, 180, 235))
+	for _, crate in { Vector3.new(-depth + 2, 1.3, -6), Vector3.new(-depth + 1.8, 1, 5.8) } do
+		add(
+			Vector3.one * crate.Y * 2,
+			crate.X,
+			crate.Y,
+			crate.Z,
+			Enum.Material.WoodPlanks,
+			Color3.fromRGB(140, 104, 64)
+		)
+	end
+	for _, lamp in { { -5, 6.5, halfWidth - 0.5 }, { -depth + 2.5, 7, -halfWidth + 0.5 } } do
+		local lantern =
+			add(Vector3.new(0.7, 1, 0.7), lamp[1], lamp[2], lamp[3], Enum.Material.Neon, Color3.fromRGB(255, 190, 110))
+		local light = Instance.new("PointLight")
+		light.Color = lantern.Color
+		light.Range = 16
+		light.Brightness = 1.2
+		light.Parent = lantern
+	end
+end
+
+-- The painting stands open: the lit passage inside its frame and a rope ladder down to the floor.
 local function buildPassage(breach: Breach, folder: Folder): Part
-	local centre = breach.CFrame * CFrame.new(BreachLayout.PAINTING_CENTRE)
-	local gap = makePart("Passage", Vector3.new(0.1, 10, 16), centre * CFrame.new(0.15, 0, 0), folder)
-	gap.Material = Enum.Material.Neon
-	gap.Color = Color3.new()
+	local museum = workspace:FindFirstChild("Museum")
+	local centre = breach.CFrame * BreachLayout.PAINTING_CENTRE
+	for _, part in if museum then museum:GetDescendants() else {} do
+		if part:IsA("BasePart") and part.Name == "Painting" and (part.Position - centre).Magnitude < 1 then
+			local transparency = part.Transparency
+			part.Transparency = 1
+			local faces = {}
+			for _, child in part:GetChildren() do
+				if child:IsA("SurfaceGui") and child.Enabled then
+					child.Enabled = false
+					table.insert(faces, child)
+				end
+			end
+			folder.Destroying:Connect(function()
+				part.Transparency = transparency
+				for _, face in faces do
+					face.Enabled = true
+				end
+			end)
+		end
+	end
 	local sill = BreachLayout.PAINTING_CENTRE.Y - 5 -- above the floor
 	for _, z in { -1.2, 1.2 } do
 		local rope =
@@ -295,6 +403,9 @@ end
 -- the players vote to skip it: the round carries straight on into the game then.
 function BreachService.Play(breach: Breach, folder: Folder)
 	local stopVotes = collectSkipVotes()
+	if breach.Type == "Painting" then
+		digPassage(breach, folder) -- before the cutscene opens the canvas onto it
+	end
 	workspace:SetAttribute("BreachType", breach.Type)
 	workspace:SetAttribute("BreachCFrame", breach.CFrame)
 	workspace:SetAttribute(
