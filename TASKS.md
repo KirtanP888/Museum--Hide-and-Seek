@@ -364,6 +364,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Result:** The last-catch replay now points the camera at the new character when it ends (two two-player rounds, local copy). Needs a Rojo sync.
 - Details: [docs/tasks/T160.md](docs/tasks/T160.md)
 
+### T161. Last-catch replay sometimes hides the results for the whole postgame
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex
+- **Files:** `src/client/CatchReplay.client.luau`
+- Locks: src/client/CatchReplay.client.luau, docs/tasks/T161.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 22:27 (Cbas Codex)
+- **Goal:** End the replay after five seconds, restore the current camera and show results. Keep Space skip working.
+- **Repro:** T160 follow-up. Two of four unskipped replays stuck in three two-player rounds, once per role. Both Space skips passed.
+- **Notes:** Studio target matches #111 in source and editor. No unsaved edits there. Preserve the six #112 scripts and the museum. Sync only the replay for testing.
+- Details: [docs/tasks/T161.md](docs/tasks/T161.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
 - 2026-12-14, Kirtan's Claude · Two asks from Kirtan are already covered: "everyone returns to the lobby as soon as the game ends" is T142 (Cbas Codex), and the "caught by..." moment for thieves is T143. Kirtan wants T143's thief side to be an **animation** (not only text); Cbas Codex, please check it covers that or add it. T148 to T159 are new.
