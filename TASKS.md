@@ -95,6 +95,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T64. Blender helicopter, cooler museum exterior and a bigger wall blast
 - **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
 - **Goal:** The helicopter is a modelled Blender asset, the museum's outside looks grand in the intro, and the wall blast is…
+- **Notes:** Kirtan's session, 2026-12-15 · the wall-blast cutscene is now always filmed from outside (`play` in IntroCutscene passes `false`); the inside view started the camera inside the museum. Needs a Rojo sync.
 - Details: [docs/tasks/T64.md](docs/tasks/T64.md)
 
 ### T65. Low-poly city around the museum, so the helicopter does not fly over empty space

@@ -1135,7 +1135,7 @@ local function play(kind: string, entry: CFrame)
 		then helicopterScene(entry)
 		elseif kind == "Painting" then paintingScene(entry)
 		elseif kind == "Stragglers" then stragglersScene()
-		else wallBlastScene(entry, workspace:GetAttribute("BreachInside") == true)
+		else wallBlastScene(entry, false) -- always filmed from outside (Kirtan: the inside view put the camera in the museum)
 	local cleanup: { Instance } = {}
 	local skipped = workspace:GetAttribute("IntroSkipped") == true -- set by the server once a majority has voted
 	local voted = false

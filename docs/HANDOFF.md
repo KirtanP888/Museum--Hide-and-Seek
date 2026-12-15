@@ -845,3 +845,10 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync for SoundBank and MusicClient
 - **Left over:** not listened to; not played in a published place
+### 2026-12-15 16:25 · Wall blast always from outside · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** Kirtan began a round inside the museum and the wall-blast camera was inside too. `IntroCutscene.play` now calls `wallBlastScene(entry, false)` so the camera is always outside (`BreachInside` is still set by the server, now unused by the client)
+- **Files Changed:** src/client/IntroCutscene.client.luau, TASKS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for IntroCutscene (with HudController and MapInput from the earlier entry). No rebuild
+- **Left over:** not seen in a round; the outside camera is 52 studs out from the wall and was not checked against the new exterior bays. Kirtan's two flicker screenshots (a wooden column beside a stone strip, and a grey marble statue on a plinth next to a table) have no room named yet
