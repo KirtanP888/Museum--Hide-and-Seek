@@ -65,7 +65,7 @@ local marker = piece(Vector3.new(0.3, 0.2, 1.1), BRASS, ring)
 local screen = Instance.new("ScreenGui")
 screen.Name = "AlignRing"
 screen.ResetOnSpawn = false
-screen.ScreenInsets = Enum.ScreenInsets.None -- its coordinates are then the camera's
+screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- its coordinates are then the camera's, notch or not
 screen.Enabled = false
 screen.Parent = player:WaitForChild("PlayerGui")
 
@@ -127,10 +127,18 @@ local function drawScreen(floor: CFrame, turn: number, dt: number)
 	local view = camera.ViewportSize
 	local aligned = math.abs(turn) <= ThiefController.ALIGN_TOLERANCE
 	local off = math.min(math.abs(turn) / 180, 1)
-	-- Between the blend meter above and the stamina dial below.
-	local middle = Vector2.new(view.X / 2, view.Y * 0.52)
+	-- Fitted between the line under the blend meter and the stamina dial, which leaves little room on a phone.
+	local hint = player.PlayerGui:FindFirstChild("PoseHint")
+	local line = hint and hint:FindFirstChildOfClass("TextLabel")
+	local top = view.Y * 0.3
+	if hint and line and (hint :: ScreenGui).Enabled then
+		top = line.AbsolutePosition.Y + line.AbsoluteSize.Y - screen.AbsolutePosition.Y
+	end
+	local bottom = view.Y * 0.72
+	local most = math.max((bottom - top) / 2 - 4, 30) -- the widest it may get
+	local middle = Vector2.new(view.X / 2, (top + bottom) / 2)
 	local wobble = if aligned or reduced then 0 else math.sin(os.clock() * 11) * 0.07 * off
-	local radius = math.min(view.Y * 0.17, view.X * 0.3) * (1 + 0.25 * off + wobble)
+	local radius = math.min(view.Y * 0.17, view.X * 0.3, most / 1.25) * (1 + 0.25 * off + wobble)
 	local function at(degrees: number): Vector2
 		local angle = math.rad(degrees) -- clockwise from the top
 		return middle + Vector2.new(math.sin(angle), -math.cos(angle)) * radius
