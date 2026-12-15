@@ -97,7 +97,13 @@ local services = {
 		end,
 	},
 }
+local now = 0
 local environment = {
+	os = setmetatable({
+		clock = function()
+			return now
+		end,
+	}, { __index = os }),
 	game = {
 		GetService = function(_, name)
 			return services[name]
@@ -217,4 +223,22 @@ assert(saved.Coins == balance + 500 and #saved.ProcessedReceipts == 7)
 player.ChestsAllowed = true
 assert(market.ProcessReceipt(order) == "ok" and rolls == 2)
 assert(market.ProcessReceipt(order) == "ok" and rolls == 2 and #saved.ProcessedReceipts == 8)
-print("Pass cancellation, six products, receipt replay, retries and chest eligibility passed")
+-- Direct cosmetics only. Substitute IDs in this in-memory catalogue, never in the game.
+local startingCoins = player.Coins
+for index, id in { "StarlightTrail", "ImperialJade" } do
+	local item = catalogue.Get(id)
+	now += 1 -- separate requests beyond the shop rate limit
+	local ok, message = modules.BuyCosmetic.OnServerInvoke(player, id)
+	assert(not ok and message == "Sold for Robux only", id)
+	assert(not modules.PlayerDataService.Owns(player, id) and player.Coins == startingCoins)
+	item.ProductId = register(if item.ProductId == 0 then 900000 + index else item.ProductId)
+	local purchase = { PlayerId = 1, ProductId = item.ProductId, PurchaseId = `test-{id}` }
+	local before = #saved.ProcessedReceipts
+	failOnce = true
+	assert(market.ProcessReceipt(purchase) == "pending")
+	assert(market.ProcessReceipt(purchase) == "ok")
+	assert(market.ProcessReceipt(purchase) == "ok")
+	assert(saved.OwnedCosmetics[id] and saved.Coins == startingCoins)
+	assert(#saved.ProcessedReceipts == before + 1, id)
+end
+print("Pass cancellation, direct purchases, receipt replay, retries and eligibility passed")
