@@ -129,7 +129,7 @@ local function update()
 	elseif mode == "Takeover" and player:GetAttribute("BlendLocked") then
 		title.Text = `✓ LOCKED IN   {math.ceil(score)}%`
 		fill.BackgroundColor3 = GOOD
-		hint.Text = "Stay still. Only an accusation can catch you."
+		hint.Text = "Stay still. 2 seconds in the beam, or an accusation, catches you."
 	elseif mode == "Takeover" and player:GetAttribute("BlendPoseMatch") == false then
 		local key = Keys.Get("ThiefInput", "NextPose")
 		hint.Text = if aligned then `[{key}] Change pose to lock in` else `[{key}] Change pose  ·  {turnText()}`

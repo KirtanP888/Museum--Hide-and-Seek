@@ -33,6 +33,10 @@ button.Position = UDim2.new(1, -16, 1, -150) -- above the jump button on a phone
 button.Size = UDim2.fromOffset(150, 44)
 button.TextSize = 15
 style(button)
+local fit = Instance.new("UITextSizeConstraint") -- only bites when TextScaled is on (touch)
+fit.MaxTextSize = 15
+fit.MinTextSize = 8
+fit.Parent = button
 
 local answer = Instance.new("TextLabel")
 answer.Position = UDim2.new(1, -16, 1, -202)
@@ -67,7 +71,9 @@ local function update()
 		local landscape = viewport.X > viewport.Y
 		local right = if landscape then (if phone then 190 else 256) else 16
 		local bottom = if landscape then 70 else (if phone then 124 else 176)
-		local width = if not touch then 150 elseif landscape then 80 else 110
+		-- 80 px wide, narrower on a short, wide phone so the column stays out of the middle third of the screen
+		local width = if not touch then 150 elseif landscape then math.clamp(viewport.X / 3 - right, 56, 80) else 110
+		button.TextScaled = touch
 		button.Size = UDim2.fromOffset(width, 44)
 		button.Position = if touch then UDim2.new(1, -right, 1, -bottom) else UDim2.new(1, -16, 1, -150)
 		answer.Position = if touch then UDim2.new(1, -right - width - 8, 1, -bottom) else UDim2.new(1, -16, 1, -202)
@@ -98,4 +104,6 @@ localPlayer:GetAttributeChangedSignal("Accusations"):Connect(update)
 localPlayer:GetAttributeChangedSignal("TabletOpen"):Connect(update)
 workspace:GetAttributeChangedSignal("RoundState"):Connect(update)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(update)
+local camera = workspace.CurrentCamera :: Camera
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(update) -- a phone turned, or a device change
 update()

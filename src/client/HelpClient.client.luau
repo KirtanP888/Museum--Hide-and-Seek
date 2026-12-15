@@ -407,6 +407,11 @@ local function placeOpenButton()
 		and (localPlayer.Team == nil or Keys.Device() == "Touch")
 	if openButton.Visible then
 		nameHelpKey()
+		-- In the lobby the shop buttons stand in a column on the left edge (LobbyShop, T171), the top one (INVITE) at half
+		-- the screen's height: on a touch screen this button goes to the right of the column, on a computer above it
+		local lobby = localPlayer.Team == nil
+		local beside = lobby and Keys.Device() == "Touch"
+		openButton.Position = UDim2.new(0, if beside then 96 else 12, 0.5, if lobby and not beside then -44 else 0)
 	end
 end
 

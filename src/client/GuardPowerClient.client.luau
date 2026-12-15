@@ -73,7 +73,10 @@ local function update()
 		local touch = Keys.Device() == "Touch"
 		local right = if landscape then (if phone then 190 else 256) else 16
 		local bottom = if landscape then 126 else (if phone then 176 else 228)
-		button.Size = UDim2.fromOffset(if not touch then 150 elseif landscape then 80 else 110, 44)
+		button.Size = UDim2.fromOffset(
+			if not touch then 150 elseif landscape then math.clamp(viewport.X / 3 - right, 56, 80) else 110,
+			44
+		)
 		button.TextScaled = touch
 		button.Position = if touch then UDim2.new(1, -right, 1, -bottom) else UDim2.new(1, -174, 1, -150)
 	end
