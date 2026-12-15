@@ -398,7 +398,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T169. Make the lobby grand, like a very fancy museum
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Check the lobby on a phone (frame rate) and in a 2-player round; re-export the snapshot (needs Ben's OK). Built in the shared place and saved (v201, 12-15).
+- **Next:** Check the lobby on a phone (frame rate) and in a 2-player round; Built in the shared place (v201) and the snapshot re-exported (12-15).
 - Details: [docs/tasks/T169.md](docs/tasks/T169.md)
 
 ### T170. Change the music: not horror, fun to hear again and again

@@ -891,3 +891,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no (place already has both; saved v203, not published)
 - **Left over:** jamb covers are place-only, a `Build.Museum()` removes them. Arch curves still show a stair-step edge (needs one-piece doorway in the builder). Not yet seen in a round
+
+### 2026-12-15 18:15 · Snapshot re-export · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** re-exported `studio/MuseumHeist.rbxl` from the shared place (place v201 plus nothing newer), with Ben's OK
+- **Files Changed:** studio/MuseumHeist.rbxl, docs. Checked with Lune: lobby 779 parts, 108 floor tiles, `Workspace.Museum` present
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** the snapshot's scripts match the place, which is behind `main` until the next Rojo sync
