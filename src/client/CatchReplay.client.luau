@@ -48,7 +48,14 @@ local function stop()
 	end
 	if playing then
 		playing = false
-		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+		local camera = workspace.CurrentCamera
+		camera.CameraType = Enum.CameraType.Custom
+		-- Everyone respawns in the lobby while this plays, and the camera does not move to the new character by itself.
+		local character = localPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
 	end
 	gui.Enabled = false
 	localPlayer:SetAttribute("Replaying", nil)
