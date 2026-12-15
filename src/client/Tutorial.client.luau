@@ -1,5 +1,5 @@
 --!strict
--- First-time tutorial (T108): five short slides when a player loads into the lobby, about 75 seconds in all. It never
+-- First-time tutorial (T108): five short slides when a player loads into the lobby, about 33 seconds in all. It never
 -- takes over the screen: it sits at the bottom and does not block movement. Skip is always on screen, and works from the
 -- keyboard (Escape, Backspace, Enter, Space) and the gamepad (B). It only shows in the lobby: while the player is on a team
 -- or a round is ending it is hidden and its timer stops. Once it is skipped or finished the server saves `TutorialSeen`
@@ -15,9 +15,9 @@ local TutorialDone = ReplicatedStorage:WaitForChild("TutorialDone") :: RemoteEve
 
 local DATA_WAIT = 10 -- seconds to wait for the saved data before showing it anyway
 
-local PANEL = Color3.fromRGB(18, 20, 26)
+local PANEL = Color3.fromRGB(15, 34, 52)
 local WHITE = Color3.fromRGB(240, 240, 245)
-local GOLD = Color3.fromRGB(224, 163, 106)
+local GOLD = Color3.fromRGB(255, 208, 108)
 local SKIP_KEYS = {
 	[Enum.KeyCode.Escape] = true,
 	[Enum.KeyCode.Backspace] = true,
@@ -41,49 +41,42 @@ end
 -- Each slide: a title, its text, and how long it stays up (seconds).
 local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 	{
-		title = "THE HEIST",
-		seconds = 14,
+		title = "◆  THE HEIST",
+		seconds = 6,
 		body = function()
-			return "Thieves steal artifacts and get them out through an exit. Guards try to catch them before they leave."
+			return "Thieves need to get enough loot out. Guards win by keeping them below quota."
 		end,
 	},
 	{
-		title = "THIEVES: BLEND IN",
-		seconds = 16,
+		title = "◆  FOLLOW THE DIAMONDS",
+		seconds = 7,
 		body = function()
-			local pose = Keys.Get("ThiefInput", "NextPose")
-			return `Use Take over beside a statue. Turn into the green arc and match its pose with [{pose}]. `
-				.. "Once locked in, stay still. Only an accusation can catch you."
+			local hold = if touch() then "Hold the prompt" else `Hold [{promptKey()}]`
+			return `{hold} at a gold diamond to steal. Hold again at a green E to score.`
 		end,
 	},
 	{
-		title = "GUARDS: SEARCH",
-		seconds = 16,
+		title = "◆  HIDE IN PLAIN SIGHT",
+		seconds = 7,
 		body = function()
-			local pick = if Keys.Device() == "Keyboard" then "with the number keys" else "from the toolbar"
-			local accuse = if touch() then "the ACCUSE button" else `[{Keys.Get("AccuseInput", "Accuse")}]`
-			return `Pick a tool {pick} (flashlight, tablet, sensor). The flashlight catches thieves in the open. `
-				.. `Face a suspicious statue up close and use {accuse}. You get three guesses.`
+			local blend = Keys.Get("MovementInput", "Camouflage")
+			return `Use [{blend}] by a wall facing any way. Or take over a statue and match its pose.`
 		end,
 	},
 	{
-		title = "LOOT AND EXITS",
-		seconds = 14,
+		title = "◆  SPOT A THIEF",
+		seconds = 7,
 		body = function()
-			local rest = if touch()
-				then "Hold to steal and again to smuggle. Tap the map to expand it."
-				else `Hold [{promptKey()}] at both. Expand the map with [{Keys.Get("MapInput", "Toggle")}].`
-			return `Follow the gold diamond to loot, then the green E to an exit. {rest}`
+			local accuse = Keys.Get("AccuseInput", "Accuse")
+			return `Keep your beam on moving thieves. Face a locked statue up close and use [{accuse}].`
 		end,
 	},
 	{
-		title = "ANY TIME",
-		seconds = 12,
+		title = "★  NEED A REMINDER?",
+		seconds = 6,
 		body = function()
-			local open = if touch()
-				then "Tap How to play (? in a round) to see your controls"
-				else `Press [{Keys.Get("HelpInput", "Help")}] to see your keys`
-			return `{open} and role again. You can replay this tutorial from that card.`
+			local help = if touch() then "Tap How to play or ?" else `Press [{Keys.Get("HelpInput", "Help")}]`
+			return `{help} for your controls. You can replay these tips in the lobby.`
 		end,
 	},
 }
@@ -97,7 +90,7 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 
 	local panel = Instance.new("Frame")
 	panel.BackgroundColor3 = PANEL
-	panel.BackgroundTransparency = 0.1
+	panel.BackgroundTransparency = 0.025
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
 	local panelSize = Instance.new("UISizeConstraint")
@@ -128,6 +121,10 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = panel
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(115, 237, 200)
+	stroke.Thickness = 2
+	stroke.Parent = panel
 
 	local progress = Instance.new("TextLabel")
 	progress.BackgroundTransparency = 1
@@ -144,7 +141,7 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 	title.Position = UDim2.fromScale(0.04, 0.16)
 	title.Size = UDim2.fromScale(0.92, 0.14)
 	title.Font = Enum.Font.GothamBold
-	title.TextColor3 = WHITE
+	title.TextColor3 = Color3.fromRGB(115, 237, 200)
 	title.TextScaled = true
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Parent = panel
@@ -170,7 +167,8 @@ local function build(): (ScreenGui, TextLabel, TextLabel, TextLabel, TextButton,
 		button.AnchorPoint = Vector2.new(1, 1)
 		button.Position = UDim2.fromScale(x, 0.94)
 		button.Size = UDim2.fromScale(width, 0.23)
-		button.BackgroundColor3 = Color3.fromRGB(40, 44, 56)
+		button.BackgroundColor3 = if text == "NEXT" then Color3.fromRGB(12, 123, 95) else Color3.fromRGB(36, 65, 88)
+		Instance.new("UICorner", button).CornerRadius = UDim.new(0.2, 0)
 		button.BorderSizePixel = 0
 		button.Font = Enum.Font.GothamBold
 		button.Text = text
@@ -193,12 +191,16 @@ end
 -- Only in the lobby: during a round the help card already says what to do, and the end of a round has its own screens.
 -- It also steps aside while the shop is open, so it doesn't cover it.
 local function inLobby(): boolean
+	local help = playerGui:FindFirstChild("Help")
+	local guide = if help then help:FindFirstChild("RoleGuide") else nil
 	return localPlayer.Team == nil
 		and workspace:GetAttribute("RoundState") ~= "PostGame"
 		and not localPlayer:GetAttribute("ShopOpen")
+		and not (guide and guide:IsA("Frame") and guide.Visible)
 end
 
 local running = false
+local replay: (() -> ())?
 
 local function run()
 	running = true
@@ -221,6 +223,7 @@ local function run()
 		localPlayer:SetAttribute("TutorialSeen", true)
 		TutorialDone:FireServer()
 		gui:Destroy()
+		replay = nil
 		running = false
 	end
 
@@ -238,10 +241,18 @@ local function run()
 		body.Text = slide.body()
 		nextButton.Text = if index == #SLIDES then "DONE" else "NEXT"
 		task.spawn(function()
+			local device = Keys.Device()
 			local left = slide.seconds
 			while id == slideId and not finished do
 				gui.Enabled = inLobby()
 				local passed = task.wait(0.2)
+				if id ~= slideId or finished then
+					break
+				end
+				if Keys.Device() ~= device then
+					device = Keys.Device()
+					body.Text = slide.body()
+				end
 				if gui.Enabled then
 					left -= passed
 				end
@@ -252,6 +263,9 @@ local function run()
 		end)
 	end
 
+	replay = function()
+		show(1)
+	end
 	skip.Activated:Connect(finish)
 	nextButton.Activated:Connect(function()
 		if not finished then
@@ -273,7 +287,9 @@ local function run()
 end
 
 localPlayer:GetAttributeChangedSignal("ReplayTutorial"):Connect(function()
-	if not running then
+	if replay then
+		replay()
+	elseif not running then
 		run()
 	end
 end)

@@ -20,9 +20,12 @@ local OBJECTIVES = {
 	Thieves = "Hold to steal at a gold diamond, then hold again at a green E to get the loot out.",
 	Guards = "Watch the gold diamonds. Hold the beam on moving thieves and accuse suspicious statues.",
 }
-local PANEL = Color3.fromRGB(18, 20, 26)
+local PANEL = Color3.fromRGB(15, 34, 52)
 local WHITE = Color3.fromRGB(240, 240, 245)
-local GOLD = Color3.fromRGB(224, 163, 106)
+local GOLD = Color3.fromRGB(255, 208, 108)
+local MINT = Color3.fromRGB(115, 237, 200)
+local SKY = Color3.fromRGB(129, 209, 255)
+local SLATE = Color3.fromRGB(36, 65, 88)
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
 
@@ -38,81 +41,39 @@ local function getPoseKey(): string
 			return Keys.Label(if device == "Gamepad" then prompt.GamepadKeyCode else prompt.KeyboardKeyCode)
 		end
 	end
-	return "the prompt key" -- no figure to take over yet
+	return "Take over" -- no figure to take over yet
 end
 
 local function key(name: string): string
 	return `<b>[{name}]</b>`
 end
 
--- Every action and its key on the device in use, for the foot of each card. Stealing, grabbing, smuggling, the fuse box
--- and camera cutting are prompts, on the engine's prompt key.
-local function keyList(role: string): string
-	if Keys.Device() == "Touch" then
-		return "Controls: every action has an on-screen button, and prompts and the minimap can be tapped."
-	end
-	local gamepad = Keys.Device() == "Gamepad"
-	local prompt = if gamepad then "X" else "E"
-	local shared = `{key(Keys.Get("MovementInput", "Sprint"))} run, {key(Keys.Get("MapInput", "Toggle"))} large map, `
-		.. `{key(Keys.Get("HelpInput", "Help"))} this card`
-	if role == "Guards" then
-		local tools = if gamepad
-			then `{key("L1")} {key("R1")} pick a tool, {key("R2")} use it`
-			else `number keys pick a tool (flashlight, tablet, sensor), click uses it`
-		return `Keys: {tools}, {key(Keys.Get("AccuseInput", "Accuse"))} accuse, {shared}.`
-	end
-	return `Keys: {key(prompt)} steal, grab and smuggle (hold), {key(getPoseKey())} take over or step out, `
-		.. `{key(Keys.Get("MovementInput", "Camouflage"))} blend or stop, {key(Keys.Get("ThiefInput", "NextPose"))} pose, `
-		.. `{key(Keys.Get("ThiefInput", "TurnLeft"))} {key(Keys.Get("ThiefInput", "TurnRight"))} turn, `
-		.. `{key(Keys.Get("TauntInput", "Taunt"))} wave, {shared}. Caught: `
-		.. `{key(Keys.Get("SpectateInput", "Previous"))} {key(Keys.Get("SpectateInput", "Next"))} watch others, `
-		.. `{key(Keys.Get("SpectateInput", "Ping"))} ping, {key(Keys.Get("SpectateInput", "Mischief"))} spook.`
-end
-
+-- The key strip remains available after closing the card. Keep the five essentials on one screen.
 local function getCards(): { [string]: { string } }
-	local pose, left, right, nextPose =
-		getPoseKey(),
-		Keys.Get("ThiefInput", "TurnLeft"),
-		Keys.Get("ThiefInput", "TurnRight"),
-		Keys.Get("ThiefInput", "NextPose")
-	local sprint = Keys.Get("MovementInput", "Sprint")
-	local camouflage = Keys.Get("MovementInput", "Camouflage")
-	local feed, zoom, map =
-		Keys.Get("TabletInput", "SwitchFeed"), Keys.Get("TabletInput", "Zoom"), Keys.Get("TabletInput", "Map")
-	local alerts, alarm = Keys.Get("TabletInput", "Alerts"), Keys.Get("TabletInput", "Alarm")
+	local device = Keys.Device()
+	local hold = if device == "Touch" then "Hold the prompt" else `Hold {key(if device == "Gamepad" then "X" else "E")}`
+	local tools = if device == "Touch" then "Flashlight" elseif device == "Gamepad" then "L1 / R1" else "Tools 1–3"
+	local accuse = Keys.Get("AccuseInput", "Accuse")
 	return {
 		Thieves = {
-			"Follow the gold diamond to loot. Hold the prompt to steal, then follow the green E and hold again to smuggle. Only loot you get out counts.",
-			"Carry several pieces to fill the team quota faster. Heavy loot slows you down and makes you easier to spot.",
-			`Use {key(pose)} beside a statue. Turn with {key(left)} and {key(right)} until the marker reaches the green arc. Match the pose with {key(
-				nextPose
-			)}.`,
-			"LOCKED IN means only an accusation can catch you while you stay still. Moving or waving exposes you. Watch your stamina.",
-			`Press {key(camouflage)} by a plain wall to blend in. Keep the camera still to protect your disguise.`,
-			`Use {key(sprint)} to run. Running and holding a pose cost stamina.`,
-			`Wave with {key(Keys.Get("TauntInput", "Taunt"))} while posing. Finish for 10 stamina. Stay free for 5 seconds near a guard for Gems, up to three times.`,
-			"Your perk is at the top left. Equip a tool to use it. Smoke and decoys each have two uses.",
-			keyList("Thieves"),
+			"Get enough loot out before time is up.",
+			`{hold} at loot, then at a green E.`,
+			`{key(Keys.Get("MovementInput", "Camouflage"))} by a wall, facing any way.`,
+			`{key(getPoseKey())} at a statue. {key(Keys.Get("ThiefInput", "NextPose"))} to pose.`,
+			"Stay still once your pose locks.",
 		},
 		Guards = {
-			"Guards can run without tiring.",
-			"Protect the gold diamonds. Catch every thief or keep the team below its quota until time runs out.",
-			"Aim your flashlight with the camera. Hold the beam on an exposed thief to catch them. Up close the catch is instant.",
-			"Watch for a statue that turns or waves, or a silhouette against a wall.",
-			"A still, locked-in statue needs an accusation. The flashlight alone cannot catch it.",
-			`Face the figure up close and press {key(Keys.Get("AccuseInput", "Accuse"))}. You get three guesses. A miss costs 4 seconds of light.`,
-			`Your lobby choice shows by the ACCUSE button. Flood lights all round you and Focus catches at once: {Keys.Get(
-				"PowerInput",
-				"Power"
-			)}.`,
-			`Tablet (pick it from your toolbar): {key(feed)} next feed, {key(zoom)} zoom, {key(map)} map, {key(alerts)} latest noise.`,
-			`Surprise: the alarm ({key(alarm)} on the tablet) marks every thief who isn't posed, so they have to freeze.`,
-			keyList("Guards"),
+			"Keep thieves below their loot quota.",
+			`{key(tools)} Hold the beam on thieves.`,
+			if device == "Touch" then `Face a statue up close. Tap {key(accuse)}.`
+				else `{key(accuse)} Accuse a statue up close.`,
+			`{key(Keys.Get("MovementInput", "Sprint"))} Sprint without tiring.`,
+			"Locked poses need an accusation.",
 		},
 	}
 end
 
-local TITLES = { Thieves = "THIEF: HOW TO PLAY", Guards = "GUARD: HOW TO PLAY" }
+local TITLES = { Thieves = "THIEF  /  Steal the loot", Guards = "GUARD  /  Protect the exhibits" }
 local OTHER = { Thieves = "Guards", Guards = "Thieves" }
 
 -- Interface ------------------------------------------------------------------
@@ -125,25 +86,27 @@ gui.Enabled = true
 gui.Parent = playerGui
 
 local card = Instance.new("Frame")
-card.AnchorPoint = Vector2.new(0, 0.5)
-card.Position = UDim2.new(0, 12, 0.5, 0)
-card.Size = UDim2.fromScale(0.9, 0)
-card.AutomaticSize = Enum.AutomaticSize.Y
+card.Name = "RoleGuide"
 card.BackgroundColor3 = PANEL
-card.BackgroundTransparency = 0.12
+card.BackgroundTransparency = 0.025
 card.Visible = false
 card.Parent = gui
-Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", card).CornerRadius = UDim.new(0.05, 0)
+local border = Instance.new("UIStroke")
+border.Color = GOLD
+border.Transparency = 0.3
+border.Thickness = 2
+border.Parent = card
 local limit = Instance.new("UISizeConstraint")
-limit.MaxSize = Vector2.new(380, math.huge)
 limit.Parent = card
 local padding = Instance.new("UIPadding")
-padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
-padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+padding.PaddingTop, padding.PaddingBottom = UDim.new(0.035, 0), UDim.new(0.035, 0)
+padding.PaddingLeft, padding.PaddingRight = UDim.new(0.035, 0), UDim.new(0.035, 0)
 padding.Parent = card
 local list = Instance.new("UIListLayout")
-list.Padding = UDim.new(0, 8)
+list.Padding = UDim.new(0.016, 0)
 list.SortOrder = Enum.SortOrder.LayoutOrder
+list.VerticalAlignment = Enum.VerticalAlignment.Center
 list.Parent = card
 
 local function createLabel(order: number, size: number, font: Enum.Font, color: Color3): TextLabel
@@ -162,90 +125,142 @@ local function createLabel(order: number, size: number, font: Enum.Font, color: 
 	return label
 end
 
-local title = createLabel(1, 18, Enum.Font.GothamBold, GOLD)
--- The lines scroll when the screen is too short for all of them.
-local scroller = Instance.new("ScrollingFrame")
-scroller.LayoutOrder = 2
-scroller.Size = UDim2.fromScale(1, 0)
-scroller.BackgroundTransparency = 1
-scroller.BorderSizePixel = 0
-scroller.ScrollBarThickness = 6
-scroller.CanvasSize = UDim2.new()
-scroller.AutomaticCanvasSize = Enum.AutomaticSize.Y
-scroller.Parent = card
+local function fitText(label: TextLabel | TextButton, maxSize: number): UITextSizeConstraint
+	label.TextScaled = true
+	local constraint = Instance.new("UITextSizeConstraint")
+	constraint.MaxTextSize = maxSize
+	constraint.Parent = label
+	return constraint
+end
+
+local title = createLabel(1, 22, Enum.Font.GothamBold, GOLD)
+title.AutomaticSize = Enum.AutomaticSize.None
+title.Size = UDim2.fromScale(1, 0.12)
+local titleSize = fitText(title, 22)
+
+local guide = Instance.new("Frame")
+guide.Name = "Steps"
+guide.LayoutOrder = 2
+guide.BackgroundTransparency = 1
+guide.Parent = card
 local lineList = Instance.new("UIListLayout")
-lineList.Padding = UDim.new(0, 8)
 lineList.SortOrder = Enum.SortOrder.LayoutOrder
-lineList.Parent = scroller
+lineList.Padding = UDim.new(0.025, 0)
+lineList.Parent = guide
 
-local lineCount = 0
-for _, text in getCards() do
-	lineCount = math.max(lineCount, #text)
-end
-local lines = {}
-for i = 1, lineCount do
-	lines[i] = createLabel(i, 15, Enum.Font.Gotham, WHITE)
-	lines[i].Size = UDim2.new(1, -10, 0, 0) -- clear of the scroll bar
-	lines[i].Parent = scroller
-end
+local lines: { TextLabel } = {}
+local sizes: { UITextSizeConstraint } = {}
+local badges: { TextLabel } = {}
+for i, icon in { "◆", "1", "2", "3", "★" } do
+	local row = Instance.new("Frame")
+	row.LayoutOrder = i
+	row.Size = UDim2.fromScale(1, 0.18)
+	row.BackgroundColor3 = SLATE
+	row.BackgroundTransparency = if i == 1 or i == 5 then 0.55 else 0.1
+	row.Parent = guide
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0.2, 0)
+	local badge = createLabel(i, 16, Enum.Font.GothamBold, PANEL)
+	badge.AutomaticSize = Enum.AutomaticSize.None
+	badge.Position = UDim2.fromScale(0.014, 0.12)
+	badge.Size = UDim2.fromScale(0.085, 0.76)
+	badge.TextXAlignment = Enum.TextXAlignment.Center
+	badge.BackgroundTransparency = 0
+	badge.Text = icon
+	badge.Parent = row
+	Instance.new("UICorner", badge).CornerRadius = UDim.new(0.25, 0)
+	fitText(badge, 17)
+	badges[i] = badge
 
-local CARD_CHROME = 232 -- what the card's title, buttons and padding take, plus a margin around the card
--- How far down the thief HUD's top-left panels reach (HudController draws them at 1408 x 710 and scales them), so the
--- card can start below them. 0 when they are not up, or on a phone, where the card sits in the middle.
-local function hudClearance(): number
-	local team = localPlayer.Team
-	if not team or team.Name ~= "Thieves" or Keys.Device() == "Touch" then
-		return 0
-	end
-	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
-	return math.ceil(196 * math.min(viewport.X / 1408, viewport.Y / 710))
+	local line = createLabel(i, 16, Enum.Font.GothamMedium, if i == 5 then GOLD else WHITE)
+	line.AutomaticSize = Enum.AutomaticSize.None
+	line.Position = UDim2.fromScale(0.12, 0.045)
+	line.Size = UDim2.fromScale(0.865, 0.91)
+	line.Parent = row
+	sizes[i] = fitText(line, 17)
+	lines[i] = line
 end
-
--- On a phone a guard's tool slots lie over the bottom 105 px and would cover Got it, so their card goes to the top and
--- is kept short (its lines scroll). By role, not by tool: the card opens before the tools arrive.
-local function underSlots(): boolean
-	local team = localPlayer.Team
-	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
-	return team ~= nil and team.Name == "Guards" and Keys.Device() == "Touch" and viewport.Y <= 500
-end
-
-local function fitLines()
-	local camera = workspace.CurrentCamera :: Camera
-	local room = if underSlots() then 96 else math.max(100, camera.ViewportSize.Y - CARD_CHROME - hudClearance())
-	scroller.Size = UDim2.new(1, 0, 0, math.min(lineList.AbsoluteContentSize.Y, room))
-end
-lineList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitLines);
-(workspace.CurrentCamera :: Camera):GetPropertyChangedSignal("ViewportSize"):Connect(fitLines)
 
 local function createButton(order: number, text: string): TextButton
 	local button = Instance.new("TextButton")
 	button.LayoutOrder = order
-	button.Size = UDim2.new(1, 0, 0, 34)
-	button.BackgroundColor3 = Color3.fromRGB(44, 53, 72)
+	button.Size = UDim2.fromScale(1, 0.16)
+	button.BackgroundColor3 = SLATE
 	button.Font = Enum.Font.GothamBold
-	button.TextSize = 15
 	button.TextColor3 = WHITE
 	button.Text = text
 	button.Parent = card
-	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+	Instance.new("UICorner", button).CornerRadius = UDim.new(0.2, 0)
+	fitText(button, 16 * Keys.TextScale())
 	return button
 end
-local switchButton = createButton(7, "")
-local replayButton = createButton(8, "Replay the tutorial")
-local closeButton = createButton(9, "Got it")
-local settingsButton = createButton(10, "Settings")
-local buttonRow = Instance.new("Frame")
-buttonRow.LayoutOrder = 9
-buttonRow.Size = UDim2.new(1, 0, 0, 34)
-buttonRow.BackgroundTransparency = 1
-buttonRow.Parent = card
-local rowList = Instance.new("UIListLayout")
-rowList.FillDirection = Enum.FillDirection.Horizontal
-rowList.Padding = UDim.new(0, 8)
-rowList.SortOrder = Enum.SortOrder.LayoutOrder
-rowList.Parent = buttonRow
-closeButton.Size, settingsButton.Size = UDim2.new(0.65, -4, 1, 0), UDim2.new(0.35, -4, 1, 0)
-closeButton.Parent, settingsButton.Parent = buttonRow, buttonRow
+
+local function pair(order: number, left: TextButton, right: TextButton): Frame
+	local row = Instance.new("Frame")
+	row.LayoutOrder = order
+	row.Size = UDim2.fromScale(1, 0.145)
+	row.BackgroundTransparency = 1
+	row.Parent = card
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.Padding = UDim.new(0.02, 0)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = row
+	left.Size, right.Size = UDim2.fromScale(0.51, 1), UDim2.fromScale(0.47, 1)
+	left.Parent, right.Parent = row, row
+	return row
+end
+
+local switchButton = createButton(1, "")
+local replayButton = createButton(2, "Replay tutorial")
+local lobbyRow = pair(7, switchButton, replayButton)
+local closeButton = createButton(1, "Got it")
+local settingsButton = createButton(2, "Settings")
+closeButton.BackgroundColor3 = Color3.fromRGB(12, 123, 95)
+local actions = pair(9, closeButton, settingsButton)
+
+-- On a short phone the title and actions share a row above the five steps.
+-- Keep the action area below free for the guard powers and thief pose buttons.
+local function layoutCard()
+	local area = gui.AbsoluteSize
+	local scale = Keys.TextScale()
+	local lobby = localPlayer.Team == nil
+	local touch = Keys.Device() == "Touch"
+	local short = area.Y < 480
+	local guard = localPlayer.Team and localPlayer.Team.Name == "Guards"
+	local compact = touch and not lobby and short
+	-- Match the top edges in GuardPowerClient and TouchControls, with breathing room.
+	local controls = if guard then 160 else 170
+	local reserve = if touch and not lobby then math.min(controls, area.Y * 0.54) else 0
+	local top = if not lobby and not touch and not guard and not short
+		then math.ceil(196 * math.min(area.X / 1408, area.Y / 710))
+		else 0
+	local center = touch or lobby or short or area.X < 800
+	local landscape = area.X > area.Y and (touch or short)
+	local width = if landscape then 0.54 else 0.94
+	local x = if lobby and landscape then 0.58 elseif center then 0.5 else 0.012
+	card.AnchorPoint = Vector2.new(if center then 0.5 else 0, 0.5)
+	card.Position = UDim2.new(x, 0, 0.5, (top - reserve) * 0.5)
+	card.Size = UDim2.new(width, 0, 0.965, -top - reserve)
+	limit.MaxSize = Vector2.new(456 * scale, (if lobby then 400 else 344) * scale)
+	actions.LayoutOrder = if compact then 1 else 9
+	actions.Size = UDim2.fromScale(1, if compact then 0.24 else 0.145)
+	title.Parent = if compact then actions else card
+	title.LayoutOrder = if compact then 0 else 1
+	title.Size = if compact then UDim2.fromScale(0.36, 1) else UDim2.fromScale(1, 0.12)
+	if not lobby and guide.Visible then
+		title.Text = if compact then (if guard then "GUARD" else "THIEF")
+			else (if guard then TITLES.Guards else TITLES.Thieves)
+	end
+	closeButton.Size = UDim2.fromScale(if compact then 0.29 else 0.51, 1)
+	settingsButton.Size = UDim2.fromScale(if compact then 0.31 else 0.47, 1)
+	guide.Size = UDim2.fromScale(1, if lobby then 0.535 elseif compact then 0.735 else 0.695)
+	titleSize.MaxTextSize = 22 * scale
+	for _, size in sizes do
+		size.MaxTextSize = 17 * scale
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutCard)
+localPlayer:GetAttributeChangedSignal("LargeText"):Connect(layoutCard)
 
 local toggles = {}
 for i, setting in Keys.SETTINGS do
@@ -357,7 +372,7 @@ local function placeStrip()
 		and OBJECTIVES[team.Name] ~= nil
 		and workspace:GetAttribute("RoundState") == "InGame"
 		and Keys.Device() == "Keyboard"
-		and not shown -- the open card already lists them
+		and not shown
 		and not localPlayer:GetAttribute("TabletOpen")
 	strip.TextSize = 13 * Keys.TextScale()
 	if visible and not strip.Visible then
@@ -396,48 +411,30 @@ end
 
 local function show(role: string)
 	local text = getCards()[role]
+	local accent = if role == "Thieves" then MINT else SKY
 	title.Text = TITLES[role]
+	title.TextColor3 = accent
+	border.Color = accent
 	local size = Keys.TextScale()
-	title.TextSize, bannerTitle.TextSize, bannerText.TextSize = 18 * size, 15 * size, 14 * size
-	for _, line in lines do
-		line.TextSize = 15 * size
-	end
+	bannerTitle.TextSize, bannerText.TextSize = 15 * size, 14 * size
 	for _, button in toggles do
 		button.Visible = false
 	end
-	scroller.Visible = true
+	guide.Visible = true
 	settingsButton.Text = "Settings"
 	for i, line in lines do
-		line.Text = text[i] or ""
-		line.Visible = text[i] ~= nil
+		line.Text = text[i]
+		badges[i].BackgroundColor3 = if i == 5 then GOLD else accent
 	end
-	scroller.CanvasPosition = Vector2.zero
-	switchButton.Visible = localPlayer.Team == nil -- in the lobby you can read the other role's card
-	switchButton.Text = if role == "Thieves" then "Show the guard card" else "Show the thief card"
-	replayButton.Visible = localPlayer.Team == nil -- the tutorial only shows in the lobby
-	-- A guard's mouse is locked in first person, so the button has to name its key.
+	lobbyRow.Visible = localPlayer.Team == nil
+	switchButton.Text = if role == "Thieves" then "Guard guide" else "Thief guide"
 	closeButton.Text = if Keys.Device() == "Touch" then "Got it" else `Got it  [{Keys.Get("HelpInput", "Help")}]`
 	shown = role
 	shownAt = os.clock()
 	openedInRound = localPlayer.Team ~= nil
-	-- A phone has no room for the card beside the movement stick, or for the goal banner on top of the card.
-	local touch = Keys.Device() == "Touch"
-	card.AnchorPoint = Vector2.new(if touch then 0.5 else 0, 0.5)
-	card.Position = if touch then UDim2.fromScale(0.5, 0.5) else UDim2.new(0, 12, 0.5, 0)
-	local clearance = hudClearance()
-	if clearance > 0 then
-		card.AnchorPoint = Vector2.zero
-		card.Position = UDim2.fromOffset(12, clearance)
-	end
-	if underSlots() then
-		card.AnchorPoint = Vector2.new(0.5, 0)
-		card.Position = UDim2.fromScale(0.5, 0)
-	end
-	fitLines()
-	if touch then
-		banner.Visible = false
-		bannerId += 1
-	end
+	layoutCard()
+	banner.Visible = false
+	bannerId += 1
 	card.Visible = true
 	openButton.Visible = false
 end
@@ -507,7 +504,10 @@ local function showFirstTime()
 end
 
 local function toggle()
-	if localPlayer:GetAttribute("TabletOpen") or localPlayer:GetAttribute("IntroPlaying") then
+	if localPlayer:GetAttribute("ShopOpen")
+		or localPlayer:GetAttribute("TabletOpen")
+		or localPlayer:GetAttribute("IntroPlaying")
+	then
 		return -- D-pad down is the tablet's alerts
 	end
 	if shown then
@@ -521,12 +521,12 @@ closeButton.Activated:Connect(hide)
 settingsButton.Activated:Connect(function()
 	if not shown then
 		return
-	elseif not scroller.Visible then
+	elseif not guide.Visible then
 		show(shown) -- back to the card
 		return
 	end
 	title.Text = "SETTINGS"
-	scroller.Visible, switchButton.Visible, replayButton.Visible = false, false, false
+	guide.Visible, lobbyRow.Visible = false, false
 	for _, button in toggles do
 		button.Visible = true
 	end
@@ -580,7 +580,8 @@ RunService.Heartbeat:Connect(function()
 	if tablet or localPlayer:GetAttribute("BlendMode") then
 		banner.Visible = false
 	end
-	if shown and (tablet or (localPlayer.Team and os.clock() - shownAt > SHOW_TIME)) then -- a lobby card stays
+	local expired = localPlayer.Team and os.clock() - shownAt > SHOW_TIME
+	if shown and (tablet or localPlayer:GetAttribute("ShopOpen") or expired) then
 		hide()
 	elseif not shown then
 		placeOpenButton()
