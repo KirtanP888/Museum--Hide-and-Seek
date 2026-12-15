@@ -829,10 +829,11 @@ for _, wall in shell:GetChildren() do
 		wall.Material, wall.Reflectance = Enum.Material.Marble, 0.03
 	end
 end
-trim("Cornice", Vector3.new(WIDTH, 1.2, 0.7), 0, HEIGHT - 0.6, -DEPTH / 2 + 0.35)
-trim("Cornice", Vector3.new(WIDTH, 1.2, 0.7), 0, HEIGHT - 0.6, DEPTH / 2 - 0.35)
-for _, x in { -WIDTH / 2 + 0.35, WIDTH / 2 - 0.35 } do
-	trim("Cornice", Vector3.new(0.7, 1.2, DEPTH), x, HEIGHT - 0.6, 0)
+-- 0.04 thinner and lower than the ceiling beams so the gold and cream faces do not share a plane (z-fight)
+trim("Cornice", Vector3.new(WIDTH, 1.24, 0.66), 0, HEIGHT - 0.62, -DEPTH / 2 + 0.33)
+trim("Cornice", Vector3.new(WIDTH, 1.24, 0.66), 0, HEIGHT - 0.62, DEPTH / 2 - 0.33)
+for _, x in { -WIDTH / 2 + 0.33, WIDTH / 2 - 0.33 } do
+	trim("Cornice", Vector3.new(0.66, 1.24, DEPTH), x, HEIGHT - 0.62, 0)
 end
 local function dado(size: Vector3, x: number, z: number)
 	part(shell, "Dado", size, x, 1.75, z, PANEL_GREEN, Enum.Material.Marble).Reflectance = 0.05

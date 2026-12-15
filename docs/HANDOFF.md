@@ -884,3 +884,10 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no for the lobby. Still behind `main`: the Rojo sync of the daily reward (T168), music (T170) and the blend meter (T156). Not published, snapshot not re-exported
 - **Left over:** phone frame rate, a 2-player round, snapshot re-export (needs Ben's OK). My temporary Rojo (port 34910) is stopped and disconnected; the old `rojo serve` on 34876 is not mine and still runs
+### 2026-12-15 18:20 · Doorway jamb covers and lobby cornice (z-fight) · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** Kirtan: doorway flicker. In the place: 244 marble jamb covers (`Museum.SeamCovers`) where wall pieces end at openings; lobby cornice made 0.04 thinner and lower (gold vs cream coplanar faces at the ceiling crease)
+- **Files Changed:** studio/build_lobby.luau (cornice sizes only)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no (place already has both; saved v203, not published)
+- **Left over:** jamb covers are place-only, a `Build.Museum()` removes them. Arch curves still show a stair-step edge (needs one-piece doorway in the builder). Not yet seen in a round
