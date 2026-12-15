@@ -412,7 +412,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T171.md](docs/tasks/T171.md)
 
 ### T172. Mobile: move the Flood and Accuse buttons away from the centre of the screen
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/client/AccuseClient.client.luau, src/client/GuardPowerClient.client.luau · since 2026-12-15 21:00 (Claude, Ben's session)
 - **Goal:** On a phone the Flood and Accuse buttons sit near the middle of the screen, where the player looks and where the thumbs cross the view. Move both to the edge, by the other action buttons.
 - Details: [docs/tasks/T172.md](docs/tasks/T172.md)
 
