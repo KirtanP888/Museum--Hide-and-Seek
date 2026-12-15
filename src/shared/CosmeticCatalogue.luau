@@ -430,7 +430,10 @@ CosmeticCatalogue.Items = {
 		Color = Color3.fromRGB(255, 120, 160),
 		Description = "A ruby-set torch",
 	},
-	-- The after-hours collection. Each piece is available directly only.
+} :: { Item }
+
+-- Keep the original collection intact. After-hours pieces only appear in the direct shop.
+local afterHours = {
 	{
 		Id = "SeaGlass",
 		Name = "Sea Glass",
@@ -597,8 +600,13 @@ function CosmeticCatalogue.IsOpen(offer: { StartsAt: number?, EndsAt: number? },
 	return now >= (offer.StartsAt or 0) and now < (offer.EndsAt or math.huge)
 end
 
+CosmeticCatalogue.ShopItems = table.clone(CosmeticCatalogue.Items)
+for _, item in afterHours do
+	table.insert(CosmeticCatalogue.ShopItems, item)
+end
+
 local itemsById: { [string]: Item } = {}
-for _, item in CosmeticCatalogue.Items do
+for _, item in CosmeticCatalogue.ShopItems do
 	assert(not itemsById[item.Id], `Duplicate cosmetic id {item.Id}`)
 	itemsById[item.Id] = item
 end
