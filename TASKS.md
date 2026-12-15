@@ -88,6 +88,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
 
 ### T52. Helicopter intro: a real helicopter flies the thieves in
+- **Notes:** Dec 14, Cbas Codex. In one shared-draft Studio round the helicopter intro and input lock lasted about 24 s into InGame for both clients. The four previous transitions took about 1.3 s. The draft IntroCutscene differs from main. Recheck on a synced build with both client windows foregrounded before changing code.
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person watches the intro move, and tries a phone or low-end device.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
@@ -364,18 +365,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Result:** The last-catch replay now points the camera at the new character when it ends (two two-player rounds, local copy). Needs a Rojo sync.
 - Details: [docs/tasks/T160.md](docs/tasks/T160.md)
 
-### T161. Last-catch replay sometimes hides the results for the whole postgame
+### T161. Guards win too: every player returns to the lobby and every camera is put back
 - **Status:** IN PROGRESS · **Owner:** Cbas Codex
 - **Files:** `src/client/CatchReplay.client.luau`
-- Locks: src/client/CatchReplay.client.luau, docs/tasks/T161.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 22:27 (Cbas Codex)
-- **Goal:** End the replay after five seconds, restore the current camera and show results. Keep Space skip working.
+- Locks: src/client/CatchReplay.client.luau, tests/rules.luau, tests/catchReplay.luau, docs/tasks/T161.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 22:27 (Cbas Codex)
+- **Goal:** Every player returns to the lobby with their own camera after any win. Keep Space skip working.
 - **Repro:** T160 follow-up. Two of four unskipped replays stuck in three two-player rounds, once per role. Both Space skips passed.
-- **Notes:** Studio target matches #111 in source and editor. No unsaved edits there. Preserve the six #112 scripts and the museum. Sync only the replay for testing.
-- Details: [docs/tasks/T161.md](docs/tasks/T161.md)
-
-### T161. Guards win too: every player returns to the lobby and every camera is put back
-- **Status:** OPEN · **Owner:** none
-- **Next:** Reproduce it: a round where the guards win (the last thief caught, and a quota fail or timeout if it diff…
+- **Notes:** Combined the two T161 reports of the same guard-win failure. Kirtan’s full requirements remain in the task file. #111 plus the replay fix in Studio, preserving #112. Four guard wins and a quota win passed. Testing disconnect and timeout.
 - Details: [docs/tasks/T161.md](docs/tasks/T161.md)
 
 ### T162. No ping when a thief leaves camouflage or a statue, for any reason
