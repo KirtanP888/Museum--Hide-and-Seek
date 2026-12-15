@@ -356,8 +356,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T159. More cosmetics, including some only buyable with Robux
 - **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/shared/MuseumCosmetics.luau, src/server/MonetizationService.luau, tests/receipts.luau, tests/catalogue.luau, docs/tasks/T159.md · since 2026-12-14 21:31 (Cbas Codex)
-- **Notes:** Reserving new item data and direct purchase work first. T157 holds the main catalogue and shop. Wait for that release before integrating them.
+- Locks: src/shared/CosmeticCatalogue.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Previews.luau, src/server/MonetizationService.luau, tests/receipts.luau, tests/catalogue.luau, docs/tasks/T159.md · since 2026-12-14 21:31 (Cbas Codex)
+- **Notes:** T157 released. Adding direct purchases and previews on top of the merged flashlight changes. No paid rolls or test purchases.
 - **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
 - Details: [docs/tasks/T159.md](docs/tasks/T159.md)
 
