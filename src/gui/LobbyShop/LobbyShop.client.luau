@@ -297,7 +297,12 @@ local function nextOrder(): number
 end
 
 local function heading(value: string)
-	Theme.ribbon(content, value, nextOrder(), math.clamp(#value * 12 + 40, 140, math.max(content.AbsoluteSize.X - 16, 140)))
+	Theme.ribbon(
+		content,
+		value,
+		nextOrder(),
+		math.clamp(#value * 12 + 40, 140, math.max(content.AbsoluteSize.X - 16, 140))
+	)
 end
 
 local function note(value: string)

@@ -59,7 +59,9 @@ function Theme.text(parent: Instance, properties: { [string]: any }): TextLabel
 	local stroke = properties.Stroke
 	properties.Stroke = nil
 	properties.Parent = parent
-	properties.BackgroundTransparency = if properties.BackgroundTransparency == nil then 1 else properties.BackgroundTransparency
+	properties.BackgroundTransparency = if properties.BackgroundTransparency == nil
+		then 1
+		else properties.BackgroundTransparency
 	properties.FontFace = properties.FontFace or Theme.BODY
 	properties.TextColor3 = properties.TextColor3 or Theme.CREAM
 	properties.TextScaled = true
