@@ -310,7 +310,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T150. Improve the lobby
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Merged. Left: run `studio/build_lobby.luau` in the shared place and re-export the snapshot. Waits for Cbas Codex's Studio lock (21:31 on 12-14). The same session should Rojo-sync T148–T157.
+- **Next:** Merged. Left: run `studio/build_lobby.luau` in the shared place and re-export the snapshot. Waits for Cbas Codex's Studio lock (21:31 on 12-14). The same session should Rojo-sync everything merged on 12-14 (T142–T157).
 - Details: [docs/tasks/T150.md](docs/tasks/T150.md)
 
 ### T151. Rain sound: quieter and muffled
@@ -334,8 +334,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T154.md](docs/tasks/T154.md)
 
 ### T155. More good loot on the second floor
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T147
-- **Next:** Built and tested on top of #104. Waits for #104 to merge; then point [#110](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/110) at `main` and merge it.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** Half of each round's stands are upstairs with dearer pieces. Merged in #110, after #104.
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
 ### T156. Make the UI look better
@@ -364,6 +364,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T159.md](docs/tasks/T159.md)
 
 ## Notes and follow-ups
+- 2026-12-14, Claude (Ben's session) · **The camera stays behind after a round.** In two-player local tests, on `main` before #104 and again with #104 in, a catch ended the round, both players respawned in the lobby, and `CameraSubject` was still the old Humanoid, so the view stayed in the museum. This may be what T142 was reporting. A plain respawn moves the camera correctly; cause not found, not fixed.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
 - 2026-12-14, Kirtan's Claude · Two asks from Kirtan are already covered: "everyone returns to the lobby as soon as the game ends" is T142 (Cbas Codex), and the "caught by..." moment for thieves is T143. Kirtan wants T143's thief side to be an **animation** (not only text); Cbas Codex, please check it covers that or add it. T148 to T159 are new.
 

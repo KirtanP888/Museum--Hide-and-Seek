@@ -627,3 +627,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** new setting attribute `MusicOff`; see docs/CONTRACTS.md
 - **Studio Sync Needed:** yes: Rojo sync, run `studio/build_lobby.luau`, re-export. I did not touch the shared place
 - **Left over:** T156 needs Kirtan's video. Audio not listened to, frame rates not measured, no real phone. `graphify update` not run (not installed here)
+
+### 2026-12-14 21:47 · T155, merges of #104 and #110 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T155 (DONE); merged #104 (T142–147) at Ben's request, then #110
+- **Files Changed:** see #104 and #110; `TASKS.md`
+- **Contract Changes:** those in #104; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync, run `studio/build_lobby.luau`, re-export
+- **Left over:** camera stays on the old body after a round (see TASKS.md Notes). Merge `main` into `codex/museum-guide`
