@@ -653,8 +653,7 @@ local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
 	player:SetAttribute("BlendScore", pose.score)
 	player:SetAttribute("BlendAligned", aligned)
 	if pose.score == 0 then
-		stopPosing(player)
-		ThiefController.PingGuards(pose.root.Position)
+		stopPosing(player) -- silently: leaving a disguise never pings the guards
 	end
 end
 
