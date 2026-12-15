@@ -445,7 +445,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T177.md](docs/tasks/T177.md)
 
 ### T178. A camouflaged thief is caught after 2 seconds in the flashlight
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/server/FlashlightService.luau, tests/beamHold.luau, src/client/HelpClient.client.luau, src/client/Tutorial.client.luau · since 2026-12-15 22:10 (Claude, Ben's session)
 - **Goal:** Camouflage becomes a risk: 2 seconds of flashlight on a camouflaged thief catches them, including a statue takeover (today only an accusation catches that, T139).
 - Details: [docs/tasks/T178.md](docs/tasks/T178.md)
 
