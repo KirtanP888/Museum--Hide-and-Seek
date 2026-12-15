@@ -163,6 +163,11 @@ spawn.Parent = lobby
 
 -- Map vote board (north wall)
 local NORTH = -DEPTH / 2
+-- When the next heist starts; each client writes the time (RoundClient).
+local countdown = part(decor, "Countdown", Vector3.new(18, 2.2, 0.3), 0, 15, NORTH + 0.2, BLACK)
+local countdownGui = surface(countdown, Enum.NormalId.Back)
+countdownGui.LightInfluence = 0
+text(countdownGui, "Time", "NEXT HEIST SOON", 0.1, 0.8, GOLD)
 part(decor, "BoardFrame", Vector3.new(25, 11, 0.4), 0, 7.5, NORTH + 0.2, BLACK)
 part(
 	decor,
@@ -181,8 +186,8 @@ local function voteCard(map, blurb, x, color)
 	card:SetAttribute("Label", map)
 	local gui = surface(card, Enum.NormalId.Back)
 	text(gui, "Title", map, 0.08, 0.25, CREAM)
-	text(gui, "Blurb", blurb, 0.4, 0.2, CREAM, Enum.Font.Gotham)
-	text(gui, "Votes", "0 votes", 0.7, 0.2, GOLD)
+	text(gui, "Blurb", blurb, 0.36, 0.32, CREAM, Enum.Font.GothamBold)
+	text(gui, "Votes", "0 votes", 0.72, 0.2, GOLD)
 end
 voteCard("Standard", "A quiet night at the museum", -5.5, TEAL)
 voteCard("Thunderstorm", "Lights out. Lightning gives you away", 5.5, Color3.fromRGB(44, 48, 78))
@@ -381,6 +386,70 @@ station("THIEF PERKS", "ThiefPerk", 1, {
 	},
 })
 
+-- The crew's planning table: the museum's ground floor on a blueprint, with the targets marked.
+local PLAN_Z = -12
+local Plan = require(game:GetService("ReplicatedStorage").MuseumPlan)
+part(decor, "PlanTableTop", Vector3.new(16, 0.4, 13.4), 0, 2.8, PLAN_Z, Color3.fromRGB(92, 64, 44), Enum.Material.Wood)
+for _, x in { -7, 7 } do
+	for _, z in { -5.6, 5.6 } do
+		part(decor, "PlanTableLeg", Vector3.new(0.8, 2.6, 0.8), x, 1.3, PLAN_Z + z, BLACK, Enum.Material.Metal)
+	end
+end
+local sheet = part(
+	decor,
+	"Blueprint",
+	Vector3.new(12, 0.1, 14.6),
+	0,
+	3.05,
+	PLAN_Z,
+	Color3.fromRGB(24, 62, 108),
+	nil,
+	CFrame.Angles(0, math.rad(-90), 0) -- so the top of the drawing is north, away from the spawn
+)
+local sheetGui = surface(sheet, Enum.NormalId.Top)
+sheetGui.LightInfluence = 0.1
+local function box(x, y, width, height, color, transparency)
+	local frame = Instance.new("Frame")
+	frame.Position = UDim2.fromScale(x, y)
+	frame.Size = UDim2.fromScale(width, height)
+	frame.BackgroundColor3 = color
+	frame.BackgroundTransparency = transparency
+	frame.BorderSizePixel = 0
+	frame.Parent = sheetGui
+	return frame
+end
+local half = Plan.HalfSize
+for i, room in Plan.Rooms do
+	if room.Storey == 0 and room.Id ~= "Atrium" then
+		local outline = box(
+			0.04 + 0.92 * (room.X0 + half.X) / (2 * half.X),
+			0.04 + 0.92 * (room.Z0 + half.Y) / (2 * half.Y),
+			0.92 * (room.X1 - room.X0) / (2 * half.X),
+			0.92 * (room.Z1 - room.Z0) / (2 * half.Y),
+			CREAM,
+			1
+		)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = CREAM
+		stroke.Thickness = 3
+		stroke.Parent = outline
+		if i % 4 == 0 then -- a target
+			local mark = Instance.new("TextLabel")
+			mark.BackgroundTransparency = 1
+			mark.Size = UDim2.fromScale(1, 1)
+			mark.Font = Enum.Font.GothamBlack
+			mark.Text = "X"
+			mark.TextColor3 = CORAL
+			mark.TextScaled = true
+			mark.Parent = outline
+		end
+	end
+end
+text(sheetGui, "Title", "THE JOB", 0.44, 0.1, GOLD)
+for i, at in { { -5.5, 3.5 }, { 6, -4 } } do -- a mug and a lantern on the paper
+	part(decor, "PlanItem", Vector3.new(0.9, 1, 0.9), at[1], 3.6, PLAN_Z + at[2], if i == 1 then CORAL else GOLD)
+end
+
 -- Which role they would rather play (north wall, beside the vote board). The same kind of plinth as the loadouts, so
 -- LobbyService handles them alike. A preference never guarantees a role: see RolePicker.
 local roleSign = part(decor, "RoleSign", Vector3.new(20, 2, 0.3), 30, 14, NORTH + 0.15, BLACK)
@@ -515,8 +584,8 @@ local function ball(parent, name, diameter, x, y, z, color, material)
 	p.Shape = Enum.PartType.Ball
 	return p
 end
-part(decor, "OrreryCable", Vector3.new(0.3, 6, 0.3), 0, HEIGHT - 3, -6, BLACK, Enum.Material.Metal)
-ball(decor, "Sun", 4, 0, HEIGHT - 7, -6, Color3.fromRGB(255, 200, 80), Enum.Material.Neon)
+part(decor, "OrreryCable", Vector3.new(0.3, 3, 0.3), 0, HEIGHT - 1.5, -6, BLACK, Enum.Material.Metal)
+ball(decor, "Sun", 4, 0, HEIGHT - 4, -6, Color3.fromRGB(255, 200, 80), Enum.Material.Neon)
 for i, planet in
 	{
 		{ 4.5, 0.8, CREAM },
@@ -534,13 +603,13 @@ do
 		"OrreryArm",
 		Vector3.new(0.15, 0.15, radius),
 		x / 2,
-		HEIGHT - 7,
+		HEIGHT - 4,
 		(z - 6) / 2,
 		GOLD,
 		Enum.Material.Metal,
 		CFrame.Angles(0, math.atan2(x, z + 6), 0)
 	)
-	ball(decor, "Planet", planet[2], x, HEIGHT - 7, z, planet[3])
+	ball(decor, "Planet", planet[2], x, HEIGHT - 4, z, planet[3])
 end
 
 -- Benches to sit on, and balls to kick about while waiting
