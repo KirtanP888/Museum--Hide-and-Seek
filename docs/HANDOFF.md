@@ -852,3 +852,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync for IntroCutscene (with HudController and MapInput from the earlier entry). No rebuild
 - **Left over:** not seen in a round; the outside camera is 52 studs out from the wall and was not checked against the new exterior bays. Kirtan's two flicker screenshots (a wooden column beside a stone strip, and a grey marble statue on a plinth next to a table) have no room named yet
+
+### 2026-12-15 17:10 · Z-fight pass in the place (block parts) · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** scanned every room for coplanar overlaps. Block-vs-block exposed pairs: 199 before, 58 after. Fixed by moving 114 thinner parts 0.04 studs along the face normal, directly in the place (saved, not published). Mesh-vs-mesh pairs (2,423 raw candidates from bounding boxes) were NOT changed: too noisy to move blindly
+- **Files Changed:** none in the repo. Place only
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** these nudges are place-only, so the next `Build.Museum()` undoes them: port the same 0.04 offset into `studio/museum/Shell.luau`/`Furnish.luau` before any rebuild. Worst rooms before: Atrium 15, Casts 17, Annexe 12, Echo 12, Modern 12, Explorers 10. 58 pairs remain (chained parts), mesh flicker like the wooden column and marble statue in Kirtan's screenshots untouched; needs the room names. Not looked at in a round
