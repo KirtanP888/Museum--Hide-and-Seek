@@ -322,7 +322,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T149.md](docs/tasks/T149.md)
 
 ### T150. Improve the lobby
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: studio/build_lobby.luau, studio/MuseumHeist.rbxl, src/server/LobbyService.luau, docs/tasks/T150.md · since 2026-12-14 21:08 (Claude, Ben's session)
 - **Next:** Walk the lobby on desktop and phone and list what is weak: empty space, flat lighting, unclear signs, no …
 - Details: [docs/tasks/T150.md](docs/tasks/T150.md)
 
