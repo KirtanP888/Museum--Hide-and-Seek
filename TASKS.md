@@ -383,7 +383,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T163. A caught thief drops the loot on the floor for others to pick up
 - **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
 - **Next:** Find what happens to the carried loot today when a thief is caught (returned to its stand, destroyed or l…
-- Locks: src/server/ArtifactService.luau, src/server/FlashlightService.luau, src/server/AccuseService.luau, src/shared/Loot.luau, tests/loot.luau, docs/tasks/T163.md · since 2026-12-14 22:42 (Claude, Ben's session)
+- Locks: src/server/ArtifactService.luau, src/server/FlashlightService.luau, src/server/AccuseService.luau, src/shared/Loot.luau, tests/loot.luau, docs/tasks/T163.md, src/server/RoundManager.luau, src/client/Minimap.client.luau, tests/drop.luau, .github/workflows/ci.yml · since 2026-12-14 22:42 (Claude, Ben's session)
 - Details: [docs/tasks/T163.md](docs/tasks/T163.md)
 
 ### T164. Lining-up guide: a ring on the screen while lining up, then around the statue once locked in
