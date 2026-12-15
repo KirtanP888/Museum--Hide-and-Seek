@@ -357,7 +357,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T156.md](docs/tasks/T156.md)
 
 ### T157. Special flashlights: make them look better
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/storage/Flashlight.model.json, src/server/GuardGear.server.luau, src/client/FlashlightAim.client.luau, src/shared/CosmeticCatalogue.luau, src/server/LobbyCosmetics.luau, src/gui/LobbyShop/, tests/guardGear.luau, docs/tasks/T157.md · since 2026-12-14 21:22 (Claude, Ben's session)
 - **Next:** List the special flashlights and how each looks today (model, beam colour, light, particles).…
 - Details: [docs/tasks/T157.md](docs/tasks/T157.md)
 
