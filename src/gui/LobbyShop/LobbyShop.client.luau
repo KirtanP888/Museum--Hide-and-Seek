@@ -80,7 +80,7 @@ emoteButton.Name = "EmoteButton"
 emoteButton.Size = UDim2.fromScale(0.09, 0.08)
 emoteButton.Visible = false
 -- INVITE opens Roblox's own friend list to invite to this server; ReferralService pays the Gems (T167)
-local inviteButton = Theme.button(gui, "INVITE", Color3.fromRGB(150, 104, 24))
+local inviteButton = Theme.button(gui, "INVITE", Color3.fromRGB(255, 154, 40))
 inviteButton.Name = "InviteButton"
 inviteButton.Size = UDim2.fromScale(0.09, 0.08)
 inviteButton.Visible = false
@@ -119,12 +119,17 @@ local panel = Ui.create("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromScale(0.94, 0.92),
-	BackgroundColor3 = Theme.FELT,
+	BackgroundColor3 = Color3.new(1, 1, 1),
 	BorderSizePixel = 0,
 	Visible = false,
 	Parent = gui,
 })
-Theme.rule(panel, 2)
+Theme.rule(panel, 3)
+Ui.create("UIGradient", {
+	Color = ColorSequence.new(Color3.fromRGB(110, 196, 255), Color3.fromRGB(34, 96, 206)),
+	Rotation = 90,
+	Parent = panel,
+})
 Ui.create("UICorner", { CornerRadius = UDim.new(0.03, 0), Parent = panel })
 Ui.create("UISizeConstraint", { MaxSize = Vector2.new(980, 640), Parent = panel })
 
@@ -136,7 +141,7 @@ local header = Ui.create("Frame", {
 })
 Ui.create("UICorner", { CornerRadius = UDim.new(0.16, 0), Parent = header })
 Ui.create("UIGradient", {
-	Color = ColorSequence.new(Color3.fromRGB(30, 113, 163), Theme.FELT_DARK),
+	Color = ColorSequence.new(Color3.fromRGB(70, 170, 255), Color3.fromRGB(22, 84, 196)),
 	Rotation = 12,
 	Parent = header,
 })
@@ -144,19 +149,26 @@ header.BackgroundColor3 = Color3.new(1, 1, 1)
 Theme.text(header, {
 	Position = UDim2.fromOffset(12, 8),
 	Size = UDim2.new(0.45, -12, 1, -16),
-	Text = "◆  GIFT SHOP",
+	Text = "SHOP",
 	FontFace = Theme.TITLE,
-	TextColor3 = Theme.BRASS,
+	TextColor3 = Color3.new(1, 1, 1),
 	TextXAlignment = Enum.TextXAlignment.Left,
-	MaxTextSize = 26,
+	MaxTextSize = 34,
+	Stroke = 3,
 })
 local balance = Theme.text(header, {
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -84, 0, 10),
-	Size = UDim2.new(0.4, 0, 1, -20),
-	TextXAlignment = Enum.TextXAlignment.Right,
-	MaxTextSize = 24,
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -84, 0.5, 0),
+	Size = UDim2.fromOffset(200, 34),
+	BackgroundTransparency = 0,
+	BackgroundColor3 = Color3.fromRGB(10, 30, 80),
+	TextColor3 = Theme.BRASS,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	MaxTextSize = 22,
+	Stroke = 1.5,
 })
+Ui.create("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = balance })
+Theme.rule(balance, 2)
 local close = Theme.button(header, "X", Theme.OXBLOOD)
 close.AnchorPoint = Vector2.new(1, 0.5)
 close.Position = UDim2.new(1, -6, 0.5, 0)
@@ -285,15 +297,7 @@ local function nextOrder(): number
 end
 
 local function heading(value: string)
-	Theme.text(content, {
-		LayoutOrder = nextOrder(),
-		Size = UDim2.new(1, 0, 0, 26),
-		Text = value,
-		FontFace = Theme.TITLE,
-		TextColor3 = Theme.BRASS,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		MaxTextSize = 20,
-	})
+	Theme.ribbon(content, value, nextOrder(), math.clamp(#value * 12 + 40, 140, math.max(content.AbsoluteSize.X - 16, 140)))
 end
 
 local function note(value: string)
@@ -347,7 +351,7 @@ local function grid(height: number, featured: boolean?): () -> Frame
 		count += 1
 		local cell =
 			Ui.create("Frame", { LayoutOrder = count, BackgroundTransparency = 1, Size = UDim2.new(), Parent = holder })
-		return Theme.card(cell)
+		return Theme.card(cell, count)
 	end
 end
 
@@ -362,21 +366,26 @@ local function face(
 ): TextLabel
 	preview.Position = UDim2.fromOffset(6, 6)
 	preview.Size = UDim2.new(1, -12, 1, -(foot + 56))
+	preview.BackgroundColor3 = Color3.new(1, 1, 1) -- a light well behind the picture, like the crates in the reference
+	preview.BackgroundTransparency = 0.78
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = preview })
 	preview.Parent = card
 	Theme.text(card, {
 		Position = UDim2.new(0, 6, 1, -(foot + 48)),
 		Size = UDim2.new(1, -12, 0, 22),
 		Text = title,
 		FontFace = Theme.TITLE,
-		TextColor3 = Theme.INK,
+		TextColor3 = Color3.new(1, 1, 1),
 		MaxTextSize = 17,
+		Stroke = 2,
 	})
 	return Theme.text(card, {
 		Position = UDim2.new(0, 6, 1, -(foot + 25)),
 		Size = UDim2.new(1, -12, 0, 20),
 		Text = line,
-		TextColor3 = if color then color:Lerp(Theme.INK, 0.45) else Theme.FADED,
+		TextColor3 = if color then color:Lerp(Color3.new(1, 1, 1), 0.55) else Color3.new(1, 1, 1),
 		MaxTextSize = 15,
+		Stroke = 1.5,
 	})
 end
 
@@ -672,7 +681,8 @@ local function questRow(entry: any)
 		BorderSizePixel = 0,
 		Parent = content,
 	})
-	Theme.rule(frame, 1)
+	Theme.rule(frame, 2)
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 12), Parent = frame })
 	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 64), Parent = frame })
 	Theme.text(frame, {
 		Position = UDim2.fromScale(0.03, 0.08),
@@ -744,7 +754,8 @@ local function dailyCard()
 		BorderSizePixel = 0,
 		Parent = content,
 	})
-	Theme.rule(frame, 1)
+	Theme.rule(frame, 2)
+	Ui.create("UICorner", { CornerRadius = UDim.new(0, 12), Parent = frame })
 	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 150), Parent = frame })
 	local days = Ui.create("Frame", {
 		Position = UDim2.fromScale(0.02, 0.06),
