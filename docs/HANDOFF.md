@@ -748,3 +748,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** yes: Rojo sync for GuardTablet.CameraController once Tibbyrascal8 disconnects Rojo. Studio lock released
 - **Left over:** Tibbyrascal8 is in the Team Create session and holds the Rojo sync; nothing in the place was changed
 
+
+### 2026-12-15 14:30 · Studio sync of #119 and Build.Museum() · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** synced main (9935f4d) into the shared place with Rojo on port 34891, then ran `Build.Museum()` from Kirtan's account; saved as place version 186
+- **Files Changed:** none in the repo. Place: GuardTablet.CameraController (29600 chars, matches repo); `Workspace.Museum` rebuilt (40 children, pivot 0,1,0, 5378 MeshParts, none with an empty MeshId, ParkingLot and Exterior present)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no, once Rojo on 34891 is disconnected. Not re-exported, not published
+- **Left over:** the hand-built T67 car park was replaced by the builder's `ParkingLot`; not played in a round; frame rate not checked. Console shows `rbxassetid://203785492` "Asset type does not match requested type" (not traced). The Rojo server on 34876 serves the main checkout, which is behind `main`
