@@ -708,3 +708,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** yes: Rojo sync for the two scripts (no rebuild). Not in the shared place
 - **Left over:** phone look, Kirtan's style review. Thief HUD, guard tablet, other menus unstyled
 
+### 2026-12-15 13:29 · Studio sync of #117 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** synced RoleReveal and CatchNotice (#117) into the shared place with Rojo (localhost:34876); disconnected afterwards
+- **Files Changed:** none in the repo. Place: the two scripts (length and hash match the repo); spot-checked ThiefController, RoundManager and Minimap unchanged
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. Studio lock released. Not re-exported, not published
+- **Left over:** not played in a round after the sync; snapshot re-export needs Ben's OK. The older `rojo serve` (pid 56214) is still running
+
