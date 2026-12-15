@@ -113,7 +113,20 @@ SoundBank.Defs = {
 	},
 
 	-- The Thunderstorm round's rain, heard everywhere (TensionEvents). Creator Store "Rain seamless loop".
-	Rain = { Id = "rbxassetid://5828281985", Volume = 0.25, Pitch = NumberRange.new(1, 1), Looped = true },
+	-- Kept low, and muffled through walls (TensionEvents), so steps, torches and heartbeats stay louder.
+	Rain = { Id = "rbxassetid://5828281985", Volume = 0.1, Pitch = NumberRange.new(1, 1), Looped = true },
+
+	-- Loot coming off its stand, heard from where it happened (ArtifactService). Pro Sound Effects "Glass Breaks 5".
+	GlassBreak = {
+		Id = "rbxassetid://9114592509",
+		Volume = 0.8,
+		Pitch = NumberRange.new(0.95, 1.05),
+		MinDistance = 12,
+		MaxDistance = 90,
+	},
+
+	-- Background music (MusicClient, which scales it). APM Music "Tension", from Roblox's licensed library.
+	Music = { Id = "rbxassetid://1843784670", Volume = 0.12, Pitch = NumberRange.new(1, 1), Looped = true },
 
 	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
 	Getaway = { -- heard by everyone, everywhere, while the thieves hold enough to win

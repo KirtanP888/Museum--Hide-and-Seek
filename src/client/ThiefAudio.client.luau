@@ -20,7 +20,9 @@ local closeness = 0 -- smoothed, 0 to 1
 
 RunService.Heartbeat:Connect(function(deltaTime)
 	local target = player:GetAttribute("GuardCloseness")
-	if workspace:GetAttribute("RoundState") ~= "InGame" or typeof(target) ~= "number" then
+	local team = player.Team -- a caught thief keeps the last value the server sent, so look at the team too
+	local thief = team ~= nil and team.Name == "Thieves"
+	if not thief or workspace:GetAttribute("RoundState") ~= "InGame" or typeof(target) ~= "number" then
 		target = 0
 	end
 	if closeness == 0 and target == 0 then

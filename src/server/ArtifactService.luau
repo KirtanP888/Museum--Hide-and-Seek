@@ -9,11 +9,13 @@
 -- Workspace attribute "MoneyEscaped" adds up the value carried out.
 
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Loot = require(ReplicatedStorage.Loot)
+local SoundBank = require(ReplicatedStorage.SoundBank)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 local RoundStats = require(ServerScriptService.RoundStats)
 
@@ -105,7 +107,11 @@ local function carry(player: Player, artifact: Artifact)
 	end
 
 	local torso = (character:FindFirstChild("UpperTorso") or humanoid.RootPart) :: BasePart
-	local _, size = artifact.model:GetBoundingBox()
+	local at, size = artifact.model:GetBoundingBox()
+	-- Guards nearby hear the case go. It is a sound only: no noise ping.
+	local smash = SoundBank.CreateAt("GlassBreak", at.Position)
+	smash:Play()
+	Debris:AddItem(smash.Parent :: Instance, 5)
 	-- The loot's pivots are in their middles. The stack starts at the small of the back and grows upwards.
 	local y = -torso.Size.Y / 2 + stacked + size.Y / 2
 	artifact.model:PivotTo(torso.CFrame * CFrame.new(0, y, (torso.Size.Z + size.Z) / 2))
