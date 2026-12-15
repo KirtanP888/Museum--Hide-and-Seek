@@ -402,7 +402,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T169.md](docs/tasks/T169.md)
 
 ### T170. Change the music: not horror, fun to hear again and again
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/shared/SoundBank.luau, src/client/MusicClient.client.luau · since 2026-12-15 16:40 (Claude, Ben's session)
 - **Goal:** Replace the "Tension" track with pleasant, loop-friendly museum music for the lobby and rounds.
 - Details: [docs/tasks/T170.md](docs/tasks/T170.md)
 
