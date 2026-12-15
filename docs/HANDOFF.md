@@ -986,3 +986,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no. Rojo disconnected; the temporary builder module and its Rojo server are gone; game name set to `Place2`
 - **Left over:** T176: camera logged on every first frame, all 9 outer-wall exits, outside the museum, 53 studs from the wall (one client, then two clients as guard and thief, inside and outside the building); not seen by eye (test windows were not on screen). T172 (phone buttons) and T178 (2 s beam) were not played. The second client did not join on the first two-player attempt (memory); it joined on the retry. The old `rojo serve` (pid 56214, port 34876) is still running
+
+### 2026-12-15 19:50 · T171, T172, T173, T174, T175, T178 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T171, T174, T175 DONE; T172, T173, T178 checked in Studio and DONE; T104, T105, T176 marked DONE after checks. T156 stays open (Kirtan's sign-off). Stale T177 lock on `LobbyShop.client.luau` taken
+- **Files Changed:** src/shared/Challenges.luau, src/server/ChallengeService.luau, src/server/PlayerDataService.luau (comment), src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Theme.luau (stylua only), src/client/{AccuseClient,GuardPowerClient,HelpClient}.client.luau, src/gui/BlendScore/BlendScore.client.luau, tests/{challenges,dailyRewards}.luau, docs/CONTRACTS.md, TASKS.md, docs/tasks/
+- **Contract Changes:** `ClaimQuest` accepts weekly ids; attribute `Quests` JSON gains `weekly` and `weekEnds`; saved `Record` keys `WeeklyQuestWeek`, `WeeklyProgress`, `ClaimedWeeklyQuests`, `WeeklyDays` (docs/CONTRACTS.md updated)
+- **Studio Sync Needed:** no. Place scripts matched `main` (2212078) when checked; Rojo server stopped (disconnect the plugin if its panel still shows connected). Not published, snapshot not re-exported
+- **Left over:** T167 needs a real invite between two accounts; T168 next-day claim only unit-tested; T169/T170 need a human to look and listen; weekly screen on a phone-sized view and the weekly chest animation unseen; T178 statue test used forced attributes; the vote and `Tutorial` screens are not gated by `inLobby`

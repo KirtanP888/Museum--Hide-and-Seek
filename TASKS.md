@@ -132,19 +132,17 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T104. Thief HUD: fix the top-left corner
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Kirtan's session)
-- Locks: src/gui/ThiefHud/HudController.client.luau · since 2026-12-15 15:40 (Claude, Kirtan's session)
+- **Status:** DONE · **Owner:** Claude (Code, Kirtan's session)
 - **Notes:** Kirtan: the money / quota panel is covered by Roblox's top-left icons; move the top-left HUD down.
-- **Next:** Rojo sync, then look at the thief HUD in a round on a computer: the loot panel should sit clear of Roblox's top-left icons (offset 40 px; raise if still covered).
 - **Notes:** [T140](docs/tasks/T140.md) · The getaway warning moved under the clock. The carry restriction stays visible.
+- **Result:** Checked 2026-12-15 on a simulated iPhone: the loot panel starts about 46 px down, clear of Roblox's top-left icons.
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Kirtan's session)
-- Locks: src/shared/MapInput.model.json · since 2026-12-15 15:40 (Claude, Kirtan's session)
+- **Status:** DONE · **Owner:** Claude (Code, Kirtan's session)
 - **Notes:** Kirtan: the M key replaces B for opening the map. Key list already done.
-- **Next:** Rojo sync, then check M opens the thief's map and the help list shows M. Guards: M still belongs to the tablet map.
 - **Notes:** [T140](docs/tasks/T140.md) · B then 2 now hands control to the tablet. B and M retain their assignments.
+- **Result:** Checked 2026-12-15: M opens the thief's map; the key list shows `[M] map` (guards too). Locks of Kirtan's session released (stale, no newer handoff).
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
 ### T106. Every action works on mobile and console, not only with a keyboard
@@ -407,52 +405,52 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T170.md](docs/tasks/T170.md)
 
 ### T171. Mobile: the buttons on the left go up, not further onto the screen
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/gui/LobbyShop/LobbyShop.client.luau (stale T177 lock taken, see T177) · since 2026-12-15 18:25 (Claude (Code, Ben's session))
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** On a phone the column of left-hand buttons (INVITE, SHOP, QUESTS, EMOTE) sits too far onto the screen and covers the view and the thumb area. Move the column up the left edge instead of further in.
+- **Result:** Code and Studio check done (2026-12-15): column up the left edge on touch, clear of the thumbstick in portrait and landscape; desktop unchanged. 'How to play' button moved beside the column.
 - Details: [docs/tasks/T171.md](docs/tasks/T171.md)
 
 ### T172. Mobile: move the Flood and Accuse buttons away from the centre of the screen
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Rojo sync, then look at both buttons on a simulated phone (landscape and portrait) as a guard: screenshots not taken yet.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** On a phone the Flood and Accuse buttons sit near the middle of the screen, where the player looks and where the thumbs cross the view. Move both to the edge, by the other action buttons.
+- **Result:** Checked on a simulated iPhone 14: both buttons sit outside the middle third in landscape and portrait, clear of the minimap and jump button.
 - Details: [docs/tasks/T172.md](docs/tasks/T172.md)
 
 ### T173. Lobby: the "new here" (how to play) sign must not be covered by a painting or the bookshelf
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Builder fixed. Apply to the shared place (run `studio/build_lobby.luau`, or move the sign and the three south paintings by hand), then a screenshot from the spawn and on a phone-sized view.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** The how-to-play sign for new players on the lobby's south wall is partly hidden by a painting and by the bookshelf. Nothing may stand in front of it.
+- **Result:** Checked 2026-12-15 on the shared place: the sign is visible from the spawn and in a phone-sized view.
 - Details: [docs/tasks/T173.md](docs/tasks/T173.md)
 
 ### T174. Lobby screens (quests, shop, and the rest) come back only after you are back in the lobby
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/gui/LobbyShop/LobbyShop.client.luau · since 2026-12-15 18:25 (Claude (Code, Ben's session))
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** After a round the lobby buttons and screens show up again while the player is still in the museum or on the results screen. They should stay hidden until the player is back in the lobby.
+- **Result:** Checked 2026-12-15: lobby buttons stay hidden while the character is still in the museum and appear within 0.2 s of arriving in the lobby.
 - Details: [docs/tasks/T174.md](docs/tasks/T174.md)
 
 ### T175. Weekly quests
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/shared/Challenges.luau, src/server/ChallengeService.luau, src/server/PlayerDataService.luau, src/gui/LobbyShop/LobbyShop.client.luau, docs/CONTRACTS.md, tests/ · since 2026-12-15 18:25 (Claude (Code, Ben's session))
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Add weekly quests next to the daily ones: bigger goals that reset once a week, with bigger rewards (Gems, chests, cosmetics).
+- **Result:** Seven weekly quests, claims server-checked, saved keys in CONTRACTS.md. Claims tested via the remote in Studio; weekly section seen on the desktop shop (not on a phone-sized view).
 - Details: [docs/tasks/T175.md](docs/tasks/T175.md)
 
 ### T176. Every wall-blast intro starts with the camera outside, for every player
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Rojo sync, then play the wall-blast intro on a few exits with two clients and look at the first frame (not seen in Studio).
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Kirtan saw a wall-blast intro where the camera began inside the museum. A first fix (commit dc20af2) makes `play` always call `wallBlastScene(entry, false)`, so it is filmed from outside. Prove it for every exit wall and every player, and remove what is left of the inside view.
+- **Result:** Camera logs meet the done-when (first frame outside the museum on all outer-wall exits).
 - Details: [docs/tasks/T176.md](docs/tasks/T176.md)
 
 ### T177. Shop, quests and the other lobby screens: model them on Kirtan's screen recording
 - **Status:** IN PROGRESS · **Owner:** Claude (Code, Kirtan's session)
 - **Goal:** The shop, quests (and weekly quests, T175) and the other lobby screens look like the reference recording `ScreenRecording_12-13-2026 11-28-51_1.mp4` (the same video T156 points to): vivid title band, colourful preview cards, distinct action buttons.
-- **Notes:** stale lock from Kirtan's Claude on `LobbyShop.client.luau` taken for T171, T174 and T175 (owner's last commit 15:48, now 18:25, no newer handoff). Pull before you edit it; the Theme.luau restyle is untouched.
+- **Notes:** stale lock from Kirtan's Claude on `LobbyShop.client.luau` taken for T171, T174 and T175 (owner's last commit 15:48, now 18:25, no newer handoff). Pull before you edit it; the Theme.luau restyle is untouched (only stylua formatting was applied to `Theme.luau` and `LobbyShop.client.luau`, as `main` failed `stylua --check`).
 - **Next:** Needs the video in a folder Claude can read (it was shared from Photos, which Claude's shell cannot open). Claude cannot start the redesign until it has seen the video. Locks: `src/gui/LobbyShop/`, `src/gui/Quests*` (if any) · since 2026-12-15 20:55 (Kirtan's Claude). Overlaps T156 (Cbas Codex did the gift shop and guide screens first): Kirtan asked for this on 2026-12-15, so T177 takes the shop and quest screens over from there.
 - Details: [docs/tasks/T177.md](docs/tasks/T177.md)
 
 ### T178. A camouflaged thief is caught after 2 seconds in the flashlight
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Rojo sync, then a 2-player test: beam held 2 s on a wall blend and on a locked-in statue catches; looking away at 1.5 s does not. No thief-side cue was added.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Camouflage becomes a risk: 2 seconds of flashlight on a camouflaged thief catches them, including a statue takeover (today only an accusation catches that, T139).
+- **Result:** 2-player test 2026-12-15: wall blend caught at about 2.4 s of beam, looking away at 1.5 s survives; statue test used forced attributes (not a real V takeover).
 - Details: [docs/tasks/T178.md](docs/tasks/T178.md)
 
 ## Notes and follow-ups
