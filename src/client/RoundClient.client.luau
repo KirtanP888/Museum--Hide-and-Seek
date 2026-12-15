@@ -133,6 +133,20 @@ RunService.Heartbeat:Connect(function()
 	if detail.Text ~= detailText then
 		detail.Text = detailText
 	end
+
+	-- the countdown board on the lobby wall (missing until the lobby is rebuilt)
+	local lobby = workspace:FindFirstChild("Lobby")
+	local board = lobby and lobby:FindFirstChild("Countdown", true)
+	local wall = board and board:FindFirstChild("Time", true)
+	if wall and wall:IsA("TextLabel") then
+		local text = if state == "Intermission" and left
+			then `NEXT HEIST IN {clockText}`
+			elseif left then `HEIST UNDER WAY {clockText}`
+			else "WAITING FOR PLAYERS"
+		if wall.Text ~= text then
+			wall.Text = text
+		end
+	end
 end)
 
 -- Footsteps are played by each client for every character, so each client mutes them for thieves with the perk.
