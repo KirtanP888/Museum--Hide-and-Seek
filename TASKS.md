@@ -339,10 +339,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
 ### T156. Make the UI look better
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/gui/LobbyShop/Theme.luau, docs/tasks/T156.md · since 2026-12-14 21:46 (Cbas Codex)
-- **Notes:** First screens are the gift shop and guide menus alongside my T158/T159 locks. Reference found in Project 2, screen recording Dec 13 at 11:28:51, 0–3s and 8–10s. Bold titles, strong color and clear buttons. No changes to the map or purchase flow.
-- **Next:** Compare desktop and phone views, then get Kirtan’s feedback on the style before the remaining screens.
+- **Status:** OPEN · **Owner:** none
+- **Notes:** Gift shop, both guides and tutorial covered by [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112). Project 2 reference found, Dec 13 screen recording at 11:28:51, first 3 seconds and 8–10 seconds. Sapphire header, brass trim, bright action buttons. Before/after captured for those screens.
+- **Next:** Claim remaining screens separately (HUD, vote, results, notices, other menus). Kirtan’s style sign-off still pending.
 - Details: [docs/tasks/T156.md](docs/tasks/T156.md)
 
 ### T157. Special flashlights: make them look better
@@ -351,16 +350,13 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T157.md](docs/tasks/T157.md)
 
 ### T158. How to play: replace the massive block with a short, readable guide
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex · **Depends on:** T145, T148
-- Locks: src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, docs/tasks/T158.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 21:31 (Cbas Codex)
-- **Next:** Cut it to the essentials for each role: goal, three or four controls, one tip. About 5 short lines per ro…
+- **Status:** DONE · **Owner:** Cbas Codex · **Depends on:** T145, T148
+- **Result:** [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112) has five lines per role and a shorter tutorial. Tested desktop, iPhone 17 Pro simulator and two clients.
 - Details: [docs/tasks/T158.md](docs/tasks/T158.md)
 
 ### T159. More cosmetics, including some only buyable with Robux
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/shared/CosmeticCatalogue.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Previews.luau, src/server/MonetizationService.luau, tests/receipts.luau, tests/catalogue.luau, docs/tasks/T159.md · since 2026-12-14 21:31 (Cbas Codex)
-- **Notes:** Code only per Sebastian. No products or purchases. Studio buffers match saved source for the target scripts. HelpClient has our #104 version. Sync only these drafts, preserve the rest of the place.
-- **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112) adds nine direct Gem cosmetics plus two off-sale previews. Code only by request. No product creation or spending. Catalogue and receipt tests passed.
 - Details: [docs/tasks/T159.md](docs/tasks/T159.md)
 
 ### T160. The camera stays in the museum after a round
