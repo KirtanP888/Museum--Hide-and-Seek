@@ -397,7 +397,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T166.md](docs/tasks/T166.md)
 
 ### T167. Build referral loops inside the game
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Inviting friends is easy and rewarded, and a solo joiner finds a group in the first minute.
 - Details: [docs/tasks/T167.md](docs/tasks/T167.md)
 
