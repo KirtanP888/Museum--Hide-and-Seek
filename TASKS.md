@@ -373,6 +373,31 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Notes:** Studio target matches #111 in source and editor. No unsaved edits there. Preserve the six #112 scripts and the museum. Sync only the replay for testing.
 - Details: [docs/tasks/T161.md](docs/tasks/T161.md)
 
+### T161. Guards win too: every player returns to the lobby and every camera is put back
+- **Status:** OPEN · **Owner:** none
+- **Next:** Reproduce it: a round where the guards win (the last thief caught, and a quota fail or timeout if it diff…
+- Details: [docs/tasks/T161.md](docs/tasks/T161.md)
+
+### T162. No ping when a thief leaves camouflage or a statue, for any reason
+- **Status:** OPEN · **Owner:** none
+- **Next:** List every way a thief leaves a wall blend or a statue takeover: by choice, moving, stamina out, a failed…
+- Details: [docs/tasks/T162.md](docs/tasks/T162.md)
+
+### T163. A caught thief drops the loot on the floor for others to pick up
+- **Status:** OPEN · **Owner:** none
+- **Next:** Find what happens to the carried loot today when a thief is caught (returned to its stand, destroyed or l…
+- Details: [docs/tasks/T163.md](docs/tasks/T163.md)
+
+### T164. Lining-up guide as a ring on the screen, not around the statue
+- **Status:** OPEN · **Owner:** none
+- **Next:** Keep the existing alignment logic. Replace the world ring (or add to it) with a **screen-space ring** at …
+- Details: [docs/tasks/T164.md](docs/tasks/T164.md)
+
+### T165. Hold the chameleon (blend) a little longer
+- **Status:** OPEN · **Owner:** none · **Depends on:** T162
+- **Next:** Work out how long a wall blend and a statue hold last today at each pose complexity (drain 4 per second a…
+- Details: [docs/tasks/T165.md](docs/tasks/T165.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
