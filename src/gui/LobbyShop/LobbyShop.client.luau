@@ -341,7 +341,14 @@ local function grid(height: number, featured: boolean?): () -> Frame
 end
 
 -- The picture, name and line under it that every card starts with; `foot` pixels are left below for buttons.
-local function face(card: Frame, preview: ViewportFrame, title: string, line: string, color: Color3?, foot: number): TextLabel
+local function face(
+	card: Frame,
+	preview: ViewportFrame,
+	title: string,
+	line: string,
+	color: Color3?,
+	foot: number
+): TextLabel
 	preview.Position = UDim2.fromOffset(6, 6)
 	preview.Size = UDim2.new(1, -12, 1, -(foot + 56))
 	preview.Parent = card
