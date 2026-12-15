@@ -798,3 +798,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync for GuardTablet.CameraController (#119) and anything else behind `main`
 - **Left over:** not played in a round after the shift; the builder still produces the offset (check why `Build.Museum()` output ends up shifted, e.g. a model pivot being recomputed); published game (v187) still has the shifted museum
+
+### 2026-12-15 15:05 · Studio sync of main (#119 guard tablet) · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** synced `main` (d0b5c18) into the shared place with Rojo on port 34891 after the museum shift fix; saved
+- **Files Changed:** none in the repo. Place: GuardTablet.CameraController (29600 chars, matches repo), 141 scripts; museum untouched (40 children, 10380 parts, rooms within 0.45 studs of the plan)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no, once Rojo on 34891 is disconnected. Not published, not re-exported
+- **Left over:** not played in a round after this sync; republish needed for the shift fix; why `Build.Museum()` output comes out offset is still unknown
