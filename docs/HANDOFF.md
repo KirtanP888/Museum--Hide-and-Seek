@@ -724,3 +724,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** yes: Rojo sync for HudController. Not in the shared place
 - **Left over:** phone and touch-button overlap, Kirtan's style review. Guard tablet and other menus unstyled
 
+### 2026-12-15 13:37 · Studio sync of #118 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** synced the thief HUD (#118) into the shared place with Rojo (localhost:34876); disconnected afterwards
+- **Files Changed:** none in the repo. Place: ThiefHud.HudController (length and hash match the repo)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. Studio lock released. Not re-exported, not published
+- **Left over:** not played in a round after the sync; snapshot re-export needs Ben's OK. The older `rojo serve` (pid 56214) is still running
+
