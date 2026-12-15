@@ -1,5 +1,5 @@
 --!strict
--- The shop's museum look: green felt, aged brass, cream label cards and serif titles, and the small builders that use it.
+-- The shop's museum look: sapphire, brass and cream labels, and the small builders that use it.
 
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,22 +8,22 @@ local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
 local Theme = {}
 
-Theme.FELT = Color3.fromRGB(24, 44, 36)
-Theme.FELT_DARK = Color3.fromRGB(16, 30, 25)
-Theme.BRASS = Color3.fromRGB(181, 145, 82)
-Theme.CREAM = Color3.fromRGB(234, 225, 203)
-Theme.INK = Color3.fromRGB(40, 33, 27)
-Theme.FADED = Color3.fromRGB(108, 98, 84)
-Theme.OXBLOOD = Color3.fromRGB(112, 36, 40)
-Theme.BOTTLE = Color3.fromRGB(46, 96, 70)
-Theme.NAVY = Color3.fromRGB(44, 68, 104)
-Theme.STONE = Color3.fromRGB(128, 122, 112)
+Theme.FELT = Color3.fromRGB(15, 34, 52)
+Theme.FELT_DARK = Color3.fromRGB(24, 52, 79)
+Theme.BRASS = Color3.fromRGB(255, 208, 108)
+Theme.CREAM = Color3.fromRGB(255, 247, 224)
+Theme.INK = Color3.fromRGB(17, 36, 54)
+Theme.FADED = Color3.fromRGB(66, 79, 96)
+Theme.OXBLOOD = Color3.fromRGB(158, 48, 70)
+Theme.BOTTLE = Color3.fromRGB(12, 123, 95)
+Theme.NAVY = Color3.fromRGB(36, 81, 151)
+Theme.STONE = Color3.fromRGB(73, 93, 114)
 
-Theme.TITLE = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
-Theme.BODY = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.SemiBold)
+Theme.TITLE = Font.fromEnum(Enum.Font.GothamBold)
+Theme.BODY = Font.fromEnum(Enum.Font.GothamMedium)
 
 local TOUCH = Vector2.new(64, 44) -- smallest a button gets, in pixels
-local CORNER = UDim.new(0, 3)
+local CORNER = UDim.new(0, 8)
 local HOVER = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 local function round(parent: Instance)
@@ -87,6 +87,11 @@ function Theme.card(cell: GuiObject): Frame
 		Parent = cell,
 	})
 	round(card)
+	Ui.create("UIGradient", {
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(246, 232, 204)),
+		Rotation = 90,
+		Parent = card,
+	})
 	Theme.rule(card, 2)
 	local shadow = Ui.create("Frame", {
 		Position = UDim2.fromOffset(3, 4),
