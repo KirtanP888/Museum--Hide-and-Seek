@@ -1,6 +1,9 @@
 --!strict
 -- Build once on the templates. Cloning a tool then includes its welds, even for a practice guard.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+
+local FlashlightSkin = require(ReplicatedStorage.FlashlightSkin)
 
 local shell = Color3.fromRGB(35, 48, 65)
 local trim = Color3.fromRGB(104, 132, 155)
@@ -47,22 +50,12 @@ end
 
 local function flashlight(handle: BasePart)
 	-- Leave the middle exposed so the equipped handle skin is still visible.
-	local function band(name: string, z: number, width: number, diameter: number, color: Color3, lit: boolean?)
-		local cf = at(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0)
-		detail(handle, name, v(width, diameter, diameter), cf, color, if lit then glow else metal, true)
+	local paint = FlashlightSkin.Paint("StandardIssue", ice)
+	for _, info in FlashlightSkin.Body do
+		local cf = at(0, 0, info.z) * CFrame.Angles(0, math.pi / 2, 0)
+		local look = paint[info.role]
+		detail(handle, info.name, v(info.width, info.diameter, info.diameter), cf, look.color, look.material, true)
 	end
-	band("Tail", 0.68, 0.16, 0.6, shell)
-	band("Seal", 0.58, 0.06, 0.61, gold)
-	for i = 0, 3 do
-		band("Grip", 0.43 - i * 0.18, 0.065, 0.57, rubber)
-	end
-	band("Collar", -0.46, 0.27, 0.62, shell)
-	band("Rim", -0.61, 0.09, 0.71, trim)
-	band("Head", -0.84, 0.38, 0.84, shell)
-	band("Stripe", -0.76, 0.11, 0.86, gold)
-	band("Bezel", -1.04, 0.12, 0.93, trim)
-	band("Gasket", -1.11, 0.04, 0.81, rubber)
-	band("Lens", -1.14, 0.04, 0.69, ice, true)
 	detail(handle, "Switch", v(0.2, 0.08, 0.19), at(0, 0.32, -0.44), gold, matte)
 end
 

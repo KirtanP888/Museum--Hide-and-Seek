@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
+local FlashlightSkin = require(ReplicatedStorage:WaitForChild("FlashlightSkin"))
 local HatModel = require(ReplicatedStorage:WaitForChild("HatModel"))
 local HeliModel = require(ReplicatedStorage:WaitForChild("HeliModel"))
 
@@ -60,23 +61,24 @@ local function gem(model: Model, x: number, y: number, z: number, width: number)
 end
 
 local function flashlight(model: Model, item: CosmeticCatalogue.Item)
-	local case = item.Handle or item.Color
-	local round = Enum.PartType.Cylinder
-	add(model, Vector3.new(1.7, 0.85, 0.85), CFrame.new(), case, Enum.Material.Metal, round)
-	add(model, Vector3.new(0.7, 1.4, 1.4), CFrame.new(1.15, 0, 0), case, Enum.Material.Metal, round)
-	add(model, Vector3.new(0.12, 1.2, 1.2), CFrame.new(1.55, 0, 0), item.Color, Enum.Material.Neon, round)
-	add(model, Vector3.new(0.4, 0.15, 0.3), CFrame.new(0.2, 0.45, 0), GOLD, Enum.Material.Metal) -- the switch
+	local turn = CFrame.Angles(0, -math.pi / 2, 0) -- the torch is built along -Z and shown pointing +X
+	local look = FlashlightSkin.Paint(item.Id, item.Color)
+	local function band(z: number, width: number, diameter: number, color: Color3, material: Enum.Material): Part
+		local cf = turn * CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0)
+		return add(model, Vector3.new(width, diameter, diameter), cf, color, material, Enum.PartType.Cylinder)
+	end
+	add(model, Vector3.new(0.4, 0.4, 1.4), turn, item.Handle or item.Color, look.shell.material)
+	for _, info in FlashlightSkin.Body do
+		band(info.z, info.width, info.diameter, look[info.role].color, look[info.role].material)
+	end
+	for _, piece in FlashlightSkin.Pieces(item.Id) do
+		local part = FlashlightSkin.Part(piece)
+		part.CFrame = turn * piece.offset
+		part.Anchored = true
+		part.Parent = model
+	end
 	for i = 1, 2 do
-		local width = 1.2 + i * 0.35
-		local beam = add(
-			model,
-			Vector3.new(0.35, width, width),
-			CFrame.new(1.45 + i * 0.35, 0, 0),
-			item.Color,
-			Enum.Material.Neon,
-			round
-		)
-		beam.Transparency = 0.5 + i * 0.18
+		band(-1.2 - i * 0.3, 0.3, 0.7 + i * 0.25, item.Color, Enum.Material.Neon).Transparency = 0.5 + i * 0.18
 	end
 end
 

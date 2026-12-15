@@ -17,6 +17,7 @@ local GuardPowers = require(script.Parent.GuardPowers)
 local PingService = require(script.Parent.PingService)
 local SmokeService = require(script.Parent.SmokeService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
+local FlashlightSkin = require(ReplicatedStorage.FlashlightSkin)
 local Loot = require(ReplicatedStorage.Loot)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 
@@ -193,6 +194,8 @@ local function showCone(player: Player, root: BasePart, beam: Attachment, color:
 	local light = beam:FindFirstChildOfClass("SpotLight") :: SpotLight
 	local length = light.Range / CONE_SEGMENTS
 	local tan = math.tan(math.rad(light.Angle / 2))
+	local skin = CosmeticCatalogue.Resolve(player:GetAttribute("EquippedFlashlight"), "Flashlight")
+	local far = FlashlightSkin.ConeEnd(skin.Id) or color
 	local folder = Instance.new("Folder")
 	folder.Name = "BeamCone"
 	local welds = {}
@@ -202,7 +205,7 @@ local function showCone(player: Player, root: BasePart, beam: Attachment, color:
 		segment.Shape = Enum.PartType.Cylinder
 		segment.Size = Vector3.new(length, 2 * radius, 2 * radius)
 		segment.Material = Enum.Material.Neon
-		segment.Color = color
+		segment.Color = color:Lerp(far, (i - 1) / (CONE_SEGMENTS - 1))
 		segment.Transparency = CONE_TRANSPARENCY
 		segment.CastShadow = false
 		segment.CanCollide = false
@@ -244,12 +247,13 @@ function FlashlightService.Give(player: Player)
 	local loadout = BEAMS[player:GetAttribute("GuardLoadout")]
 	beam.Light.Angle = loadout.Angle
 	beam.Light.Range = loadout.Range
-	-- The skin the guard equipped in the lobby shop: colours only, never the beam's range, angle or brightness
+	-- The skin the guard equipped in the lobby shop: looks only, never the beam's range, angle or brightness
 	local skin = CosmeticCatalogue.Resolve(player:GetAttribute("EquippedFlashlight"), "Flashlight")
 	beam.Light.Color = skin.Color
 	if skin.Handle then
 		flashlight.Handle.Color = skin.Handle
 	end
+	FlashlightSkin.Dress(flashlight.Handle, skin.Id, skin.Color)
 	flashlight.Equipped:Connect(function()
 		local root = flashlight.Parent.HumanoidRootPart
 		beam.Parent = root
