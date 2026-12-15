@@ -8,9 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 
-local PANEL = Color3.fromRGB(17, 22, 33)
-local GOLD = Color3.fromRGB(150, 116, 82)
-local EMPTY = Color3.fromRGB(36, 44, 60)
+-- The shop's museum look: sapphire felt, brass trim, cream text.
+local PANEL = Color3.fromRGB(15, 34, 52)
+local GOLD = Color3.fromRGB(255, 208, 108)
+local EMPTY = Color3.fromRGB(24, 52, 79)
+local TEXT = Color3.fromRGB(255, 247, 224)
 local BAD, GOOD = Color3.fromRGB(205, 62, 48), Color3.fromRGB(104, 190, 120)
 local BAR_WIDTH = 392
 local CAMOUFLAGED_AT = 70 -- blend score from which the thief gets their own silhouette as feedback
@@ -40,18 +42,18 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionPanel)
 positionPanel()
 Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = panel })
 
-local function label(y: number, size: number): TextLabel
+local function label(y: number, size: number, weight: Enum.Font): TextLabel
 	return Ui.create("TextLabel", {
 		Position = UDim2.fromOffset(14, y),
 		Size = UDim2.fromOffset(BAR_WIDTH, size + 4),
 		BackgroundTransparency = 1,
-		FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium),
+		FontFace = Font.fromEnum(weight),
 		TextSize = size,
-		TextColor3 = Color3.fromRGB(214, 216, 220),
+		TextColor3 = TEXT,
 		Parent = panel,
 	})
 end
-local title, hint = label(8, 22), label(64, 17)
+local title, hint = label(8, 22, Enum.Font.GothamBold), label(64, 17, Enum.Font.GothamMedium)
 hint.TextScaled = true
 hint.TextWrapped = false
 Instance.new("UITextSizeConstraint", hint).MaxTextSize = 17

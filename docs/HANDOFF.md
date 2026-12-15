@@ -806,3 +806,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no, once Rojo on 34891 is disconnected. Not published, not re-exported
 - **Left over:** not played in a round after this sync; republish needed for the shift fix; why `Build.Museum()` output comes out offset is still unknown
+
+### 2026-12-15 14:45 · T156 blend meter · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T156 blend meter restyled (rest of T156 stays OPEN for Kirtan's sign-off)
+- **Files Changed:** src/gui/BlendScore/BlendScore.client.luau, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for BlendScore. Not in the shared place
+- **Left over:** not looked at in Studio or on a phone; ChestOpening already in the shop theme

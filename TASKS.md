@@ -340,11 +340,10 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
 ### T156. Make the UI look better
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/gui/BlendScore/BlendScore.client.luau, src/gui/LobbyShop/ChestOpening.luau · since 2026-12-15 14:30 (Claude, Ben's session)
+- **Status:** OPEN · **Owner:** none
 - **Notes:** Gift shop, both guides and tutorial covered by [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112). Project 2 reference found, Dec 13 screen recording at 11:28:51, first 3 seconds and 8–10 seconds. Sapphire header, brass trim, bright action buttons. Before/after captured for those screens.
 - **Next:** Claim remaining screens separately (HUD, vote, results, notices, other menus). Kirtan’s style sign-off still pending.
-- **Notes:** 2026-12-15, Claude (Code, Ben's session) · results screen (`RoundSummary`) restyled (see T156). role reveal card and catch notice restyled too. thief HUD restyled too (colours and font). guard tablet screen colours restyled too (not its grey bezel). Other menus (BlendScore, ChestOpening) stay open.
+- **Notes:** 2026-12-15, Claude (Code, Ben's session) · results screen (`RoundSummary`) restyled (see T156). role reveal card and catch notice restyled too. thief HUD restyled too (colours and font). guard tablet screen colours restyled too (not its grey bezel). BlendScore meter restyled too; ChestOpening already used the shop theme. Only Kirtan's style sign-off and any older lobby menus are left.
 - Details: [docs/tasks/T156.md](docs/tasks/T156.md)
 
 ### T157. Special flashlights: make them look better
