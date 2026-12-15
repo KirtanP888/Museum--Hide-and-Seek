@@ -125,8 +125,11 @@ SoundBank.Defs = {
 		MaxDistance = 90,
 	},
 
-	-- Background music (MusicClient, which scales it). APM Music "Tension", from Roblox's licensed library.
-	Music = { Id = "rbxassetid://1843784670", Volume = 0.12, Pitch = NumberRange.new(1, 1), Looped = true },
+	-- Background music (MusicClient, which scales it and swaps between the two). Both are APM Music from Roblox's licensed
+	-- library, the same source as the "Tension" track they replace (T170): the lobby plays Tchaikovsky's "Waltz of the Flowers"
+	-- (KPM Classical Series, 399 s), a round plays "Boombox Jazz" (164 s).
+	Music = { Id = "rbxassetid://1842150565", Volume = 0.12, Pitch = NumberRange.new(1, 1), Looped = true },
+	MusicRound = { Id = "rbxassetid://1842612641", Volume = 0.1, Pitch = NumberRange.new(1, 1), Looped = true },
 
 	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
 	Getaway = { -- heard by everyone, everywhere, while the thieves hold enough to win

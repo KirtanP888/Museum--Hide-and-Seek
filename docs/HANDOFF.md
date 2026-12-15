@@ -837,3 +837,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: run `build_lobby.luau` in the shared place from the command bar in Edit mode, then re-export the snapshot
 - **Left over:** phone frame rate, a 2-player round, shared place
+
+### 2026-12-15 16:55 · T170 music · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T170 new lobby and round music (BLOCKED until Ben listens)
+- **Files Changed:** src/shared/SoundBank.luau, src/client/MusicClient.client.luau, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for SoundBank and MusicClient
+- **Left over:** not listened to; not played in a published place

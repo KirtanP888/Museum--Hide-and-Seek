@@ -1,5 +1,6 @@
 --!strict
--- Quiet background music, heard only on this screen: a little louder in the lobby than in a round, silent in the intro, and
+-- Quiet background music, heard only on this screen: a waltz in the lobby and a light jazz track in a round (it fades out,
+-- swaps the track and fades in), a little louder in the lobby than in a round, silent in the intro, and
 -- turned down under the alarm, the getaway siren, a thief's heartbeat and the moment of being caught. The "Mute music"
 -- and "Mute sounds" settings (Keys.SETTINGS) silence it.
 
@@ -14,9 +15,11 @@ local ROUND_LEVEL = 0.6 -- of the lobby's volume, while a round is on
 local DUCK_LEVEL = 0.2 -- of whatever it would be, while something more important is sounding
 local CAUGHT_DUCK = 4 -- seconds
 local FADE = 2 -- per second; how fast the volume moves to where it should be
+local SWAP_BELOW = 0.004 -- a track is swapped once it has faded below this volume
 
 local player = Players.LocalPlayer
 local def = SoundBank.Defs.Music
+local trackName = "Music" -- the SoundBank entry that is loaded
 local music = SoundBank.Create("Music", SoundService)
 game:GetService("CollectionService"):RemoveTag(music, SoundBank.ROUND_TAG) -- it outlasts every round
 music.Volume = 0
@@ -44,5 +47,16 @@ local function level(): number
 end
 
 RunService.Heartbeat:Connect(function(deltaTime)
-	music.Volume += (def.Volume * level() - music.Volume) * (1 - math.exp(-FADE * deltaTime))
+	local wanted = if workspace:GetAttribute("RoundState") == "InGame" then "MusicRound" else "Music"
+	local target = def.Volume * level()
+	if wanted ~= trackName then
+		target = 0 -- fade the old track out first
+		if music.Volume < SWAP_BELOW then
+			trackName, def = wanted, SoundBank.Defs[wanted]
+			music.SoundId = def.Id
+			music.TimePosition = 0
+			music:Play()
+		end
+	end
+	music.Volume += (target - music.Volume) * (1 - math.exp(-FADE * deltaTime))
 end)
