@@ -667,3 +667,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** No for this fix. Shared draft holds CatchReplay from #114 and the six scripts from #112. Preserve both until reviewed. Other merged changes still need coordination. No builder, export or publication. Test clients and server closed.
 - **Left over:** Two-client tests passed for five catches after the fix, both skip roles, a quota win, timeout with hiding reveal, spectator return, lobby movement, vote prompts and a disconnect. No live, three-player or gamepad test. Recheck the older draft helicopter intro under T52. Asset 203785492 still warns. Graphify unavailable locally.
+
+### 2026-12-14 23:04 · T162 to T165 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T162 no disguise ping, T163 dropped loot, T164 lining-up ring, T165 longer blend (all DONE)
+- **Files Changed:** ThiefController, ArtifactService, RoundManager, Minimap, TakeoverRing, HelpClient, Tutorial, tests/drop, ci.yml
+- **Contract Changes:** new CollectionService tag `DroppedLoot`; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync. HelpClient and Tutorial also have #112 drafts there
+- **Left over:** no real third player, gamepad, real phone or live test; #112 will need these help and tutorial lines merged

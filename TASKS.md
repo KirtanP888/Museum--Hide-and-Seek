@@ -371,27 +371,23 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T161.md](docs/tasks/T161.md)
 
 ### T162. No ping when a thief leaves camouflage or a statue, for any reason
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Next:** List every way a thief leaves a wall blend or a statue takeover: by choice, moving, stamina out, a failed…
-- Locks: src/shared/ThiefController.luau, src/server/PingService.luau, src/client/NoisePing.client.luau, docs/CONTRACTS.md, docs/tasks/T162.md · since 2026-12-14 22:42 (Claude, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** The one ping a disguise could cause (a line-up score running out) is gone. Needs a Studio sync.
 - Details: [docs/tasks/T162.md](docs/tasks/T162.md)
 
 ### T163. A caught thief drops the loot on the floor for others to pick up
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Next:** Find what happens to the carried loot today when a thief is caught (returned to its stand, destroyed or l…
-- Locks: src/server/ArtifactService.luau, src/server/FlashlightService.luau, src/server/AccuseService.luau, src/shared/Loot.luau, tests/loot.luau, docs/tasks/T163.md, src/server/RoundManager.luau, src/client/Minimap.client.luau, tests/drop.luau, .github/workflows/ci.yml · since 2026-12-14 22:42 (Claude, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** Loot falls where a thief is caught, shows on the map, and another thief can carry it out. Needs a Studio sync.
 - Details: [docs/tasks/T163.md](docs/tasks/T163.md)
 
 ### T164. Lining-up guide: a ring on the screen while lining up, then around the statue once locked in
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Next:** Keep the existing alignment logic. Replace the world ring (or add to it) with a **screen-space ring** at …
-- Locks: src/client/TakeoverRing.client.luau, src/client/Tutorial.client.luau, src/client/HelpClient.client.luau, docs/tasks/T164.md · since 2026-12-14 22:42 (Claude, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** A ring on the screen while lining up; at lock-in it closes onto the statue ring. Needs a Studio sync.
 - Details: [docs/tasks/T164.md](docs/tasks/T164.md)
 
 ### T165. Hold the chameleon (blend) a little longer
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T162
-- **Next:** Work out how long a wall blend and a statue hold last today at each pose complexity (drain 4 per second a…
-- Locks: src/shared/ThiefController.luau, tests/stamina.luau, docs/tasks/T165.md · since 2026-12-14 22:42 (Claude, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** Holds last a third longer (drain 3 a second, was 4). Needs a Studio sync.
 - Details: [docs/tasks/T165.md](docs/tasks/T165.md)
 
 ### T166. The intro puts the picture back over the open painting passage
