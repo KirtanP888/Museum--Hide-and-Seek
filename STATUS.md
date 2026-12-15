@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | — | — | — |
+| Roblox Studio (shared place) | Claude (Code, Ben's session) | 2026-12-15 13:28 | Rojo sync of RoleReveal and CatchNotice (#117); no builder run |
 | Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked
