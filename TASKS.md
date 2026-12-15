@@ -403,9 +403,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T167.md](docs/tasks/T167.md)
 
 ### T168. Daily reward system: Gems, chests and cosmetics
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T118 to T120
-- Locks: src/server/ChallengeService.luau, src/server/PlayerDataService.luau, src/server/Main.server.luau, src/shared/Challenges.luau, src/shared/DailyRewards.luau, src/gui/LobbyShop/, docs/CONTRACTS.md, tests/ · since 2026-12-15 14:55 (Claude, Ben's session)
-- **Goal:** Players claim one reward a day (Gems, chests, cosmetics) and have a reason to return tomorrow.
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T118 to T120
+- **Next:** Rojo sync, then a two-client test in Studio (a claim paying once, a rejoin, the next day with the clock forced, the chest day, phone look).
+- **Notes:** Built and tested with Lune stubs only (rules, service, save); not played in Studio. Ladder and miss rule are in `docs/tasks/T168.md`.
 - Details: [docs/tasks/T168.md](docs/tasks/T168.md)
 
 ### T169. Make the lobby grand, like a very fancy museum

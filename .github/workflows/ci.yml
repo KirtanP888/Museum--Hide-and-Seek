@@ -53,6 +53,12 @@ jobs:
       - name: Invite reward service test (Lune)
         run: lune run tests/referralService
 
+      - name: Daily reward rules test (Lune)
+        run: lune run tests/dailyRewards
+
+      - name: Daily reward service test (Lune)
+        run: lune run tests/dailyRewardService
+
       - name: Lint Luau (Selene)
         run: selene src/
       - name: Verify Rojo build

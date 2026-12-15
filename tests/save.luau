@@ -257,3 +257,30 @@ assert(PlayerDataService.IsReferred(player) and PlayerDataService.GetReferrals(p
 removing(player)
 assert(stored.Referred == true and stored.Referrals == 5, "the paid invite was not saved")
 print("Invite counters load safely, never go down on save, and are saved")
+
+-- Daily reward (T168): old saves have no claim, bad values are cleaned, and a save never undoes a later claim another
+-- server made.
+stored = {}
+player.Parent = Players
+added(player)
+local day, streak = PlayerDataService.GetDaily(player)
+assert(day == "" and streak == 0, "bad daily defaults")
+removing(player)
+stored = { DailyDay = "garbage", DailyStreak = 3 }
+added(player)
+day, streak = PlayerDataService.GetDaily(player)
+assert(day == "" and streak == 0, "a bad daily day loaded")
+removing(player)
+stored = { DailyDay = "2026-12-14", DailyStreak = 99 }
+added(player)
+day, streak = PlayerDataService.GetDaily(player)
+assert(day == "2026-12-14" and streak == 7, "the streak was not clamped")
+stored.DailyDay, stored.DailyStreak = "2026-12-15", 3 -- another server paid a later day meanwhile
+PlayerDataService.AddCoins(player, 1)
+removing(player)
+assert(stored.DailyDay == "2026-12-15" and stored.DailyStreak == 3, "a save undid a later claim")
+added(player)
+PlayerDataService.SetDaily(player, "2026-12-16", 4)
+removing(player)
+assert(stored.DailyDay == "2026-12-16" and stored.DailyStreak == 4, "the claim was not saved")
+print("Daily claims load safely, never go back on save, and are saved")

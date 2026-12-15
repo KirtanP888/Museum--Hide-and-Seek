@@ -4,8 +4,9 @@
 -- It only exists in the lobby: the buttons hide, and the panel closes, as soon as the player is on a team, is a spectating
 -- ghost or the intro cutscene starts. The server checks every purchase again (MonetizationService), so this only draws the
 -- state it reads from the player attributes and sends requests. Sizes keep buttons at least 44 px for a thumb on a phone.
--- The QUESTS button (with a badge counting finished quests) opens the same panel on its Quests tab: the Starter quest in
--- progress, then today's three daily quests, each with a progress bar and a CLAIM button. The server decides what pays.
+-- The REWARDS button (with a badge counting what is ready to claim) opens the same panel on its Rewards tab: the daily login
+-- reward (seven days, T168), the Starter quest in progress, then today's three daily quests, each with a progress bar and a
+-- CLAIM button. The server decides what pays.
 -- EMOTE plays the equipped lobby emote.
 
 local GuiService = game:GetService("GuiService")
@@ -19,6 +20,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local ChestCatalogue = require(ReplicatedStorage:WaitForChild("ChestCatalogue"))
 local CosmeticCatalogue = require(ReplicatedStorage:WaitForChild("CosmeticCatalogue"))
+local DailyRewards = require(ReplicatedStorage:WaitForChild("DailyRewards"))
 local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
 local ChestOpening = require(script.Parent:WaitForChild("ChestOpening"))
 local Previews = require(script.Parent:WaitForChild("Previews"))
@@ -38,7 +40,7 @@ local TABS = {
 	{ name = "Emotes", category = "Emote" },
 	{ name = "Chests" },
 	{ name = "Passes & Gems" },
-	{ name = "Quests" },
+	{ name = "Rewards" },
 }
 local FEATURED_TAB, CHESTS_TAB, PASSES_TAB, QUESTS_TAB = 1, #TABS - 2, #TABS - 1, #TABS
 
@@ -52,6 +54,7 @@ local chestResult = ReplicatedStorage:WaitForChild("ChestResult") :: RemoteEvent
 local setGuarantee = ReplicatedStorage:WaitForChild("SetGuarantee") :: RemoteEvent
 local playEmote = ReplicatedStorage:WaitForChild("PlayEmote") :: RemoteEvent
 local claimQuest = ReplicatedStorage:WaitForChild(Keys.Quest.Remote) :: RemoteFunction
+local claimDaily = ReplicatedStorage:WaitForChild("DailyClaim") :: RemoteFunction
 local openRemote = ReplicatedStorage:WaitForChild("OpenShop") :: RemoteEvent
 
 local tab = FEATURED_TAB
@@ -67,8 +70,8 @@ toggle.Position = UDim2.fromScale(0.012, 0.6)
 toggle.Size = UDim2.fromScale(0.09, 0.08)
 toggle.Visible = false
 
--- The QUESTS button, under SHOP, with a red badge when something is ready to claim
-local questToggle = Theme.button(gui, "QUESTS", Theme.BOTTLE)
+-- The REWARDS button, under SHOP, with a red badge when something is ready to claim
+local questToggle = Theme.button(gui, "REWARDS", Theme.BOTTLE)
 questToggle.Name = "QuestToggle"
 questToggle.Size = UDim2.fromScale(0.09, 0.08)
 questToggle.Visible = false
@@ -723,7 +726,92 @@ local function questRow(entry: any)
 	end
 end
 
+local function getDaily(): any
+	local raw = player:GetAttribute("DailyReward")
+	local ok, view = pcall(HttpService.JSONDecode, HttpService, if typeof(raw) == "string" then raw else "{}")
+	return if ok and typeof(view) == "table" then view else {}
+end
+
+-- The daily login reward: the seven days of the ladder (claimed ones green, the one to claim ringed in brass) and a button.
+local function dailyCard()
+	local view = getDaily()
+	local ready, step, done = view.ready == true, view.step or 1, view.done or 0
+	order += 1
+	local frame = Ui.create("Frame", {
+		LayoutOrder = order,
+		Size = UDim2.new(1, -8, 0.4, 0),
+		BackgroundColor3 = Theme.FELT_DARK,
+		BorderSizePixel = 0,
+		Parent = content,
+	})
+	Theme.rule(frame, 1)
+	Ui.create("UISizeConstraint", { MinSize = Vector2.new(0, 150), Parent = frame })
+	local days = Ui.create("Frame", {
+		Position = UDim2.fromScale(0.02, 0.06),
+		Size = UDim2.fromScale(0.96, 0.6),
+		BackgroundTransparency = 1,
+		Parent = frame,
+	})
+	Ui.create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		Padding = UDim.new(0, 6),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = days,
+	})
+	for i, reward in DailyRewards.Ladder do
+		local tile = Ui.create("Frame", {
+			LayoutOrder = i,
+			Size = UDim2.new(1 / DailyRewards.CYCLE, -6, 1, 0),
+			BackgroundColor3 = if i <= done then Theme.BOTTLE else Theme.FELT,
+			BorderSizePixel = 0,
+			Parent = days,
+		})
+		Ui.create("UICorner", { CornerRadius = UDim.new(0.08, 0), Parent = tile })
+		if i == step then
+			Theme.rule(tile, 3)
+		end
+		Theme.text(tile, {
+			Position = UDim2.fromScale(0.05, 0.06),
+			Size = UDim2.fromScale(0.9, 0.25),
+			Text = `DAY {i}`,
+			FontFace = Theme.TITLE,
+			TextColor3 = Theme.BRASS,
+			MaxTextSize = 14,
+		})
+		Theme.text(tile, {
+			Position = UDim2.fromScale(0.05, 0.34),
+			Size = UDim2.fromScale(0.9, 0.6),
+			Text = if i <= done then "✓" else reward.Text,
+			TextWrapped = true,
+			MaxTextSize = 16,
+		})
+	end
+	Theme.text(frame, {
+		Position = UDim2.fromScale(0.03, 0.72),
+		Size = UDim2.fromScale(0.62, 0.22),
+		Text = if ready
+			then `Day {step}: {DailyRewards.Ladder[step].Text}`
+			else "Claimed. The next reward is ready at midnight UTC",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Theme.BRASS,
+		MaxTextSize = 16,
+	})
+	local claim = Theme.button(frame, if ready then "CLAIM" else "Claimed", if ready then Theme.BOTTLE else Theme.STONE)
+	claim.AnchorPoint = Vector2.new(1, 1)
+	claim.Position = UDim2.fromScale(0.985, 0.96)
+	claim.Size = UDim2.fromScale(0.28, 0.26)
+	if ready then
+		claim.Activated:Connect(function()
+			request(claimDaily, "daily")
+		end)
+	else
+		claim.AutoButtonColor = false
+	end
+end
+
 local function questsTab()
+	heading("Daily reward (log in every day)")
+	dailyCard()
 	local view = getQuests()
 	if view.starter then
 		heading(`Starter quest {view.step} of 3`)
@@ -809,7 +897,7 @@ local function refresh()
 	questToggle.Visible = toggle.Visible
 	emoteButton.Visible = toggle.Visible
 	inviteButton.Visible = toggle.Visible
-	local ready = if allowed then getQuests().ready or 0 else 0
+	local ready = if allowed then (getQuests().ready or 0) + (if getDaily().ready == true then 1 else 0) else 0
 	badge.Visible = ready > 0
 	badgeCount.Text = tostring(ready)
 	if not allowed then
@@ -907,6 +995,7 @@ local watched = {
 	"ChestsAllowed",
 	"DataReady",
 	Keys.Quest.Attribute,
+	"DailyReward",
 }
 for _, category in CosmeticCatalogue.Categories do
 	table.insert(watched, `Equipped{category}`)

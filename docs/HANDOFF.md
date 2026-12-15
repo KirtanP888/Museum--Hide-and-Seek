@@ -814,3 +814,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync for BlendScore. Not in the shared place
 - **Left over:** not looked at in Studio or on a phone; ChestOpening already in the shop theme
+
+### 2026-12-15 15:35 · T168 daily reward · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T168 daily reward built (BLOCKED on a Studio test)
+- **Files Changed:** src/shared/DailyRewards.luau, src/shared/DailyClaim.model.json, src/server/DailyRewardService.luau, src/server/PlayerDataService.luau, src/server/Main.server.luau, src/gui/LobbyShop/LobbyShop.client.luau, tests, CI, docs
+- **Contract Changes:** Remote `DailyClaim`, attribute `DailyReward`, saved keys `DailyDay`, `DailyStreak` (docs/CONTRACTS.md)
+- **Studio Sync Needed:** yes: Rojo sync (no `Build.Museum()`)
+- **Left over:** not played in Studio: claim, rejoin, next day, chest day, phone look; the QUESTS button and tab are now called REWARDS

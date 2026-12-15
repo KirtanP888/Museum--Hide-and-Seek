@@ -18,6 +18,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `SetGuarantee` | RemoteEvent | client to server: `"Guard"`, `"Thief"` or `"Off"`; ignored without the pass or outside the lobby | `server/LobbyService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `PlayEmote` | RemoteEvent | client fires no args; plays the equipped emote, lobby only | `server/LobbyCosmetics.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `ClaimQuest` | RemoteFunction | client invokes `(id: string)` (a quest id); returns `(ok: boolean, message: string)`; the server checks it is finished, unclaimed and the player is in the lobby | `server/ChallengeService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `DailyClaim` | RemoteFunction | client invokes `()` (the argument is ignored); returns `(ok: boolean, message: string)`; the server checks the player is in the lobby with loaded data and has not claimed today (UTC), saves the claim first (a failed save pays nothing), then pays; a chest day also fires `ChestResult` | `server/DailyRewardService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `EquipCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `FlashlightAim` | RemoteEvent | client to server: `pitch: number` | `server/FlashlightService.luau` | `client/FlashlightAim.client.luau` |
 | `GhostMischief` | RemoteEvent | client to server: `position: Vector3`; server to all: `(position: Vector3, tint: Color3)` | `server/GhostService.luau` | `client/GhostMarkerClient.client.luau`, `client/SpectateClient.client.luau` |
@@ -71,6 +72,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `PowerEndsAt` | guard, player (server time) | `server/GuardPowers.luau` |
 | `PowerReadyAt` | guard, player (server time) | `server/GuardPowers.luau` |
 | `Quests` | player | `server/ChallengeService.luau` (JSON of `Challenges.View`: `{starter, step, daily, ready}`; name in `Keys.Quest.Attribute`) |
+| `DailyReward` | player | `server/DailyRewardService.luau` (JSON of `DailyRewards.View`: `{ready, step, done}`) |
 | `Coins` | player | `server/PlayerDataService.luau` |
 | `ChestsAllowed` | player (`false` where paid random items are restricted or the check failed) | `server/MonetizationService.luau` |
 | `HasRoleGuarantee` | player | `server/MonetizationService.luau` (with `HasVIP`, `Has2xCoins`) |
@@ -163,6 +165,8 @@ DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with
 | `Settings` | `{[name: string]: true}` | the names in `Keys.SETTINGS` that are on; missing in old saves, which reads as all off |
 | `Referrals` | number, whole, 0 to `Referrals.MAX_REWARDED` (5) | invites that paid this player (T167); `sanitize` clamps it and a save keeps the higher of memory and the stored value, so another server's count is never lowered; missing in old saves, which reads as 0 |
 | `Referred` | boolean | this account's own join through an invite was paid (it pays once); missing in old saves, which reads as `false` |
+| `DailyDay` | string, UTC `YYYY-MM-DD` or `""` | the day of the last daily reward claim (T168); `sanitize` drops a malformed value to `""`; a save keeps the later of memory and the stored day, so another server's claim is never undone; missing in old saves, which reads as `""` (nothing claimed) |
+| `DailyStreak` | number, whole, 0 to `DailyRewards.CYCLE` (7) | the ladder step that last claim paid (`shared/DailyRewards.luau`); travels with `DailyDay`; missing in old saves, which reads as 0 |
 | `Record` | `Challenges.Record` = `{Wins, StarterQuestStep (1 to 4), StarterQuestProgress, DailyQuestDay (UTC "YYYY-MM-DD"), DailyQuests ({Id, Progress} x3), ClaimedDailyQuests}` | built by `shared/Challenges.luau` (`New`, `Sanitize`); T80 dropped the old `Day`, `Progress`, `Paid` (old saves load with the new defaults) |
 
 Removing or retyping a key needs a migration in `sanitize`, and a new entry here.

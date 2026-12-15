@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Challenges = require(ReplicatedStorage.Challenges)
 local Keys = require(ReplicatedStorage.Keys)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
+local DailyRewards = require(ReplicatedStorage.DailyRewards)
 local Referrals = require(ReplicatedStorage.Referrals)
 
 local STORE_NAME = "PlayerData_v1"
@@ -37,6 +38,8 @@ export type Data = {
 	Settings: { [string]: true }, -- the settings that are on (Keys.SETTINGS)
 	Referrals: number, -- invites that paid this player (ReferralService), up to Referrals.MAX_REWARDED
 	Referred: boolean, -- this player's own joining through an invite has been paid, which can happen once
+	DailyDay: string, -- the UTC day of the last daily reward claim (DailyRewardService), "" before the first
+	DailyStreak: number, -- the ladder step that claim paid, 1 to DailyRewards.CYCLE (0 before the first)
 }
 
 local PlayerDataService = {}
@@ -63,6 +66,8 @@ local function newData(): Data
 		Settings = {},
 		Referrals = 0,
 		Referred = false,
+		DailyDay = "",
+		DailyStreak = 0,
 	}
 end
 
@@ -100,6 +105,7 @@ local function sanitize(raw: any): Data
 		data.Referrals = math.clamp(math.floor(raw.Referrals), 0, Referrals.MAX_REWARDED)
 	end
 	data.Referred = raw.Referred == true
+	data.DailyDay, data.DailyStreak = DailyRewards.Sanitize(raw.DailyDay, raw.DailyStreak)
 	local settings = if typeof(raw.Settings) == "table" then raw.Settings else {}
 	for _, setting in Keys.SETTINGS do
 		data.Settings[setting.name] = if settings[setting.name] == true then true else nil
@@ -185,6 +191,14 @@ function PlayerDataService.Save(player: Player): boolean
 				end
 			end
 			local oldCount = if typeof(old) == "table" and typeof(old.Referrals) == "number" then old.Referrals else 0
+			-- the later daily claim wins, so a claim another server saved is never undone
+			local dailyDay, dailyStreak = data.DailyDay, data.DailyStreak
+			if typeof(old) == "table" then
+				local oldDay, oldStreak = DailyRewards.Sanitize(old.DailyDay, old.DailyStreak)
+				if oldDay > dailyDay then
+					dailyDay, dailyStreak = oldDay, oldStreak
+				end
+			end
 			return {
 				Coins = data.Coins,
 				OwnedCosmetics = data.OwnedCosmetics,
@@ -194,6 +208,8 @@ function PlayerDataService.Save(player: Player): boolean
 				Settings = data.Settings,
 				Referrals = math.max(data.Referrals, oldCount), -- another server may have paid an invite meanwhile
 				Referred = data.Referred or (typeof(old) == "table" and old.Referred == true),
+				DailyDay = dailyDay,
+				DailyStreak = dailyStreak,
 				ProcessedReceipts = table.move(receipts, math.max(1, #receipts - MAX_RECEIPTS + 1), #receipts, 1, {}),
 			}
 		end)
@@ -289,6 +305,23 @@ end
 function PlayerDataService.IsReferred(player: Player): boolean
 	local data = profiles[player]
 	return data == nil or data.Referred
+end
+
+-- The last daily reward claim: its UTC day and the ladder step it paid. nil when the data is not loaded.
+function PlayerDataService.GetDaily(player: Player): (string?, number)
+	local data = profiles[player]
+	if not data then
+		return nil, 0
+	end
+	return data.DailyDay, data.DailyStreak
+end
+
+function PlayerDataService.SetDaily(player: Player, day: string, streak: number)
+	local data = profiles[player]
+	if data then
+		data.DailyDay, data.DailyStreak = day, streak
+		markDirty(player)
+	end
 end
 
 -- Counts one paid invite: `invitee` can no longer be paid for, and `referrer` is one closer to the limit.
