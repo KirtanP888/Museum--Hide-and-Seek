@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | — | — | — |
+| Roblox Studio (shared place) | Claude (Code, Ben's session) | 2026-12-14 23:05 | Sync merged work (keeping #112 drafts) and build the T150 lobby. No publish. |
 | Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked
