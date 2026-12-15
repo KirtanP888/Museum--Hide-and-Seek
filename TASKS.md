@@ -161,8 +161,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T106.md](docs/tasks/T106.md)
 
 ### T107. Green blob on top of the museum in the helicopter intro
-- **Status:** BLOCKED · **Owner:** Kirtan's Claude · **Depends on:** T52, T64, T65
-- **Next:** Rebuild `Build.Museum()` from Kirtan's account (this one cannot load the meshes). The place already looks right.
+- **Status:** DONE · **Owner:** Kirtan's Claude · **Depends on:** T52, T64, T65
+- **Next:** Done: after the v186 rebuild no green mass above the roofline; the helicopter shows over the glass, its ropes reach the dome and the thief lands in the atrium (12-15). The place pivot fix below is not saved.
 - Details: [docs/tasks/T107.md](docs/tasks/T107.md)
 
 ### T108. First-time tutorial on load: skippable, 90 seconds at most
@@ -172,8 +172,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T108.md](docs/tasks/T108.md)
 
 ### T112. Give the seated Thinker a seat
-- **Status:** BLOCKED · **Owner:** Ben's Claude · **Depends on:** T57
-- **Next:** Code: the Thinker's seat moved under its hips (it sat 1.1 studs behind). Needs a `Build.Museum()` run from Kirtan's account (Ben's cannot load the meshes) and a look at the seated Thinker.
+- **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T57
+- **Next:** Done: after Kirtan's v186 rebuild the seated Thinker sits on its seat (looked at from the Atrium, 12-15).
 - **Files:** `studio/museum/Furnish.luau` (statue call for the Thinker). Add a `Locks:` line before editing.
 - Details: [docs/tasks/T112.md](docs/tasks/T112.md) (from T57's notes, 2026-12-13)
 

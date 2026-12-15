@@ -756,3 +756,12 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no, once Rojo on 34891 is disconnected. Not re-exported, not published
 - **Left over:** the hand-built T67 car park was replaced by the builder's `ParkingLot`; not played in a round; frame rate not checked. Console shows `rbxassetid://203785492` "Asset type does not match requested type" (not traced). The Rojo server on 34876 serves the main checkout, which is behind `main`
+
+### 2026-12-15 13:59 · Look at the v186 rebuild, T107, T112 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** checked Kirtan's v186 rebuild; T107 and T112 set DONE
+- **Files Changed:** docs only. Place: `workspace.Museum` was at (16, 1.26, -3), 16 studs east and 3 south of the plan; moved back with `PivotTo(MuseumPlan.Origin)` (atrium, Giants and Court now match the plan). **Not saved**: `save_place` was blocked in this session
+- **Contract Changes:** none
+- **Studio Sync Needed:** no code sync. Someone must save the place so the pivot fix is kept (or run `workspace.Museum:PivotTo(MuseumPlan.Origin)` again); not published
+- **Left over:** why the model drifts (third time) is unknown. Solo round played: intro, landing, InGame fine. Frame rate not measured. Studio lock released, Studio left in Edit mode
+
