@@ -84,7 +84,7 @@ local function getCards(): { [string]: { string } }
 		Thieves = {
 			"Follow the gold diamond to loot. Hold the prompt to steal, then follow the green E and hold again to smuggle. Only loot you get out counts.",
 			"Carry several pieces to fill the team quota faster. Heavy loot slows you down and makes you easier to spot.",
-			`Use {key(pose)} beside a statue. Turn with {key(left)} and {key(right)} until the marker reaches the green arc. Match the pose with {key(
+			`Use {key(pose)} beside a statue. Turn with {key(left)} and {key(right)} until the dot on the screen ring reaches the green arc. Match the pose with {key(
 				nextPose
 			)}.`,
 			"LOCKED IN means only an accusation can catch you while you stay still. Moving or waving exposes you. Watch your stamina.",

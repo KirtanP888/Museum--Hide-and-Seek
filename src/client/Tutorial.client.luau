@@ -52,7 +52,7 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		seconds = 16,
 		body = function()
 			local pose = Keys.Get("ThiefInput", "NextPose")
-			return `Use Take over beside a statue. Turn into the green arc and match its pose with [{pose}]. `
+			return `Use Take over beside a statue. Turn until the ring on screen closes, and match its pose with [{pose}]. `
 				.. "Once locked in, stay still. Only an accusation can catch you."
 		end,
 	},
