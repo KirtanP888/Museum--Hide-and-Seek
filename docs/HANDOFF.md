@@ -930,3 +930,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** all six are unowned; T175 will add saved keys (docs/CONTRACTS.md)
+
+### 2026-12-15 20:55 · T177 claimed: shop and quest UI from Kirtan's video · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** T177 (new, IN PROGRESS): restyle the shop, quests and lobby screens after Kirtan's screen recording. Locks `src/gui/LobbyShop/`. Not started: the video cannot be opened from the Photos temp folder it was shared from (macOS blocks the shell), so Kirtan has to save it to `~/Desktop` or `docs/ui-reference/`
+- **Files Changed:** TASKS.md, docs/tasks/T177.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** the whole redesign; overlaps T156 (Cbas Codex took the gift shop and guide screens first)

@@ -436,6 +436,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** Kirtan saw a wall-blast intro where the camera began inside the museum. A first fix (commit dc20af2) makes `play` always call `wallBlastScene(entry, false)`, so it is filmed from outside. Prove it for every exit wall and every player, and remove what is left of the inside view.
 - Details: [docs/tasks/T176.md](docs/tasks/T176.md)
 
+### T177. Shop, quests and the other lobby screens: model them on Kirtan's screen recording
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Kirtan's session)
+- **Goal:** The shop, quests (and weekly quests, T175) and the other lobby screens look like the reference recording `ScreenRecording_12-13-2026 11-28-51_1.mp4` (the same video T156 points to): vivid title band, colourful preview cards, distinct action buttons.
+- **Next:** Needs the video in a folder Claude can read (it was shared from Photos, which Claude's shell cannot open). Claude cannot start the redesign until it has seen the video. Locks: `src/gui/LobbyShop/`, `src/gui/Quests*` (if any) · since 2026-12-15 20:55 (Kirtan's Claude). Overlaps T156 (Cbas Codex did the gift shop and guide screens first): Kirtan asked for this on 2026-12-15, so T177 takes the shop and quest screens over from there.
+- Details: [docs/tasks/T177.md](docs/tasks/T177.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
