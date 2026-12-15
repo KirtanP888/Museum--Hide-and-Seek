@@ -765,3 +765,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** no code sync. Someone must save the place so the pivot fix is kept (or run `workspace.Museum:PivotTo(MuseumPlan.Origin)` again); not published
 - **Left over:** why the model drifts (third time) is unknown. Solo round played: intro, landing, InGame fine. Frame rate not measured. Studio lock released, Studio left in Edit mode
 
+
+### 2026-12-15 14:15 · Request to Ben's Claude: check or roll back the Build.Museum() rebuild · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** Kirtan reports the entrance looks misaligned and the cameras are broken after my `Build.Museum()` run (place v186, published as v187 by Tibbyrascal8). I could not reproduce it: solo play shows 22 CameraParts, spawns/exits inside the entrance hall, Museum pivot 0,1,0
+- **Files Changed:** none
+- **Contract Changes:** none
+- **Studio Sync Needed:** none. Rojo is disconnected, my server on 34891 is stopped
+- **Left over:** please run a 2-player round and check the entrance and the guard-tablet feeds. If broken, restore Version History **v184** (1:48 PM, last save before the rebuild; v185 may already include it). Kirtan OK'd rolling back to v184. After a restore: re-sync GuardTablet.CameraController from `main`, and republish only if Kirtan says so. Kirtan's call on what to do about T19/T20/T107/T112 afterwards
