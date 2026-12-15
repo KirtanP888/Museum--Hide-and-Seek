@@ -37,6 +37,25 @@ for step, reward in Daily.Ladder do
 end
 assert(Daily.Ladder[Daily.CYCLE].ItemId, "the last day is not a cosmetic")
 
+-- The weekly quests (T175) pay one kind of reward each, and the chest or cosmetic exists and is free to hand out.
+local Quests = load("src/shared/Challenges.luau", {})
+for _, quest in Quests.Weekly do
+	local reward = quest.Reward
+	local kinds = (if reward.Gems then 1 else 0) + (if reward.ChestId then 1 else 0) + (if reward.ItemId then 1 else 0)
+	assert(kinds == 1, `weekly {quest.Id} pays {kinds} kinds of reward`)
+	if reward.ChestId then
+		local chest = Chests.Get(reward.ChestId)
+		assert(chest and chest.Price > 0, `weekly {quest.Id}: a Robux-only or unknown chest`)
+	end
+	if reward.ItemId then
+		local item = Catalogue.Get(reward.ItemId)
+		assert(
+			item and item.Price > 0 and not item.VipOnly and not item.ProductId,
+			`weekly {quest.Id}: not a Gem cosmetic`
+		)
+	end
+end
+
 local noon = 1797336000 -- 2026-12-15 12:00 UTC
 local DAY = 86400
 assert(Daily.DayKey(noon) == "2026-12-15", Daily.DayKey(noon))

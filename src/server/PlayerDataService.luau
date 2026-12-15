@@ -33,7 +33,7 @@ export type Data = {
 	Equipped: Equipped,
 	ProcessedReceipts: { string },
 	Record: Challenges.Record, -- quest state and badge counters (ChallengeService): StarterQuestStep, StarterQuestProgress,
-	-- DailyQuestDay, DailyQuests, ClaimedDailyQuests, Wins. Old saves without them get the defaults in Challenges.Sanitize.
+	-- DailyQuestDay, DailyQuests, ClaimedDailyQuests, the Weekly* fields (T175), Wins. Old saves without them get the defaults in Challenges.Sanitize.
 	TutorialSeen: boolean,
 	Settings: { [string]: true }, -- the settings that are on (Keys.SETTINGS)
 	Referrals: number, -- invites that paid this player (ReferralService), up to Referrals.MAX_REWARDED

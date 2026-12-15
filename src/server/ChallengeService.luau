@@ -1,8 +1,9 @@
 --!strict
--- Quests (rules in Challenges): a one-time Starter chain and three daily quests (Thief, Guard, Any). RoundManager reports
+-- Quests (rules in Challenges): a one-time Starter chain, three daily quests (Thief, Guard, Any) and seven weekly ones that
+-- pay Gems, a chest or a cosmetic (T175; a weekly claim is saved before it pays). RoundManager reports
 -- what happens (Count for live events such as blending, RecordRound after a round with a human opponent); the player
 -- claims a finished quest with the RemoteFunction "ClaimQuest" (id: string) -> (ok: boolean, message: string). The server
--- checks everything again: a quest pays once, only when finished, and only from the lobby. Payouts are flat Gems, so the
+-- checks everything again: a quest pays once, only when finished, and only from the lobby. Gems are flat, so the
 -- 2x Gems pass does not double them. Also awards badges.
 -- Publishes the player attribute "Quests" (JSON from Challenges.View) for the lobby panel.
 
@@ -13,7 +14,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Analytics = require(ServerScriptService.Analytics)
+local ChestCatalogue = require(ReplicatedStorage.ChestCatalogue)
+local ChestService = require(ServerScriptService.ChestService)
 local Challenges = require(ReplicatedStorage.Challenges)
+local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local Keys = require(ReplicatedStorage.Keys)
 local PlayerDataService = require(ServerScriptService.PlayerDataService)
 local RoundStats = require(ServerScriptService.RoundStats)
@@ -33,6 +37,7 @@ local PUBLISH_GAP = 2 -- seconds between live updates for one player
 local ChallengeService = {}
 
 local lastPublished: { [Player]: number } = {}
+local claiming: { [Player]: boolean } = {} -- a weekly claim is being saved: a second one waits for it
 
 local function publish(player: Player)
 	local record = PlayerDataService.GetRecord(player)
@@ -40,8 +45,9 @@ local function publish(player: Player)
 		return
 	end
 	Challenges.Roll(record, os.time(), player.UserId)
+	Challenges.RollWeek(record, os.time())
 	lastPublished[player] = os.clock()
-	player:SetAttribute(Keys.Quest.Attribute, HttpService:JSONEncode(Challenges.View(record)))
+	player:SetAttribute(Keys.Quest.Attribute, HttpService:JSONEncode(Challenges.View(record, os.time())))
 end
 
 local function award(player: Player, name: string)
@@ -116,6 +122,60 @@ function ChallengeService.RecordRound(thievesWon: boolean, early: boolean)
 	end
 end
 
+-- Pays a weekly reward and returns what to tell the player.
+local function payWeekly(player: Player, reward: Challenges.Reward): string
+	if reward.Gems then
+		PlayerDataService.AddCoins(player, reward.Gems)
+		Analytics.Coins(
+			player,
+			reward.Gems,
+			PlayerDataService.GetCoins(player),
+			Enum.AnalyticsEconomyTransactionType.TimedReward,
+			"WeeklyQuest"
+		)
+	elseif reward.ChestId then
+		local chest = ChestCatalogue.Get(reward.ChestId)
+		if chest then
+			ReplicatedStorage.ChestResult:FireClient(player, chest.Id, ChestService.Open(player, chest))
+		end
+	elseif reward.ItemId then
+		local item = CosmeticCatalogue.Get(reward.ItemId)
+		if item then
+			local result = ChestService.Award(player, item)
+			if result.Duplicate then
+				return `{reward.Text} (you own it: +{result.Gems} Gems instead)`
+			end
+		end
+	end
+	return reward.Text
+end
+
+-- A weekly claim is saved before it pays, so a failed save pays nothing and a rejoin finds it claimed.
+local function claimWeekly(player: Player, record: Challenges.Record, id: string): (boolean, string)
+	if claiming[player] then
+		return false, "One moment"
+	end
+	local reward, reply = Challenges.ClaimWeekly(record, os.time(), id)
+	if not reward then
+		publish(player) -- the panel may be out of date
+		return false, reply
+	end
+	claiming[player] = true
+	PlayerDataService.Touch(player)
+	if not PlayerDataService.Save(player) then
+		Challenges.UnclaimWeekly(record, id)
+		claiming[player] = nil
+		publish(player)
+		return false, "Could not save, so nothing was claimed. Try again"
+	end
+	local text = payWeekly(player, reward)
+	claiming[player] = nil
+	PlayerDataService.Touch(player)
+	publish(player)
+	task.spawn(PlayerDataService.Save, player)
+	return true, `Weekly quest: {text}`
+end
+
 -- The ClaimQuest remote. The client only names a quest; whether it can be paid is decided here.
 local function claim(player: Player, id: unknown): (boolean, string)
 	local record = PlayerDataService.GetRecord(player)
@@ -124,6 +184,9 @@ local function claim(player: Player, id: unknown): (boolean, string)
 	end
 	if player.Team ~= nil or player:GetAttribute("Spectating") == true then
 		return false, "Claim quests in the lobby"
+	end
+	if type(id) == "string" and Challenges.GetWeekly(id) then
+		return claimWeekly(player, record, id)
 	end
 	local reward, reply = Challenges.Claim(record, os.time(), player.UserId, id)
 	if not reward then
@@ -165,6 +228,7 @@ function ChallengeService.Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		lastPublished[player] = nil
+		claiming[player] = nil
 	end)
 	task.spawn(function()
 		while true do

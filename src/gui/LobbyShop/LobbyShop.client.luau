@@ -6,7 +6,7 @@
 -- state it reads from the player attributes and sends requests. Sizes keep buttons at least 44 px for a thumb on a phone.
 -- The REWARDS button (with a badge counting what is ready to claim) opens the same panel on its Rewards tab: the daily login
 -- reward (seven days, T168), the Starter quest in progress, then today's three daily quests, each with a progress bar and a
--- CLAIM button. The server decides what pays.
+-- CLAIM button, then the seven weekly quests (T175: Gems, a chest or a cosmetic). The server decides what pays.
 -- EMOTE plays the equipped lobby emote.
 
 local GuiService = game:GetService("GuiService")
@@ -84,14 +84,21 @@ local inviteButton = Theme.button(gui, "INVITE", Color3.fromRGB(150, 104, 24))
 inviteButton.Name = "InviteButton"
 inviteButton.Size = UDim2.fromScale(0.09, 0.08)
 inviteButton.Visible = false
--- One under the other, except on a phone, where the smallest button size leaves no room there above the movement stick:
--- then side by side
+-- One under the other down the left edge. On a phone (touch, or a screen so small that the buttons hit their smallest size) the
+-- column starts higher up, under Roblox's own top-left icons, so it stays above the movement stick and out of the view (T171).
 local function placeToggles()
 	local small = toggle.AbsoluteSize.Y > gui.AbsoluteSize.Y * 0.1 - 4 -- the buttons are 0.1 of the screen apart
-	local width = toggle.AbsoluteSize.X + 8
-	questToggle.Position = if small then UDim2.new(0.012, width, 0.6, 0) else UDim2.fromScale(0.012, 0.7)
-	emoteButton.Position = if small then UDim2.new(0.012, width * 2, 0.6, 0) else UDim2.fromScale(0.012, 0.8)
-	inviteButton.Position = if small then UDim2.new(0.012, width * 3, 0.6, 0) else UDim2.fromScale(0.012, 0.5)
+	if small or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) then
+		local step = toggle.AbsoluteSize.Y + 6
+		for i, button in { inviteButton, toggle, questToggle, emoteButton } do
+			button.Position = UDim2.new(0.012, 0, 0.1, (i - 1) * step)
+		end
+	else
+		inviteButton.Position = UDim2.fromScale(0.012, 0.5)
+		toggle.Position = UDim2.fromScale(0.012, 0.6)
+		questToggle.Position = UDim2.fromScale(0.012, 0.7)
+		emoteButton.Position = UDim2.fromScale(0.012, 0.8)
+	end
 end
 toggle:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeToggles)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeToggles)
@@ -234,11 +241,21 @@ end)
 
 -- State ----------------------------------------------------------------------------------------------------------
 
--- In the lobby: no team, not a spectating ghost, and the intro cutscene is not playing.
+-- The lobby stands at z 600; the museum and its car park end by z 350. After a round the teams are cleared a moment before the
+-- new character is placed in the lobby, so the buttons wait for the character itself to be there (T174).
+local LOBBY_FROM_Z = 450
+local function inLobby(): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return root ~= nil and root.Position.Z > LOBBY_FROM_Z
+end
+
+-- In the lobby: no team, not a spectating ghost, the character is in the lobby and the intro cutscene is not playing.
 local function canShop(): boolean
 	return player.Team == nil
 		and player:GetAttribute("Spectating") ~= true
 		and workspace:GetAttribute("RoundState") ~= "Cutscene"
+		and inLobby()
 end
 
 local function getOwned(): { [string]: boolean }
@@ -721,7 +738,7 @@ local function questRow(entry: any)
 	Theme.text(frame, {
 		Position = UDim2.fromScale(0.03, 0.74),
 		Size = UDim2.fromScale(0.6, 0.2),
-		Text = `Reward: {entry.reward} Gems`,
+		Text = if entry.rewardText then `Reward: {entry.rewardText}` else `Reward: {entry.reward} Gems`,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Theme.BRASS,
 		MaxTextSize = 14,
@@ -839,6 +856,17 @@ local function questsTab()
 	for _, entry in view.daily or {} do
 		questRow(entry)
 	end
+	local weekly = view.weekly or {}
+	if #weekly > 0 then
+		heading(
+			if typeof(view.weekEnds) == "number"
+				then `Weekly quests ({timeLeft(view.weekEnds)}, new ones Monday UTC)`
+				else "Weekly quests (new ones every Monday UTC)"
+		)
+		for _, entry in weekly do
+			questRow(entry)
+		end
+	end
 end
 
 local function contentButtons(): { GuiObject }
@@ -913,6 +941,18 @@ function render()
 end
 
 local function refresh()
+	-- The character moves between the museum and the lobby without any attribute changing, so look for it (a quarter second)
+	task.spawn(function()
+		local was = inLobby()
+		while true do
+			task.wait(0.25)
+			local now = inLobby()
+			if now ~= was then
+				was = now
+				refresh()
+			end
+		end
+	end)
 	local allowed = canShop()
 	toggle.Visible = allowed and not panel.Visible
 	questToggle.Visible = toggle.Visible
@@ -933,6 +973,18 @@ local function setOpen(openIt: boolean, openTab: number?)
 	panel.Visible = openIt and canShop()
 	if not panel.Visible then
 		refresh()
+		-- The character moves between the museum and the lobby without any attribute changing, so look for it (a quarter second)
+		task.spawn(function()
+			local was = inLobby()
+			while true do
+				task.wait(0.25)
+				local now = inLobby()
+				if now ~= was then
+					was = now
+					refresh()
+				end
+			end
+		end)
 	end
 	tab = if panel.Visible and openTab then openTab else tab
 	if panel.Visible then
@@ -1025,3 +1077,15 @@ for _, attribute in watched do
 	player:GetAttributeChangedSignal(attribute):Connect(refresh)
 end
 refresh()
+-- The character moves between the museum and the lobby without any attribute changing, so look for it (a quarter second)
+task.spawn(function()
+	local was = inLobby()
+	while true do
+		task.wait(0.25)
+		local now = inLobby()
+		if now ~= was then
+			was = now
+			refresh()
+		end
+	end
+end)

@@ -17,7 +17,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `ChestResult` | RemoteEvent | server to client after a Robux chest: `(chestId: string, result: {ItemId, Duplicate, Gems})` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `SetGuarantee` | RemoteEvent | client to server: `"Guard"`, `"Thief"` or `"Off"`; ignored without the pass or outside the lobby | `server/LobbyService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `PlayEmote` | RemoteEvent | client fires no args; plays the equipped emote, lobby only | `server/LobbyCosmetics.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
-| `ClaimQuest` | RemoteFunction | client invokes `(id: string)` (a quest id); returns `(ok: boolean, message: string)`; the server checks it is finished, unclaimed and the player is in the lobby | `server/ChallengeService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
+| `ClaimQuest` | RemoteFunction | client invokes `(id: string)` (a quest id); returns `(ok: boolean, message: string)`; the server checks it is finished, unclaimed and the player is in the lobby; the id may also be a weekly quest id (T175: `W_Rounds`, `W_Wins`, `W_Steal`, `W_Catch`, `W_Blend`, `W_Days`, `W_Marathon`), which is saved before it pays Gems, a chest (fires `ChestResult`) or a cosmetic | `server/ChallengeService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `DailyClaim` | RemoteFunction | client invokes `()` (the argument is ignored); returns `(ok: boolean, message: string)`; the server checks the player is in the lobby with loaded data and has not claimed today (UTC), saves the claim first (a failed save pays nothing), then pays; a chest day also fires `ChestResult` | `server/DailyRewardService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `EquipCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `FlashlightAim` | RemoteEvent | client to server: `pitch: number` | `server/FlashlightService.luau` | `client/FlashlightAim.client.luau` |
@@ -70,7 +70,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `Owner` | decoy (thief's UserId) | `server/DecoyService.luau` |
 | `PowerEndsAt` | guard, player (server time) | `server/GuardPowers.luau` |
 | `PowerReadyAt` | guard, player (server time) | `server/GuardPowers.luau` |
-| `Quests` | player | `server/ChallengeService.luau` (JSON of `Challenges.View`: `{starter, step, daily, ready}`; name in `Keys.Quest.Attribute`) |
+| `Quests` | player | `server/ChallengeService.luau` (JSON of `Challenges.View`: `{starter, step, daily, weekly, weekEnds, ready}`; `weekly` rows add `rewardText`, `weekEnds` is the next Monday 00:00 UTC in Unix seconds; name in `Keys.Quest.Attribute`) |
 | `DailyReward` | player | `server/DailyRewardService.luau` (JSON of `DailyRewards.View`: `{ready, step, done}`) |
 | `Coins` | player | `server/PlayerDataService.luau` |
 | `ChestsAllowed` | player (`false` where paid random items are restricted or the check failed) | `server/MonetizationService.luau` |
@@ -166,6 +166,6 @@ DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with
 | `Referred` | boolean | this account's own join through an invite was paid (it pays once); missing in old saves, which reads as `false` |
 | `DailyDay` | string, UTC `YYYY-MM-DD` or `""` | the day of the last daily reward claim (T168); `sanitize` drops a malformed value to `""`; a save keeps the later of memory and the stored day, so another server's claim is never undone; missing in old saves, which reads as `""` (nothing claimed) |
 | `DailyStreak` | number, whole, 0 to `DailyRewards.CYCLE` (7) | the ladder step that last claim paid (`shared/DailyRewards.luau`); travels with `DailyDay`; missing in old saves, which reads as 0 |
-| `Record` | `Challenges.Record` = `{Wins, StarterQuestStep (1 to 4), StarterQuestProgress, DailyQuestDay (UTC "YYYY-MM-DD"), DailyQuests ({Id, Progress} x3), ClaimedDailyQuests}` | built by `shared/Challenges.luau` (`New`, `Sanitize`); T80 dropped the old `Day`, `Progress`, `Paid` (old saves load with the new defaults) |
+| `Record` | `Challenges.Record` = `{Wins, StarterQuestStep (1 to 4), StarterQuestProgress, DailyQuestDay (UTC "YYYY-MM-DD"), DailyQuests ({Id, Progress} x3), ClaimedDailyQuests, WeeklyQuestWeek (UTC date of the Monday, "" before the first), WeeklyProgress ({[weekly id]: number}), ClaimedWeeklyQuests ({[weekly id]: true}), WeeklyDays (UTC dates with a finished round this week, up to 7)}` | built by `shared/Challenges.luau` (`New`, `Sanitize`); T80 dropped the old `Day`, `Progress`, `Paid` (old saves load with the new defaults); T175 added the four `Weekly*` fields (old saves read as a new week with nothing done; the weekly fields reset when the Monday changes) |
 
 Removing or retyping a key needs a migration in `sanitize`, and a new entry here.

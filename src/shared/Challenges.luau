@@ -1,8 +1,9 @@
 --!strict
--- Quests as plain values (no services), so tests/challenges.luau can run them: a one-time Starter chain of three, and three
--- Daily quests (one Thief, one Guard, one Any-role) that start again every UTC day (os.date("!%Y-%m-%d")). Progress is
--- counted by game events (see EVENTS below); nothing is paid until the player claims it (ChallengeService, remote ClaimQuest).
--- A player's record is saved with their other data. Quest payouts are flat Gems: the 2x Gems pass does not double them.
+-- Quests as plain values (no services), so tests/challenges.luau can run them: a one-time Starter chain of three, three
+-- Daily quests (one Thief, one Guard, one Any-role) that start again every UTC day (os.date("!%Y-%m-%d")), and seven Weekly
+-- quests (T175) that start again every Monday 00:00 UTC. Progress is counted by game events (see EVENTS below); nothing is
+-- paid until the player claims it (ChallengeService, remote ClaimQuest). A player's record is saved with their other data.
+-- Starter and Daily payouts are flat Gems; a Weekly one may also be a chest or a cosmetic. The 2x Gems pass does not double them.
 
 export type Quest = {
 	Id: string,
@@ -12,6 +13,20 @@ export type Quest = {
 	Reward: number,
 	Role: string?, -- "Thief" or "Guard": only events from that role count (nil: either)
 }
+export type Reward = {
+	Text: string,
+	Gems: number?, -- pays this many Gems
+	ChestId: string?, -- opens this chest for the player (ChestCatalogue)
+	ItemId: string?, -- grants this cosmetic (a duplicate pays its Gem value instead, as a chest does)
+}
+export type WeeklyQuest = {
+	Id: string,
+	Text: string,
+	Events: { string },
+	Goal: number,
+	Reward: Reward,
+	Role: string?,
+}
 export type DailyEntry = { Id: string, Progress: number }
 export type Record = {
 	Wins: number, -- all time, for badges
@@ -20,10 +35,15 @@ export type Record = {
 	DailyQuestDay: string, -- the UTC date DailyQuests belong to ("" before the first)
 	DailyQuests: { DailyEntry }, -- one Thief, one Guard, one Any quest
 	ClaimedDailyQuests: { [string]: boolean },
+	WeeklyQuestWeek: string, -- the Monday (UTC date) the weekly fields belong to ("" before the first)
+	WeeklyProgress: { [string]: number }, -- by weekly quest id
+	ClaimedWeeklyQuests: { [string]: boolean },
+	WeeklyDays: { string }, -- the UTC days this week with a finished round (the "PlayDay" event), at most 7
 }
 
 -- Game events a quest can count: "Blend" (seconds blended near an exhibit), "Steal" (artifacts smuggled out), "Catch",
--- "CloseCall" (a thief survived beside a guard), "Round" (finished a full round) and "Win" (finished on the winning side).
+-- "CloseCall" (a thief survived beside a guard), "Round" (finished a full round), "Win" (finished on the winning side) and
+-- "PlayDay" (the first finished round of a UTC day, made from "Round" by Add; weekly quests only).
 local Challenges = {}
 
 -- Ids are saved, so don't rename them.
@@ -67,6 +87,56 @@ Challenges.Pools = {
 } :: { [string]: { Quest } }
 Challenges.POOL_ORDER = { "Thief", "Guard", "Any" }
 
+-- Every player has all of these each week (ids are saved, so don't rename them). Gems are worth more than a daily quest's
+-- 40 to 60; the Bronze Crate costs 300 and the Silver 700 in the shop. Records the choice for T175 in docs/tasks/T175.md.
+Challenges.Weekly = {
+	{
+		Id = "W_Rounds",
+		Text = "Finish 15 rounds",
+		Events = { "Round" },
+		Goal = 15,
+		Reward = { Text = "250 Gems", Gems = 250 },
+	},
+	{ Id = "W_Wins", Text = "Win 8 rounds", Events = { "Win" }, Goal = 8, Reward = { Text = "400 Gems", Gems = 400 } },
+	{
+		Id = "W_Steal",
+		Text = "Smuggle out 15 artifacts as a thief",
+		Events = { "Steal" },
+		Goal = 15,
+		Reward = { Text = "350 Gems", Gems = 350 },
+		Role = "Thief",
+	},
+	{
+		Id = "W_Catch",
+		Text = "Catch 12 thieves as a guard",
+		Events = { "Catch" },
+		Goal = 12,
+		Reward = { Text = "350 Gems", Gems = 350 },
+		Role = "Guard",
+	},
+	{
+		Id = "W_Blend",
+		Text = "Blend in near exhibits for 10 minutes",
+		Events = { "Blend" },
+		Goal = 600,
+		Reward = { Text = "Bronze Crate", ChestId = "Bronze" },
+	},
+	{
+		Id = "W_Days",
+		Text = "Play a round on 5 different days",
+		Events = { "PlayDay" },
+		Goal = 5,
+		Reward = { Text = "Silver Crate", ChestId = "Silver" },
+	},
+	{
+		Id = "W_Marathon",
+		Text = "Finish 30 rounds",
+		Events = { "Round" },
+		Goal = 30,
+		Reward = { Text = "Night Cap hat", ItemId = "NightCap" },
+	},
+} :: { WeeklyQuest }
+
 local byId: { [string]: Quest } = {}
 for _, quest in Challenges.Starter do
 	byId[quest.Id] = quest
@@ -77,12 +147,29 @@ for _, pool in Challenges.Pools do
 	end
 end
 
+local weeklyById: { [string]: WeeklyQuest } = {}
+for _, quest in Challenges.Weekly do
+	weeklyById[quest.Id] = quest
+end
+
 function Challenges.Get(id: string): Quest?
 	return byId[id]
 end
 
+function Challenges.GetWeekly(id: string): WeeklyQuest?
+	return weeklyById[id]
+end
+
 function Challenges.DayKey(unixTime: number): string
 	return os.date("!%Y-%m-%d", unixTime) :: string
+end
+
+local DAY_SECONDS = 86400
+
+-- The Monday (UTC date) of the week `unixTime` is in. 1970-01-01 was a Thursday, so day 0 is 3 days after a Monday.
+function Challenges.WeekKey(unixTime: number): string
+	local day = math.floor(unixTime / DAY_SECONDS)
+	return Challenges.DayKey((day - (day + 3) % 7) * DAY_SECONDS)
 end
 
 function Challenges.New(): Record
@@ -93,6 +180,10 @@ function Challenges.New(): Record
 		DailyQuestDay = "",
 		DailyQuests = {},
 		ClaimedDailyQuests = {},
+		WeeklyQuestWeek = "",
+		WeeklyProgress = {},
+		ClaimedWeeklyQuests = {},
+		WeeklyDays = {},
 	}
 end
 
@@ -136,6 +227,32 @@ function Challenges.Sanitize(raw: any): Record
 			table.clear(record.DailyQuests) -- not a full set: let Roll draw a fresh one
 		end
 	end
+	if type(raw.WeeklyQuestWeek) == "string" and string.match(raw.WeeklyQuestWeek, "^%d%d%d%d%-%d%d%-%d%d$") then
+		record.WeeklyQuestWeek = raw.WeeklyQuestWeek
+		for _, weeklyQuest in Challenges.Weekly do
+			local progress = if type(raw.WeeklyProgress) == "table"
+				then count(raw.WeeklyProgress[weeklyQuest.Id])
+				else 0
+			if progress > 0 then
+				record.WeeklyProgress[weeklyQuest.Id] = math.min(math.floor(progress), weeklyQuest.Goal)
+			end
+			if type(raw.ClaimedWeeklyQuests) == "table" and raw.ClaimedWeeklyQuests[weeklyQuest.Id] == true then
+				record.ClaimedWeeklyQuests[weeklyQuest.Id] = true
+			end
+		end
+		if type(raw.WeeklyDays) == "table" then
+			for _, day in raw.WeeklyDays do
+				if
+					#record.WeeklyDays < 7
+					and type(day) == "string"
+					and string.match(day, "^%d%d%d%d%-%d%d%-%d%d$")
+					and not table.find(record.WeeklyDays, day)
+				then
+					table.insert(record.WeeklyDays, day)
+				end
+			end
+		end
+	end
 	return record
 end
 
@@ -156,14 +273,44 @@ function Challenges.Roll(record: Record, unixTime: number, userId: number)
 	end
 end
 
-local function counts(quest: Quest, event: string, role: string?): boolean
+local function counts(quest: { Events: { string }, Role: string? }, event: string, role: string?): boolean
 	return table.find(quest.Events, event) ~= nil and (quest.Role == nil or quest.Role == role)
 end
 
--- Adds an event to the Starter quest in progress and to today's daily quests. Nothing is paid here: see Claim.
+-- Starts a new week's quests when the record is from another week (Monday 00:00 UTC).
+function Challenges.RollWeek(record: Record, unixTime: number)
+	local key = Challenges.WeekKey(unixTime)
+	if record.WeeklyQuestWeek == key then
+		return
+	end
+	record.WeeklyQuestWeek = key
+	record.WeeklyProgress = {}
+	record.ClaimedWeeklyQuests = {}
+	record.WeeklyDays = {}
+end
+
+-- The first finished round of a UTC day also counts as a "PlayDay".
+local function addWeekly(record: Record, unixTime: number, event: string, amount: number, role: string?)
+	if event == "Round" and amount > 0 then
+		local day = Challenges.DayKey(unixTime)
+		if not table.find(record.WeeklyDays, day) then
+			table.insert(record.WeeklyDays, day)
+			addWeekly(record, unixTime, "PlayDay", 1, role)
+		end
+	end
+	for _, quest in Challenges.Weekly do
+		if counts(quest, event, role) then
+			record.WeeklyProgress[quest.Id] = math.min((record.WeeklyProgress[quest.Id] or 0) + amount, quest.Goal)
+		end
+	end
+end
+
+-- Adds an event to the Starter quest in progress, to today's daily quests and to this week's. Nothing is paid here: see Claim.
 function Challenges.Add(record: Record, unixTime: number, userId: number, event: string, amount: number, role: string?)
 	Challenges.Roll(record, unixTime, userId)
+	Challenges.RollWeek(record, unixTime)
 	amount = count(amount)
+	addWeekly(record, unixTime, event, amount, role)
 	local starter = Challenges.Starter[record.StarterQuestStep]
 	if starter and counts(starter, event, role) then
 		record.StarterQuestProgress = math.min(record.StarterQuestProgress + amount, starter.Goal)
@@ -206,12 +353,39 @@ function Challenges.Claim(record: Record, unixTime: number, userId: number, id: 
 	return nil, "That quest is not available"
 end
 
+-- Pays one finished weekly quest once. Returns its reward (Gems, a chest or a cosmetic: ChallengeService pays it) or nil and why
+-- not. The claim is marked at once; if the save then fails, ChallengeService calls UnclaimWeekly.
+function Challenges.ClaimWeekly(record: Record, unixTime: number, id: unknown): (Reward?, string)
+	Challenges.RollWeek(record, unixTime)
+	local quest = if type(id) == "string" then weeklyById[id] else nil
+	if not quest then
+		return nil, "That quest does not exist"
+	elseif record.ClaimedWeeklyQuests[quest.Id] then
+		return nil, "Already claimed this week"
+	elseif (record.WeeklyProgress[quest.Id] or 0) < quest.Goal then
+		return nil, "Not finished yet"
+	end
+	record.ClaimedWeeklyQuests[quest.Id] = true
+	return quest.Reward, `Weekly quest: {quest.Reward.Text}`
+end
+
+function Challenges.UnclaimWeekly(record: Record, id: string)
+	record.ClaimedWeeklyQuests[id] = nil
+end
+
+-- When the week `unixTime` is in ends (the next Monday 00:00 UTC), in Unix seconds.
+function Challenges.WeekEnds(unixTime: number): number
+	local day = math.floor(unixTime / DAY_SECONDS)
+	return (day - (day + 3) % 7 + 7) * DAY_SECONDS
+end
+
 export type Row = {
 	id: string,
 	text: string,
 	progress: number,
 	goal: number,
-	reward: number,
+	reward: number, -- Gems (0 for a chest or a cosmetic)
+	rewardText: string?, -- weekly quests: what the reward is
 	ready: boolean,
 	claimed: boolean,
 }
@@ -229,10 +403,41 @@ local function row(quest: Quest, progress: number, claimed: boolean): Row
 	}
 end
 
--- What the lobby panel draws: the Starter quest in progress (nil once all three are claimed), today's dailies, and how
--- many are ready to claim.
-function Challenges.View(record: Record): { starter: Row?, step: number, daily: { Row }, ready: number }
-	local view = { starter = nil :: Row?, step = record.StarterQuestStep, daily = {} :: { Row }, ready = 0 }
+-- What the lobby panel draws: the Starter quest in progress (nil once all three are claimed), today's dailies, this week's
+-- quests (with `weekEnds`, when they reset; only when `unixTime` is given) and how many are ready to claim.
+function Challenges.View(
+	record: Record,
+	unixTime: number?
+): {
+	starter: Row?,
+	step: number,
+	daily: { Row },
+	weekly: { Row },
+	weekEnds: number?,
+	ready: number,
+}
+	local view = {
+		starter = nil :: Row?,
+		step = record.StarterQuestStep,
+		daily = {} :: { Row },
+		weekly = {} :: { Row },
+		weekEnds = if unixTime then Challenges.WeekEnds(unixTime) else nil,
+		ready = 0,
+	}
+	for _, quest in Challenges.Weekly do
+		local entry = row({
+			Id = quest.Id,
+			Text = quest.Text,
+			Events = quest.Events,
+			Goal = quest.Goal,
+			Reward = quest.Reward.Gems or 0,
+		}, record.WeeklyProgress[quest.Id] or 0, record.ClaimedWeeklyQuests[quest.Id] == true)
+		entry.rewardText = quest.Reward.Text
+		table.insert(view.weekly, entry)
+		if entry.ready then
+			view.ready += 1
+		end
+	end
 	local starter = Challenges.Starter[record.StarterQuestStep]
 	if starter then
 		view.starter = row(starter, record.StarterQuestProgress, false)
