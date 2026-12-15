@@ -914,3 +914,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no (place script edits match the repo)
 - **Left over:** both new products were created on sale, unlike the first nine (created off sale); check T141 before real purchases. A Rojo sync from `main` will overwrite the place scripts with identical content. Not seen in a two-player round
+
+### 2026-12-15 20:10 · T67 car park and escape-route check · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** T67 check, read-only in Studio: no exit spot, wall-blast camera spot, helicopter path or intro camera crosses the lot (details in docs/tasks/T67.md)
+- **Files Changed:** docs/tasks/T67.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** frame rate on a real client (T9)
