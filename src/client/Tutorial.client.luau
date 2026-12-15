@@ -68,7 +68,7 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		seconds = 7,
 		body = function()
 			local accuse = Keys.Get("AccuseInput", "Accuse")
-			return `Keep your beam on moving thieves. Face a locked statue up close and use [{accuse}].`
+			return `Keep your beam on moving thieves, and 2 seconds on a hidden one. Or face a statue up close and use [{accuse}].`
 		end,
 	},
 	{

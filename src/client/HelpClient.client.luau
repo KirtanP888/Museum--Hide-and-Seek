@@ -18,7 +18,7 @@ local SHOW_TIME = 30 -- seconds before a card hides itself
 local OBJECTIVE_TIME = 6 -- seconds before the role objective banner fades out
 local OBJECTIVES = {
 	Thieves = "Hold to steal at a gold diamond, then hold again at a green E to get the loot out.",
-	Guards = "Watch the gold diamonds. Hold the beam on moving thieves and accuse suspicious statues.",
+	Guards = "Watch the gold diamonds. Hold the beam on moving thieves (2 seconds on a hidden one) and accuse suspicious statues.",
 }
 local PANEL = Color3.fromRGB(15, 34, 52)
 local WHITE = Color3.fromRGB(240, 240, 245)

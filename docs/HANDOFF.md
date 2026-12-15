@@ -962,3 +962,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: run `studio/build_lobby.luau` in the shared place (or move `HelpSign` and the three south `Painting` groups by hand), then re-export the snapshot if wanted
 - **Left over:** screenshot from the spawn and a phone-sized view; Studio was not open so nothing was seen
+
+### 2026-12-15 22:30 · T178 camouflage caught after 2 s of beam · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T178 (BLOCKED on a 2-player test): a camouflaged or statue-locked thief is caught by 2 s of unbroken beam
+- **Files Changed:** src/server/FlashlightService.luau, src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, tests/beamHold.luau, TASKS.md, docs/tasks/T178.md, docs/tasks/T139.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync of `main`
+- **Left over:** 2-player test (wall blend, statue, looking away at 1.5 s); no on-screen cue while the 2 s runs; assumption that statue takeovers count as camouflage

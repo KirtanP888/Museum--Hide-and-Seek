@@ -1,7 +1,8 @@
 --!strict
 -- The guard's flashlight. Its beam catches any thief who isn't disguised, and disguised ones who move or blend in badly
 -- (a blend score under EXPOSED_BELOW; in a figure's place, not being locked in), once it has been on them for a moment
--- or the guard is close. A passing flash catches nobody. Loot on a thief's back makes them a bigger target: the beam reaches a little further around them.
+-- or the guard is close. A thief who is camouflaged and still, even one locked into a statue, is caught only if the beam
+-- stays on them for CAMOUFLAGE_HOLD_TIME (an accusation is the faster way). A passing flash catches nobody. Loot on a thief's back makes them a bigger target: the beam reaches a little further around them.
 -- A practice guard (GuardBot) carries the same beam and catches by the same rules.
 
 local CollectionService = game:GetService("CollectionService")
@@ -26,6 +27,7 @@ local MOVE_TOLERANCE = 0.05 -- studs per tick
 local TURN_TOLERANCE = math.rad(1)
 local HOLD_TIME = 0.5 -- seconds the beam must stay on a thief before it can catch them
 local CLOSE_RANGE = 10 -- studs within which it catches them at once
+local CAMOUFLAGE_HOLD_TIME = 2 -- seconds the beam must stay on a camouflaged, still thief (statue takeover too) to catch them
 local DECOY_HOLD_TIME = 2 -- seconds in the beam that show a thief's decoy up
 local DECOY_DAZZLE = 4 -- seconds without a flashlight for the guard who shows one up
 local EXPOSED_BELOW = 30 -- blend score under which a still, disguised thief can be caught (see ThiefController)
@@ -74,7 +76,8 @@ local function getExposedThieves(): { [Player]: boolean }
 			end
 			local score = player:GetAttribute("BlendScore")
 			local faint = typeof(score) == "number" and score < EXPOSED_BELOW
-			-- In a figure's place the score does not matter: not locked in is in the open, locked in only an accusation catches
+			-- In a figure's place the score does not matter: not locked in is in the open; locked in, the beam needs
+			-- CAMOUFLAGE_HOLD_TIME (see scan) and an accusation catches at once
 			if player:GetAttribute("BlendMode") == "Takeover" then
 				faint = not player:GetAttribute("BlendLocked")
 			end
@@ -151,7 +154,13 @@ local function scan()
 						PingService.Backup(player, target:GetPivot().Position)
 					end
 					local seconds = if focused or distance <= CLOSE_RANGE then 0 else HOLD_TIME
-					if BeamHold.ready(previousScan, current, beam, target, seconds, exposed[thief] == true) then
+					local caught = BeamHold.ready(previousScan, current, beam, target, seconds, exposed[thief] == true)
+					-- A camouflaged thief that stays hidden is still caught by a beam that does not leave them; a
+					-- missed scan resets this hold, and a catch above settles the thief for this scan
+					if not caught and exposed[thief] ~= true then
+						caught = BeamHold.ready(previousScan, current, beam, target, CAMOUFLAGE_HOLD_TIME, true)
+					end
+					if caught then
 						detected:Fire(if guard:IsA("Player") then guard else nil, thief)
 					end
 				end
