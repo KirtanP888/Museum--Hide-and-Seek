@@ -978,3 +978,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** attribute `BreachInside` removed (docs/CONTRACTS.md); nothing read it on the client
 - **Studio Sync Needed:** yes: Rojo sync of `main`
 - **Left over:** look at the first frame on a few exits with two clients; the Strong Room exit is still an escape route
+
+### 2026-12-15 18:15 · Studio sync of main (9b9839c), lobby build, T176 check · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** synced `main` into the shared place with Rojo (localhost:34876), ran `studio/build_lobby.luau`, played two-client tests; Studio lock released
+- **Files Changed:** docs only. Place: all Rojo-managed scripts match `main` (spot-checked lengths of IntroCutscene, AccuseClient, GuardPowerClient, FlashlightService, BreachService, BreachLayout, MusicClient, SoundBank); `Workspace.Lobby` rebuilt (780 parts, 27 lights, one spawn, `Decor.HelpSign`); saved as place version 210, not published, snapshot not re-exported
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. Rojo disconnected; the temporary builder module and its Rojo server are gone; game name set to `Place2`
+- **Left over:** T176: camera logged on every first frame, all 9 outer-wall exits, outside the museum, 53 studs from the wall (one client, then two clients as guard and thief, inside and outside the building); not seen by eye (test windows were not on screen). T172 (phone buttons) and T178 (2 s beam) were not played. The second client did not join on the first two-player attempt (memory); it joined on the retry. The old `rojo serve` (pid 56214, port 34876) is still running
