@@ -683,3 +683,12 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no, except HelpClient and Tutorial: the place keeps the #112 drafts, without T164's two new lines
 - **Left over:** merge or close #112, then sync those two; re-export `studio/MuseumHeist.rbxl`; not published
+
+### 2026-12-15 13:00 · T156 results screen, merge of #112 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T156 results screen restyled (rest of T156 stays OPEN); merged #112 after resolving its conflicts with main
+- **Files Changed:** src/gui/RoundSummary/SummaryController.client.luau, src/client/HelpClient.client.luau, src/client/Tutorial.client.luau (ring wording added), docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync, including HelpClient and Tutorial (the place holds the older #112 drafts) and RoundSummary
+- **Left over:** phone and draw/guards-win looks of the results page, Kirtan's style review. Stale branches and old PR #13 left alone (not mine to close)
+
