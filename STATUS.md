@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | — | — | — |
+| Roblox Studio (shared place) | Ben's Claude | 2026-12-15 17:50 | Rojo sync of `main` (done), `build_lobby.luau`, 2-player round (T176 first frames, T172, T178) |
 | Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked
