@@ -11,13 +11,18 @@ roblox.implementMethod("Instance", "WaitForChild", function(parent, name)
 	return assert(parent:FindFirstChild(name), parent.Name .. " missing " .. name)
 end)
 
+local modules = {} -- what `require` gives the scripts, by ModuleScript
+
 local function run(source, services, world)
-	luau.load(source.Source, {
+	return luau.load(source.Source, {
 		debugName = source.Name,
 		injectGlobals = true,
 		environment = {
 			game = services,
 			workspace = world,
+			require = function(module)
+				return assert(modules[module], module.Name .. " is not loaded")
+			end,
 			CFrame = CFrame,
 			Color3 = roblox.Color3,
 			Vector3 = roblox.Vector3,
@@ -27,6 +32,8 @@ local function run(source, services, world)
 	})()
 end
 
+local skinModule = place:GetService("ReplicatedStorage").FlashlightSkin
+modules[skinModule] = run(skinModule, place)
 run(place:GetService("ServerScriptService").GuardGear, place)
 local pictures = {}
 local function checkTool(name, feature)
@@ -254,6 +261,9 @@ run(scripts.FlashlightHideClient, services)
 assert(handle.LocalTransparencyModifier == 1, "practice torch visible to thief")
 table.insert(parts, lens)
 tool.DescendantAdded.callback(lens)
+local motes = mock("ParticleEmitter") -- a skin's effect
+tool.DescendantAdded.callback(motes)
+assert(motes.Enabled == false, "torch motes visible to thief")
 table.insert(visuals, cone)
 added.callback(cone)
 assert(lens.LocalTransparencyModifier == 1 and segment.LocalTransparencyModifier == 1)
