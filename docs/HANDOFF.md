@@ -635,3 +635,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** those in #104; see docs/CONTRACTS.md
 - **Studio Sync Needed:** yes: Rojo sync, run `studio/build_lobby.luau`, re-export
 - **Left over:** camera stays on the old body after a round (see TASKS.md Notes). Merge `main` into `codex/museum-guide`
+
+### 2026-12-14 22:08 · T160 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T160 camera left in the museum after a round (DONE, #111)
+- **Files Changed:** `src/client/CatchReplay.client.luau`
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync (with everything else merged on 12-14)
+- **Left over:** skipping the replay with Space and a live server not tried

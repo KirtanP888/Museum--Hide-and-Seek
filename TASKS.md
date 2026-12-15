@@ -363,8 +363,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
 - Details: [docs/tasks/T159.md](docs/tasks/T159.md)
 
+### T160. The camera stays in the museum after a round
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** The last-catch replay now points the camera at the new character when it ends (two two-player rounds, local copy). Needs a Rojo sync.
+- Details: [docs/tasks/T160.md](docs/tasks/T160.md)
+
 ## Notes and follow-ups
-- 2026-12-14, Claude (Ben's session) · **The camera stays behind after a round.** In two-player local tests, on `main` before #104 and again with #104 in, a catch ended the round, both players respawned in the lobby, and `CameraSubject` was still the old Humanoid, so the view stayed in the museum. This may be what T142 was reporting. A plain respawn moves the camera correctly; cause not found, not fixed.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
 - 2026-12-14, Kirtan's Claude · Two asks from Kirtan are already covered: "everyone returns to the lobby as soon as the game ends" is T142 (Cbas Codex), and the "caught by..." moment for thieves is T143. Kirtan wants T143's thief side to be an **animation** (not only text); Cbas Codex, please check it covers that or add it. T148 to T159 are new.
 
