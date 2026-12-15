@@ -375,23 +375,27 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T161.md](docs/tasks/T161.md)
 
 ### T162. No ping when a thief leaves camouflage or a statue, for any reason
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
 - **Next:** List every way a thief leaves a wall blend or a statue takeover: by choice, moving, stamina out, a failed…
+- Locks: src/shared/ThiefController.luau, src/server/PingService.luau, src/client/NoisePing.client.luau, docs/CONTRACTS.md, docs/tasks/T162.md · since 2026-12-14 22:42 (Claude, Ben's session)
 - Details: [docs/tasks/T162.md](docs/tasks/T162.md)
 
 ### T163. A caught thief drops the loot on the floor for others to pick up
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
 - **Next:** Find what happens to the carried loot today when a thief is caught (returned to its stand, destroyed or l…
+- Locks: src/server/ArtifactService.luau, src/server/FlashlightService.luau, src/server/AccuseService.luau, src/shared/Loot.luau, tests/loot.luau, docs/tasks/T163.md · since 2026-12-14 22:42 (Claude, Ben's session)
 - Details: [docs/tasks/T163.md](docs/tasks/T163.md)
 
 ### T164. Lining-up guide: a ring on the screen while lining up, then around the statue once locked in
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
 - **Next:** Keep the existing alignment logic. Replace the world ring (or add to it) with a **screen-space ring** at …
+- Locks: src/client/TakeoverRing.client.luau, src/client/Tutorial.client.luau, src/client/HelpClient.client.luau, docs/tasks/T164.md · since 2026-12-14 22:42 (Claude, Ben's session)
 - Details: [docs/tasks/T164.md](docs/tasks/T164.md)
 
 ### T165. Hold the chameleon (blend) a little longer
-- **Status:** OPEN · **Owner:** none · **Depends on:** T162
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T162
 - **Next:** Work out how long a wall blend and a statue hold last today at each pose complexity (drain 4 per second a…
+- Locks: src/shared/ThiefController.luau, tests/stamina.luau, docs/tasks/T165.md · since 2026-12-14 22:42 (Claude, Ben's session)
 - Details: [docs/tasks/T165.md](docs/tasks/T165.md)
 
 ### T166. The intro puts the picture back over the open painting passage
