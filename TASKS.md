@@ -418,7 +418,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T172.md](docs/tasks/T172.md)
 
 ### T173. Lobby: the "new here" (how to play) sign must not be covered by a painting or the bookshelf
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: studio/build_lobby.luau · since 2026-12-15 21:30 (Claude, Ben's session)
 - **Goal:** The how-to-play sign for new players on the lobby's south wall is partly hidden by a painting and by the bookshelf. Nothing may stand in front of it.
 - Details: [docs/tasks/T173.md](docs/tasks/T173.md)
 
