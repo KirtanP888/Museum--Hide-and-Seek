@@ -39,7 +39,7 @@ local THIEF_PROMPTS =
 local TICK = 0.1
 local MAX_STAMINA = 100
 local MIN_STAMINA_TO_POSE = 10
-local DRAIN_PER_SECOND = 4 -- at complexity 1
+local DRAIN_PER_SECOND = 3 -- at complexity 1
 local TAKEOVER_DRAIN_FACTOR = 0.6 -- a figure's place can be held longer than a wall
 local TAUNT_STAMINA = 10 -- paid back by a taunt that does not end in a catch
 local SPRINT_DRAIN_PER_SECOND = 15
@@ -653,8 +653,7 @@ local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
 	player:SetAttribute("BlendScore", pose.score)
 	player:SetAttribute("BlendAligned", aligned)
 	if pose.score == 0 then
-		stopPosing(player)
-		ThiefController.PingGuards(pose.root.Position)
+		stopPosing(player) -- silently: leaving a disguise never pings the guards
 	end
 end
 

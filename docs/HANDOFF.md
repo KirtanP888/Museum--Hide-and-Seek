@@ -627,3 +627,59 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** new setting attribute `MusicOff`; see docs/CONTRACTS.md
 - **Studio Sync Needed:** yes: Rojo sync, run `studio/build_lobby.luau`, re-export. I did not touch the shared place
 - **Left over:** T156 needs Kirtan's video. Audio not listened to, frame rates not measured, no real phone. `graphify update` not run (not installed here)
+
+### 2026-12-14 21:47 · T155, merges of #104 and #110 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T155 (DONE); merged #104 (T142–147) at Ben's request, then #110
+- **Files Changed:** see #104 and #110; `TASKS.md`
+- **Contract Changes:** those in #104; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync, run `studio/build_lobby.luau`, re-export
+- **Left over:** camera stays on the old body after a round (see TASKS.md Notes). Merge `main` into `codex/museum-guide`
+
+### 2026-12-14 22:08 · T160 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T160 camera left in the museum after a round (DONE, #111)
+- **Files Changed:** `src/client/CatchReplay.client.luau`
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync (with everything else merged on 12-14)
+- **Left over:** skipping the replay with Space and a live server not tried
+
+### 2026-12-14 22:13 · T159, T158 and T156 first screens · Cbas Codex
+- **Agent:** Cbas Codex
+- **Task:** [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112) at 07b38c8. T159 code only, T158 done, T156 shop, guides and tutorial only.
+- **Files Changed:** CosmeticCatalogue, MonetizationService, LobbyShop, Theme, HelpClient, Tutorial, tests/catalogue, tests/receipts and the three task cards.
+- **Contract Changes:** none. ShopItems is the list for direct offers. No products created.
+- **Studio Sync Needed:** Six runtime scripts match #112 in the shared draft. Preserve those files during a main sync until reviewed. No builder, export or publication. Studio is free for the T150 owner. Other merged work, including #111, still needs a sync.
+- **Left over:** CI passed. Two clients got the correct guides, returned to the lobby after a forced catch and followed their current characters. Desktop and phone simulator captures saved. No physical phone or live-server test. Asset 203785492 reported a type mismatch. More T156 screens and visual sign-off remain. Graphify unavailable.
+
+### 2026-12-14 22:38 · T166 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T166 picture covering the painting passage (DONE)
+- **Files Changed:** `src/client/IntroCutscene.client.luau`
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync (with everything else merged on 12-14)
+- **Left over:** not tried with two players, a skipped intro, or live
+
+### 2026-12-14 22:45 · T161 · Cbas Codex
+- **Agent:** Cbas Codex
+- **Task:** T161 guard-win camera and results (DONE in [draft #114](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/114), eebea30). CI passed.
+- **Files Changed:** `src/client/CatchReplay.client.luau`, `tests/catchReplay.luau`, `tests/rules.luau`, `docs/tasks/T161.md`, TASKS.md and STATUS.md.
+- **Contract Changes:** none
+- **Studio Sync Needed:** No for this fix. Shared draft holds CatchReplay from #114 and the six scripts from #112. Preserve both until reviewed. Other merged changes still need coordination. No builder, export or publication. Test clients and server closed.
+- **Left over:** Two-client tests passed for five catches after the fix, both skip roles, a quota win, timeout with hiding reveal, spectator return, lobby movement, vote prompts and a disconnect. No live, three-player or gamepad test. Recheck the older draft helicopter intro under T52. Asset 203785492 still warns. Graphify unavailable locally.
+
+### 2026-12-14 23:04 · T162 to T165 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T162 no disguise ping, T163 dropped loot, T164 lining-up ring, T165 longer blend (all DONE)
+- **Files Changed:** ThiefController, ArtifactService, RoundManager, Minimap, TakeoverRing, HelpClient, Tutorial, tests/drop, ci.yml
+- **Contract Changes:** new CollectionService tag `DroppedLoot`; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync. HelpClient and Tutorial also have #112 drafts there
+- **Left over:** no real third player, gamepad, real phone or live test; #112 will need these help and tutorial lines merged
+
+### 2026-12-14 23:09 · T150 and shared-place sync · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** synced all merged work to the shared place and ran the T150 lobby builder (snapshot still to do)
+- **Files Changed:** STATUS.md, TASKS.md, docs/tasks/T150.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no, except HelpClient and Tutorial: the place keeps the #112 drafts, without T164's two new lines
+- **Left over:** merge or close #112, then sync those two; re-export `studio/MuseumHeist.rbxl`; not published

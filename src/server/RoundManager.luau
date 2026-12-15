@@ -272,7 +272,7 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 			Analytics.Catch(thief, root.Position, thief:GetAttribute("BlendMode"), seconds)
 		end
 	end
-	ArtifactService.Drop(thief) -- detach loot before the character and its welds disappear
+	ArtifactService.DropAt(thief, character:GetPivot().Position) -- before the character and its welds disappear
 	thief.ReplicationFocus = thief.RespawnLocation -- keeps the museum and its players loaded for them
 	thief:SetAttribute("Spectating", true)
 	thief.Team = nil

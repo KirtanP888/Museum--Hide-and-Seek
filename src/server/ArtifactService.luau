@@ -5,6 +5,7 @@
 -- bench, a plant) and every portrait or landscape painting has a Grab prompt. What it is worth depends on what it is
 -- (Loot.propValue), its weight on how big it is. Those go back where they were when the next round begins (RestoreProps).
 -- What stands inside a glass case can be taken as one piece too; the case stays, and its glass does not block the prompt.
+-- A caught thief's pieces fall where they were caught (tag "DroppedLoot" for the maps) and any thief can pick them up.
 -- Player attributes: "Carrying" (names of the pieces a thief has, nil when none), "CarryWeight" and "CarryValue".
 -- Workspace attribute "MoneyEscaped" adds up the value carried out.
 
@@ -34,6 +35,7 @@ local ROLLED_SIZE = Vector3.new(2.4, 3, 0.2) -- a canvas on a thief's back
 local CASE_VALUE, CASE_WEIGHT = 100, 1 -- the relic in a tall glass case
 local TABLE_VALUE, TABLE_WEIGHT = 120, 2 -- everything laid out in a table case
 local CASE_FIT = 0.9 -- a part wider than this share of the case is the case itself (its frame, glass or cloth)
+local DROP_SPREAD, DROP_DEPTH = 1.5, 30 -- studs: between dropped pieces, and how far down the floor is looked for
 
 type Artifact = {
 	model: Model,
@@ -42,12 +44,14 @@ type Artifact = {
 	value: number,
 	weight: number,
 	restore: (() -> ())?, -- puts an ordinary prop back where it stood; nil for the loot on a stand
+	special: boolean?, -- the Midnight Crown, which has a map marker of its own
 }
 
 local ArtifactService = {}
 
 local carried: { [Player]: { Artifact } } = {}
 local taken: { Artifact } = {} -- props carried out of the museum this round
+local lying: { [Artifact]: ProximityPrompt } = {} -- left on the floor by caught thieves, each with its pick-up prompt
 
 -- Keeps the player's attributes in step with what is on their back.
 local function publish(player: Player)
@@ -79,19 +83,19 @@ local function setLoose(model: Model, loose: boolean)
 end
 
 -- Straps the piece to the thief's back, on top of what is already there. It stays outside the character, so posing
--- doesn't plaster over it.
-local function carry(player: Player, artifact: Artifact)
+-- doesn't plaster over it. `prompt` is the one that was held: off means someone else got there first.
+local function carry(player: Player, artifact: Artifact, prompt: ProximityPrompt): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if
 		not (character and humanoid)
 		or humanoid.Health <= 0
-		or not artifact.prompt.Enabled -- someone else got there first
+		or not prompt.Enabled
 		or getWeight(player) + artifact.weight > Loot.MAX_CARRY
 		or not (player.Team and player.Team.Name == TEAM_NAME)
 		or character:GetAttribute("Pose")
 	then
-		return
+		return false
 	end
 	local load = carried[player] or {}
 	carried[player] = load
@@ -100,7 +104,7 @@ local function carry(player: Player, artifact: Artifact)
 		stacked += other.model:GetExtentsSize().Y
 	end
 	table.insert(load, artifact)
-	artifact.prompt.Enabled = false
+	prompt.Enabled = false
 	publish(player)
 	if player:GetAttribute("ThiefPerk") == "QuickHands" then
 		ThiefController.Tell(player, "Snatched!")
@@ -121,6 +125,7 @@ local function carry(player: Player, artifact: Artifact)
 		weld.Parent = part
 	end
 	setLoose(artifact.model, true)
+	return true
 end
 
 local function release(player: Player): { Artifact }
@@ -130,17 +135,34 @@ local function release(player: Player): { Artifact }
 	return load
 end
 
+local function unstrap(model: Model)
+	for _, weld in model:GetDescendants() do
+		if weld:IsA("WeldConstraint") then
+			weld:Destroy()
+		end
+	end
+end
+
+-- Takes away the pick-up prompt and map tag of a piece that no longer lies on the floor.
+local function clearLying(artifact: Artifact)
+	local prompt = lying[artifact]
+	if not prompt then
+		return
+	end
+	lying[artifact] = nil
+	if prompt.Parent then
+		CollectionService:RemoveTag(prompt.Parent, "DroppedLoot")
+	end
+	prompt:Destroy()
+end
+
 -- Puts everything the player carries back on its stands.
 function ArtifactService.Drop(player: Player)
 	for _, artifact in release(player) do
 		if artifact.restore then
 			artifact.restore()
 		elseif artifact.model.Parent then
-			for _, weld in artifact.model:GetDescendants() do
-				if weld:IsA("WeldConstraint") then
-					weld:Destroy()
-				end
-			end
+			unstrap(artifact.model)
 			setLoose(artifact.model, false)
 			artifact.model:PivotTo(artifact.home)
 			artifact.prompt.Enabled = true
@@ -148,8 +170,14 @@ function ArtifactService.Drop(player: Player)
 	end
 end
 
--- Puts every prop that was carried out of the museum back, ready for the next round.
+-- Puts every prop that was carried out of the museum, or left on the floor, back for the next round.
 function ArtifactService.RestoreProps()
+	for artifact in lying do
+		clearLying(artifact)
+		if artifact.restore then
+			artifact.restore()
+		end
+	end
 	for _, artifact in taken do
 		if artifact.restore then
 			artifact.restore()
@@ -191,6 +219,52 @@ local function addPrompt(parent: Instance, name: string, action: string, object:
 	return prompt
 end
 
+-- A caught thief's pieces fall where they were caught. Value and weight stay with them, and so does the place they go
+-- back to when the next round begins.
+function ArtifactService.DropAt(player: Player, position: Vector3)
+	local params = RaycastParams.new()
+	params.RespectCanCollide = true
+	local characters = {}
+	for _, other in Players:GetPlayers() do
+		table.insert(characters, other.Character)
+	end
+	params.FilterDescendantsInstances = characters
+	for index, artifact in release(player) do
+		local model = artifact.model
+		local part = model:FindFirstChildWhichIsA("BasePart")
+		if not part then
+			continue
+		end
+		unstrap(model)
+		for _, piece in model:GetDescendants() do
+			if piece:IsA("BasePart") then
+				piece.Anchored, piece.CanCollide, piece.CanQuery = true, false, false
+			end
+		end
+		-- Several pieces lie around the spot, but never through a wall.
+		local at = position
+		local aside = CFrame.Angles(0, index * 2.4, 0).LookVector * DROP_SPREAD
+		if index > 1 and not workspace:Raycast(position, aside, params) then
+			at += aside
+		end
+		local floor = workspace:Raycast(at, Vector3.yAxis * -DROP_DEPTH, params)
+		local ground = if floor then floor.Position.Y else at.Y - 3
+		local box, size = model:GetBoundingBox()
+		-- A grabbed prop's model has no PrimaryPart, so its pivot stayed behind: move by the difference.
+		model:PivotTo(model:GetPivot() + (Vector3.new(at.X, ground + size.Y / 2, at.Z) - box.Position))
+		local prompt = addPrompt(part, "StealPrompt", "Pick up", artifact.prompt.ObjectText, STEAL_TIME)
+		lying[artifact] = prompt
+		if not artifact.special then
+			CollectionService:AddTag(part, "DroppedLoot")
+		end
+		prompt.Triggered:Connect(function(finder)
+			if heldLongEnough(prompt, finder) and carry(finder, artifact, prompt) then
+				clearLying(artifact)
+			end
+		end)
+	end
+end
+
 -- The loot is the one model inside its stand.
 local function addStand(stand: Instance)
 	local model = stand:FindFirstChildOfClass("Model") :: Model
@@ -200,6 +274,7 @@ local function addStand(stand: Instance)
 	local artifact: Artifact =
 		{ model = model, home = model:GetPivot(), prompt = prompt, value = value, weight = weight }
 	if stand:GetAttribute("SpecialLoot") then
+		artifact.special = true
 		model.Destroying:Once(function()
 			prompt.Enabled = false
 			-- If a carried crown is lost, remove just its weight and value. Other loot stays on the thief.
@@ -215,7 +290,7 @@ local function addStand(stand: Instance)
 	end
 	prompt.Triggered:Connect(function(player)
 		if heldLongEnough(prompt, player) then
-			carry(player, artifact)
+			carry(player, artifact, prompt)
 		end
 	end)
 end
@@ -303,7 +378,7 @@ local function addGrab(
 		}
 		local load = carried[player]
 		local had = if load then #load else 0
-		carry(player, artifact)
+		carry(player, artifact, prompt)
 		load = carried[player]
 		if not load or #load == had then -- the grab was refused (not a thief, posing, too heavy): leave it as it was
 			artifact.restore()

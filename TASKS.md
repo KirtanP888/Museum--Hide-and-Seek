@@ -88,6 +88,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T42.md](docs/tasks/T42.md)
 
 ### T52. Helicopter intro: a real helicopter flies the thieves in
+- **Notes:** Dec 14, Cbas Codex. In one shared-draft Studio round the helicopter intro and input lock lasted about 24 s into InGame for both clients. The four previous transitions took about 1.3 s. The draft IntroCutscene differs from main. Recheck on a synced build with both client windows foregrounded before changing code.
 - **Status:** BLOCKED · **Owner:** Ben's Claude
 - **Next:** A person watches the intro move, and tries a phone or low-end device.
 - Details: [docs/tasks/T52.md](docs/tasks/T52.md)
@@ -310,7 +311,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T150. Improve the lobby
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Merged. Left: run `studio/build_lobby.luau` in the shared place and re-export the snapshot. Waits for Cbas Codex's Studio lock (21:31 on 12-14). The same session should Rojo-sync T148–T157.
+- **Next:** Lobby built in the shared place and everything merged on 12-14 synced there (#112 drafts kept). Left: re-export the snapshot (needs Ben's OK to download) and check the phone frame rate.
 - Details: [docs/tasks/T150.md](docs/tasks/T150.md)
 
 ### T151. Rain sound: quieter and muffled
@@ -334,15 +335,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T154.md](docs/tasks/T154.md)
 
 ### T155. More good loot on the second floor
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T147
-- **Next:** Built and tested on top of #104. Waits for #104 to merge; then point [#110](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/110) at `main` and merge it.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** Half of each round's stands are upstairs with dearer pieces. Merged in #110, after #104.
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
 ### T156. Make the UI look better
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/gui/LobbyShop/Theme.luau, docs/tasks/T156.md · since 2026-12-14 21:46 (Cbas Codex)
-- **Notes:** First screens are the gift shop and guide menus alongside my T158/T159 locks. Reference found in Project 2, screen recording Dec 13 at 11:28:51, 0–3s and 8–10s. Bold titles, strong color and clear buttons. No changes to the map or purchase flow.
-- **Next:** Compare desktop and phone views, then get Kirtan’s feedback on the style before the remaining screens.
+- **Status:** OPEN · **Owner:** none
+- **Notes:** Gift shop, both guides and tutorial covered by [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112). Project 2 reference found, Dec 13 screen recording at 11:28:51, first 3 seconds and 8–10 seconds. Sapphire header, brass trim, bright action buttons. Before/after captured for those screens.
+- **Next:** Claim remaining screens separately (HUD, vote, results, notices, other menus). Kirtan’s style sign-off still pending.
 - Details: [docs/tasks/T156.md](docs/tasks/T156.md)
 
 ### T157. Special flashlights: make them look better
@@ -351,19 +351,52 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T157.md](docs/tasks/T157.md)
 
 ### T158. How to play: replace the massive block with a short, readable guide
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex · **Depends on:** T145, T148
-- Locks: src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, docs/tasks/T158.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 21:31 (Cbas Codex)
-- **Next:** Cut it to the essentials for each role: goal, three or four controls, one tip. About 5 short lines per ro…
+- **Status:** DONE · **Owner:** Cbas Codex · **Depends on:** T145, T148
+- **Result:** [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112) has five lines per role and a shorter tutorial. Tested desktop, iPhone 17 Pro simulator and two clients.
 - Details: [docs/tasks/T158.md](docs/tasks/T158.md)
 
 ### T159. More cosmetics, including some only buyable with Robux
-- **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/shared/CosmeticCatalogue.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Previews.luau, src/server/MonetizationService.luau, tests/receipts.luau, tests/catalogue.luau, docs/tasks/T159.md · since 2026-12-14 21:31 (Cbas Codex)
-- **Notes:** Code only per Sebastian. No products or purchases. Studio buffers match saved source for the target scripts. HelpClient has our #104 version. Sync only these drafts, preserve the rest of the place.
-- **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112) adds nine direct Gem cosmetics plus two off-sale previews. Code only by request. No product creation or spending. Catalogue and receipt tests passed.
 - Details: [docs/tasks/T159.md](docs/tasks/T159.md)
 
+### T160. The camera stays in the museum after a round
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** The last-catch replay now points the camera at the new character when it ends (two two-player rounds, local copy). Needs a Rojo sync.
+- Details: [docs/tasks/T160.md](docs/tasks/T160.md)
+
+### T161. Guards win too: every player returns to the lobby and every camera is put back
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** [Draft #114](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/114) ends the replay on time. CI passed. Two clients tested catches, skips, spectating, a quota win, timeout with reveal, a thief disconnect, lobby movement and both vote prompts. Preserve #112 and #114 during sync.
+- Details: [docs/tasks/T161.md](docs/tasks/T161.md)
+
+### T162. No ping when a thief leaves camouflage or a statue, for any reason
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** The one ping a disguise could cause (a line-up score running out) is gone. Needs a Studio sync.
+- Details: [docs/tasks/T162.md](docs/tasks/T162.md)
+
+### T163. A caught thief drops the loot on the floor for others to pick up
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** Loot falls where a thief is caught, shows on the map, and another thief can carry it out. Needs a Studio sync.
+- Details: [docs/tasks/T163.md](docs/tasks/T163.md)
+
+### T164. Lining-up guide: a ring on the screen while lining up, then around the statue once locked in
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** A ring on the screen while lining up; at lock-in it closes onto the statue ring. Needs a Studio sync.
+- Details: [docs/tasks/T164.md](docs/tasks/T164.md)
+
+### T165. Hold the chameleon (blend) a little longer
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** Holds last a third longer (drain 3 a second, was 4). Needs a Studio sync.
+- Details: [docs/tasks/T165.md](docs/tasks/T165.md)
+
+### T166. The intro puts the picture back over the open painting passage
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** The passage stays open after the intro (one-player local copy, painting breach forced). Needs a Rojo sync.
+- Details: [docs/tasks/T166.md](docs/tasks/T166.md)
+
 ## Notes and follow-ups
+- 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
 - 2026-12-14, Kirtan's Claude · Two asks from Kirtan are already covered: "everyone returns to the lobby as soon as the game ends" is T142 (Cbas Codex), and the "caught by..." moment for thieves is T143. Kirtan wants T143's thief side to be an **animation** (not only text); Cbas Codex, please check it covers that or add it. T148 to T159 are new.
 

@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Loot = require(ReplicatedStorage.Loot)
+local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
 local BreachService = require(ServerScriptService.BreachService)
 
 -- What the round added, where the guard can start, and how the thieves get in (they start at its Spawns).
@@ -34,20 +35,34 @@ local function getSpots(museum: Instance, kind: string): { CFrame }
 	return spots
 end
 
--- Up to `count` random spots of a kind, each at least `spacing` from the others.
-local function pickSpots(museum: Instance, kind: string, count: number, spacing: number): { CFrame }
+local function isUpstairs(spot: CFrame): boolean
+	return spot.Position.Y > MuseumPlan.Origin.Position.Y + MuseumPlan.Storey / 2
+end
+
+-- Up to `count` random spots of a kind, each at least `spacing` from the others. `upper` of them are taken upstairs
+-- first, as far as they fit; the rest from the ground floor, then from anywhere.
+local function pickSpots(museum: Instance, kind: string, count: number, spacing: number, upper: number?): { CFrame }
 	local spots = getSpots(museum, kind)
 	rng:Shuffle(spots)
 	local picked = {}
-	for _, spot in spots do
-		local clear = #picked < count
-		for _, other in picked do
-			clear = clear and (spot.Position - other.Position).Magnitude >= spacing
-		end
-		if clear then
-			table.insert(picked, spot)
+	local function take(limit: number, wanted: (CFrame) -> boolean)
+		for _, spot in spots do
+			local clear = #picked < limit and wanted(spot)
+			for _, other in picked do
+				clear = clear and (spot.Position - other.Position).Magnitude >= spacing
+			end
+			if clear then
+				table.insert(picked, spot)
+			end
 		end
 	end
+	take(upper or 0, isUpstairs)
+	take(count, function(spot)
+		return not isUpstairs(spot)
+	end)
+	take(count, function()
+		return true
+	end)
 	assert(#picked >= math.min(count, MIN_LOOT_SPOTS), `Too few {kind} spots far enough apart`)
 	return picked
 end
@@ -79,8 +94,13 @@ local function placeLoot(museum: Instance, folder: Folder, thieves: number): Bas
 	local force = if RunService:IsStudio() then workspace:GetAttribute("ForceSpecialRound") else nil
 	local special = if typeof(force) == "boolean" then force else Loot.rollSpecial(rng)
 	local count = Loot.LOOT_BASE + Loot.LOOT_PER_THIEF * thieves
-	local spots = pickSpots(museum, "Artifact", count + (if special then 1 else 0), ARTIFACT_SPACING)
-	local plan = Loot.plan(#spots, thieves, rng, special)
+	-- Half the pieces go upstairs, where the better loot is
+	local spots = pickSpots(museum, "Artifact", count + (if special then 1 else 0), ARTIFACT_SPACING, count // 2)
+	local upstairs = {}
+	for i, spot in spots do
+		upstairs[i] = isUpstairs(spot)
+	end
+	local plan = Loot.plan(#spots, thieves, rng, special, upstairs)
 	local tracker: BasePart? = nil
 	for i, spot in spots do
 		local item = plan.Items[i]

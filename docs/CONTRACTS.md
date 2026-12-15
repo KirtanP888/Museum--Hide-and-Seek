@@ -139,6 +139,10 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 Other readers are found with `Grep`. The saved-data attributes (`Coins`, `OwnedCosmetics`, `EquippedOutfit`, `EquippedFlashlight`, `EquippedFlair`, `EquippedHat`, `EquippedTrail`, `EquippedEmote`, `DataReady`)
 mirror section 4 and are read by the shop and the round code.
 
+CollectionService tag `DroppedLoot`: a part of a piece a caught thief left on the floor, added and removed by
+`server/ArtifactService.luau`, read by `client/Minimap.client.luau` for its loot diamond (the Midnight Crown is not
+tagged; it keeps its own marker).
+
 CollectionService tag `SmokeCloud`: a smoke bomb's cloud (a ball), added by `storage/SmokeBomb/Pop.server.luau`, read by
 `server/SmokeService.luau` and `client/SmokeClient.client.luau`. The `Accuse` remote also tells a guard why their flashlight
 went out when it breaks a decoy (`server/FlashlightService.luau`).

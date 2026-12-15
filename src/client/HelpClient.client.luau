@@ -59,7 +59,9 @@ local function getCards(): { [string]: { string } }
 			"Get enough loot out before time is up.",
 			`{hold} at loot, then at a green E.`,
 			`{key(Keys.Get("MovementInput", "Camouflage"))} by a wall, facing any way.`,
-			`{key(getPoseKey())} at a statue. {key(Keys.Get("ThiefInput", "NextPose"))} to pose.`,
+			`{key(getPoseKey())} at a statue. Turn until the ring on screen closes, then {key(
+				Keys.Get("ThiefInput", "NextPose")
+			)} to match its pose.`,
 			"Stay still once your pose locks.",
 		},
 		Guards = {

@@ -486,6 +486,11 @@ local function wanted(mode: string): { [BasePart]: string }
 				result[stand] = "Artifact"
 			end
 		end
+		for _, dropped in CollectionService:GetTagged("DroppedLoot") do
+			if dropped:IsA("BasePart") then
+				result[dropped] = "Artifact"
+			end
+		end
 	end
 	if exits then
 		for _, exit in CollectionService:GetTagged("ThiefExit") do

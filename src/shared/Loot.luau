@@ -105,6 +105,49 @@ local function midnightCrown(): { PartSpec }
 	return parts
 end
 
+-- The pieces only the upper floor holds.
+local function starSapphire(): { PartSpec }
+	local parts = { cushion(), bead(0.85, 0, 0.05, 0, SAPPHIRE, Enum.Material.Neon) }
+	for i = 0, 9 do
+		local turn = i / 10 * 2 * math.pi
+		table.insert(parts, bead(0.24, math.sin(turn) * 0.6, -0.27, math.cos(turn) * 0.6, GOLD, Enum.Material.Metal))
+	end
+	return parts
+end
+
+local function imperialEgg(): { PartSpec }
+	local red = Color3.fromRGB(170, 24, 52)
+	local parts = {
+		cushion(),
+		bead(1.05, 0, 0.18, 0, red, Enum.Material.Glass),
+		bead(0.75, 0, 0.62, 0, red, Enum.Material.Glass),
+		bead(0.22, 0, 1.06, 0, DIAMOND, Enum.Material.Neon),
+		bead(0.5, 0, -0.34, 0, GOLD, Enum.Material.Metal),
+	}
+	for i = 0, 11 do -- a gold band round its middle
+		local turn = i / 12 * 2 * math.pi
+		table.insert(parts, bead(0.17, math.sin(turn) * 0.52, 0.18, math.cos(turn) * 0.52, GOLD, Enum.Material.Metal))
+	end
+	return parts
+end
+
+local function sunMask(): { PartSpec }
+	local parts = {
+		cushion(),
+		part("Face", Vector3.new(1, 1.2, 0.3), Vector3.new(0, 0.35, 0), GOLD, Enum.Material.Metal),
+		bead(0.24, -0.22, 0.52, -0.16, EMERALD, Enum.Material.Neon),
+		bead(0.24, 0.22, 0.52, -0.16, EMERALD, Enum.Material.Neon),
+	}
+	for i = 0, 11 do -- rays
+		local turn = i / 12 * 2 * math.pi
+		local x, y = math.sin(turn) * 0.85, 0.35 + math.cos(turn) * 0.85
+		if y > -0.3 then
+			table.insert(parts, bead(0.3, x, y, 0.05, Color3.fromRGB(255, 190, 70), Enum.Material.Neon))
+		end
+	end
+	return parts
+end
+
 local Loot = {}
 
 -- Carrying ----------------------------------------------------------------------
@@ -264,6 +307,28 @@ Loot.Items = {
 	{ Name = "Golden Idol", Value = 2500, Weight = 6, Template = "Golden Idol" },
 } :: { Item }
 
+local function named(name: string): Item
+	for _, item in Loot.Items do
+		if item.Name == name then
+			return item
+		end
+	end
+	error(`No loot called {name}`)
+end
+
+-- Upstairs stands hold the better pieces: the climb, and the way back down past the guards, pay for themselves.
+-- No single piece is worth a lone thief's quota.
+Loot.Upstairs = {
+	named("Emerald Necklace"),
+	named("Diamond Tiara"),
+	named("Golden Idol"),
+	{ Name = "Star Sapphire", Value = 2400, Weight = 2, Parts = starSapphire() },
+	{ Name = "Imperial Egg", Value = 2800, Weight = 4, Parts = imperialEgg() },
+} :: { Item }
+-- Now and then an upstairs stand holds this instead: too heavy to sprint with.
+Loot.RARE_ONE_IN = 8
+Loot.Rare = { Name = "Sun King's Mask", Value = 2950, Weight = 7, Parts = sunMask() } :: Item
+
 -- Most money that `thieves` thieves can carry out in their trips, packing the most valuable per unit of weight first.
 -- A greedy packing, so a real round can always do at least this well.
 function Loot.carryable(items: { Item }, thieves: number): number
@@ -298,13 +363,24 @@ end
 
 -- Picks `spotCount` pieces of loot and the quota for a round with `thieves` thieves. The quota is the smaller of what the
 -- player count asks for, a share of the money placed, and what the thieves can carry out, so it can always be reached.
--- If the placed loot is worth too little for the player count, the cheapest pieces are swapped for dearer ones first.
-function Loot.plan(spotCount: number, thieves: number, rng: Random, special: boolean?): Plan
+-- If the placed loot is worth too little for the player count, the cheapest ground-floor pieces are swapped for dearer
+-- ones first. `upstairs[i]` is true where the i-th stand is on the upper floor. `Items[i]` belongs on the i-th stand.
+function Loot.plan(spotCount: number, thieves: number, rng: Random, special: boolean?, upstairs: { boolean }?): Plan
 	-- Reserve a stand before pricing the ordinary loot. Losing the crown must never strand the thieves.
 	local ordinary = if special then spotCount - 1 else spotCount
+	local index: number? = if special then rng:NextInteger(1, spotCount) else nil
 	local items = {}
+	local ground = {} -- which of `items` stand on the ground floor
 	for i = 1, ordinary do
-		items[i] = Loot.Items[rng:NextInteger(1, #Loot.Items)]
+		local spot = if index and i >= index then i + 1 else i
+		if upstairs and upstairs[spot] then
+			items[i] = if rng:NextInteger(1, Loot.RARE_ONE_IN) == 1
+				then Loot.Rare
+				else Loot.Upstairs[rng:NextInteger(1, #Loot.Upstairs)]
+		else
+			items[i] = Loot.Items[rng:NextInteger(1, #Loot.Items)]
+			table.insert(ground, i)
+		end
 	end
 	local wanted = Loot.QUOTA_BASE + Loot.QUOTA_PER_THIEF * math.max(thieves, 1)
 	local best = Loot.Items[1]
@@ -314,13 +390,13 @@ function Loot.plan(spotCount: number, thieves: number, rng: Random, special: boo
 		end
 	end
 	while sum(items) * Loot.QUOTA_OF_PLACED < wanted do
-		local cheapest = 1
-		for i, item in items do
-			if item.Value < items[cheapest].Value then
+		local cheapest: number? = nil
+		for _, i in ground do
+			if not cheapest or items[i].Value < items[cheapest].Value then
 				cheapest = i
 			end
 		end
-		if items[cheapest] == best then
+		if not cheapest or items[cheapest] == best then
 			break -- every piece is already the best there is
 		end
 		local dearer = {}
@@ -334,9 +410,7 @@ function Loot.plan(spotCount: number, thieves: number, rng: Random, special: boo
 	local placed, carryable = sum(items), Loot.carryable(items, thieves)
 	local quota = math.min(wanted, placed * Loot.QUOTA_OF_PLACED, carryable)
 	quota = math.max(Loot.ROUND_TO, quota // Loot.ROUND_TO * Loot.ROUND_TO)
-	local index: number? = nil
-	if special then
-		index = rng:NextInteger(1, spotCount)
+	if index then
 		local crown = { Name = "Midnight Crown", Value = quota, Weight = 7, Parts = midnightCrown() }
 		table.insert(items, index, crown)
 		placed += quota

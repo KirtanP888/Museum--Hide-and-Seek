@@ -48,7 +48,14 @@ local function stop()
 	end
 	if playing then
 		playing = false
-		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+		local camera = workspace.CurrentCamera
+		camera.CameraType = Enum.CameraType.Custom
+		-- Everyone respawns in the lobby while this plays, and the camera does not move to the new character by itself.
+		local character = localPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
 	end
 	gui.Enabled = false
 	localPlayer:SetAttribute("Replaying", nil)
@@ -83,14 +90,16 @@ local function play(replay: any)
 	gui.Enabled = true
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = viewFrom(CONFIG.StartDistance)
-	tween = TweenService:Create(
+	local shot = TweenService:Create(
 		camera,
 		TweenInfo.new(CONFIG.Seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
 		{ CFrame = viewFrom(CONFIG.EndDistance) }
 	)
-	tween:Play()
+	tween = shot
+	shot:Play()
+	-- The final frame can arrive after the deadline. A skipped shot must never stop a newer replay.
 	task.delay(CONFIG.Seconds, function()
-		if playing and tween and tween.PlaybackState == Enum.PlaybackState.Completed then
+		if tween == shot then
 			stop()
 		end
 	end)

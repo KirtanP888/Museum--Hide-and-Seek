@@ -60,7 +60,7 @@ local SLIDES: { { title: string, seconds: number, body: () -> string } } = {
 		seconds = 7,
 		body = function()
 			local blend = Keys.Get("MovementInput", "Camouflage")
-			return `Use [{blend}] by a wall facing any way. Or take over a statue and match its pose.`
+			return `Use [{blend}] by a wall facing any way. Or take over a statue, turn until the ring on screen closes and match its pose.`
 		end,
 	},
 	{
