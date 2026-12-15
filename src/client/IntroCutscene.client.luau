@@ -428,10 +428,10 @@ end
 local BLAST = 3.2 -- seconds into the wall blast intro that the charge goes off
 local RUN = 3.7 -- when the crew starts running in
 
--- Filmed from outside, or with `fromInside` from in the room, watching the wall burst inwards and the crew run at the camera.
-local function wallBlastScene(wall: CFrame, fromInside: boolean): Scene
+-- Always filmed from outside the museum, watching the wall burst inwards and the crew run at the camera.
+local function wallBlastScene(wall: CFrame): Scene
 	local into = wall.RightVector
-	local push = if fromInside then into else -into -- the side of the wall the camera is on, and the debris flies to
+	local push = -into -- the side of the wall the camera is on (outside), and the debris flies to
 	local centre = wall.Position + Vector3.yAxis * 5
 	local blast: Part, crater: Part, shockwave: Part, glow: PointLight
 	local fired = false
@@ -711,27 +711,12 @@ local function wallBlastScene(wall: CFrame, fromInside: boolean): Scene
 			-- The hole as seen from the camera's side of the wall.
 			crater = makePart(
 				Vector3.new(0.6, 10, 9),
-				wall * CFrame.new(if fromInside then 0.4 else -0.4, 5, 0),
+				wall * CFrame.new(-0.4, 5, 0),
 				Color3.fromRGB(22, 20, 20),
 				Enum.Material.Slate,
 				cleanup
 			)
 			crater.Transparency = 1
-			if fromInside then -- a soft light, so the room shows before the blast even in a guard's darkness
-				local lamp = makePart(
-					Vector3.one * 0.2,
-					CFrame.new(centre + into * 14 + Vector3.yAxis * 8),
-					Color3.new(),
-					Enum.Material.SmoothPlastic,
-					cleanup
-				)
-				lamp.Transparency = 1
-				local light = Instance.new("PointLight")
-				light.Color = Color3.fromRGB(170, 190, 225)
-				light.Range = 36
-				light.Brightness = 1
-				light.Parent = lamp
-			end
 		end,
 		frame = function(t: number)
 			if t >= BLAST and not fired then
@@ -780,9 +765,8 @@ local function wallBlastScene(wall: CFrame, fromInside: boolean): Scene
 				end
 			end
 			-- A slow push-in towards the wall, which the blast then rocks.
-			local far = if fromInside then BreachLayout.INSIDE_CAMERA else 52
-			local back = far - (if fromInside then 8 else 14) * between(t, 0, 5.5)
-			local from = centre + push * back + Vector3.yAxis * (if fromInside then 4 else 6)
+			local back = 52 - 14 * between(t, 0, 5.5)
+			local from = centre + push * back + Vector3.yAxis * 6
 			local rock = if fired then 1.8 * math.exp(-(t - BLAST) * 1.1) else 0.05
 			camera.CFrame = shake(CFrame.lookAt(from, centre), rock)
 			return centre
@@ -1135,7 +1119,7 @@ local function play(kind: string, entry: CFrame)
 		then helicopterScene(entry)
 		elseif kind == "Painting" then paintingScene(entry)
 		elseif kind == "Stragglers" then stragglersScene()
-		else wallBlastScene(entry, false) -- always filmed from outside (Kirtan: the inside view put the camera in the museum)
+		else wallBlastScene(entry) -- always filmed from outside (Kirtan: the inside view put the camera in the museum)
 	local cleanup: { Instance } = {}
 	local skipped = workspace:GetAttribute("IntroSkipped") == true -- set by the server once a majority has voted
 	local voted = false

@@ -29,7 +29,6 @@ export type Breach = {
 local HELICOPTER_CHANCE = 0.4 -- of rounds; the painting and the statues take their share, the rest blow a wall open
 local PAINTING_CHANCE = 0.2
 local STRAGGLERS_CHANCE = 0.2
-local INSIDE_VIEW_CHANCE = 1 / 2 -- of the wall blasts, filmed from inside where the room is deep enough
 local ROPE_THICKNESS = 0.3
 local ROPES_CENTRE = CFrame.new(0, 0, 34) -- on the atrium floor, north of the platform; the atrium's own spawn is here
 local BLAST_SMOKE_TIME = 10 -- seconds the hole smokes after the blast
@@ -99,15 +98,6 @@ local function canSee(from: Vector3, exit: CFrame): boolean
 	return workspace:Raycast(from + eye, to - from, params) == nil
 end
 
--- Whether there is room for the cutscene's camera inside the wall being blown open.
-local function deepEnough(wall: CFrame): boolean
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { workspace.Museum }
-	local from = wall.Position + wall.RightVector + Vector3.yAxis * 9
-	return workspace:Raycast(from, wall.RightVector * (BreachLayout.INSIDE_CAMERA + 2), params) == nil
-end
-
 -- A random exit spot far from the breach (and from `other`, a way out already picked), one the breach has no sightline
 -- to if there is one.
 local function pickEscape(exits: { CFrame }, entry: Vector3, other: CFrame?): CFrame?
@@ -131,13 +121,27 @@ local function pickEscapes(exits: { CFrame }, entry: Vector3): { CFrame }
 	return { first, third } :: { CFrame }
 end
 
+-- Whether an exit spot is on one of the museum's four outer walls (within 2 studs of the plan's edge).
+local function onOuterWall(spot: CFrame): boolean
+	local at = MuseumPlan.Origin:PointToObjectSpace(spot.Position)
+	return math.abs(at.X) >= MuseumPlan.HalfSize.X - 2 or math.abs(at.Z) >= MuseumPlan.HalfSize.Y - 2
+end
+
+local function helicopterBreach(exits: { CFrame }): Breach
+	local entry = MuseumPlan.Origin * ROPES_CENTRE
+	local spawns = {}
+	for _, rope in BreachLayout.GetRopes(entry, MuseumPlan.Origin) do
+		table.insert(spawns, CFrame.new(rope.Base))
+	end
+	return { Type = "Helicopter", CFrame = entry, Spawns = spawns, Escapes = pickEscapes(exits, entry.Position) }
+end
+
 -- Picks how thieves get in this round. exits are the museum's exit spots, +X into the room.
 function BreachService.Prepare(exits: { CFrame }): Breach
 	for _, name in
 		{
 			"BreachType",
 			"BreachCFrame",
-			"BreachInside",
 			"BreachStartsAt",
 			"IntroSkipVotes",
 			"IntroSkipNeeded",
@@ -149,12 +153,7 @@ function BreachService.Prepare(exits: { CFrame }): Breach
 
 	local roll = rng:NextNumber()
 	if #exits == 0 or roll < HELICOPTER_CHANCE then
-		local entry = MuseumPlan.Origin * ROPES_CENTRE
-		local spawns = {}
-		for _, rope in BreachLayout.GetRopes(entry, MuseumPlan.Origin) do
-			table.insert(spawns, CFrame.new(rope.Base))
-		end
-		return { Type = "Helicopter", CFrame = entry, Spawns = spawns, Escapes = pickEscapes(exits, entry.Position) }
+		return helicopterBreach(exits)
 	end
 
 	if roll < HELICOPTER_CHANCE + PAINTING_CHANCE then
@@ -176,7 +175,18 @@ function BreachService.Prepare(exits: { CFrame }): Breach
 		return { Type = "Stragglers", CFrame = doors, Spawns = spawns, Escapes = pickEscapes(exits, doors.Position) }
 	end
 
-	local wall = exits[rng:NextInteger(1, #exits)]
+	-- Only an outer wall can be filmed from outside (IntroCutscene): the camera 52 studs back from an interior wall, like
+	-- the Strong Room's, would sit in another room. Those exits stay open as ways out.
+	local outer = {}
+	for _, spot in exits do
+		if onOuterWall(spot) then
+			table.insert(outer, spot)
+		end
+	end
+	if #outer == 0 then
+		return helicopterBreach(exits)
+	end
+	local wall = outer[rng:NextInteger(1, #outer)]
 	local spawns = {}
 	for i = -1, 1 do
 		local position = (wall * CFrame.new(WALL_SPAWN_DEPTH, 0, i * WALL_SPAWN_SPACING)).Position
@@ -408,10 +418,6 @@ function BreachService.Play(breach: Breach, folder: Folder)
 	end
 	workspace:SetAttribute("BreachType", breach.Type)
 	workspace:SetAttribute("BreachCFrame", breach.CFrame)
-	workspace:SetAttribute(
-		"BreachInside",
-		breach.Type == "WallBlast" and rng:NextNumber() < INSIDE_VIEW_CHANCE and deepEnough(breach.CFrame)
-	)
 	workspace:SetAttribute("BreachStartsAt", workspace:GetServerTimeNow()) -- last: clients start on this
 	local startedAt = workspace:GetServerTimeNow()
 	while

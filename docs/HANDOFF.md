@@ -970,3 +970,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync of `main`
 - **Left over:** 2-player test (wall blend, statue, looking away at 1.5 s); no on-screen cue while the 2 s runs; assumption that statue takeovers count as camouflage
+
+### 2026-12-15 23:00 · T176 wall-blast camera always outside · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T176 (BLOCKED on a play check): inside view deleted; wall blasts only on outer-wall exits (the Strong Room's interior exit put the camera inside the museum)
+- **Files Changed:** src/client/IntroCutscene.client.luau, src/server/BreachService.luau, src/shared/BreachLayout.luau, docs/CONTRACTS.md, TASKS.md, docs/tasks/T176.md
+- **Contract Changes:** attribute `BreachInside` removed (docs/CONTRACTS.md); nothing read it on the client
+- **Studio Sync Needed:** yes: Rojo sync of `main`
+- **Left over:** look at the first frame on a few exits with two clients; the Strong Room exit is still an escape route

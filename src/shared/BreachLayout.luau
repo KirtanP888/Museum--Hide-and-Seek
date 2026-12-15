@@ -3,7 +3,7 @@
 -- lasts, where the ropes hang, and where the painting door and the statue fake-out happen. Workspace attributes
 -- "BreachType" ("Helicopter" | "WallBlast" | "Painting" | "Stragglers"), "BreachCFrame" (the entry point; +X looks into
 -- the room for everything but the helicopter) and "BreachStartsAt" (server time) announce a breach.
--- "BreachInside" is true when this round's wall blast is filmed from inside the room.
+-- The wall blast is always filmed from outside the museum.
 
 export type Rope = { Top: Vector3, Base: Vector3 }
 
@@ -15,7 +15,6 @@ local BreachLayout = {
 	INTRO_TIME = 7, -- seconds the wall blast cutscene lasts
 	HELICOPTER_INTRO_TIME = 14.5, -- the helicopter cutscene: four shots outside, then the slide down the ropes
 	HELICOPTER_HEIGHT = 140, -- above the entry point's floor
-	INSIDE_CAMERA = 28, -- studs into the room the wall blast's inside view starts from; shallower rooms are filmed outside
 	STRAGGLERS_INTRO_TIME = 7.5,
 	-- The two other ways in, from the museum's origin. +X looks into the room, as a blast wall's does.
 	PAINTING = CFrame.new(-185, 0, 70.5), -- the Portrait Gallery's outer wall, under its large canvas
