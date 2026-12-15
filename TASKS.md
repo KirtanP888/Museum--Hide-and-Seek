@@ -407,6 +407,16 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** Players claim one reward a day (Gems, chests, cosmetics) and have a reason to return tomorrow.
 - Details: [docs/tasks/T168.md](docs/tasks/T168.md)
 
+### T169. Make the lobby grand, like a very fancy museum
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Marble floors and walls, columns, gold trim, chandeliers and a red carpet, so the lobby feels like a very fancy museum.
+- Details: [docs/tasks/T169.md](docs/tasks/T169.md)
+
+### T170. Change the music: not horror, fun to hear again and again
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Replace the "Tension" track with pleasant, loop-friendly museum music for the lobby and rounds.
+- Details: [docs/tasks/T170.md](docs/tasks/T170.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
