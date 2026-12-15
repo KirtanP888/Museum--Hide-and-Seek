@@ -790,3 +790,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** no
 - **Left over:** not published; the cause of the museum drifting from the plan origin (third time) is unknown
 
+
+### 2026-12-15 14:45 · Museum shifted 6.6 studs off MuseumPlan, fixed in the place · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** Kirtan reported many things misaligned. Measured: all 31 `Room_*` models sat (-3.9, +0.3, -5.3) from `MuseumPlan.GetCenter`, while Exterior, ParkingLot, Surroundings and the Spots (spawns, exits, camera mounts, all plan coordinates) were on plan. Moved the rooms by (+3.89, -0.26, +5.34) with `Museum:TranslateBy`; rooms now match the plan. The same offset was in v183, so the earlier Build.Museum() rerun did not cause it
+- **Files Changed:** none in the repo. Place only (saved, not published). Place was restored to v183 first (v193/v194); GuardTablet.CameraController is the v183 copy (29495 chars), not `main`'s
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for GuardTablet.CameraController (#119) and anything else behind `main`
+- **Left over:** not played in a round after the shift; the builder still produces the offset (check why `Build.Museum()` output ends up shifted, e.g. a model pivot being recomputed); published game (v187) still has the shifted museum
