@@ -773,3 +773,12 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** none. Rojo is disconnected, my server on 34891 is stopped
 - **Left over:** please run a 2-player round and check the entrance and the guard-tablet feeds. If broken, restore Version History **v184** (1:48 PM, last save before the rebuild; v185 may already include it). Kirtan OK'd rolling back to v184. After a restore: re-sync GuardTablet.CameraController from `main`, and republish only if Kirtan says so. Kirtan's call on what to do about T19/T20/T107/T112 afterwards
+
+### 2026-12-15 14:05 · T167 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T167 referral loops (IN PROGRESS: built and merged in PR 120, not synced or two-account tested)
+- **Files Changed:** src/shared/Referrals.luau, src/shared/ReferralNotice.model.json, src/server/ReferralService.luau, src/server/PlayerDataService.luau, src/server/Main.server.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/client/RoundClient.client.luau, tests/referrals, tests/referralService, tests/save, tests/receipts, CI
+- **Contract Changes:** Remote `ReferralNotice`; saved keys `Referrals`, `Referred` (see docs/CONTRACTS.md)
+- **Studio Sync Needed:** yes: Rojo sync (no `Build.Museum()`)
+- **Left over:** a real invite between two accounts after the sync; farm limits are 5 paid invites per inviter, one per invited account (see docs/tasks/T167.md); no "find a group" queue
+
