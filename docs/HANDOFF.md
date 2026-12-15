@@ -922,3 +922,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** frame rate on a real client (T9)
+
+### 2026-12-15 20:40 · New tasks T171 to T176 · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** added six OPEN tasks from Kirtan: T171 phone left-button column up, T172 phone Flood and Accuse buttons off the centre, T173 how-to-play sign not covered (lobby), T174 lobby screens only after returning to the lobby, T175 weekly quests, T176 wall-blast camera outside for every exit and every player. Nothing claimed
+- **Files Changed:** TASKS.md, docs/tasks/T171.md to T176.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** all six are unowned; T175 will add saved keys (docs/CONTRACTS.md)

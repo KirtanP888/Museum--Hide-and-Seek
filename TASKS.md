@@ -406,6 +406,36 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Ben listens to both tracks (lobby waltz, round jazz) and says if they are right; then check the lobby plays them in a published test. A Rojo sync puts `SoundBank` and `MusicClient` in the shared place.
 - Details: [docs/tasks/T170.md](docs/tasks/T170.md)
 
+### T171. Mobile: the buttons on the left go up, not further onto the screen
+- **Status:** OPEN · **Owner:** none
+- **Goal:** On a phone the column of left-hand buttons (INVITE, SHOP, QUESTS, EMOTE) sits too far onto the screen and covers the view and the thumb area. Move the column up the left edge instead of further in.
+- Details: [docs/tasks/T171.md](docs/tasks/T171.md)
+
+### T172. Mobile: move the Flood and Accuse buttons away from the centre of the screen
+- **Status:** OPEN · **Owner:** none
+- **Goal:** On a phone the Flood and Accuse buttons sit near the middle of the screen, where the player looks and where the thumbs cross the view. Move both to the edge, by the other action buttons.
+- Details: [docs/tasks/T172.md](docs/tasks/T172.md)
+
+### T173. Lobby: the "new here" (how to play) sign must not be covered by a painting or the bookshelf
+- **Status:** OPEN · **Owner:** none
+- **Goal:** The how-to-play sign for new players on the lobby's south wall is partly hidden by a painting and by the bookshelf. Nothing may stand in front of it.
+- Details: [docs/tasks/T173.md](docs/tasks/T173.md)
+
+### T174. Lobby screens (quests, shop, and the rest) come back only after you are back in the lobby
+- **Status:** OPEN · **Owner:** none
+- **Goal:** After a round the lobby buttons and screens show up again while the player is still in the museum or on the results screen. They should stay hidden until the player is back in the lobby.
+- Details: [docs/tasks/T174.md](docs/tasks/T174.md)
+
+### T175. Weekly quests
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Add weekly quests next to the daily ones: bigger goals that reset once a week, with bigger rewards (Gems, chests, cosmetics).
+- Details: [docs/tasks/T175.md](docs/tasks/T175.md)
+
+### T176. Every wall-blast intro starts with the camera outside, for every player
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Kirtan saw a wall-blast intro where the camera began inside the museum. A first fix (commit dc20af2) makes `play` always call `wallBlastScene(entry, false)`, so it is filmed from outside. Prove it for every exit wall and every player, and remove what is left of the inside view.
+- Details: [docs/tasks/T176.md](docs/tasks/T176.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
