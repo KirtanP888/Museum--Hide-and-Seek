@@ -10,27 +10,28 @@ local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 local Theme = {}
 
 -- The names are the old museum ones (other files use them); the colours are the new bright set.
-Theme.FELT = Color3.fromRGB(30, 104, 214) -- the window body and the daily tiles
-Theme.FELT_DARK = Color3.fromRGB(17, 58, 140) -- ribbons, tabs and rows
-Theme.BRASS = Color3.fromRGB(255, 206, 58) -- gold: numbers, the picked tab
-Theme.CREAM = Color3.fromRGB(255, 255, 255) -- text on the blue
+Theme.FELT = Color3.fromRGB(26, 46, 84) -- the window body and the daily tiles
+Theme.FELT_DARK = Color3.fromRGB(14, 28, 56) -- ribbons, tabs and rows
+Theme.BRASS = Color3.fromRGB(240, 196, 96) -- gold: numbers, the picked tab
+Theme.CREAM = Color3.fromRGB(250, 244, 228) -- text on the blue
 Theme.INK = Color3.fromRGB(12, 32, 72)
 Theme.FADED = Color3.fromRGB(60, 80, 130)
-Theme.OXBLOOD = Color3.fromRGB(236, 64, 108) -- a Gem purchase
-Theme.BOTTLE = Color3.fromRGB(70, 200, 72) -- the big green action
-Theme.NAVY = Color3.fromRGB(52, 132, 250) -- Robux and Equip
-Theme.STONE = Color3.fromRGB(104, 122, 160) -- locked or only a label
-Theme.OUTLINE = Color3.fromRGB(8, 24, 56) -- the dark line round buttons and text
+Theme.OXBLOOD = Color3.fromRGB(150, 40, 60) -- a Gem purchase
+Theme.BOTTLE = Color3.fromRGB(30, 128, 92) -- the big green action
+Theme.NAVY = Color3.fromRGB(46, 92, 178) -- Robux and Equip
+Theme.STONE = Color3.fromRGB(96, 106, 126) -- locked or only a label
+Theme.OUTLINE = Color3.fromRGB(10, 16, 32) -- the dark line round buttons and text
 
-Theme.TITLE = Font.fromEnum(Enum.Font.GothamBlack)
+Theme.TITLE = Font.fromEnum(Enum.Font.GothamBold)
+Theme.SERIF = Font.fromEnum(Enum.Font.Garamond) -- the plaque lettering: window title and ribbons
 Theme.BODY = Font.fromEnum(Enum.Font.GothamBold)
 
--- Card colours, one after the other: pink, cyan, orange, purple
+-- Card colours, one after the other: oxblood, sapphire, bottle green, umber
 Theme.CARDS = {
-	Color3.fromRGB(236, 84, 170),
-	Color3.fromRGB(52, 190, 232),
-	Color3.fromRGB(255, 154, 40),
-	Color3.fromRGB(156, 96, 240),
+	Color3.fromRGB(150, 44, 66),
+	Color3.fromRGB(40, 78, 150),
+	Color3.fromRGB(30, 110, 84),
+	Color3.fromRGB(138, 94, 44),
 }
 
 local TOUCH = Vector2.new(64, 44) -- smallest a button gets, in pixels
@@ -41,10 +42,10 @@ local function round(parent: Instance, radius: UDim?)
 	Ui.create("UICorner", { CornerRadius = radius or CORNER, Parent = parent })
 end
 
--- A white border round a window, card or row
+-- A brass border round a window, card or row
 function Theme.rule(parent: Instance, thickness: number)
 	Ui.create("UIStroke", {
-		Color = Color3.new(1, 1, 1),
+		Color = Theme.BRASS,
 		Thickness = thickness,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		Parent = parent,
@@ -117,7 +118,7 @@ function Theme.button(parent: Instance, label: string, color: Color3): TextButto
 	return result
 end
 
--- A dark-blue ribbon with a white outline: the section headings. `width` is in pixels.
+-- A dark ribbon with a brass outline: the section headings. `width` is in pixels.
 function Theme.ribbon(parent: Instance, text: string, order: number, width: number): Frame
 	local holder = Ui.create("Frame", {
 		LayoutOrder = order,
@@ -138,15 +139,16 @@ function Theme.ribbon(parent: Instance, text: string, order: number, width: numb
 		Position = UDim2.fromOffset(10, 3),
 		Size = UDim2.new(1, -20, 1, -6),
 		Text = text,
-		FontFace = Theme.TITLE,
+		FontFace = Theme.SERIF,
+		TextColor3 = Theme.BRASS,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		MaxTextSize = 20,
+		MaxTextSize = 24,
 		Stroke = 1.5,
 	})
 	return holder
 end
 
--- A saturated card filling `cell`, coloured by `index` (or `tint`), with a white border. It lifts and tips a little under
+-- A deep-coloured card filling `cell`, coloured by `index` (or `tint`), with a brass border. It lifts and tips a little under
 -- the mouse, a finger or gamepad focus.
 function Theme.card(cell: GuiObject, index: number?, tint: Color3?): Frame
 	local card = Ui.create("Frame", {

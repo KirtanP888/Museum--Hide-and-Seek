@@ -80,7 +80,7 @@ emoteButton.Name = "EmoteButton"
 emoteButton.Size = UDim2.fromScale(0.09, 0.08)
 emoteButton.Visible = false
 -- INVITE opens Roblox's own friend list to invite to this server; ReferralService pays the Gems (T167)
-local inviteButton = Theme.button(gui, "INVITE", Color3.fromRGB(255, 154, 40))
+local inviteButton = Theme.button(gui, "INVITE", Color3.fromRGB(150, 104, 24))
 inviteButton.Name = "InviteButton"
 inviteButton.Size = UDim2.fromScale(0.09, 0.08)
 inviteButton.Visible = false
@@ -126,7 +126,7 @@ local panel = Ui.create("Frame", {
 })
 Theme.rule(panel, 3)
 Ui.create("UIGradient", {
-	Color = ColorSequence.new(Color3.fromRGB(110, 196, 255), Color3.fromRGB(34, 96, 206)),
+	Color = ColorSequence.new(Color3.fromRGB(40, 64, 108), Color3.fromRGB(16, 28, 54)),
 	Rotation = 90,
 	Parent = panel,
 })
@@ -141,7 +141,7 @@ local header = Ui.create("Frame", {
 })
 Ui.create("UICorner", { CornerRadius = UDim.new(0.16, 0), Parent = header })
 Ui.create("UIGradient", {
-	Color = ColorSequence.new(Color3.fromRGB(70, 170, 255), Color3.fromRGB(22, 84, 196)),
+	Color = ColorSequence.new(Color3.fromRGB(44, 70, 116), Color3.fromRGB(20, 36, 70)),
 	Rotation = 12,
 	Parent = header,
 })
@@ -149,11 +149,11 @@ header.BackgroundColor3 = Color3.new(1, 1, 1)
 Theme.text(header, {
 	Position = UDim2.fromOffset(12, 8),
 	Size = UDim2.new(0.45, -12, 1, -16),
-	Text = "SHOP",
-	FontFace = Theme.TITLE,
-	TextColor3 = Color3.new(1, 1, 1),
+	Text = "GIFT SHOP",
+	FontFace = Theme.SERIF,
+	TextColor3 = Theme.BRASS,
 	TextXAlignment = Enum.TextXAlignment.Left,
-	MaxTextSize = 34,
+	MaxTextSize = 38,
 	Stroke = 3,
 })
 local balance = Theme.text(header, {
@@ -161,7 +161,7 @@ local balance = Theme.text(header, {
 	Position = UDim2.new(1, -84, 0.5, 0),
 	Size = UDim2.fromOffset(200, 34),
 	BackgroundTransparency = 0,
-	BackgroundColor3 = Color3.fromRGB(10, 30, 80),
+	BackgroundColor3 = Color3.fromRGB(14, 28, 56),
 	TextColor3 = Theme.BRASS,
 	TextXAlignment = Enum.TextXAlignment.Center,
 	MaxTextSize = 22,
@@ -861,6 +861,11 @@ function render()
 	for i, tabButton in tabButtons do
 		tabButton.BackgroundColor3 = if i == tab then Theme.BRASS else Theme.FELT_DARK
 		tabButton.TextColor3 = if i == tab then Theme.INK else Theme.CREAM
+		for _, stroke in tabButton:GetChildren() do
+			if stroke:IsA("UIStroke") and stroke.ApplyStrokeMode == Enum.ApplyStrokeMode.Contextual then
+				stroke.Enabled = i ~= tab -- dark text on the gold tab needs no dark outline
+			end
+		end
 	end
 	if player:GetAttribute("DataReady") == false then
 		say("Your saved data couldn't load, so the shop is closed for you this session")
