@@ -407,7 +407,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T170.md](docs/tasks/T170.md)
 
 ### T171. Mobile: the buttons on the left go up, not further onto the screen
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/gui/LobbyShop/LobbyShop.client.luau (stale T177 lock taken, see T177) · since 2026-12-15 18:25 (Claude (Code, Ben's session))
 - **Goal:** On a phone the column of left-hand buttons (INVITE, SHOP, QUESTS, EMOTE) sits too far onto the screen and covers the view and the thumb area. Move the column up the left edge instead of further in.
 - Details: [docs/tasks/T171.md](docs/tasks/T171.md)
 
@@ -424,12 +425,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T173.md](docs/tasks/T173.md)
 
 ### T174. Lobby screens (quests, shop, and the rest) come back only after you are back in the lobby
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/gui/LobbyShop/LobbyShop.client.luau · since 2026-12-15 18:25 (Claude (Code, Ben's session))
 - **Goal:** After a round the lobby buttons and screens show up again while the player is still in the museum or on the results screen. They should stay hidden until the player is back in the lobby.
 - Details: [docs/tasks/T174.md](docs/tasks/T174.md)
 
 ### T175. Weekly quests
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/shared/Challenges.luau, src/server/ChallengeService.luau, src/server/PlayerDataService.luau, src/gui/LobbyShop/LobbyShop.client.luau, docs/CONTRACTS.md, tests/ · since 2026-12-15 18:25 (Claude (Code, Ben's session))
 - **Goal:** Add weekly quests next to the daily ones: bigger goals that reset once a week, with bigger rewards (Gems, chests, cosmetics).
 - Details: [docs/tasks/T175.md](docs/tasks/T175.md)
 
@@ -442,6 +445,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T177. Shop, quests and the other lobby screens: model them on Kirtan's screen recording
 - **Status:** IN PROGRESS · **Owner:** Claude (Code, Kirtan's session)
 - **Goal:** The shop, quests (and weekly quests, T175) and the other lobby screens look like the reference recording `ScreenRecording_12-13-2026 11-28-51_1.mp4` (the same video T156 points to): vivid title band, colourful preview cards, distinct action buttons.
+- **Notes:** stale lock from Kirtan's Claude on `LobbyShop.client.luau` taken for T171, T174 and T175 (owner's last commit 15:48, now 18:25, no newer handoff). Pull before you edit it; the Theme.luau restyle is untouched.
 - **Next:** Needs the video in a folder Claude can read (it was shared from Photos, which Claude's shell cannot open). Claude cannot start the redesign until it has seen the video. Locks: `src/gui/LobbyShop/`, `src/gui/Quests*` (if any) · since 2026-12-15 20:55 (Kirtan's Claude). Overlaps T156 (Cbas Codex did the gift shop and guide screens first): Kirtan asked for this on 2026-12-15, so T177 takes the shop and quest screens over from there.
 - Details: [docs/tasks/T177.md](docs/tasks/T177.md)
 
