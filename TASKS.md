@@ -442,6 +442,11 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Needs the video in a folder Claude can read (it was shared from Photos, which Claude's shell cannot open). Claude cannot start the redesign until it has seen the video. Locks: `src/gui/LobbyShop/`, `src/gui/Quests*` (if any) · since 2026-12-15 20:55 (Kirtan's Claude). Overlaps T156 (Cbas Codex did the gift shop and guide screens first): Kirtan asked for this on 2026-12-15, so T177 takes the shop and quest screens over from there.
 - Details: [docs/tasks/T177.md](docs/tasks/T177.md)
 
+### T178. A camouflaged thief is caught after 2 seconds in the flashlight
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Camouflage becomes a risk: 2 seconds of flashlight on a camouflaged thief catches them, including a statue takeover (today only an accusation catches that, T139).
+- Details: [docs/tasks/T178.md](docs/tasks/T178.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.

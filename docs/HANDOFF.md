@@ -938,3 +938,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** the whole redesign; overlaps T156 (Cbas Codex took the gift shop and guide screens first)
+
+### 2026-12-15 · T177, T178 · Kirtan's Claude
+- **Agent:** Kirtan's Claude
+- **Task:** T177 shop restyle (IN PROGRESS: shop and quests done, other screens and ChestOpening to check); T178 added (OPEN)
+- **Files Changed:** src/gui/LobbyShop/Theme.luau, src/gui/LobbyShop/LobbyShop.client.luau, TASKS.md, docs/tasks/T178.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync (already patched live in Kirtan's place, unpublished)
+- **Left over:** phone-size screenshot, ChestOpening and gift/guide screens look, weekly quests (T175), publish.
