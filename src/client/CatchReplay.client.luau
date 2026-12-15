@@ -90,14 +90,16 @@ local function play(replay: any)
 	gui.Enabled = true
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = viewFrom(CONFIG.StartDistance)
-	tween = TweenService:Create(
+	local shot = TweenService:Create(
 		camera,
 		TweenInfo.new(CONFIG.Seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
 		{ CFrame = viewFrom(CONFIG.EndDistance) }
 	)
-	tween:Play()
+	tween = shot
+	shot:Play()
+	-- The final frame can arrive after the deadline. A skipped shot must never stop a newer replay.
 	task.delay(CONFIG.Seconds, function()
-		if playing and tween and tween.PlaybackState == Enum.PlaybackState.Completed then
+		if tween == shot then
 			stop()
 		end
 	end)
