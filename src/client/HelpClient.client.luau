@@ -95,6 +95,7 @@ local function getCards(): { [string]: { string } }
 			keyList("Thieves"),
 		},
 		Guards = {
+			"Guards can run without tiring.",
 			"Protect the gold diamonds. Catch every thief or keep the team below its quota until time runs out.",
 			"Aim your flashlight with the camera. Hold the beam on an exposed thief to catch them. Up close the catch is instant.",
 			"Watch for a statue that turns or waves, or a silhouette against a wall.",

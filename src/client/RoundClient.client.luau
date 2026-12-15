@@ -31,6 +31,9 @@ local LOADOUT_NAMES = {
 	FastAlarm = "Fast Alarm",
 }
 local SWEEP_TIME = 60
+local SPECIAL_TIME = 6
+local SPECIAL_COLOR = Color3.fromRGB(105, 246, 255)
+local specialUntil: number? = nil
 local WHITE, RED = Color3.fromRGB(240, 240, 245), Color3.fromRGB(255, 70, 70)
 
 local localPlayer = Players.LocalPlayer
@@ -107,11 +110,19 @@ RunService.Heartbeat:Connect(function()
 	local getaway = state == "InGame" and workspace:GetAttribute("Getaway") == true
 	local sweeping = state == "InGame" and left ~= nil and left <= SWEEP_TIME
 
+	-- Reuse the clock banner so it cannot overlap the controls or obscure the museum on a phone.
+	if state ~= "InGame" then
+		specialUntil = nil
+	elseif not specialUntil and gui.Enabled and workspace:GetAttribute("SpecialLootPosition") then
+		specialUntil = os.clock() + SPECIAL_TIME
+	end
+	local special = specialUntil ~= nil and os.clock() < specialUntil and not getaway
 	local alarm = workspace:GetServerTimeNow() < (workspace:GetAttribute("AlarmEndsAt") or 0)
 
 	-- Only touch a label when its text changed: this runs every frame
-	local titleText = if alarm
-		then "ALARM! THIEVES, BLEND IN"
+	local titleText = if special
+		then "SPECIAL ROUND"
+		elseif alarm then "ALARM! THIEVES, BLEND IN"
 		elseif sweeping then "THE SWEEP"
 		elseif left then TITLES[state]
 		else "WAITING FOR PLAYERS"
@@ -122,14 +133,18 @@ RunService.Heartbeat:Connect(function()
 	if clock.Text ~= clockText then
 		clock.Text = clockText
 	end
-	clock.TextColor3 = if alarm or sweeping then RED else WHITE
+	clock.TextColor3 = if special then SPECIAL_COLOR elseif alarm or sweeping then RED else WHITE
 	local team = localPlayer.Team
 	local detailText = if getaway
 		then (team and GETAWAY[team.Name]) or "GETAWAY! Thieves can win now"
+		elseif special then "One crown fills the quota"
 		elseif left then getDetail(state)
 		else getWaitingText()
 	detail.TextColor3 = if getaway then Color3.fromRGB(255, 220, 145) else WHITE
-	panel.BackgroundColor3 = if getaway then Color3.fromRGB(99, 23, 30) else Color3.fromRGB(18, 20, 26)
+	panel.BackgroundColor3 = if getaway
+		then Color3.fromRGB(99, 23, 30)
+		elseif special then Color3.fromRGB(9, 53, 68)
+		else Color3.fromRGB(18, 20, 26)
 	if detail.Text ~= detailText then
 		detail.Text = detailText
 	end

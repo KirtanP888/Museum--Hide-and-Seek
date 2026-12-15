@@ -251,6 +251,12 @@ local function stopPosing(player: Player)
 	end)
 end
 
+-- The lobby fallback may keep the old character if Roblox cannot load a replacement.
+function ThiefController.ResetMovement(player: Player)
+	sprinting[player] = nil
+	stopPosing(player)
+end
+
 local noise = Instance.new("BindableEvent")
 ThiefController.Noise = noise.Event -- (position: Vector3); the server's practice guard listens for it
 local taunted = Instance.new("BindableEvent")
@@ -800,7 +806,7 @@ local function addPlayer(player: Player)
 	end
 	player.CharacterAdded:Connect(addCharacter)
 	player.CharacterRemoving:Connect(function()
-		stopPosing(player)
+		ThiefController.ResetMovement(player)
 		removePlaster[player] = nil
 	end)
 	if player.Character then
@@ -838,7 +844,9 @@ local function updatePlayer(player: Player, deltaTime: number)
 		rate *= workspace:GetAttribute("ThiefDrainMultiplier") or 1
 	end
 
-	local stamina = math.clamp((player:GetAttribute("Stamina") or MAX_STAMINA) + rate * deltaTime, 0, MAX_STAMINA)
+	local stamina = if player.Team and player.Team.Name == "Guards"
+		then MAX_STAMINA
+		else math.clamp((player:GetAttribute("Stamina") or MAX_STAMINA) + rate * deltaTime, 0, MAX_STAMINA)
 	player:SetAttribute("Stamina", stamina)
 	if stamina == 0 then
 		sprinting[player] = nil -- out of breath until the key is pressed again

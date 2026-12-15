@@ -54,6 +54,7 @@ local CONFIG = {
 	LargeMarkerScale = 1.6, -- markers are this much bigger on the large map
 	SelfColor = Color3.fromRGB(255, 255, 255),
 	ArtifactColor = Color3.fromRGB(255, 205, 70),
+	SpecialColor = Color3.fromRGB(105, 246, 255),
 	ExitColor = Color3.fromRGB(70, 220, 120),
 	WaypointColor = Color3.fromRGB(255, 150, 40),
 	PingColor = Color3.fromRGB(255, 55, 55),
@@ -310,7 +311,7 @@ notice.AnchorPoint = Vector2.new(0.5, 0)
 notice.ZIndex = 11
 notice.Size = UDim2.new(1, 0, 0, 24)
 notice.BackgroundColor3 = CONFIG.BackColor
-notice.BackgroundTransparency = 0.25
+notice.BackgroundTransparency = 0
 notice.Font = CONFIG.Font
 notice.TextScaled = true
 notice.TextWrapped = false
@@ -341,7 +342,8 @@ local function layout()
 		then UDim2.new(0.5, 0, 0.5, (CONFIG.TopBar - 24) / 2)
 		elseif short then UDim2.new(1, -CONFIG.Margin, 0, 32)
 		else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
-	notice.Position = if short then UDim2.fromScale(0.5, 0) else UDim2.new(0.5, 0, 1, 26)
+	-- In landscape the guard controls start immediately below the map. Use the floor header during a ping.
+	notice.Position = if short then UDim2.new(0.5, 0, 0, -28) else UDim2.new(0.5, 0, 1, 26)
 	floorButton.Position = if large then UDim2.fromOffset(0, -CONFIG.TopBar) else UDim2.fromOffset(0, -30)
 	closeButton.Position = if large then UDim2.new(1, 0, 0, -CONFIG.TopBar) else UDim2.new(1, -4, 0, 4)
 	floorButton.Size =
@@ -376,6 +378,60 @@ end
 
 local function storeyOf(position: Vector3): number
 	return if position.Y > groundY + MuseumPlan.Storey / 2 then 1 else 0
+end
+
+-- A hollow diamond leaves the player arrow and any ping at the same spot readable.
+-- Use the replicated position even when the crown or its carrier has streamed out.
+local special = Instance.new("Frame")
+special.Name = "SpecialMarker"
+special.AnchorPoint = Vector2.new(0.5, 0.5)
+special.BackgroundTransparency = 1
+special.Rotation = 45
+special.ZIndex = 8
+special.Visible = false
+special.Parent = map
+local edge = Instance.new("UIStroke")
+edge.Color = CONFIG.SpecialColor
+edge.Thickness = 2.5
+edge.Parent = special
+
+local specialTag = Instance.new("TextLabel")
+specialTag.Name = "SpecialCaption"
+specialTag.AnchorPoint = Vector2.new(0.5, 0.5)
+specialTag.BackgroundColor3 = CONFIG.SpecialColor
+specialTag.BorderSizePixel = 0
+specialTag.Font = CONFIG.Font
+specialTag.TextColor3 = CONFIG.BackColor
+specialTag.ZIndex = 10
+specialTag.Visible = false
+specialTag.Parent = map
+Instance.new("UICorner", specialTag).CornerRadius = UDim.new(0, 4)
+
+local function drawSpecial(shown: number, scale: number)
+	local position = workspace:GetAttribute("SpecialLootPosition")
+	special.Visible = position ~= nil
+	specialTag.Visible = special.Visible
+	if not position then
+		return
+	end
+	local at = toMap(position)
+	local size = map.AbsoluteSize
+	local x, y = at.X.Scale * size.X, at.Y.Scale * size.Y
+	local floor = storeyOf(position)
+	local side = if size.Y < 120 then 12 else 16 * scale
+	local inset = math.min(side * 0.75 + 2, size.X / 2, size.Y / 2)
+	x = math.clamp(x, inset, size.X - inset)
+	y = math.clamp(y, inset, size.Y - inset)
+	special.Position = UDim2.fromOffset(x, y)
+	special.Size = UDim2.fromOffset(side, side)
+	edge.Transparency = if floor == shown then 0 else 0.4
+	specialTag.Text = if floor == shown then "SPECIAL" elseif floor > shown then "SPECIAL ↑" else "SPECIAL ↓"
+	specialTag.TextSize = 10 * scale
+	local width = math.min(66 * scale, size.X)
+	specialTag.Size = UDim2.fromOffset(width, 15 * scale)
+	-- Keep the name inside the map, below a north-wall target and above a south-wall one.
+	local labelY = if y + 32 * scale < size.Y then y + 22 * scale else y - 22 * scale
+	specialTag.Position = UDim2.fromOffset(math.clamp(x, width / 2, size.X - width / 2), labelY)
 end
 
 type Marker = { frame: Frame, target: BasePart, kind: string }
@@ -426,7 +482,7 @@ local function wanted(mode: string): { [BasePart]: string }
 	local exits = if mode == "Thieves" then CONFIG.ThiefSeesExits else CONFIG.GuardSeesExits
 	if artifacts then
 		for _, stand in CollectionService:GetTagged("ArtifactStand") do
-			if stand:IsA("BasePart") and isHome(stand) then
+			if stand:IsA("BasePart") and not stand:GetAttribute("SpecialLoot") and isHome(stand) then
 				result[stand] = "Artifact"
 			end
 		end
@@ -597,6 +653,8 @@ RunService.RenderStepped:Connect(function()
 		return -- preserve this round's floor and pin
 	end
 	if not mode then
+		special.Visible = false
+		specialTag.Visible = false
 		floorOverride = nil
 		pin = nil
 		if large then
@@ -634,6 +692,7 @@ RunService.RenderStepped:Connect(function()
 			else CONFIG.RoomColor
 	end
 	local scale = if large then CONFIG.LargeMarkerScale else 1
+	drawSpecial(shown, scale)
 
 	selfArrow.Visible = root ~= nil
 	selfDisc.Visible = root ~= nil

@@ -110,7 +110,7 @@ local function accuse(guard: Player): string?
 	guard:SetAttribute("Accusations", left - 1)
 	if thief then
 		caught:Fire(guard, thief)
-		return `Caught! {thief.DisplayName} was hiding there`
+		return nil -- the shared elimination path sends CatchNotice once
 	end
 	ready[guard] = os.clock() + CONFIG.DazzleSeconds
 	FlashlightService.Dazzle(guard, CONFIG.DazzleSeconds)

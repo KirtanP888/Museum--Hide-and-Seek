@@ -211,10 +211,35 @@ end
 -- A new character has no tools, pose or speed changes, and with no role it spawns in the lobby.
 local function returnToLobby(player: Player)
 	player.Team = nil
-	player.RespawnLocation = nil
+	local lobby = workspace:FindFirstChild("Lobby")
+	local spawnPad = lobby and lobby:FindFirstChild("LobbySpawn")
+	player.RespawnLocation = if spawnPad and spawnPad:IsA("SpawnLocation") then spawnPad else nil
 	player.ReplicationFocus = nil
 	player:SetAttribute("Spectating", nil)
-	player:LoadCharacterAsync()
+	local ok, reason = pcall(player.LoadCharacterAsync, player)
+	if not ok and player.Parent == Players and not player.Team then
+		warn(`Lobby respawn failed for {player.UserId}: {reason}`)
+		local character = player.Character
+		ThiefController.ResetMovement(player)
+		ArtifactService.Drop(player)
+		for _, container in { character, player:FindFirstChildOfClass("Backpack") } do
+			for _, item in container:GetChildren() do
+				if item:IsA("Tool") then
+					item:Destroy()
+				end
+			end
+		end
+		if character and spawnPad and spawnPad:IsA("SpawnLocation") then
+			character:PivotTo(spawnPad.CFrame + Vector3.yAxis * 3)
+		end
+		task.wait(1)
+		if player.Parent == Players and not player.Team and workspace:GetAttribute("RoundState") ~= "InGame" then
+			local loaded, retryError = pcall(player.LoadCharacterAsync, player)
+			if not loaded and player.Parent == Players then
+				warn(`Lobby respawn retry failed for {player.UserId}: {retryError}`)
+			end
+		end
+	end
 end
 
 -- For analytics: when the museum opened, and whether a human guard started the round (practice rounds aren't counted).
@@ -234,6 +259,12 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 		RoundStats.Add(guard, "ThievesCaught", 1)
 	end
 	RoundStats.Caught(thief, guard, character:GetPivot().Position)
+	local notice = ReplicatedStorage.CatchNotice :: RemoteEvent
+	local by = if guard then guard.DisplayName else "a guard"
+	if guard and guard.Parent == Players then
+		notice:FireClient(guard, true, by, thief.DisplayName)
+	end
+	notice:FireClient(thief, false, by, thief.DisplayName)
 	if humanRound then
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
@@ -241,6 +272,7 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 			Analytics.Catch(thief, root.Position, thief:GetAttribute("BlendMode"), seconds)
 		end
 	end
+	ArtifactService.Drop(thief) -- detach loot before the character and its welds disappear
 	thief.ReplicationFocus = thief.RespawnLocation -- keeps the museum and its players loaded for them
 	thief:SetAttribute("Spectating", true)
 	thief.Team = nil
@@ -423,7 +455,13 @@ local function runRound()
 	RoundStats.Begin(Thieves:GetPlayers(), guards)
 	openedAt, humanRound = workspace:GetServerTimeNow(), #guards > 0
 	local result, thievesWon
+	local special = round.Special
 	repeat
+		if special then
+			-- Both maps track the same piece through pickup and drop, even outside streaming range.
+			local position = if special:IsDescendantOf(workspace) then special.Position else nil
+			workspace:SetAttribute("SpecialLootPosition", position)
+		end
 		workspace:SetAttribute("TimeRemaining", math.ceil(endsAt - workspace:GetServerTimeNow())) -- for the thief HUD
 		task.wait(CHECK_INTERVAL)
 		trackCloseCalls(CHECK_INTERVAL)
@@ -431,72 +469,100 @@ local function runRound()
 		result, thievesWon = getResult(#guards > 0, bot ~= nil)
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
+	workspace:SetAttribute("SpecialLootPosition", nil)
 
 	endsAt = setState("PostGame")
-	local reason = result or getTimeUpResult()
-	workspace:SetAttribute("RoundResult", reason)
-	local spots = getHidingSpots()
-	if #spots > 0 then -- set before the summary, so the results card waits for it
-		workspace:SetAttribute("RoundReveal", HttpService:JSONEncode({ seconds = REVEAL_SECONDS, spots = spots }))
-	end
-	local replay = RoundStats.LastCatch()
-	if replay then -- the final catch, replayed after the reveal and before the summary
-		local at = replay.position
-		workspace:SetAttribute(
-			"RoundReplay",
-			HttpService:JSONEncode({ x = at.X, y = at.Y, z = at.Z, thief = replay.thief, by = replay.by })
-		)
-	end
-	local outcome = RoundRules.Outcome(
-		thievesWon == true,
-		#guards > 0,
-		#Guards:GetPlayers(),
-		#Thieves:GetPlayers(),
-		RoundStats.CaughtCount()
-	)
-	local summary = RoundStats.GetSummary(thievesWon == true, reason, outcome)
-	if bot then
-		table.insert(summary.guards, { name = "Practice Guard", catches = if #Thieves:GetPlayers() == 0 then 1 else 0 })
-	end
-	workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(summary))
-	if #guards > 0 then -- a practice round has no human to play against, so it pays nothing (it could be farmed)
-		awardCoins(thievesWon == true, outcome.early)
-		ChallengeService.RecordRound(thievesWon == true, outcome.early)
-		Analytics.Round({
-			Ending = if not result
-				then "TimeUp"
-				elseif #Guards:GetPlayers() == 0 then "GuardsLeft"
-				elseif #Thieves:GetPlayers() == 0 then "AllCaught"
-				else "Quota",
-			ThievesWon = thievesWon == true,
-			Seconds = workspace:GetServerTimeNow() - openedAt,
-			Players = #players,
-			Guards = #guards,
-			Map = map,
-			Breach = round.Breach.Type,
-			Money = workspace:GetAttribute("MoneyEscaped") or 0,
-			Quota = workspace:GetAttribute("MoneyNeeded") or 0,
-		})
-	end
-	stopEvents()
-	stopPings()
-	if stopBot then
-		stopBot()
-	end
-	MotionSensors.Clear()
-	SoundBank.ClearRound() -- ambient beds, the siren and any foley still playing
-	if #spots > 0 then -- the thieves stay where they hid while the clients look, with a second to spare for lag
-		for _, spot in spots do
-			for _, player in Players:GetPlayers() do
-				task.spawn(player.RequestStreamAroundAsync, player, Vector3.new(table.unpack(spot.position)))
-			end
+	-- Give the reveal its usual time, but never let a failed summary or a yielding
+	-- service prevent lobby respawns and the next vote. Each reload runs independently.
+	local returned = false
+	local function resetPlayers()
+		if returned then
+			return
 		end
-		task.wait(#spots * REVEAL_SECONDS + 1)
-	end
-	for _, player in Players:GetPlayers() do
-		if player.Team or player:GetAttribute("Spectating") then
+		returned = true
+		for _, player in Players:GetPlayers() do
 			task.spawn(returnToLobby, player)
 		end
+	end
+	local function finish()
+		local reason = result or getTimeUpResult()
+		workspace:SetAttribute("RoundResult", reason)
+		local spots = getHidingSpots()
+		if #spots > 0 then -- set before the summary, so the results card waits for it
+			workspace:SetAttribute("RoundReveal", HttpService:JSONEncode({ seconds = REVEAL_SECONDS, spots = spots }))
+		end
+		local replay = RoundStats.LastCatch()
+		if replay then -- the final catch, replayed after the reveal and before the summary
+			local at = replay.position
+			workspace:SetAttribute(
+				"RoundReplay",
+				HttpService:JSONEncode({ x = at.X, y = at.Y, z = at.Z, thief = replay.thief, by = replay.by })
+			)
+		end
+		local outcome = RoundRules.Outcome(
+			thievesWon == true,
+			#guards > 0,
+			#Guards:GetPlayers(),
+			#Thieves:GetPlayers(),
+			RoundStats.CaughtCount()
+		)
+		local summary = RoundStats.GetSummary(thievesWon == true, reason, outcome)
+		if bot then
+			table.insert(
+				summary.guards,
+				{ name = "Practice Guard", catches = if #Thieves:GetPlayers() == 0 then 1 else 0 }
+			)
+		end
+		workspace:SetAttribute("RoundSummary", HttpService:JSONEncode(summary))
+		if #guards > 0 then -- a practice round has no human to play against, so it pays nothing (it could be farmed)
+			awardCoins(thievesWon == true, outcome.early)
+			ChallengeService.RecordRound(thievesWon == true, outcome.early)
+			Analytics.Round({
+				Ending = if not result
+					then "TimeUp"
+					elseif #Guards:GetPlayers() == 0 then "GuardsLeft"
+					elseif #Thieves:GetPlayers() == 0 then "AllCaught"
+					else "Quota",
+				ThievesWon = thievesWon == true,
+				Seconds = workspace:GetServerTimeNow() - openedAt,
+				Players = #players,
+				Guards = #guards,
+				Map = map,
+				Breach = round.Breach.Type,
+				Money = workspace:GetAttribute("MoneyEscaped") or 0,
+				Quota = workspace:GetAttribute("MoneyNeeded") or 0,
+			})
+		end
+		if #spots > 0 then -- the thieves stay where they hid while the clients look, with a second to spare for lag
+			for _, spot in spots do
+				for _, player in Players:GetPlayers() do
+					task.spawn(player.RequestStreamAroundAsync, player, Vector3.new(table.unpack(spot.position)))
+				end
+			end
+			task.wait(math.min(#spots * REVEAL_SECONDS + 1, math.max(0, endsAt - workspace:GetServerTimeNow() - 3)))
+		end
+	end
+	local function safely(callback: () -> ())
+		local ok, message = xpcall(callback, debug.traceback)
+		if not ok then
+			warn(message)
+		end
+	end
+	local summaryThread = task.spawn(function()
+		safely(finish)
+		resetPlayers()
+	end)
+	for _, stop in { stopEvents, stopPings, MotionSensors.Clear, SoundBank.ClearRound } do
+		task.spawn(safely, stop)
+	end
+	if stopBot then
+		task.spawn(safely, stopBot)
+	end
+	waitUntil(endsAt - 3)
+	if not returned then
+		warn("Round summary timed out. Returning everyone to the lobby.")
+		task.cancel(summaryThread)
+		resetPlayers()
 	end
 	waitUntil(endsAt)
 end

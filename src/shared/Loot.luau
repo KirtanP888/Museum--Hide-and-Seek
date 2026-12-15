@@ -14,7 +14,7 @@ export type PartSpec = {
 }
 -- Template names a model in ServerStorage.Artifacts; otherwise the model is built from Parts.
 export type Item = { Name: string, Value: number, Weight: number, Template: string?, Parts: { PartSpec }? }
-export type Plan = { Items: { Item }, Quota: number, Placed: number, Carryable: number }
+export type Plan = { Items: { Item }, Quota: number, Placed: number, Carryable: number, SpecialIndex: number? }
 
 local GOLD = Color3.fromRGB(212, 160, 52)
 local BONE = Color3.fromRGB(226, 216, 190)
@@ -88,6 +88,23 @@ local function tiara(): { PartSpec }
 	return parts
 end
 
+-- The special piece sits on a velvet cushion, with a ring of gold points around a luminous stone.
+local function midnightCrown(): { PartSpec }
+	local parts = { cushion() }
+	local ice = Color3.fromRGB(72, 243, 255)
+	table.insert(parts, bead(1.12, 0, 0.18, 0, ice, Enum.Material.Neon))
+	for i = 0, 11 do
+		local angle = i * math.pi / 6
+		local x, z = math.sin(angle) * 0.72, math.cos(angle) * 0.72
+		local h = if i % 2 == 0 then 0.9 else 0.48
+		local size = Vector3.new(0.24, h, 0.24)
+		table.insert(parts, part("Point", size, Vector3.new(x, h / 2 - 0.37, z), GOLD, Enum.Material.Metal))
+		table.insert(parts, bead(0.25, x, h - 0.32, z, ice, Enum.Material.Neon))
+		table.insert(parts, bead(0.4, x, -0.2, z, GOLD, Enum.Material.Metal))
+	end
+	return parts
+end
+
 local Loot = {}
 
 -- Carrying ----------------------------------------------------------------------
@@ -103,6 +120,13 @@ Loot.QUOTA_BASE, Loot.QUOTA_PER_THIEF = 1000, 2000 -- money wanted: a lone thief
 Loot.QUOTA_OF_PLACED = 0.65 -- the quota is never more than this share of the money placed
 Loot.TRIPS_PER_THIEF = 2 -- full loads each thief is expected to manage in a round; the quota fits in them
 Loot.ROUND_TO = 50
+
+local SPECIAL_ONE_IN = 10
+
+-- Called once per round by MuseumSetup. Studio overrides never come from a client.
+function Loot.rollSpecial(rng: Random): boolean
+	return rng:NextInteger(1, SPECIAL_ONE_IN) == 1
+end
 
 Loot.Items = {
 	{
@@ -275,9 +299,11 @@ end
 -- Picks `spotCount` pieces of loot and the quota for a round with `thieves` thieves. The quota is the smaller of what the
 -- player count asks for, a share of the money placed, and what the thieves can carry out, so it can always be reached.
 -- If the placed loot is worth too little for the player count, the cheapest pieces are swapped for dearer ones first.
-function Loot.plan(spotCount: number, thieves: number, rng: Random): Plan
+function Loot.plan(spotCount: number, thieves: number, rng: Random, special: boolean?): Plan
+	-- Reserve a stand before pricing the ordinary loot. Losing the crown must never strand the thieves.
+	local ordinary = if special then spotCount - 1 else spotCount
 	local items = {}
-	for i = 1, spotCount do
+	for i = 1, ordinary do
 		items[i] = Loot.Items[rng:NextInteger(1, #Loot.Items)]
 	end
 	local wanted = Loot.QUOTA_BASE + Loot.QUOTA_PER_THIEF * math.max(thieves, 1)
@@ -308,7 +334,15 @@ function Loot.plan(spotCount: number, thieves: number, rng: Random): Plan
 	local placed, carryable = sum(items), Loot.carryable(items, thieves)
 	local quota = math.min(wanted, placed * Loot.QUOTA_OF_PLACED, carryable)
 	quota = math.max(Loot.ROUND_TO, quota // Loot.ROUND_TO * Loot.ROUND_TO)
-	return { Items = items, Quota = quota, Placed = placed, Carryable = carryable }
+	local index: number? = nil
+	if special then
+		index = rng:NextInteger(1, spotCount)
+		local crown = { Name = "Midnight Crown", Value = quota, Weight = 7, Parts = midnightCrown() }
+		table.insert(items, index, crown)
+		placed += quota
+		carryable = Loot.carryable(items, thieves)
+	end
+	return { Items = items, Quota = quota, Placed = placed, Carryable = carryable, SpecialIndex = index }
 end
 
 -- What an ordinary museum piece is worth, by what it is: its kit piece ("Chair") or its exhibit name ("Specimen2").

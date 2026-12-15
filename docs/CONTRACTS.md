@@ -8,7 +8,8 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 
 | Remote | Class | Direction and arguments | Server side | Client side |
 |---|---|---|---|---|
-| `Accuse` | RemoteEvent | client fires no args (guard, `InGame`, 1 s between tries); server replies `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
+| `CatchNotice` | RemoteEvent | server to involved players only (isGuard: boolean, guardName: string or "a guard", thiefName: string), display names only | `server/RoundManager.luau` | `client/CatchNotice.client.luau` |
+| `Accuse` | RemoteEvent | client fires no args (guard, `InGame`, 1 s between tries); server replies on miss/error `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
 | `BlendMotion` | UnreliableRemoteEvent | client to server: `pixels: number` (camera motion; server ignores non-numbers, caps at `MAX_MOTION`) | `shared/ThiefController.luau` | same file |
 | `BuyCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `BuyBundle` | RemoteFunction | client invokes `(id: string)` (a bundle id); returns `(ok: boolean, message: string)`; Gem price only | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
@@ -97,6 +98,9 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `MinPlayers` | workspace | `server/RoundManager.luau` |
 | `MoneyEscaped` | workspace | `server/ArtifactService.luau`, `server/MuseumSetup.luau` |
 | `MoneyNeeded` | workspace | `server/MuseumSetup.luau` |
+| `ForceSpecialRound` | workspace, optional boolean, Studio only | Set on the test server before setup. `server/MuseumSetup.luau` forces a special (true) or ordinary (false) round. Unset rolls once per round. Ignored outside Studio. |
+| `SpecialLoot` | artifact stand, true only on the Midnight Crown | `server/MuseumSetup.luau` sets it before tagging. `server/ArtifactService.luau` handles loss. `client/Minimap.client.luau` suppresses the ordinary diamond. |
+| `SpecialLootPosition` | workspace, optional Vector3 in studs | `server/RoundManager.luau` samples the crown every quarter second during play, including while carried. Cleared on loss, extraction or round end. Both teams read it in `client/Minimap.client.luau` and `client/RoundClient.client.luau`. |
 | `OwnedCosmetics` | player | `server/PlayerDataService.luau` |
 | `Plastered` | character, decoy | `server/DecoyService.luau`, `shared/ThiefController.luau` |
 | `Pose` | character, decoy | `server/DecoyService.luau`, `server/LobbyService.luau`, `shared/ThiefController.luau` |
@@ -117,7 +121,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `ShopOpen` | player | `gui/LobbyShop/LobbyShop.client.luau` |
 | `Spectating` | player, thief | `server/RoundManager.luau` |
 | `SpeedMultiplier` | guard | `server/TensionEvents.luau` |
-| `Stamina` | player | `shared/ThiefController.luau` |
+| `Stamina` | player, 0–100, guards stay at 100 while sprinting | `shared/ThiefController.luau` |
 | `StandardFigure` | character | `server/ThiefOutfit.luau` |
 | `StormActive` | workspace | `server/TensionEvents.luau` |
 | `SweepPulse` | workspace | `server/TensionEvents.luau` |

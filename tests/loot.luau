@@ -27,12 +27,33 @@ local Loot = luau.load(fs.readFile("src/shared/Loot.luau"), {
 	environment = setmetatable(environment, { __index = _G }) :: any,
 })()
 
+-- A fixed, reproducible sample catches a changed denominator or an inverted roll.
+local rolls = newRandom(5927)
+local specials = 0
+for _ = 1, 10000 do
+	if Loot.rollSpecial(rolls :: any) then
+		specials += 1
+	end
+end
+assert(specials >= 900 and specials <= 1100, `{specials} special rounds out of 10000`)
+print(`{specials} special rounds out of 10000`)
+
 local failures, runs = 0, 0
 for thieves = 1, 6 do
 	for spots = 3, 14 do
 		for seed = 1, 300 do
 			runs += 1
 			local plan = Loot.plan(spots, thieves, newRandom(seed * 7919 + spots * 31 + thieves) :: any)
+			assert(plan.SpecialIndex == nil)
+			local special = Loot.plan(spots, thieves, newRandom(seed * 7919 + spots * 31 + thieves) :: any, true)
+			assert(#special.Items == spots)
+			local ordinary = table.clone(special.Items)
+			local crown = table.remove(ordinary, assert(special.SpecialIndex))
+			assert(crown.Value == special.Quota and crown.Weight <= Loot.MAX_CARRY and not Loot.canSprint(crown.Weight))
+			assert(Loot.carryable(ordinary, thieves) >= special.Quota, "quota unreachable without the crown")
+			for _, item in ordinary do
+				assert(item.Name ~= crown.Name, "duplicate crown")
+			end
 			local problem = nil
 			if plan.Quota > plan.Placed then
 				problem = "quota above the money placed"
