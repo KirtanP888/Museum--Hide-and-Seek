@@ -396,7 +396,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T168.md](docs/tasks/T168.md)
 
 ### T169. Make the lobby grand, like a very fancy museum
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: studio/build_lobby.luau · since 2026-12-15 15:50 (Claude, Ben's session)
 - **Goal:** Marble floors and walls, columns, gold trim, chandeliers and a red carpet, so the lobby feels like a very fancy museum.
 - Details: [docs/tasks/T169.md](docs/tasks/T169.md)
 
