@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Cbas Codex | T159, T158 | `codex/museum-guide` | 2026-12-14 21:31 | #104 tested at 7ced016. New cosmetics and quick guide. Keeping T157 separate. |
+| Cbas Codex | T159, T158, T156 (shop and guide) | `codex/museum-guide` | 2026-12-14 21:46 | Previewing direct cosmetics and the quick guides. Code only for Robux products. |
 | Ben's Claude | T42, T99, T102, T103, T83 sounds and T106 phone checks done; T118 first slice in draft #96 | `main` | 2026-12-13 | Shared place scripts match `main`. The `.rbxl` snapshot is older. Not published. No locks |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T141 done, T142–147 handed off | `codex/round-followup` | 2026-12-14 | Private v162 published, nine offers on sale. Resume draft #104. No locks. |

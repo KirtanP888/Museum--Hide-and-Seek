@@ -339,8 +339,10 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
 ### T156. Make the UI look better
-- **Status:** OPEN · **Owner:** none
-- **Next:** Ask Kirtan for the supplementary video, or reference it, before any UI work…
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex
+- Locks: src/gui/LobbyShop/Theme.luau, docs/tasks/T156.md · since 2026-12-14 21:46 (Cbas Codex)
+- **Notes:** First screens are the gift shop and guide menus alongside my T158/T159 locks. Reference found in Project 2, screen recording Dec 13 at 11:28:51, 0–3s and 8–10s. Bold titles, strong color and clear buttons. No changes to the map or purchase flow.
+- **Next:** Compare desktop and phone views, then get Kirtan’s feedback on the style before the remaining screens.
 - Details: [docs/tasks/T156.md](docs/tasks/T156.md)
 
 ### T157. Special flashlights: make them look better
@@ -357,7 +359,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T159. More cosmetics, including some only buyable with Robux
 - **Status:** IN PROGRESS · **Owner:** Cbas Codex
 - Locks: src/shared/CosmeticCatalogue.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Previews.luau, src/server/MonetizationService.luau, tests/receipts.luau, tests/catalogue.luau, docs/tasks/T159.md · since 2026-12-14 21:31 (Cbas Codex)
-- **Notes:** T157 released. Adding direct purchases and previews on top of the merged flashlight changes. No paid rolls or test purchases.
+- **Notes:** Code only per Sebastian. No products or purchases. Studio buffers match saved source for the target scripts. HelpClient has our #104 version. Sync only these drafts, preserve the rest of the place.
 - **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
 - Details: [docs/tasks/T159.md](docs/tasks/T159.md)
 
