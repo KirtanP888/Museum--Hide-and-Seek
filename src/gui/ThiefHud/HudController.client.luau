@@ -18,17 +18,18 @@ local CENTER = Vector2.new(350, 150)
 local RADIUS = 118
 local HOTBAR_HEIGHT = 70 -- pixels
 
-local FONT = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium)
-local TEXT = Color3.fromRGB(214, 216, 220)
-local ACCENT = "#E0A36A"
-local PANEL = Color3.fromRGB(17, 22, 33)
-local GOLD = Color3.fromRGB(150, 116, 82)
-local EMPTY = Color3.fromRGB(44, 53, 72)
+-- The shop's museum look: sapphire felt, brass trim, cream text.
+local FONT = Font.fromEnum(Enum.Font.GothamBold)
+local TEXT = Color3.fromRGB(255, 247, 224)
+local ACCENT = "#FFD06C"
+local PANEL = Color3.fromRGB(15, 34, 52)
+local GOLD = Color3.fromRGB(255, 208, 108)
+local EMPTY = Color3.fromRGB(24, 52, 79)
 local GAUGE = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(52, 76, 118)),
-	ColorSequenceKeypoint.new(0.45, Color3.fromRGB(86, 108, 146)),
-	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(190, 112, 62)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 158, 66)),
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(36, 81, 151)),
+	ColorSequenceKeypoint.new(0.45, Color3.fromRGB(86, 140, 200)),
+	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(222, 190, 110)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 208, 108)),
 })
 
 local gui = script.Parent :: ScreenGui
@@ -75,7 +76,8 @@ local function pointedPanel(
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		FontFace = FONT,
-		TextSize = 25,
+		TextSize = 22,
+		TextWrapped = false,
 		TextColor3 = TEXT,
 		RichText = true,
 		ZIndex = 2,
@@ -108,7 +110,7 @@ local bagText = Ui.create("TextLabel", { -- what the thief carries: its value, a
 Instance.new("UITextSizeConstraint", bagText).MaxTextSize = 21
 
 local perkText = pointedPanel(topLeft, 24, 138, 300, 50, "Right") -- the lobby perk: uses left, or what it does
-perkText.TextSize = 21 -- "walk past sensors" is cut off at the panels' 25
+perkText.TextSize = 20 -- "walk past sensors" is cut off at the panels' 22
 
 local topRight = anchored(1, 0, Vector2.new(400, 140))
 local objective = pointedPanel(topRight, 36, 12, 340, 50, "Left")
@@ -116,15 +118,17 @@ local objective = pointedPanel(topRight, 36, 12, 340, 50, "Left")
 local bottom = anchored(0.5, 1, Vector2.new(700, 286))
 local staminaText = pointedPanel(bottom, 0, 206, 350, 50, "Left")
 local poseText = pointedPanel(bottom, 350, 206, 350, 50, "Right")
-staminaText.Size = UDim2.new(1, -110, 1, 0) -- the gauge covers the inner ends
-poseText.Size = UDim2.new(1, -110, 1, 0)
-poseText.Position = UDim2.fromOffset(120, 0)
+staminaText.Size = UDim2.new(1, -142, 1, 0) -- the gauge covers the inner ends
+poseText.Size = UDim2.new(1, -148, 1, 0)
+poseText.Position = UDim2.fromOffset(148, 0)
+staminaText.TextSize = 17 -- the gauge leaves these labels about 180 px, and the font is wider than Roboto
+poseText.TextSize = 17
 
 local disc = Ui.box(bottom, CENTER.X - 142, CENTER.Y - 142, 284, 284, PANEL, 142)
 disc.ZIndex = 2
 Ui.create("UIStroke", { Color = GOLD, Thickness = 3, Parent = disc })
 local DISC_CENTER = Vector2.new(142, 142)
-local inner = Ui.box(disc, 46, 46, 192, 192, Color3.fromRGB(12, 16, 25), 96)
+local inner = Ui.box(disc, 46, 46, 192, 192, Color3.fromRGB(9, 22, 35), 96)
 Ui.create("UIStroke", { Color = GOLD, Thickness = 1.5, Parent = inner })
 
 local function colorAt(t: number): Color3
@@ -151,7 +155,7 @@ for i = 1, SEGMENTS do
 end
 
 -- Status icon: a figure standing like a statue while posing and running otherwise.
-local FIGURE = Color3.fromRGB(176, 179, 186)
+local FIGURE = Color3.fromRGB(214, 220, 228)
 Ui.box(disc, 133, 60, 18, 21, FIGURE, 9).ZIndex = 3
 Ui.box(disc, 129, 84, 26, 48, FIGURE, 8).ZIndex = 3
 
