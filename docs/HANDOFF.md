@@ -782,3 +782,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** yes: Rojo sync (no `Build.Museum()`)
 - **Left over:** a real invite between two accounts after the sync; farm limits are 5 paid invites per inviter, one per invited account (see docs/tasks/T167.md); no "find a group" queue
 
+### 2026-12-15 14:11 · T107 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T107 pivot fix saved
+- **Files Changed:** none in the repo. Place: `workspace.Museum` pivot is (0, 1, 0) and the place was saved (version 191, Team Create)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** not published; the cause of the museum drifting from the plan origin (third time) is unknown
+
