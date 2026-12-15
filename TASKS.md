@@ -395,9 +395,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T165.md](docs/tasks/T165.md)
 
 ### T166. The intro puts the picture back over the open painting passage
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- Locks: src/client/IntroCutscene.client.luau, docs/tasks/T166.md · since 2026-12-14 22:45 (Claude, Ben's session)
-- **Goal:** After a painting breach intro, the passage stays visible; the picture does not come back until the next round.
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Result:** The passage stays open after the intro (one-player local copy, painting breach forced). Needs a Rojo sync.
 - Details: [docs/tasks/T166.md](docs/tasks/T166.md)
 
 ## Notes and follow-ups
