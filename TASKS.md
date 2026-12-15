@@ -309,8 +309,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T149.md](docs/tasks/T149.md)
 
 ### T150. Improve the lobby
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Next:** Builder change is merged and tested in a local copy. Left: run build_lobby in the shared place and re-export the snapshot.
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
+- **Next:** Merged. Left: run `studio/build_lobby.luau` in the shared place and re-export the snapshot. Waits for Cbas Codex's Studio lock (21:31 on 12-14). The same session should Rojo-sync T148–T157.
 - Details: [docs/tasks/T150.md](docs/tasks/T150.md)
 
 ### T151. Rain sound: quieter and muffled
@@ -334,9 +334,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T154.md](docs/tasks/T154.md)
 
 ### T155. More good loot on the second floor
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T147
-- Locks: src/server/MuseumSetup.luau, src/shared/Loot.luau, studio/museum/, tests/loot.luau, docs/tasks/T155.md · since 2026-12-14 21:32 (Claude, Ben's session)
-- **Next:** Count the loot on each floor today and its value share.…
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T147
+- **Next:** Built and tested on top of #104. Waits for #104 to merge; then point [#110](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/110) at `main` and merge it.
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
 ### T156. Make the UI look better
