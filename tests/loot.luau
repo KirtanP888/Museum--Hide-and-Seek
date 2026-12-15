@@ -78,6 +78,48 @@ for thieves = 1, 6 do
 	local plan = Loot.plan(6 + 2 * thieves, thieves, newRandom(thieves) :: any)
 	print(`{thieves} thieves, {#plan.Items} pieces: quota {Loot.money(plan.Quota)} of {Loot.money(plan.Placed)} placed`)
 end
+-- Upper floor: its stands hold only the better pieces, the ground floor none of the upstairs-only ones, and the quota
+-- still holds, with the special crown in any place.
+local better = { [Loot.Rare.Name] = true }
+for _, item in Loot.Upstairs do
+	better[item.Name] = true
+	assert(item.Value < Loot.QUOTA_BASE + Loot.QUOTA_PER_THIEF, `{item.Name} alone meets a lone thief's quota`)
+end
+assert(Loot.Rare.Value < Loot.QUOTA_BASE + Loot.QUOTA_PER_THIEF and not Loot.canSprint(Loot.Rare.Weight))
+local upstairsOnly = { ["Star Sapphire"] = true, ["Imperial Egg"] = true, [Loot.Rare.Name] = true }
+local rares, placedUpstairs = 0, 0
+for thieves = 1, 6 do
+	for seed = 1, 300 do
+		local spots = 6 + 2 * thieves
+		local upstairs = {}
+		for i = 1, spots do
+			upstairs[i] = i % 2 == 1
+		end
+		for _, special in { false, true } do
+			local plan = Loot.plan(spots, thieves, newRandom(seed * 101 + thieves) :: any, special, upstairs)
+			assert(#plan.Items == spots and plan.Quota <= Loot.carryable(plan.Items, thieves))
+			for i, item in plan.Items do
+				if i ~= plan.SpecialIndex then
+					if upstairs[i] then
+						assert(better[item.Name], `{item.Name} upstairs`)
+						placedUpstairs += 1
+						rares += if item == Loot.Rare then 1 else 0
+					else
+						assert(not upstairsOnly[item.Name], `{item.Name} on the ground floor`)
+					end
+				end
+			end
+		end
+	end
+end
+assert(rares > placedUpstairs / 16 and rares < placedUpstairs / 4, `{rares} rare of {placedUpstairs}`)
+-- Every stand upstairs: nothing on the ground to swap, and planning still ends
+local all = {}
+for i = 1, 4 do
+	all[i] = true
+end
+assert(Loot.plan(4, 6, newRandom(3) :: any, false, all).Quota > 0)
+
 -- Ordinary pieces: furniture is worth a little, treasures much more, the rest in between.
 assert(Loot.propValue("Chair", 3) == Loot.propValue("Crate1", 3) and Loot.propValue("Bench_Gilt", 4) == 20)
 assert(Loot.propKind("Modern_Stack") == "Modern" and Loot.propKind("Specimen2") == "Specimen")
