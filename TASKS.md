@@ -394,6 +394,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Work out how long a wall blend and a statue hold last today at each pose complexity (drain 4 per second a…
 - Details: [docs/tasks/T165.md](docs/tasks/T165.md)
 
+### T166. The intro puts the picture back over the open painting passage
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/client/IntroCutscene.client.luau, docs/tasks/T166.md · since 2026-12-14 22:45 (Claude, Ben's session)
+- **Goal:** After a painting breach intro, the passage stays visible; the picture does not come back until the next round.
+- Details: [docs/tasks/T166.md](docs/tasks/T166.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
