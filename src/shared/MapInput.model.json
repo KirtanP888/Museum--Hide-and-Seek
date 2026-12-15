@@ -5,7 +5,7 @@
       "Name": "Toggle",
       "ClassName": "InputAction",
       "Children": [
-        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "B" } },
+        { "Name": "Keyboard", "ClassName": "InputBinding", "Properties": { "KeyCode": "M" } },
         { "Name": "Gamepad", "ClassName": "InputBinding", "Properties": { "KeyCode": "DPadUp" } }
       ]
     }

@@ -75,12 +75,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Notes:** [T140](docs/tasks/T140.md) · The emulator reproduced a disguise break from tapping across the screen. Fixed and retested in portrait and landscape.
 - Details: [docs/tasks/T36.md](docs/tasks/T36.md)
 
-### T38. Make the guard's view brighter
-- **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** Ben: is a still, well-posed thief hard enough to spot with the brighter view?
-- **Goal:** The guard can see rooms and figures outside the flashlight beam, while the beam stays the brightest thing.
-- Details: [docs/tasks/T38.md](docs/tasks/T38.md)
-
 ### T42. A much bigger, more interesting lobby
 - **Status:** DONE · **Owner:** Ben's Claude
 - **Next:** Ben accepted the lobby (2026-12-13).
@@ -97,12 +91,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
 - **Goal:** Rooms with bright exhibit spots are not much brighter than the rest for a guard.
 - Details: [docs/tasks/T60.md](docs/tasks/T60.md)
-
-### T63. Z-fighting, second pass (lobby and museum still flicker)
-- **Status:** BLOCKED · **Owner:** Ben's Claude
-- **Next:** A person walks the lobby and rooms with a moving camera and notes what flickers.
-- **Notes:** Ben's Codex · T141 found a visible coplanar pair on the west-facing Modern canvas at x -167, z 66 and will adjust its seed. Original owner retained.
-- Details: [docs/tasks/T63.md](docs/tasks/T63.md)
 
 ### T64. Blender helicopter, cooler museum exterior and a bigger wall blast
 - **Status:** IN PROGRESS · **Owner:** Kirtan's Claude
@@ -143,14 +131,18 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T54.md](docs/tasks/T54.md)
 
 ### T104. Thief HUD: fix the top-left corner
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Kirtan: is this the top-left mess you meant? The how-to-play card covered the thief's perk panel; it now starts below the HUD (checked on a computer).
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Kirtan's session)
+- Locks: src/gui/ThiefHud/HudController.client.luau · since 2026-12-15 15:40 (Claude, Kirtan's session)
+- **Notes:** Kirtan: the money / quota panel is covered by Roblox's top-left icons; move the top-left HUD down.
+- **Next:** Rojo sync, then look at the thief HUD in a round on a computer: the loot panel should sit clear of Roblox's top-left icons (offset 40 px; raise if still covered).
 - **Notes:** [T140](docs/tasks/T140.md) · The getaway warning moved under the clock. The carry restriction stays visible.
 - Details: [docs/tasks/T104.md](docs/tasks/T104.md)
 
 ### T105. Show the key binds in the game, and fix the M map key
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Kirtan: what should the M key do? The key list for each role is done (bottom left on a computer).
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Kirtan's session)
+- Locks: src/shared/MapInput.model.json · since 2026-12-15 15:40 (Claude, Kirtan's session)
+- **Notes:** Kirtan: the M key replaces B for opening the map. Key list already done.
+- **Next:** Rojo sync, then check M opens the thief's map and the help list shows M. Guards: M still belongs to the tablet map.
 - **Notes:** [T140](docs/tasks/T140.md) · B then 2 now hands control to the tablet. B and M retain their assignments.
 - Details: [docs/tasks/T105.md](docs/tasks/T105.md)
 
@@ -176,11 +168,6 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Done: after Kirtan's v186 rebuild the seated Thinker sits on its seat (looked at from the Atrium, 12-15).
 - **Files:** `studio/museum/Furnish.luau` (statue call for the Thinker). Add a `Locks:` line before editing.
 - Details: [docs/tasks/T112.md](docs/tasks/T112.md) (from T57's notes, 2026-12-13)
-
-### T101. Exhibits that have been taken are too bright (the rotating centre piece)
-- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Kirtan: which piece stays too bright after it is taken? The atrium centrepiece is never removed and loot stands have no light of their own.
-- Details: [docs/tasks/T101.md](docs/tasks/T101.md)
 
 ### T102. Opening entrance: a hidden painting swings open
 - **Status:** DONE · **Owner:** Ben's Claude · **Depends on:** T3, T64

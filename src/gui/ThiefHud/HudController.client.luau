@@ -86,6 +86,7 @@ local function pointedPanel(
 end
 
 local topLeft = anchored(0, 0, Vector2.new(360, 200))
+topLeft.Position = UDim2.fromOffset(0, 40) -- under Roblox's own top-left icons, which covered the loot panel
 local artifacts = pointedPanel(topLeft, 24, 12, 300, 50, "Right")
 local bag = Ui.box(topLeft, 24, 72, 66, 54, PANEL)
 Ui.create("UIStroke", { Color = GOLD, Thickness = 2, Parent = bag })
