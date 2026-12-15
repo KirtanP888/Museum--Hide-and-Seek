@@ -18,7 +18,6 @@ local BUSY_WALL = 60 -- a wall whose BlendCap is under this gets a warning
 local NEARLY = 45 -- degrees left to turn under which the hint says "a little more"
 local UNDER_TEXT = { -- what to do when not lined up, by BlendMode
 	Prop = "Turn to face the same way as the exhibit",
-	Wall = "Turn your back to the wall",
 }
 
 local gui = script.Parent :: ScreenGui
@@ -137,9 +136,9 @@ local function update()
 	elseif mode == "Wall" and (player:GetAttribute("BlendCap") or 100) < BUSY_WALL then
 		hint.Text = "Busy wall: you can only blend in so well here"
 	elseif player:GetAttribute("CarryWeight") then
-		hint.Text = "Aligned. Loot makes you easier to spot."
+		hint.Text = "Blending in. Loot makes you easier to spot."
 	else
-		hint.Text = "Aligned. Keep your camera still"
+		hint.Text = "Blending in. Keep your camera still"
 	end
 end
 
