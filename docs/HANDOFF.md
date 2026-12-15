@@ -700,3 +700,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** no. Studio lock released. Not re-exported, not published
 - **Left over:** re-export `studio/MuseumHeist.rbxl` (needs Ben's OK to download). Not played in a round after the sync. An older `rojo serve` (pid 56214, started 12-13, this checkout) is still running
 
+### 2026-12-15 13:27 · T156 role reveal and catch notice · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T156 role reveal card and catch notice restyled (rest of T156 stays OPEN)
+- **Files Changed:** src/client/RoleReveal.client.luau, src/client/CatchNotice.client.luau, docs
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for the two scripts (no rebuild). Not in the shared place
+- **Left over:** phone look, Kirtan's style review. Thief HUD, guard tablet, other menus unstyled
+

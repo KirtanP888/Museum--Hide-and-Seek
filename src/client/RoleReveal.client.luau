@@ -14,12 +14,12 @@ local CONFIG = {
 		Guards = {
 			Name = "GUARD",
 			Goal = "Find the thieves with your flashlight before they clean you out.",
-			Color = Color3.fromRGB(255, 170, 60),
+			Color = Color3.fromRGB(255, 208, 108), -- brass
 		},
 		Thieves = {
 			Name = "THIEF",
 			Goal = "Steal the loot, pose as a statue, and get out.",
-			Color = Color3.fromRGB(80, 180, 255),
+			Color = Color3.fromRGB(110, 190, 255), -- sapphire
 		},
 	},
 }
@@ -42,16 +42,16 @@ local card = Instance.new("Frame")
 card.AnchorPoint = Vector2.new(0.5, 0.5)
 card.Position = UDim2.fromScale(0.5, 0.45)
 card.Size = UDim2.fromScale(0.8, 0.42)
-card.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+card.BackgroundColor3 = Color3.fromRGB(15, 34, 52) -- the shop's sapphire felt
 card.Parent = gui
 local limit = Instance.new("UISizeConstraint")
 limit.MaxSize = Vector2.new(560, 280)
 limit.Parent = card
 local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 18)
+corner.CornerRadius = UDim.new(0, 12)
 corner.Parent = card
 local outline = Instance.new("UIStroke")
-outline.Thickness = 5
+outline.Thickness = 3
 outline.Parent = card
 local scale = Instance.new("UIScale")
 scale.Parent = card
@@ -62,15 +62,15 @@ local function createLabel(y: number, height: number, font: Enum.Font): TextLabe
 	label.Position = UDim2.fromScale(0.05, y)
 	label.Size = UDim2.fromScale(0.9, height)
 	label.Font = font
-	label.TextColor3 = Color3.fromRGB(240, 240, 245)
+	label.TextColor3 = Color3.fromRGB(255, 247, 224) -- cream
 	label.TextScaled = true
 	label.Parent = card
 	return label
 end
-local heading = createLabel(0.08, 0.14, Enum.Font.GothamMedium)
+local heading = createLabel(0.08, 0.14, Enum.Font.GothamBold)
 heading.Text = "YOUR ROLE IS..."
 local roleName = createLabel(0.26, 0.42, Enum.Font.GothamBlack)
-local goal = createLabel(0.74, 0.18, Enum.Font.Gotham)
+local goal = createLabel(0.74, 0.18, Enum.Font.GothamMedium)
 
 local sound = Instance.new("Sound")
 sound.SoundId = "rbxasset://sounds/electronicpingshort.wav"

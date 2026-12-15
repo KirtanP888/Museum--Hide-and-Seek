@@ -25,14 +25,21 @@ remote.OnClientEvent:Connect(function(isGuard: boolean, by: string, thief: strin
 	local size = Instance.new("UISizeConstraint")
 	size.MaxSize = Vector2.new(430, 50)
 	size.Parent = label
-	label.BackgroundColor3 = Color3.fromRGB(17, 20, 32)
+	label.BackgroundColor3 = Color3.fromRGB(15, 34, 52) -- the shop's sapphire felt
 	label.TextColor3 = if isGuard then Color3.fromRGB(255, 222, 134) else Color3.fromRGB(255, 167, 146)
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MaxTextSize = 23
 	cap.Parent = label
-	Instance.new("UICorner").Parent = label
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = label
+	local rule = Instance.new("UIStroke")
+	rule.Color = label.TextColor3
+	rule.Thickness = 2
+	rule.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rule.Parent = label
 	label.Text = if isGuard then `You caught {thief}` else `CAUGHT by {by}`
 	label.Parent = gui
 	TweenService:Create(label, TweenInfo.new(0.18), { Position = UDim2.fromScale(0.5, 0.28) }):Play()
@@ -42,6 +49,7 @@ remote.OnClientEvent:Connect(function(isGuard: boolean, by: string, thief: strin
 		end
 		local fade =
 			TweenService:Create(label, TweenInfo.new(0.22), { TextTransparency = 1, BackgroundTransparency = 1 })
+		TweenService:Create(rule, TweenInfo.new(0.22), { Transparency = 1 }):Play()
 		fade:Play()
 		fade.Completed:Wait()
 		if active == label then

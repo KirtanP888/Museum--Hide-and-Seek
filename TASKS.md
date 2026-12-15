@@ -343,7 +343,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Status:** OPEN · **Owner:** none
 - **Notes:** Gift shop, both guides and tutorial covered by [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112). Project 2 reference found, Dec 13 screen recording at 11:28:51, first 3 seconds and 8–10 seconds. Sapphire header, brass trim, bright action buttons. Before/after captured for those screens.
 - **Next:** Claim remaining screens separately (HUD, vote, results, notices, other menus). Kirtan’s style sign-off still pending.
-- **Notes:** 2026-12-15, Claude (Code, Ben's session) · results screen (`RoundSummary`) restyled (see T156). Claimed next: role reveal card and the catch notice. HUD, tablet and other menus stay open.
+- **Notes:** 2026-12-15, Claude (Code, Ben's session) · results screen (`RoundSummary`) restyled (see T156). role reveal card and catch notice restyled too. HUD, tablet and other menus stay open.
 - Details: [docs/tasks/T156.md](docs/tasks/T156.md)
 
 ### T157. Special flashlights: make them look better
