@@ -312,7 +312,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T147.md](docs/tasks/T147.md)
 
 ### T148. Wall blend works from any direction, not only with your back to the wall
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/shared/ThiefController.luau, src/gui/BlendScore/BlendScore.client.luau, docs/tasks/T148.md, graphify-out/ · since 2026-12-14 21:05 (Claude, Ben's session)
+- **Notes:** stale lock from Cbas Codex taken on `ThiefController.luau` (last push 18:03). The edit is away from #104's hunks. T142–147 ownership is untouched.
 - **Next:** Find the check that requires the thief's back to the wall and remove the facing condition. Keep the dista…
 - Details: [docs/tasks/T148.md](docs/tasks/T148.md)
 
