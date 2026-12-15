@@ -384,7 +384,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Next:** Find what happens to the carried loot today when a thief is caught (returned to its stand, destroyed or l…
 - Details: [docs/tasks/T163.md](docs/tasks/T163.md)
 
-### T164. Lining-up guide as a ring on the screen, not around the statue
+### T164. Lining-up guide: a ring on the screen while lining up, then around the statue once locked in
 - **Status:** OPEN · **Owner:** none
 - **Next:** Keep the existing alignment logic. Replace the world ring (or add to it) with a **screen-space ring** at …
 - Details: [docs/tasks/T164.md](docs/tasks/T164.md)
