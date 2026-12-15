@@ -65,7 +65,8 @@ local function getCards(): { [string]: { string } }
 		Guards = {
 			"Keep thieves below their loot quota.",
 			`{key(tools)} Hold the beam on thieves.`,
-			if device == "Touch" then `Face a statue up close. Tap {key(accuse)}.`
+			if device == "Touch"
+				then `Face a statue up close. Tap {key(accuse)}.`
 				else `{key(accuse)} Accuse a statue up close.`,
 			`{key(Keys.Get("MovementInput", "Sprint"))} Sprint without tiring.`,
 			"Locked poses need an accusation.",
@@ -231,7 +232,10 @@ local function layoutCard()
 	-- Match the top edges in GuardPowerClient and TouchControls, with breathing room.
 	local controls = if guard then 160 else 170
 	local reserve = if touch and not lobby then math.min(controls, area.Y * 0.54) else 0
-	local top = if not lobby and not touch and not guard and not short
+	local top = if not lobby
+			and not touch
+			and not guard
+			and not short
 		then math.ceil(196 * math.min(area.X / 1408, area.Y / 710))
 		else 0
 	local center = touch or lobby or short or area.X < 800
@@ -248,7 +252,8 @@ local function layoutCard()
 	title.LayoutOrder = if compact then 0 else 1
 	title.Size = if compact then UDim2.fromScale(0.36, 1) else UDim2.fromScale(1, 0.12)
 	if not lobby and guide.Visible then
-		title.Text = if compact then (if guard then "GUARD" else "THIEF")
+		title.Text = if compact
+			then (if guard then "GUARD" else "THIEF")
 			else (if guard then TITLES.Guards else TITLES.Thieves)
 	end
 	closeButton.Size = UDim2.fromScale(if compact then 0.29 else 0.51, 1)
@@ -504,7 +509,8 @@ local function showFirstTime()
 end
 
 local function toggle()
-	if localPlayer:GetAttribute("ShopOpen")
+	if
+		localPlayer:GetAttribute("ShopOpen")
 		or localPlayer:GetAttribute("TabletOpen")
 		or localPlayer:GetAttribute("IntroPlaying")
 	then
