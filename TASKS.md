@@ -311,7 +311,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T150. Improve the lobby
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Lobby built in the shared place and everything merged on 12-14 synced there (#112 drafts kept). Left: re-export the snapshot (needs Ben's OK to download) and check the phone frame rate.
+- **Next:** Lobby built in the shared place and everything merged through #116 synced there (12-15). Left: re-export the snapshot (needs Ben's OK to download) and check the phone frame rate.
 - Details: [docs/tasks/T150.md](docs/tasks/T150.md)
 
 ### T151. Rain sound: quieter and muffled

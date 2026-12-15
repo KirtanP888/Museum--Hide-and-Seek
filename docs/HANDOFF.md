@@ -692,3 +692,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** yes: Rojo sync, including HelpClient and Tutorial (the place holds the older #112 drafts) and RoundSummary
 - **Left over:** phone and draw/guards-win looks of the results page, Kirtan's style review. Stale branches and old PR #13 left alone (not mine to close)
 
+### 2026-12-15 13:03 · Studio sync of main · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** synced main (#112, #116, T162–T166) into the shared place with Rojo (localhost:34876); disconnected afterwards
+- **Files Changed:** none in the repo. Place: HelpClient, Tutorial, RoundSummary.SummaryController (the plugin's confirm list showed only these three; length and hash match the repo)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. Studio lock released. Not re-exported, not published
+- **Left over:** re-export `studio/MuseumHeist.rbxl` (needs Ben's OK to download). Not played in a round after the sync. An older `rojo serve` (pid 56214, started 12-13, this checkout) is still running
+
