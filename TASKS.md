@@ -434,7 +434,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T175.md](docs/tasks/T175.md)
 
 ### T176. Every wall-blast intro starts with the camera outside, for every player
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- Locks: src/client/IntroCutscene.client.luau, src/shared/BreachLayout.luau, src/server/BreachService.luau, docs/CONTRACTS.md · since 2026-12-15 22:40 (Claude, Ben's session)
 - **Goal:** Kirtan saw a wall-blast intro where the camera began inside the museum. A first fix (commit dc20af2) makes `play` always call `wallBlastScene(entry, false)`, so it is filmed from outside. Prove it for every exit wall and every player, and remove what is left of the inside view.
 - Details: [docs/tasks/T176.md](docs/tasks/T176.md)
 
