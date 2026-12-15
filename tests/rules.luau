@@ -63,4 +63,5 @@ assert(RoundRules.TakeoverMatch(12, 12) == 1, "the whole green arc counts")
 assert(RoundRules.TakeoverMatch(96, 12) == 0.5, "half way round shows half")
 assert(RoundRules.TakeoverMatch(180, 12) == 0, "facing away shows none")
 
+require("./catchReplay")
 print("Round rules hold")
