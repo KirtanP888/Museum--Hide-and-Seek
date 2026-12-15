@@ -334,7 +334,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T154.md](docs/tasks/T154.md)
 
 ### T155. More good loot on the second floor
-- **Status:** OPEN · **Owner:** none · **Depends on:** T147
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session) · **Depends on:** T147
+- Locks: src/server/MuseumSetup.luau, src/shared/Loot.luau, studio/museum/, tests/loot.luau, docs/tasks/T155.md · since 2026-12-14 21:32 (Claude, Ben's session)
 - **Next:** Count the loot on each floor today and its value share.…
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
