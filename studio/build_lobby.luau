@@ -499,7 +499,9 @@ text(surface(kioskTop, Enum.NormalId.Front), "Title", "COSMETIC SHOP", 0.1, 0.8,
 text(surface(kiosk, Enum.NormalId.Front), "Title", "Outfits, torches & more", 0.3, 0.3, CREAM, Enum.Font.Gotham)
 
 -- New players: where the loadout stations are and what they do. The how-to-play cards are in HelpClient.
-local helpBoard = part(decor, "HelpSign", Vector3.new(15, 5, 0.3), -21, 9.5, SOUTH - 0.2, BLACK) -- proud of the shelf's back
+-- Centred on the shelf (x -22), 8.3 to 13.3 high: above the top row of stock (8.1), between the sconces at x -30 and -14,
+-- and clear of the paintings (the south wall's are at x +-40, see the end of the file). Nothing may stand in front of it.
+local helpBoard = part(decor, "HelpSign", Vector3.new(14, 5, 0.3), -22, 10.8, SOUTH - 0.2, BLACK)
 local helpGui = surface(helpBoard, Enum.NormalId.Front)
 text(helpGui, "Title", "NEW HERE?", 0.06, 0.24, GOLD)
 text(helpGui, "Blurb1", "GUARD EQUIPMENT: your flashlight (west wall)", 0.34, 0.16, CREAM, Enum.Font.Gotham)
@@ -1037,8 +1039,14 @@ local function painting(x: number, z: number, facing: number, kind: { Color3 })
 	hills.Parent = gui
 end
 local index = 0
-for _, wall in { { -DEPTH / 2 + 0.5, 1 }, { DEPTH / 2 - 0.5, -1 } } do
-	for _, x in { -30, 30, -14, 14 } do
+-- The south wall carries the gift shop sign and the how-to-play sign (x -22, 14 wide), so its paintings hang further out.
+for _, wall in
+	{
+		{ -DEPTH / 2 + 0.5, 1, { -30, 30, -14, 14 } },
+		{ DEPTH / 2 - 0.5, -1, { -40, 40 } },
+	}
+do
+	for _, x in wall[3] do
 		index += 1
 		painting(x, wall[1], wall[2], PAINTINGS[(index - 1) % #PAINTINGS + 1])
 	end

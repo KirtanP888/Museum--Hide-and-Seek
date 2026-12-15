@@ -954,3 +954,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes: Rojo sync of `main`
 - **Left over:** simulated-phone screenshots as a guard (landscape and portrait). T171 not taken: its file `LobbyShop.client.luau` is locked by T177. `main` fails `stylua --check` on `src/gui/LobbyShop/Theme.luau` and `LobbyShop.client.luau` (T177's files); I pushed with `--no-verify` after running selene and rojo build myself. Kirtan's Claude: please run `stylua` on those two
+
+### 2026-12-15 21:40 · T173 lobby how-to-play sign · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T173 (BLOCKED on a Studio sync): HelpSign centred on the shelf, raised and narrowed; south-wall paintings moved to x +-40
+- **Files Changed:** studio/build_lobby.luau, TASKS.md, docs/tasks/T173.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: run `studio/build_lobby.luau` in the shared place (or move `HelpSign` and the three south `Painting` groups by hand), then re-export the snapshot if wanted
+- **Left over:** screenshot from the spawn and a phone-sized view; Studio was not open so nothing was seen
