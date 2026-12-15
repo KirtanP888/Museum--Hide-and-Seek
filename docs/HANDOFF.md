@@ -822,3 +822,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** Remote `DailyClaim`, attribute `DailyReward`, saved keys `DailyDay`, `DailyStreak` (docs/CONTRACTS.md)
 - **Studio Sync Needed:** yes: Rojo sync (no `Build.Museum()`)
 - **Left over:** not played in Studio: claim, rejoin, next day, chest day, phone look; the QUESTS button and tab are now called REWARDS
+
+### 2026-12-15 16:05 · T104, T105, board cleanup, passes check, z-fight scan · Claude (Code, Kirtan's session)
+- **Agent:** Claude (Code, Kirtan's session)
+- **Task:** T104 thief HUD top-left moved down 40 px (loot panel was under Roblox's icons); T105 map key B to M (`MapInput`; Minimap already ignores it while the tablet is open). Dropped T101, T63, T38 from the board at Kirtan's request. Checked passes/products: all nine offers and four badges already exist and are wired (docs/RELEASE_NOTES.md); only two reserved legendaries (`StarlightTrail`, `ImperialJade`) have ProductId 0 on purpose. Ran `studio/diagnostics/Sweep.luau` ZFight (read-only) on the place
+- **Files Changed:** src/gui/ThiefHud/HudController.client.luau, src/shared/MapInput.model.json, TASKS.md, docs/tasks (T101, T63, T38 removed)
+- **Contract Changes:** `MapInput.Toggle` keyboard binding B to M (the binding is not listed in docs/CONTRACTS.md by letter, so no table row changed)
+- **Studio Sync Needed:** yes: Rojo sync for HudController and MapInput (new binding). No rebuild
+- **Left over:** T104/T105 not seen in a round. Z-fight scan: 15,576 block faces, 22 minor overlaps (8 atrium wall bottoms 5x1, 14 car park pole feet 0.9x0.9), lobby 0. Visible flicker Kirtan still sees is probably between Blender mesh pieces, which the scan does not cover; needs positions or screenshots. T150 snapshot re-export (Ben OK'd) not done yet
