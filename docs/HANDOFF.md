@@ -868,3 +868,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no
 - **Left over:** place-only, so a `Build.Museum()` undoes it (port into the builder first). Not seen in a round; one still of the Portraits arch looks right. If anything looks wrong, the version before this pass is v198
+
+### 2026-12-15 17:20 · T168 played, T170 music, T169 lobby checked · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** Studio checks of T168, T169 and T170 in a local copy of the snapshot (shared place untouched). Rojo on port 34900 is stopped and disconnected, the scratch place is closed unsaved
+- **Files Changed:** none new in the repo beyond the earlier T168/T169/T170 entries; docs only
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes (shared place): Rojo sync of `main`; run `studio/build_lobby.luau` (T169); then re-export the snapshot
+- **Left over:** Ben to listen to the music (T170); phone checks; the stale `rojo serve` on 34876 (pid 56214, not mine) is still running

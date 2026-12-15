@@ -392,8 +392,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T168. Daily reward system: Gems, chests and cosmetics
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T118 to T120
-- **Next:** Rojo sync, then a two-client test in Studio (a claim paying once, a rejoin, the next day with the clock forced, the chest day, phone look).
-- **Notes:** Built and tested with Lune stubs only (rules, service, save); not played in Studio. Ladder and miss rule are in `docs/tasks/T168.md`.
+- **Next:** Rojo sync into the shared place, then a rejoin and a next-day check (clock forced) and a phone look. Claim, second claim, the chest day and the Rewards card were played in a local copy (12-15).
+- **Notes:** Ladder and miss rule are in `docs/tasks/T168.md`.
 - Details: [docs/tasks/T168.md](docs/tasks/T168.md)
 
 ### T169. Make the lobby grand, like a very fancy museum
