@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Challenges = require(ReplicatedStorage.Challenges)
 local Keys = require(ReplicatedStorage.Keys)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
+local Referrals = require(ReplicatedStorage.Referrals)
 
 local STORE_NAME = "PlayerData_v1"
 local SAVE_INTERVAL = 180 -- seconds between saves of changed data
@@ -34,6 +35,8 @@ export type Data = {
 	-- DailyQuestDay, DailyQuests, ClaimedDailyQuests, Wins. Old saves without them get the defaults in Challenges.Sanitize.
 	TutorialSeen: boolean,
 	Settings: { [string]: true }, -- the settings that are on (Keys.SETTINGS)
+	Referrals: number, -- invites that paid this player (ReferralService), up to Referrals.MAX_REWARDED
+	Referred: boolean, -- this player's own joining through an invite has been paid, which can happen once
 }
 
 local PlayerDataService = {}
@@ -58,6 +61,8 @@ local function newData(): Data
 		Record = Challenges.New(),
 		TutorialSeen = false,
 		Settings = {},
+		Referrals = 0,
+		Referred = false,
 	}
 end
 
@@ -91,6 +96,10 @@ local function sanitize(raw: any): Data
 	end
 	data.Record = Challenges.Sanitize(raw.Record)
 	data.TutorialSeen = raw.TutorialSeen == true
+	if typeof(raw.Referrals) == "number" and raw.Referrals == raw.Referrals then
+		data.Referrals = math.clamp(math.floor(raw.Referrals), 0, Referrals.MAX_REWARDED)
+	end
+	data.Referred = raw.Referred == true
 	local settings = if typeof(raw.Settings) == "table" then raw.Settings else {}
 	for _, setting in Keys.SETTINGS do
 		data.Settings[setting.name] = if settings[setting.name] == true then true else nil
@@ -175,6 +184,7 @@ function PlayerDataService.Save(player: Player): boolean
 					end
 				end
 			end
+			local oldCount = if typeof(old) == "table" and typeof(old.Referrals) == "number" then old.Referrals else 0
 			return {
 				Coins = data.Coins,
 				OwnedCosmetics = data.OwnedCosmetics,
@@ -182,6 +192,8 @@ function PlayerDataService.Save(player: Player): boolean
 				Record = data.Record,
 				TutorialSeen = data.TutorialSeen,
 				Settings = data.Settings,
+				Referrals = math.max(data.Referrals, oldCount), -- another server may have paid an invite meanwhile
+				Referred = data.Referred or (typeof(old) == "table" and old.Referred == true),
 				ProcessedReceipts = table.move(receipts, math.max(1, #receipts - MAX_RECEIPTS + 1), #receipts, 1, {}),
 			}
 		end)
@@ -266,6 +278,27 @@ end
 function PlayerDataService.Touch(player: Player)
 	if profiles[player] then
 		markDirty(player)
+	end
+end
+
+function PlayerDataService.GetReferrals(player: Player): number
+	local data = profiles[player]
+	return if data then data.Referrals else Referrals.MAX_REWARDED -- no data: pay nothing
+end
+
+function PlayerDataService.IsReferred(player: Player): boolean
+	local data = profiles[player]
+	return data == nil or data.Referred
+end
+
+-- Counts one paid invite: `invitee` can no longer be paid for, and `referrer` is one closer to the limit.
+function PlayerDataService.RecordReferral(invitee: Player, referrer: Player)
+	local invited, inviter = profiles[invitee], profiles[referrer]
+	if invited and inviter then
+		invited.Referred = true
+		inviter.Referrals = math.min(inviter.Referrals + 1, Referrals.MAX_REWARDED)
+		markDirty(invitee)
+		markDirty(referrer)
 	end
 end
 

@@ -47,6 +47,12 @@ jobs:
       - name: Save race test (Lune)
         run: lune run tests/save
 
+      - name: Invite reward rules test (Lune)
+        run: lune run tests/referrals
+
+      - name: Invite reward service test (Lune)
+        run: lune run tests/referralService
+
       - name: Lint Luau (Selene)
         run: selene src/
       - name: Verify Rojo build

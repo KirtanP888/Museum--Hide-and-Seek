@@ -229,3 +229,31 @@ assert(coroutine.status(retry) == "suspended" and stored.Coins == 60, "failed ex
 assert(coroutine.resume(retry))
 assert(coroutine.status(retry) == "dead" and stored.Coins == 70 and writeWarnings == 1)
 print("A transient failure on exit was retried")
+
+-- Invite rewards (T167): old saves have no counters, bad values are clamped, and a save never lowers what another
+-- server already counted.
+stored = {}
+player.Parent = Players
+added(player)
+assert(
+	not PlayerDataService.IsReferred(player) and PlayerDataService.GetReferrals(player) == 0,
+	"bad referral defaults"
+)
+removing(player)
+stored = { Referrals = 999, Referred = "yes" }
+added(player)
+assert(PlayerDataService.GetReferrals(player) == 5 and not PlayerDataService.IsReferred(player), "bad values loaded")
+removing(player)
+stored = { Referrals = 4 }
+added(player)
+assert(PlayerDataService.GetReferrals(player) == 4)
+stored.Referrals = 5 -- another server paid one meanwhile
+PlayerDataService.AddCoins(player, 1)
+removing(player)
+assert(stored.Referrals == 5, "a save lowered the referral count")
+added(player)
+PlayerDataService.RecordReferral(player, player)
+assert(PlayerDataService.IsReferred(player) and PlayerDataService.GetReferrals(player) == 5, "count passed the limit")
+removing(player)
+assert(stored.Referred == true and stored.Referrals == 5, "the paid invite was not saved")
+print("Invite counters load safely, never go down on save, and are saved")

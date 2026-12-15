@@ -13,6 +13,8 @@ local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SocialService = game:GetService("SocialService")
+local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local ChestCatalogue = require(ReplicatedStorage:WaitForChild("ChestCatalogue"))
@@ -74,6 +76,11 @@ local emoteButton = Theme.button(gui, "EMOTE", Theme.NAVY)
 emoteButton.Name = "EmoteButton"
 emoteButton.Size = UDim2.fromScale(0.09, 0.08)
 emoteButton.Visible = false
+-- INVITE opens Roblox's own friend list to invite to this server; ReferralService pays the Gems (T167)
+local inviteButton = Theme.button(gui, "INVITE", Color3.fromRGB(150, 104, 24))
+inviteButton.Name = "InviteButton"
+inviteButton.Size = UDim2.fromScale(0.09, 0.08)
+inviteButton.Visible = false
 -- One under the other, except on a phone, where the smallest button size leaves no room there above the movement stick:
 -- then side by side
 local function placeToggles()
@@ -81,6 +88,7 @@ local function placeToggles()
 	local width = toggle.AbsoluteSize.X + 8
 	questToggle.Position = if small then UDim2.new(0.012, width, 0.6, 0) else UDim2.fromScale(0.012, 0.7)
 	emoteButton.Position = if small then UDim2.new(0.012, width * 2, 0.6, 0) else UDim2.fromScale(0.012, 0.8)
+	inviteButton.Position = if small then UDim2.new(0.012, width * 3, 0.6, 0) else UDim2.fromScale(0.012, 0.5)
 end
 toggle:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeToggles)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeToggles)
@@ -205,7 +213,7 @@ local message = Theme.text(panel, {
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	player:SetAttribute("ShopOpen", panel.Visible)
 	if panel.Visible then
-		toggle.Visible, questToggle.Visible, emoteButton.Visible = false, false, false
+		toggle.Visible, questToggle.Visible, emoteButton.Visible, inviteButton.Visible = false, false, false, false
 	end
 end)
 
@@ -800,6 +808,7 @@ local function refresh()
 	toggle.Visible = allowed and not panel.Visible
 	questToggle.Visible = toggle.Visible
 	emoteButton.Visible = toggle.Visible
+	inviteButton.Visible = toggle.Visible
 	local ready = if allowed then getQuests().ready or 0 else 0
 	badge.Visible = ready > 0
 	badgeCount.Text = tostring(ready)
@@ -839,6 +848,29 @@ questToggle.Activated:Connect(function()
 end)
 emoteButton.Activated:Connect(function()
 	playEmote:FireServer()
+end)
+local function notify(title: string, text: string)
+	pcall(function()
+		StarterGui:SetCore("SendNotification", { Title = title, Text = text, Duration = 8 })
+	end)
+end
+inviteButton.Activated:Connect(function()
+	local ok, canInvite = pcall(function()
+		return SocialService:CanSendGameInviteAsync(player)
+	end)
+	if ok and canInvite then
+		pcall(function()
+			SocialService:PromptGameInvite(player)
+		end)
+	else
+		notify(
+			"Invite friends",
+			"Invites are not available for this account right now. Friends can still join you from your Roblox profile."
+		)
+	end
+end)
+ReplicatedStorage:WaitForChild("ReferralNotice").OnClientEvent:Connect(function(text: string)
+	notify("Friends bonus", text)
 end)
 close.Activated:Connect(function()
 	setOpen(false)

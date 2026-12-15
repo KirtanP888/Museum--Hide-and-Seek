@@ -25,6 +25,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `GuardPower` | RemoteEvent | client fires no args (guard, `InGame`, flashlight held); server to one Fast Alarm guard: `(marked: {Model}, seconds: number)` | `server/GuardPowers.luau` | `client/GuardPowerClient.client.luau` |
 | `IntroSkipVote` | RemoteEvent | client fires no args | `server/BreachService.luau` | `client/IntroCutscene.client.luau` |
 | `AfkNotice` | RemoteEvent | server fires `FireClient(player, text: string)` (idle warning, outside a round) | `server/AfkService.luau` | `client/AfkNotice.client.luau` |
+| `ReferralNotice` | RemoteEvent | server fires `FireClient(player, text: string)` once when an invite pays (to the inviter and to the invited player) | `server/ReferralService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `TutorialDone` | RemoteEvent | client fires no args once its tutorial is skipped or finished; the server only marks that player's own save | `server/PlayerDataService.luau` | `client/Tutorial.client.luau` |
 | `SetSetting` | RemoteEvent | client to server: `(name: string, on: boolean)`, `name` from `Keys.SETTINGS`; anything else is ignored; it only changes the sender's own save | `server/PlayerDataService.luau` | `client/HelpClient.client.luau` |
 | `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean, tag: string?)` (`tag` names a motion sensor) | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `client/Minimap.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
@@ -160,6 +161,8 @@ DataStore `PlayerData_v1`, key `User_<UserId>`, one entry per player, saved with
 | `ProcessedReceipts` | `{string}` | newest 200 Robux receipt ids (idempotency) |
 | `TutorialSeen` | boolean | missing in old saves, which reads as `false` |
 | `Settings` | `{[name: string]: true}` | the names in `Keys.SETTINGS` that are on; missing in old saves, which reads as all off |
+| `Referrals` | number, whole, 0 to `Referrals.MAX_REWARDED` (5) | invites that paid this player (T167); `sanitize` clamps it and a save keeps the higher of memory and the stored value, so another server's count is never lowered; missing in old saves, which reads as 0 |
+| `Referred` | boolean | this account's own join through an invite was paid (it pays once); missing in old saves, which reads as `false` |
 | `Record` | `Challenges.Record` = `{Wins, StarterQuestStep (1 to 4), StarterQuestProgress, DailyQuestDay (UTC "YYYY-MM-DD"), DailyQuests ({Id, Progress} x3), ClaimedDailyQuests}` | built by `shared/Challenges.luau` (`New`, `Sanitize`); T80 dropped the old `Day`, `Progress`, `Paid` (old saves load with the new defaults) |
 
 Removing or retyping a key needs a migration in `sanitize`, and a new entry here.
