@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Claude (Code, Ben's session) | 2026-12-15 17:50 | T169: run `build_lobby.luau` (Workspace.Lobby only; Museum untouched), Ben OK'd |
+| Roblox Studio (shared place) | — | — | — |
 | Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked

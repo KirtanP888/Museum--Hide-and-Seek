@@ -876,3 +876,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** yes (shared place): Rojo sync of `main`; run `studio/build_lobby.luau` (T169); then re-export the snapshot
 - **Left over:** Ben to listen to the music (T170); phone checks; the stale `rojo serve` on 34876 (pid 56214, not mine) is still running
+
+### 2026-12-15 18:00 · T169 lobby built in the shared place · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** ran `studio/build_lobby.luau` in the shared place (T169); saved as version 201. Studio lock released
+- **Files Changed:** none in the repo beyond docs. Place: `Workspace.Lobby` rebuilt (779 parts, 27 lights, one `LobbySpawn`); nothing else touched
+- **Contract Changes:** none
+- **Studio Sync Needed:** no for the lobby. Still behind `main`: the Rojo sync of the daily reward (T168), music (T170) and the blend meter (T156). Not published, snapshot not re-exported
+- **Left over:** phone frame rate, a 2-player round, snapshot re-export (needs Ben's OK). My temporary Rojo (port 34910) is stopped and disconnected; the old `rojo serve` on 34876 is not mine and still runs

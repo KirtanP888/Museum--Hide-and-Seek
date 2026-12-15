@@ -398,8 +398,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T169. Make the lobby grand, like a very fancy museum
 - **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
-- **Next:** Run `studio/build_lobby.luau` in the shared place (builder lock, say which unsaved work is there), play a 2-player round, check a phone, re-export the snapshot (needs Ben's OK).
-- **Notes:** Built and looked at in a local copy of the snapshot in Play mode (desktop). Not in the shared place yet.
+- **Next:** Check the lobby on a phone (frame rate) and in a 2-player round; re-export the snapshot (needs Ben's OK). Built in the shared place and saved (v201, 12-15).
 - Details: [docs/tasks/T169.md](docs/tasks/T169.md)
 
 ### T170. Change the music: not horror, fun to hear again and again
