@@ -311,7 +311,68 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Handoff:** See [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) before claiming. Pending implementation after T142.
 - Details: [docs/tasks/T147.md](docs/tasks/T147.md)
 
+### T148. Wall blend works from any direction, not only with your back to the wall
+- **Status:** OPEN · **Owner:** none
+- **Next:** Find the check that requires the thief's back to the wall and remove the facing condition. Keep the dista…
+- Details: [docs/tasks/T148.md](docs/tasks/T148.md)
+
+### T149. Intro: put something behind the paintings so it is not a black wall
+- **Status:** OPEN · **Owner:** none
+- **Next:** Find the painting or hole in the intro and what is behind it.…
+- Details: [docs/tasks/T149.md](docs/tasks/T149.md)
+
+### T150. Improve the lobby
+- **Status:** OPEN · **Owner:** none
+- **Next:** Walk the lobby on desktop and phone and list what is weak: empty space, flat lighting, unclear signs, no …
+- Details: [docs/tasks/T150.md](docs/tasks/T150.md)
+
+### T151. Rain sound: quieter and muffled
+- **Status:** OPEN · **Owner:** none
+- **Next:** Lower the rain volume a lot (start at about 40% of today's 0.25) and add a muffled feel: a `SoundService`…
+- Details: [docs/tasks/T151.md](docs/tasks/T151.md)
+
+### T152. Quiet background music
+- **Status:** OPEN · **Owner:** none
+- **Next:** Pick a quiet, loopable track licensed for Roblox (Creator Store audio). Do not use a track you cannot ver…
+- Details: [docs/tasks/T152.md](docs/tasks/T152.md)
+
+### T153. Glass-breaking sound when someone steals an item
+- **Status:** OPEN · **Owner:** none
+- **Next:** Add a glass-and-vase-break sound to the bank (a verified Roblox audio id, or ask Kirtan for one).…
+- Details: [docs/tasks/T153.md](docs/tasks/T153.md)
+
+### T154. Thief heartbeat: only when a guard is close, faster the closer
+- **Status:** OPEN · **Owner:** none
+- **Next:** Thieves only (never guards, never spectators). It starts when a guard is within a set range (one constant…
+- Details: [docs/tasks/T154.md](docs/tasks/T154.md)
+
+### T155. More good loot on the second floor
+- **Status:** OPEN · **Owner:** none · **Depends on:** T147
+- **Next:** Count the loot on each floor today and its value share.…
+- Details: [docs/tasks/T155.md](docs/tasks/T155.md)
+
+### T156. Make the UI look better
+- **Status:** OPEN · **Owner:** none
+- **Next:** Ask Kirtan for the supplementary video, or reference it, before any UI work…
+- Details: [docs/tasks/T156.md](docs/tasks/T156.md)
+
+### T157. Special flashlights: make them look better
+- **Status:** OPEN · **Owner:** none
+- **Next:** List the special flashlights and how each looks today (model, beam colour, light, particles).…
+- Details: [docs/tasks/T157.md](docs/tasks/T157.md)
+
+### T158. How to play: replace the massive block with a short, readable guide
+- **Status:** OPEN · **Owner:** none · **Depends on:** T145, T148
+- **Next:** Cut it to the essentials for each role: goal, three or four controls, one tip. About 5 short lines per ro…
+- Details: [docs/tasks/T158.md](docs/tasks/T158.md)
+
+### T159. More cosmetics, including some only buyable with Robux
+- **Status:** OPEN · **Owner:** none
+- **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
+- Details: [docs/tasks/T159.md](docs/tasks/T159.md)
+
 ## Notes and follow-ups
+- 2026-12-14, Kirtan's Claude · Two asks from Kirtan are already covered: "everyone returns to the lobby as soon as the game ends" is T142 (Cbas Codex), and the "caught by..." moment for thieves is T143. Kirtan wants T143's thief side to be an **animation** (not only text); Cbas Codex, please check it covers that or add it. T148 to T159 are new.
 
 - 2026-12-14, Ben’s Codex · T142–147 released for handoff. Reclaim files and Studio before syncing draft #104. Existing owners elsewhere remain in place. T141 supersedes older release blockers.
 
