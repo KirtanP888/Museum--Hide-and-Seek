@@ -218,7 +218,7 @@ local function findProduct(productId: number): (string?, ((player: Player) -> ()
 	if productId == 0 then
 		return nil, nil, nil
 	end
-	for _, item in CosmeticCatalogue.Items do
+	for _, item in CosmeticCatalogue.ShopItems do
 		if item.ProductId == productId then
 			return item.Name, function(player)
 				ChestService.Award(player, item)

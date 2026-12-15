@@ -113,7 +113,8 @@ local panel = Ui.create("Frame", {
 	Visible = false,
 	Parent = gui,
 })
-Theme.rule(panel, 3)
+Theme.rule(panel, 2)
+Ui.create("UICorner", { CornerRadius = UDim.new(0.03, 0), Parent = panel })
 Ui.create("UISizeConstraint", { MaxSize = Vector2.new(980, 640), Parent = panel })
 
 local header = Ui.create("Frame", {
@@ -122,10 +123,17 @@ local header = Ui.create("Frame", {
 	BorderSizePixel = 0,
 	Parent = panel,
 })
+Ui.create("UICorner", { CornerRadius = UDim.new(0.16, 0), Parent = header })
+Ui.create("UIGradient", {
+	Color = ColorSequence.new(Color3.fromRGB(30, 113, 163), Theme.FELT_DARK),
+	Rotation = 12,
+	Parent = header,
+})
+header.BackgroundColor3 = Color3.new(1, 1, 1)
 Theme.text(header, {
 	Position = UDim2.fromOffset(12, 8),
 	Size = UDim2.new(0.45, -12, 1, -16),
-	Text = "THE GIFT SHOP",
+	Text = "◆  GIFT SHOP",
 	FontFace = Theme.TITLE,
 	TextColor3 = Theme.BRASS,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -138,7 +146,7 @@ local balance = Theme.text(header, {
 	TextXAlignment = Enum.TextXAlignment.Right,
 	MaxTextSize = 24,
 })
-local close = Theme.button(header, "X", Theme.STONE)
+local close = Theme.button(header, "X", Theme.OXBLOOD)
 close.AnchorPoint = Vector2.new(1, 0.5)
 close.Position = UDim2.new(1, -6, 0.5, 0)
 close.Size = UDim2.fromOffset(64, 44)
@@ -196,6 +204,9 @@ local message = Theme.text(panel, {
 
 panel:GetPropertyChangedSignal("Visible"):Connect(function()
 	player:SetAttribute("ShopOpen", panel.Visible)
+	if panel.Visible then
+		toggle.Visible, questToggle.Visible, emoteButton.Visible = false, false, false
+	end
 end)
 
 -- State ----------------------------------------------------------------------------------------------------------
@@ -218,7 +229,7 @@ local function getOwned(): { [string]: boolean }
 			end
 		end
 	end
-	for _, item in CosmeticCatalogue.Items do
+	for _, item in CosmeticCatalogue.ShopItems do
 		if item.Default then
 			owned[item.Id] = true
 		end
@@ -297,7 +308,7 @@ local function tabTitle(value: string)
 end
 
 -- A grid of cards `height` tall. Returns a function that adds one and gives back its card.
-local function grid(height: number): () -> Frame
+local function grid(height: number, featured: boolean?): () -> Frame
 	local holder = Ui.create("Frame", {
 		LayoutOrder = nextOrder(),
 		Size = UDim2.fromScale(1, 0),
@@ -308,7 +319,12 @@ local function grid(height: number): () -> Frame
 	local width = math.max(content.AbsoluteSize.X - 16, 200)
 	-- A card is never taller than what shows, so its buttons are not below the fold
 	height = math.min(height, math.max(content.AbsoluteSize.Y - 12, 200))
-	local columns = math.clamp(width // 160, 2, 5)
+	local columns = math.clamp(width // 160, if width < 270 then 1 else 2, 5)
+	if featured and columns > 1 then
+		-- The four featured pieces fit in one row or two complete pairs.
+		columns = if width >= 520 then 4 else 2
+		height = math.min(height, math.max(content.AbsoluteSize.Y - 16, 192))
+	end
 	Ui.create("UIGridLayout", {
 		CellSize = UDim2.fromOffset((width - (columns - 1) * 10) // columns, height),
 		CellPadding = UDim2.fromOffset(10, 10),
@@ -325,7 +341,14 @@ local function grid(height: number): () -> Frame
 end
 
 -- The picture, name and line under it that every card starts with; `foot` pixels are left below for buttons.
-local function face(card: Frame, preview: ViewportFrame, title: string, line: string, color: Color3?, foot: number)
+local function face(
+	card: Frame,
+	preview: ViewportFrame,
+	title: string,
+	line: string,
+	color: Color3?,
+	foot: number
+): TextLabel
 	preview.Position = UDim2.fromOffset(6, 6)
 	preview.Size = UDim2.new(1, -12, 1, -(foot + 56))
 	preview.Parent = card
@@ -337,7 +360,7 @@ local function face(card: Frame, preview: ViewportFrame, title: string, line: st
 		TextColor3 = Theme.INK,
 		MaxTextSize = 17,
 	})
-	Theme.text(card, {
+	return Theme.text(card, {
 		Position = UDim2.new(0, 6, 1, -(foot + 25)),
 		Size = UDim2.new(1, -12, 0, 20),
 		Text = line,
@@ -372,10 +395,21 @@ local function itemCard(add: () -> Frame, item: CosmeticCatalogue.Item, owned: {
 	local card = add()
 	local rarity = CosmeticCatalogue.Rarity(item.Rarity)
 	local line = if rarity then rarity.Name else item.Description
+	local robuxOnly = item.Price == 0 and item.ProductId ~= nil
 	if item.EndsAt then
 		line = `{line} · {timeLeft(item.EndsAt)}`
 	end
-	face(card, Previews.Item(item), item.Name, line, if rarity then rarity.Color else nil, 56)
+	local label = face(card, Previews.Item(item), item.Name, line, if rarity then rarity.Color else nil, 56)
+	if robuxOnly then
+		-- Keep the badge out of the 3D preview, including on compact cards.
+		label.Name = "RobuxOnly"
+		label.Text = if compact() then "ROBUX ONLY" else ` {line} · ROBUX ONLY `
+		label.FontFace = Theme.TITLE
+		label.TextColor3 = Theme.CREAM
+		label.BackgroundTransparency = 0
+		label.BackgroundColor3 = Theme.NAVY
+		Instance.new("UICorner", label).CornerRadius = UDim.new(0.3, 0)
+	end
 	if player:GetAttribute(`Equipped{item.Category}`) == item.Id then
 		action(card, "Equipped", Theme.BOTTLE)
 	elseif owned[item.Id] then
@@ -384,6 +418,8 @@ local function itemCard(add: () -> Frame, item: CosmeticCatalogue.Item, owned: {
 		end)
 	elseif not CosmeticCatalogue.IsOpen(item, workspace:GetServerTimeNow()) then
 		action(card, "Locked", Theme.STONE)
+	elseif robuxOnly and item.ProductId == 0 then
+		action(card, "Off sale", Theme.STONE)
 	elseif item.Price <= 0 then
 		robuxAction(card, item.ProductId)
 	elseif item.VipOnly and not player:GetAttribute("HasVIP") then
@@ -391,7 +427,7 @@ local function itemCard(add: () -> Frame, item: CosmeticCatalogue.Item, owned: {
 			say("This item needs the VIP pass (Passes & Gems tab)")
 		end)
 	else
-		action(card, `{GEM} {item.Price}`, Theme.OXBLOOD, function()
+		action(card, `{GEM} {item.Price}`, Theme.BOTTLE, function()
 			request(buy, item.Id)
 		end)
 	end
@@ -507,15 +543,22 @@ end
 local function featuredTab()
 	local owned = getOwned()
 	local now = workspace:GetServerTimeNow()
-	tabTitle("Bundles and offers")
-	local add = grid(262)
+	tabTitle("After hours")
+	local add = grid(262, true)
 	for _, bundle in CosmeticCatalogue.Bundles do
 		if CosmeticCatalogue.IsOpen(bundle, now) then
 			bundleCard(add, bundle, owned)
 		end
 	end
+	-- Pair the bundle with this collection on wide and narrow screens.
+	for _, id in { "StudioBeret", "SeaGlass", "KilnGlow" } do
+		local piece = CosmeticCatalogue.Get(id)
+		if piece and CosmeticCatalogue.IsOpen(piece, now) then
+			itemCard(add, piece, owned)
+		end
+	end
 	local limited = {}
-	for _, item in CosmeticCatalogue.Items do
+	for _, item in CosmeticCatalogue.ShopItems do
 		if item.EndsAt and CosmeticCatalogue.IsOpen(item, now) then
 			table.insert(limited, item)
 		end
@@ -528,8 +571,8 @@ local function featuredTab()
 		end
 	end
 	heading("The finest pieces")
-	local best = grid(214)
-	for _, item in CosmeticCatalogue.Items do
+	local best = grid(214, true)
+	for _, item in CosmeticCatalogue.ShopItems do
 		if item.Rarity == "Legendary" and CosmeticCatalogue.IsOpen(item, now) then
 			itemCard(best, item, owned)
 		end
@@ -728,7 +771,7 @@ function render()
 			note("Lobby wear: it comes off when a round starts.")
 		end
 		local add = grid(214)
-		for _, item in CosmeticCatalogue.Items do
+		for _, item in CosmeticCatalogue.ShopItems do
 			if item.Category == category then
 				itemCard(add, item, owned)
 			end
@@ -754,9 +797,9 @@ end
 
 local function refresh()
 	local allowed = canShop()
-	toggle.Visible = allowed
-	questToggle.Visible = allowed
-	emoteButton.Visible = allowed
+	toggle.Visible = allowed and not panel.Visible
+	questToggle.Visible = toggle.Visible
+	emoteButton.Visible = toggle.Visible
 	local ready = if allowed then getQuests().ready or 0 else 0
 	badge.Visible = ready > 0
 	badgeCount.Text = tostring(ready)
@@ -770,6 +813,9 @@ end
 
 local function setOpen(openIt: boolean, openTab: number?)
 	panel.Visible = openIt and canShop()
+	if not panel.Visible then
+		refresh()
+	end
 	tab = if panel.Visible and openTab then openTab else tab
 	if panel.Visible then
 		say("")
