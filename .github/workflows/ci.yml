@@ -41,6 +41,9 @@ jobs:
       - name: Flashlight hold test (Lune)
         run: lune run tests/beamHold
 
+      - name: Dropped loot test (Lune)
+        run: lune run tests/drop
+
       - name: Save race test (Lune)
         run: lune run tests/save
 
