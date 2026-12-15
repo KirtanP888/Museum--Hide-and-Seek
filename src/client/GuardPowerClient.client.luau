@@ -33,6 +33,10 @@ button.TextSize = 15
 button.TextWrapped = true
 button.Parent = gui
 Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+local fit = Instance.new("UITextSizeConstraint") -- only bites when TextScaled is on (touch)
+fit.MaxTextSize = 15
+fit.MinTextSize = 8
+fit.Parent = button
 
 local function secondsUntil(at: any): number
 	return math.ceil((at or 0) - workspace:GetServerTimeNow())
@@ -61,13 +65,17 @@ local function update()
 	input.Enabled = gui.Enabled
 	if gui.Enabled then
 		button.Text = caption()
-		-- Beside the accuse button (AccuseClient): above it is the minimap on a short screen.
-		-- On a touch screen it sits 8 px past the accuse button's 150 px: 348 px from the right on a phone, 414 on a tablet.
+		-- On a touch screen it is the upper of the two guard buttons, 56 px above the accuse button in the same column
+		-- (see AccuseClient for the layout); the text shrinks to fit the narrow landscape button.
 		local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
-		local right = if math.min(viewport.X, viewport.Y) <= 500 then 348 else 414
-		button.Position = if Keys.Device() == "Touch"
-			then UDim2.new(1, -right, 1, -116)
-			else UDim2.new(1, -174, 1, -150)
+		local phone = math.min(viewport.X, viewport.Y) <= 500
+		local landscape = viewport.X > viewport.Y
+		local touch = Keys.Device() == "Touch"
+		local right = if landscape then (if phone then 190 else 256) else 16
+		local bottom = if landscape then 126 else (if phone then 176 else 228)
+		button.Size = UDim2.fromOffset(if not touch then 150 elseif landscape then 80 else 110, 44)
+		button.TextScaled = touch
+		button.Position = if touch then UDim2.new(1, -right, 1, -bottom) else UDim2.new(1, -174, 1, -150)
 	end
 end
 

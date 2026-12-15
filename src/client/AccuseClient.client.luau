@@ -57,14 +57,20 @@ local function update()
 			).KeyCode.Name}]`
 		button.Text = `ACCUSE{hint}\n{left} left`
 		button.TextTransparency = if left == 0 then 0.5 else 0
-		-- On a phone the usual place is under the minimap: move beside the touch RUN button (TouchControls), and above
-		-- Roblox's tool slots, which reach about 105 px up from the bottom and were covering both guard buttons.
-		-- The RUN button sits 124 px from the right edge on a phone and 190 px on a tablet (TouchControls), 66 px wide step.
+		-- On a touch screen the guard buttons (this one and GuardPowerClient) stay at the screen edges, never across the middle.
+		-- Landscape: the free column beside the RUN button (TouchControls), this one on its bottom row, the power above it;
+		-- the minimap above keeps clear of that. Portrait: a column on the right edge, above Roblox's jump button, which is
+		-- bigger on a tablet. The answer stands to the left of this button.
 		local touch = keys == Enum.PreferredInput.Touch
 		local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
-		local right = if math.min(viewport.X, viewport.Y) <= 500 then 190 else 256
-		button.Position = if touch then UDim2.new(1, -right, 1, -116) else UDim2.new(1, -16, 1, -150)
-		answer.Position = if touch then UDim2.new(1, -right, 1, -172) else UDim2.new(1, -16, 1, -202)
+		local phone = math.min(viewport.X, viewport.Y) <= 500
+		local landscape = viewport.X > viewport.Y
+		local right = if landscape then (if phone then 190 else 256) else 16
+		local bottom = if landscape then 70 else (if phone then 124 else 176)
+		local width = if not touch then 150 elseif landscape then 80 else 110
+		button.Size = UDim2.fromOffset(width, 44)
+		button.Position = if touch then UDim2.new(1, -right, 1, -bottom) else UDim2.new(1, -16, 1, -150)
+		answer.Position = if touch then UDim2.new(1, -right - width - 8, 1, -bottom) else UDim2.new(1, -16, 1, -202)
 	end
 end
 
