@@ -269,44 +269,105 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Notes:** [PR #103](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/103) merged. Published v162 privately. Nine offers on sale at approved prices, four badges connected. See T141 for test scope.
 
 ### T142. Players stuck in the game after a round: send everyone back to the lobby
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- **Next:** Reproduce it in a two-client round: find which end paths leave players behind (win, time out, last thief caugh…
-- Locks: docs/tasks/T142.md, src/server/RoundManager.luau, graphify-out/, docs/CONTRACTS.md · since 2026-12-14 16:50 (Ben's Codex)
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Two players returned to the lobby after catches, quota wins, timeout and guard departure. Tested practice and failed reloads. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T142.md](docs/tasks/T142.md)
 
 ### T143. Catch and caught moment: a message or animation says who you caught or who caught you
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- **Next:** When a guard catches a thief, fire one server-to-client event to the guard and the caught thief (and a quieter…
-- Locks: docs/tasks/T143.md, src/client/CatchNotice.client.luau, src/shared/CatchNotice.model.json, src/server/AccuseService.luau · since 2026-12-14 16:50 (Ben's Codex)
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Both roles saw one animated notice with the correct names. Tested flashlight, statue accusation, practice guard and phone. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T143.md](docs/tasks/T143.md)
 
 ### T144. Guards: a slightly darker look
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- **Next:** Apply a client-only change for guards: slightly lower ambient and exposure, or a mild ColorCorrection and vign…
-- Locks: docs/tasks/T144.md, src/shared/LightingConfig.luau · since 2026-12-14 16:50 (Ben's Codex)
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Role swap and lobby exposure verified on desktop and simulated phone. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T144.md](docs/tasks/T144.md)
 
 ### T145. Guards have no stamina
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex · **Depends on:** T146
-- **Next:** Find where guards use stamina (sprint drain, any bar) and remove it for the guard role only: no drain, no bar,…
-- Locks: docs/tasks/T145.md, src/shared/ThiefController.luau, src/client/HelpClient.client.luau · since 2026-12-14 16:50 (Ben's Codex)
+- **Status:** DONE · **Owner:** Cbas Codex · **Depends on:** T146
+- **Result:** Guard sprint stayed at 25.6 with full stamina. Thieves tired and recovered. Keyboard and simulated touch passed. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T145.md](docs/tasks/T145.md)
 
 ### T146. Remove the special sprint animations
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex
-- **Next:** Find every sprint-only animation, effect and sound hook and remove them. Sprinting uses the normal run animati…
-- Locks: docs/tasks/T146.md · since 2026-12-14 16:50 (Ben's Codex)
+- **Status:** DONE · **Owner:** Cbas Codex
+- **Result:** Checked both roles in Studio. Sprint used the ordinary run tracks with no separate sound or animation hook. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T146.md](docs/tasks/T146.md)
 
 ### T147. Special round: a 1 in 10 chance, one item worth the whole quota, shown on the map to everyone
-- **Status:** IN PROGRESS · **Owner:** Ben's Codex · **Depends on:** T142
-- **Next:** At round start roll 1 in 10 for a special round (server only, one constant for the chance). Test hook: a Works…
-- Locks: docs/tasks/T147.md · since 2026-12-14 16:50 (Ben's Codex)
+- **Status:** DONE · **Owner:** Cbas Codex · **Depends on:** T142
+- **Result:** Both maps tracked the Midnight Crown. Extraction, stand return and a $3,300 ordinary win after crown loss passed. [Draft #104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104) tested at 7ced016, awaiting review.
 - Details: [docs/tasks/T147.md](docs/tasks/T147.md)
 
-## Notes and follow-ups
+### T148. Wall blend works from any direction, not only with your back to the wall
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done: a wall blend works facing any way (two-client test, local copy).
+- Details: [docs/tasks/T148.md](docs/tasks/T148.md)
 
-- 2026-12-14, Ben’s Codex · T142–146 share RoundManager, ThiefController, contracts and graph reservations. Existing owners remain in place. T141 supersedes older release blockers.
+### T149. Intro: put something behind the paintings so it is not a black wall
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done: a lit passage now stands behind the swinging canvas, in the intro and the round.
+- Details: [docs/tasks/T149.md](docs/tasks/T149.md)
+
+### T150. Improve the lobby
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session)
+- **Next:** Merged. Left: run `studio/build_lobby.luau` in the shared place and re-export the snapshot. Waits for Cbas Codex's Studio lock (21:31 on 12-14). The same session should Rojo-sync T148–T157.
+- Details: [docs/tasks/T150.md](docs/tasks/T150.md)
+
+### T151. Rain sound: quieter and muffled
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done; Kirtan can tune the volume and filter constants.
+- Details: [docs/tasks/T151.md](docs/tasks/T151.md)
+
+### T152. Quiet background music
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done; worth a listen.
+- Details: [docs/tasks/T152.md](docs/tasks/T152.md)
+
+### T153. Glass-breaking sound when someone steals an item
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done.
+- Details: [docs/tasks/T153.md](docs/tasks/T153.md)
+
+### T154. Thief heartbeat: only when a guard is close, faster the closer
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Done.
+- Details: [docs/tasks/T154.md](docs/tasks/T154.md)
+
+### T155. More good loot on the second floor
+- **Status:** BLOCKED · **Owner:** Claude (Code, Ben's session) · **Depends on:** T147
+- **Next:** Built and tested on top of #104. Waits for #104 to merge; then point [#110](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/110) at `main` and merge it.
+- Details: [docs/tasks/T155.md](docs/tasks/T155.md)
+
+### T156. Make the UI look better
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex
+- Locks: src/gui/LobbyShop/Theme.luau, docs/tasks/T156.md · since 2026-12-14 21:46 (Cbas Codex)
+- **Notes:** First screens are the gift shop and guide menus alongside my T158/T159 locks. Reference found in Project 2, screen recording Dec 13 at 11:28:51, 0–3s and 8–10s. Bold titles, strong color and clear buttons. No changes to the map or purchase flow.
+- **Next:** Compare desktop and phone views, then get Kirtan’s feedback on the style before the remaining screens.
+- Details: [docs/tasks/T156.md](docs/tasks/T156.md)
+
+### T157. Special flashlights: make them look better
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Next:** Built and merged. Left: the shared place needs a Rojo sync.
+- Details: [docs/tasks/T157.md](docs/tasks/T157.md)
+
+### T158. How to play: replace the massive block with a short, readable guide
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex · **Depends on:** T145, T148
+- Locks: src/client/HelpClient.client.luau, src/client/Tutorial.client.luau, docs/tasks/T158.md, docs/HANDOFF.md, graphify-out/ · since 2026-12-14 21:31 (Cbas Codex)
+- **Next:** Cut it to the essentials for each role: goal, three or four controls, one tip. About 5 short lines per ro…
+- Details: [docs/tasks/T158.md](docs/tasks/T158.md)
+
+### T159. More cosmetics, including some only buyable with Robux
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex
+- Locks: src/shared/CosmeticCatalogue.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Previews.luau, src/server/MonetizationService.luau, tests/receipts.luau, tests/catalogue.luau, docs/tasks/T159.md · since 2026-12-14 21:31 (Cbas Codex)
+- **Notes:** Code only per Sebastian. No products or purchases. Studio buffers match saved source for the target scripts. HelpClient has our #104 version. Sync only these drafts, preserve the rest of the place.
+- **Next:** Add a good batch of new cosmetics across the existing categories (for example outfits, trails, flashlight…
+- Details: [docs/tasks/T159.md](docs/tasks/T159.md)
+
+## Notes and follow-ups
+- 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
+- 2026-12-14, Kirtan's Claude · Two asks from Kirtan are already covered: "everyone returns to the lobby as soon as the game ends" is T142 (Cbas Codex), and the "caught by..." moment for thieves is T143. Kirtan wants T143's thief side to be an **animation** (not only text); Cbas Codex, please check it covers that or add it. T148 to T159 are new.
+
+- 2026-12-14, Ben’s Codex · T142–147 released for handoff. Reclaim files and Studio before syncing draft #104. Existing owners elsewhere remain in place. T141 supersedes older release blockers.
 
 - 2026-12-14, Ben's Codex · [T140 playtest results and remaining owner checks](docs/tasks/T140.md#checks-still-with-the-owners). The zero-cover wall check already returns a warning before blending. The map caption now fits within the phone map's width. The editor holds unpublished branch scripts, disconnected from Rojo. T67 place-only work is untouched.
 

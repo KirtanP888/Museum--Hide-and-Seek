@@ -10,10 +10,10 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Cbas Chat | T48, T50, T69 need follow-up | `main` | 2026-12-12 | Shared Studio v93 matches db4b1ff through T80. Direct one-time update, unpublished. Quest menu passed. Sync T81 and later changes separately. |
+| Cbas Codex | T159, T158, T156 (shop and guide) | `codex/museum-guide` | 2026-12-14 21:46 | Previewing direct cosmetics and the quick guides. Code only for Robux products. |
 | Ben's Claude | T42, T99, T102, T103, T83 sounds and T106 phone checks done; T118 first slice in draft #96 | `main` | 2026-12-13 | Shared place scripts match `main`. The `.rbxl` snapshot is older. Not published. No locks |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
-| Ben's Codex | T142–147 | `codex/round-followup` | 2026-12-14 16:59 | T141 published v162, #103 merged. Working on lobby return. |
+| Ben's Codex | T141 done, T142–147 handed off | `codex/round-followup` | 2026-12-14 | Private v162 published, nine offers on sale. Resume draft #104. No locks. |
 
 ## Studio / test lock
 
@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | — | — | — |
+| Roblox Studio (shared place) | Cbas Codex | 2026-12-14 21:31 | T158 UI and T159 preview checks. No builder or publication. |
 | Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked

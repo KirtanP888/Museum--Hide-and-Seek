@@ -611,3 +611,19 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** No for #103. Tests ended. Shared editor disconnected from Rojo. Studio and builder released.
 - **Left over:** T142–147 follow separately. Verify real devices, awards and larger sessions. No paid test without spending approval.
+
+## 2026-12-14 · T142–147 · resume draft [#104](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/104)
+
+- **Task:** Continue `codex/round-followup` at ddcbb68. Merge current main into the branch after claiming. No Studio or builder lock held. Leave the released v162 snapshot intact until new changes are verified.
+- **Files Changed:** RoundManager, AccuseService, CatchNotice, LightingConfig, ThiefController, HelpClient, contracts, task notes and graph. All 11 local suites, Selene, StyLua and Rojo passed.
+- **Contract Changes:** CatchNotice event and guard stamina fixed at 100. See docs/CONTRACTS.md on the branch.
+- **Studio Sync Needed:** Yes. Claim Studio and files first. Reconnect studio.project.json localhost:34876 to 92148171243348. Verify new remote and scripts. No rebuild. Test lobby returns, catch names on both screens, guard sprint and exposure, phone and swapped roles. See individual cards on branch. No special sprint animation found in source, inspect Studio-only tracks.
+- **Left over:** T147 not implemented. Start in MuseumSetup.placeLoot and Loot.plan, preserve ordinary available quota after special loss, wire ArtifactService drops, both minimaps, forced test and roll distribution test. Four-window cap permits editor plus server and two clients. Real hardware and paid checks remain separate.
+
+### 2026-12-14 21:40 · T148–T155, T157 · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** T148, T149, T151–T154, T157 DONE; T150 and T155 BLOCKED (see TASKS.md)
+- **Files Changed:** see PRs 105–109 (merged) and 110 (open, stacked on 104). New: `src/shared/FlashlightSkin.luau`, `src/client/MusicClient.client.luau`
+- **Contract Changes:** new setting attribute `MusicOff`; see docs/CONTRACTS.md
+- **Studio Sync Needed:** yes: Rojo sync, run `studio/build_lobby.luau`, re-export. I did not touch the shared place
+- **Left over:** T156 needs Kirtan's video. Audio not listened to, frame rates not measured, no real phone. `graphify update` not run (not installed here)

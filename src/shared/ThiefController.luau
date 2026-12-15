@@ -1,8 +1,8 @@
 --!strict
 -- Blend Mode and sprinting, which share one stamina pool. A thief blends in two ways ("BlendMode"):
---   Wall: the Blend ability (the Camouflage key), always available. The body takes on the look of the wall beside it; a
---     plain wall hides well, a busy or mixed one badly ("BlendCap" is the best score it allows). With nothing close
---     enough to blend into it does not start, and "BlendMessage" says so.
+--   Wall: the Blend ability (the Camouflage key), always available. The body takes on the look of the wall beside it,
+--     whichever way the thief faces; a plain wall hides well, a busy or mixed one badly ("BlendCap" is the best score it
+--     allows). With nothing close enough to blend into it does not start, and "BlendMessage" says so.
 --   Takeover: in the place of any figure or statue (the V prompt on every blend prop). The figure is hidden, whole, until
 --     the thief leaves it, and the thief faces its way. A statue with a known pose (`Poses`) also needs that pose: a wrong
 --     one caps the score low enough for a flashlight to catch them. Any other figure (a samurai, an astronaut...) takes any pose.
@@ -360,7 +360,7 @@ local function getFacing(prop: BasePart): Vector3
 	return (prop.CFrame * CFrame.Angles(0, math.rad(prop:GetAttribute("Facing") or 0), 0)).LookVector
 end
 
--- Looks at the wall behind or beside the thief: the way out of it, the look to take on, and the best score it allows.
+-- Looks at the wall nearest the thief, on any side: the way out of it, the look to take on, and the best score it allows.
 -- Nil when no wall is close enough.
 local function readWall(
 	character: Model,
@@ -440,7 +440,7 @@ local function readWall(
 		math.clamp(cap, 0, WALL_BEST)
 end
 
--- Blends into the wall behind or beside the thief. They should turn their back to it.
+-- Blends into the nearest wall around the thief, whichever way they face.
 local function startWallBlend(player: Player)
 	local character, _, root = getReadyBody(player)
 	if not (character and root) then
@@ -624,7 +624,8 @@ local function getMisalignment(pose: ActivePose): number
 end
 
 local function updateBlend(player: Player, pose: ActivePose, deltaTime: number)
-	local misalignment = getMisalignment(pose)
+	-- A wall blend looks the same facing any way; only a figure's place has a way to face.
+	local misalignment = if pose.mode == "Wall" then 0 else getMisalignment(pose)
 	local aligned = misalignment <= ALIGN_TOLERANCE
 	local rate = if aligned then ALIGNED_GAIN else -MISALIGNED_LOSS - MISALIGNED_LOSS_FACTOR * misalignment / 180
 	local cap = pose.cap
