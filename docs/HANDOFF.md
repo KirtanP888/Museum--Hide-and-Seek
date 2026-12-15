@@ -740,3 +740,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** yes: Rojo sync for CameraController. Not in the shared place
 - **Left over:** tab switching and a real museum feed not exercised, phone look, Kirtan's style review. BlendScore and ChestOpening not looked at
 
+### 2026-12-15 13:47 · Studio sync of #119 attempted · Claude (Code, Ben's session)
+- **Agent:** Claude (Code, Ben's session)
+- **Task:** tried to sync the guard tablet (#119) into the shared place; Rojo refused: "user 'Tibbyrascal8' is already syncing"
+- **Files Changed:** none. The place still has the older GuardTablet.CameraController
+- **Contract Changes:** none
+- **Studio Sync Needed:** yes: Rojo sync for GuardTablet.CameraController once Tibbyrascal8 disconnects Rojo. Studio lock released
+- **Left over:** Tibbyrascal8 is in the Team Create session and holds the Rojo sync; nothing in the place was changed
+
