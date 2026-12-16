@@ -994,3 +994,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** `ClaimQuest` accepts weekly ids; attribute `Quests` JSON gains `weekly` and `weekEnds`; saved `Record` keys `WeeklyQuestWeek`, `WeeklyProgress`, `ClaimedWeeklyQuests`, `WeeklyDays` (docs/CONTRACTS.md updated)
 - **Studio Sync Needed:** no. Place scripts matched `main` (2212078) when checked; Rojo server stopped (disconnect the plugin if its panel still shows connected). Not published, snapshot not re-exported
 - **Left over:** T167 needs a real invite between two accounts; T168 next-day claim only unit-tested; T169/T170 need a human to look and listen; weekly screen on a phone-sized view and the weekly chest animation unseen; T178 statue test used forced attributes; the vote and `Tutorial` screens are not gated by `inLobby`
+
+### 2026-12-15 21:20 · T180, T181 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T180 (music 25 percent quieter) and T181 (3 s thief head start with a guard countdown) DONE
+- **Files Changed:** src/shared/{SoundBank,RoundRules,ThiefController}.luau, src/server/{RoundManager,FlashlightService,AccuseService,GuardPowers}.luau, src/client/HeadStartClient.client.luau (new), tests/rules.luau, docs/CONTRACTS.md, TASKS.md, docs/tasks/
+- **Contract Changes:** workspace attribute `GuardsHeldUntil` added (docs/CONTRACTS.md)
+- **Studio Sync Needed:** no. The seven scripts were patched into the shared place by `execute_luau` (lengths match the repo) and `HeadStartClient` was created in StarterPlayerScripts; saved as place version 216, not published. Test windows closed, no Rojo
+- **Left over:** music not judged by ear; a catch, accuse or power during the hold not tried; phone-sized countdown not seen

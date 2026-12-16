@@ -10,6 +10,14 @@ function RoundRules.CountGuards(playerCount: number, spawnCount: number): number
 	return math.min(math.ceil(playerCount / PLAYERS_PER_GUARD), playerCount - 1, spawnCount)
 end
 
+-- Seconds the thieves move alone when a round starts: the guards stand still while the screen counts down (T181).
+RoundRules.HEAD_START = 3
+
+-- Whether the guards are still held at `now`, given the workspace's "GuardsHeldUntil" server time (nil when not held).
+function RoundRules.GuardsHeld(heldUntil: any, now: number): boolean
+	return typeof(heldUntil) == "number" and now < heldUntil
+end
+
 export type State = {
 	HadGuards: boolean, -- a human guard started the round
 	Practice: boolean, -- the practice guard is playing

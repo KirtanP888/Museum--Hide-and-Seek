@@ -63,5 +63,13 @@ assert(RoundRules.TakeoverMatch(12, 12) == 1, "the whole green arc counts")
 assert(RoundRules.TakeoverMatch(96, 12) == 0.5, "half way round shows half")
 assert(RoundRules.TakeoverMatch(180, 12) == 0, "facing away shows none")
 
+-- The thieves' head start: the guards are held until the server time in "GuardsHeldUntil", and only then
+assert(RoundRules.HEAD_START == 3, "thieves get a 3 second head start")
+assert(RoundRules.GuardsHeld(103, 100), "held at the start")
+assert(RoundRules.GuardsHeld(103, 102.9), "held until the last moment")
+assert(not RoundRules.GuardsHeld(103, 103), "released at GO")
+assert(not RoundRules.GuardsHeld(nil, 100), "no hold when none is set")
+assert(not RoundRules.GuardsHeld("soon", 100), "a bad value is no hold")
+
 require("./catchReplay")
 print("Round rules hold")

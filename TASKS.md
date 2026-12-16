@@ -462,15 +462,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T179.md](docs/tasks/T179.md)
 
 ### T180. Make the in-game music a little quieter
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: src/shared/SoundBank.luau, src/client/MusicClient.client.luau · since 2026-12-15 20:45 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** The music plays a little too loud over the game's sound effects (footsteps, alarms, the flashlight). Lower it a little, in the lobby and in rounds.
+- **Result:** Music volumes lowered 25 percent: lobby 0.12 to 0.09, round 0.1 to 0.075 (`SoundBank`). Not heard by ear; Ben to say if it is right.
 - Details: [docs/tasks/T180.md](docs/tasks/T180.md)
 
 ### T181. Thieves get a 3 second head start; guards see a 3, 2, 1, GO countdown
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: src/server/RoundManager.luau, src/shared/RoundRules.luau, src/shared/ThiefController.luau, src/server/FlashlightService.luau, src/server/AccuseService.luau, src/server/GuardPowers.luau, src/client/HeadStartClient.client.luau (new), tests/rules.luau, docs/CONTRACTS.md · since 2026-12-15 20:45 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** When a round begins the thieves may move first. Guards load in as now, but stay held in place for 3 seconds while the screen counts 3, 2, 1, GO. Thieves get those 3 seconds as a head start.
+- **Result:** 3 s head start: guards held (speed 0, no jump, no beam catch, no accuse, no power) while a 3, 2, 1, GO shows for them and a short note for thieves. Checked in a 2-player Studio run (guard speed 0 for 3 s then 16; thief 16 throughout; countdown text on both clients).
 - Details: [docs/tasks/T181.md](docs/tasks/T181.md)
 
 ### T182. Nerf the top-floor loot, and stop the one-room cash-out

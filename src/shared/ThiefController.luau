@@ -855,10 +855,17 @@ local function updatePlayer(player: Player, deltaTime: number)
 	end
 
 	if humanoid then
-		humanoid.WalkSpeed = WALK_SPEED
-			* (player:GetAttribute("SpeedMultiplier") or 1)
-			* Loot.speedFactor(weight)
-			* (if sprint then SPRINT_FACTOR else 1)
+		-- Guards stand still for the thieves' head start (RoundRules.HEAD_START)
+		local held = player.Team ~= nil
+			and player.Team.Name == "Guards"
+			and RoundRules.GuardsHeld(workspace:GetAttribute("GuardsHeldUntil"), workspace:GetServerTimeNow())
+		humanoid.WalkSpeed = if held
+			then 0
+			else WALK_SPEED * (player:GetAttribute("SpeedMultiplier") or 1) * Loot.speedFactor(weight) * (if sprint
+				then SPRINT_FACTOR
+				else 1)
+		humanoid.JumpHeight = if held then 0 else 7.2 -- Roblox's default
+		humanoid.JumpPower = if held then 0 else 50
 	end
 end
 

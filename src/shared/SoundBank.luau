@@ -79,6 +79,9 @@ SoundBank.Defs = {
 		MinDistance = 6,
 		MaxDistance = 40,
 	},
+	-- The guards' 3, 2, 1, GO at the start of a round (HeadStartClient, T181): a tick for each number, a higher one for GO.
+	CountdownTick = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.6, Pitch = NumberRange.new(1.5, 1.5) },
+	CountdownGo = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.8, Pitch = NumberRange.new(2, 2) },
 	CameraStatic = {
 		Id = "rbxassetid://9118013971",
 		Volume = 0.6,
@@ -128,8 +131,8 @@ SoundBank.Defs = {
 	-- Background music (MusicClient, which scales it and swaps between the two). Both are APM Music from Roblox's licensed
 	-- library, the same source as the "Tension" track they replace (T170): the lobby plays Tchaikovsky's "Waltz of the Flowers"
 	-- (KPM Classical Series, 399 s), a round plays "Boombox Jazz" (164 s).
-	Music = { Id = "rbxassetid://1842150565", Volume = 0.12, Pitch = NumberRange.new(1, 1), Looped = true },
-	MusicRound = { Id = "rbxassetid://1842612641", Volume = 0.1, Pitch = NumberRange.new(1, 1), Looped = true },
+	Music = { Id = "rbxassetid://1842150565", Volume = 0.09, Pitch = NumberRange.new(1, 1), Looped = true },
+	MusicRound = { Id = "rbxassetid://1842612641", Volume = 0.075, Pitch = NumberRange.new(1, 1), Looped = true },
 
 	-- The museum alarm: loud, with MaxDistance reaching every wing (AlarmService, AlarmMuffle)
 	Getaway = { -- heard by everyone, everywhere, while the thieves hold enough to win

@@ -20,6 +20,7 @@ local SmokeService = require(script.Parent.SmokeService)
 local CosmeticCatalogue = require(ReplicatedStorage.CosmeticCatalogue)
 local FlashlightSkin = require(ReplicatedStorage.FlashlightSkin)
 local Loot = require(ReplicatedStorage.Loot)
+local RoundRules = require(ReplicatedStorage.RoundRules)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 
 local TICK = 0.1
@@ -133,10 +134,13 @@ local function scan()
 	for bot in bots do
 		guards[bot] = bot
 	end
+	local held = RoundRules.GuardsHeld(workspace:GetAttribute("GuardsHeldUntil"), workspace:GetServerTimeNow())
 	for guard, character in guards do
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local beam = root and root:FindFirstChild("Beam") :: Attachment?
-		if character and beam and not SmokeService.covers((root :: BasePart).Position) then
+		-- The thieves' head start: no human guard's beam catches until the countdown ends (the practice guard has its own)
+		local holding = held and guard:IsA("Player")
+		if character and beam and not holding and not SmokeService.covers((root :: BasePart).Position) then
 			params.FilterDescendantsInstances = { character }
 			local player = if guard:IsA("Player") then guard else nil
 			local flood = if player and GuardPowers.Flooding(player) then GuardPowers.FLOOD_RANGE else nil

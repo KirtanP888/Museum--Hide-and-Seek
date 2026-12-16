@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Teams = game:GetService("Teams")
 local TweenService = game:GetService("TweenService")
 
+local RoundRules = require(ReplicatedStorage.RoundRules)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 
 local POWERS = {
@@ -76,6 +77,7 @@ local function use(player: Player)
 	if
 		not power
 		or workspace:GetAttribute("RoundState") ~= "InGame"
+		or RoundRules.GuardsHeld(workspace:GetAttribute("GuardsHeldUntil"), now)
 		or player.Team ~= Teams.Guards
 		or now < (player:GetAttribute("PowerReadyAt") or 0)
 	then

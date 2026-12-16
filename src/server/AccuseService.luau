@@ -12,6 +12,7 @@ local Teams = game:GetService("Teams")
 local DecoyService = require(ServerScriptService.DecoyService)
 local FlashlightService = require(ServerScriptService.FlashlightService)
 local SmokeService = require(ServerScriptService.SmokeService)
+local RoundRules = require(ReplicatedStorage.RoundRules)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 
 local CONFIG = { -- the guard's help card (HelpClient) says these numbers too
@@ -89,6 +90,7 @@ local function accuse(guard: Player): string?
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if
 		workspace:GetAttribute("RoundState") ~= "InGame"
+		or RoundRules.GuardsHeld(workspace:GetAttribute("GuardsHeldUntil"), workspace:GetServerTimeNow())
 		or guard.Team ~= Teams.Guards
 		or not (character and root)
 		or typeof(left) ~= "number"

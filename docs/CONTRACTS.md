@@ -93,6 +93,7 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `GhostMischiefReadyAt` | player | `server/GhostService.luau` |
 | `GhostPingReadyAt` | player | `server/GhostService.luau` |
 | `GuardCloseness` | player, thief | `server/TensionEvents.luau` |
+| `GuardsHeldUntil` | workspace (server time; set for 3 s at the start of a round with a human guard, else nil; guards stand still and cannot catch until then) | `server/RoundManager.luau`, read by `shared/ThiefController.luau`, `server/FlashlightService.luau`, `server/AccuseService.luau`, `server/GuardPowers.luau`, `client/HeadStartClient.client.luau` |
 | `IntroPlaying` | player | `client/IntroCutscene.client.luau` |
 | `IntroSkipNeeded` | workspace | `server/BreachService.luau` |
 | `IntroSkipVotes` | workspace | `server/BreachService.luau` |

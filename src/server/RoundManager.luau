@@ -443,6 +443,10 @@ local function runRound()
 	BreachService.Play(round.Breach, round.Folder)
 
 	endsAt = setState("InGame")
+	-- The thieves' head start: human guards stand still for HEAD_START seconds while their screen counts down (T181). The
+	-- practice guard already stands still for its own, longer head start.
+	local heldUntil = if #guards > 0 then workspace:GetServerTimeNow() + RoundRules.HEAD_START else nil
+	workspace:SetAttribute("GuardsHeldUntil", heldUntil)
 	local stopBot = bot and GuardBot.Run(bot)
 	local stopEvents = TensionEvents.Start(if bot then { bot } else guards, map == "Thunderstorm", endsAt)
 	local stopPings = PingService.Start()
@@ -470,6 +474,7 @@ local function runRound()
 	until result or workspace:GetServerTimeNow() >= endsAt
 	workspace:SetAttribute("TimeRemaining", nil)
 	workspace:SetAttribute("SpecialLootPosition", nil)
+	workspace:SetAttribute("GuardsHeldUntil", nil)
 
 	endsAt = setState("PostGame")
 	-- Give the reveal its usual time, but never let a failed summary or a yielding
