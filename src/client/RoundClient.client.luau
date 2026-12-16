@@ -1,6 +1,7 @@
 --!strict
 -- Round timer, role and loadout text at the top of the screen, and the Silent Footsteps perk.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -16,8 +17,8 @@ local TITLES = {
 }
 local ROLES = { Guards = "You are a GUARD", Thieves = "You are a THIEF" }
 local GETAWAY: { [string]: string } = {
-	Guards = "GETAWAY! Stop a carrier",
-	Thieves = "GETAWAY! Take the loot to an exit",
+	Guards = "Getaway! Stop a carrier",
+	Thieves = "Getaway! Reach an exit",
 }
 local LOADOUT_NAMES = {
 	WideBeam = "Wide-Beam",
@@ -34,7 +35,9 @@ local SWEEP_TIME = 60
 local SPECIAL_TIME = 6
 local SPECIAL_COLOR = Color3.fromRGB(105, 246, 255)
 local specialUntil: number? = nil
-local WHITE, RED = Color3.fromRGB(240, 240, 245), Color3.fromRGB(255, 70, 70)
+local WHITE, RED = Color3.fromRGB(255, 249, 228), Color3.fromRGB(255, 132, 121)
+local BRASS = Color3.fromRGB(255, 209, 112)
+local SAPPHIRE = Color3.fromRGB(14, 43, 80)
 
 local localPlayer = Players.LocalPlayer
 
@@ -44,55 +47,98 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true -- sits in the top bar, clear of the role HUDs
 
 local panel = Instance.new("Frame")
-panel.AnchorPoint = Vector2.new(0.5, 0)
-panel.Position = UDim2.new(0.5, 0, 0, 2)
-panel.Size = UDim2.fromOffset(300, 56)
-panel.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
-panel.BackgroundTransparency = 0.25
+panel.Name = "RoundBanner"
+panel.BackgroundColor3 = SAPPHIRE
+panel.BackgroundTransparency = 0.04
+panel.BorderSizePixel = 0
 panel.Parent = gui
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 10)
-corner.Parent = panel
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0.2, 0)
+local trim = Instance.new("UIStroke")
+trim.Color = BRASS
+trim.Transparency = 0.18
+trim.Parent = panel
 
-local function createLabel(y: number, height: number, font: Enum.Font): TextLabel
+local row = Instance.new("UIListLayout")
+row.FillDirection = Enum.FillDirection.Horizontal
+row.VerticalAlignment = Enum.VerticalAlignment.Center
+row.HorizontalAlignment = Enum.HorizontalAlignment.Center
+row.SortOrder = Enum.SortOrder.LayoutOrder
+row.Padding = UDim.new(0.025, 0)
+row.Parent = panel
+
+local function createLabel(parent: Instance, name: string, size: UDim2, limit: number, order: number): TextLabel
 	local label = Instance.new("TextLabel")
+	label.Name = name
+	label.LayoutOrder = order
 	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromOffset(10, y)
-	label.Size = UDim2.new(1, -20, 0, height)
-	label.Font = font
+	label.Size = size
+	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
 	label.TextColor3 = WHITE
-	label.Parent = panel
+	label.Text = ""
+	local constraint = Instance.new("UITextSizeConstraint")
+	constraint.MaxTextSize = limit
+	constraint.Parent = label
+	label.Parent = parent
 	return label
 end
-local title = createLabel(4, 12, Enum.Font.GothamMedium)
-local clock = createLabel(16, 23, Enum.Font.GothamBold)
-local detail = createLabel(39, 13, Enum.Font.Gotham)
+
+local clock = createLabel(panel, "Clock", UDim2.fromScale(0.29, 0.78), 30, 1)
+clock.BackgroundTransparency = 0.12
+clock.BackgroundColor3 = Color3.fromRGB(6, 20, 44)
+Instance.new("UICorner", clock).CornerRadius = UDim.new(0.2, 0)
+local copy = Instance.new("Frame")
+copy.Name = "Objective"
+copy.LayoutOrder = 2
+copy.Size = UDim2.fromScale(0.62, 0.82)
+copy.BackgroundTransparency = 1
+copy.Parent = panel
+local title = createLabel(copy, "Phase", UDim2.fromScale(1, 0.48), 16, 1)
+title.TextColor3 = BRASS
+local detail = createLabel(copy, "Detail", UDim2.fromScale(1, 0.45), 15, 2)
+detail.Position = UDim2.fromScale(0, 0.55)
+detail.Font = Enum.Font.GothamMedium
 gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 local function sizeClock()
-	local compact = workspace:GetAttribute("RoundState") == "InGame"
-	panel.Size = UDim2.fromOffset(if compact then math.min(300, gui.AbsoluteSize.X * 0.38) else 300, 56)
+	-- Leave the right-hand objective and the Roblox menu clear, including when chat expands.
+	local width = gui.AbsoluteSize.X
+	local inset = GuiService.TopbarInset
+	local edge = math.max(inset.Min.X + 6, width * 0.335)
+	local right = math.min(inset.Max.X - 6, width * 0.665)
+	local available = right - edge
+	if available < 150 and gui.AbsoluteSize.Y > width then
+		-- Below the menu, beside the loot counter on portrait phones.
+		panel.Position = UDim2.new(0.35, 0, 0, inset.Height + 3)
+		panel.Size = UDim2.new(0.62, 0, 0, 42)
+	else
+		local span = math.clamp(available, 100, 340)
+		panel.Position = UDim2.fromOffset(math.max(edge, (edge + right - span) / 2), 4)
+		panel.Size = UDim2.fromOffset(span, math.clamp(inset.Height - 8, 40, 54))
+	end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeClock)
-workspace:GetAttributeChangedSignal("RoundState"):Connect(sizeClock)
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(sizeClock)
 sizeClock()
 
 local function getDetail(state: string): string
 	if state == "PostGame" then
 		return workspace:GetAttribute("RoundResult") or ""
-	elseif localPlayer.Team then
-		return ROLES[localPlayer.Team.Name]
 	elseif localPlayer:GetAttribute("Spectating") then
-		return "You were caught! Spectating"
+		return "Caught • Spectating"
+	elseif localPlayer.Team then
+		return ROLES[localPlayer.Team.Name] or "Watch the heist"
 	elseif state == "InGame" then
 		return "You'll join the next round"
 	elseif state == "Intermission" and #Players:GetPlayers() == 1 then
-		return "Playing alone? Tap INVITE for friends" -- the lobby's INVITE button (T167); a bot guard fills in meanwhile
+		return "Tap INVITE to add friends" -- the lobby's INVITE button (T167); a bot guard fills in meanwhile
 	end
 	local guard = LOADOUT_NAMES[localPlayer:GetAttribute("GuardLoadout")]
 	local thief = LOADOUT_NAMES[localPlayer:GetAttribute("ThiefPerk")]
-	return `Guard: {guard}  |  Thief: {thief}`
+	if not guard or not thief then
+		return "Choose your loadout"
+	end
+	return `{guard}  •  {thief}`
 end
 
 -- No round clock means the round is waiting for enough players.
@@ -124,7 +170,7 @@ RunService.Heartbeat:Connect(function()
 	-- Only touch a label when its text changed: this runs every frame
 	local titleText = if special
 		then "SPECIAL ROUND"
-		elseif alarm then "ALARM! THIEVES, BLEND IN"
+		elseif alarm then "ALARM!"
 		elseif sweeping then "THE SWEEP"
 		elseif left then TITLES[state]
 		else "WAITING FOR PLAYERS"
@@ -139,14 +185,15 @@ RunService.Heartbeat:Connect(function()
 	local team = localPlayer.Team
 	local detailText = if getaway
 		then (team and GETAWAY[team.Name]) or "GETAWAY! Thieves can win now"
-		elseif special then "One crown fills the quota"
+		elseif special then "Crown fills the quota"
+		elseif alarm and team and team.Name == "Thieves" then "Blend in now!"
 		elseif left then getDetail(state)
 		else getWaitingText()
 	detail.TextColor3 = if getaway then Color3.fromRGB(255, 220, 145) else WHITE
 	panel.BackgroundColor3 = if getaway
 		then Color3.fromRGB(99, 23, 30)
 		elseif special then Color3.fromRGB(9, 53, 68)
-		else Color3.fromRGB(18, 20, 26)
+		else SAPPHIRE
 	if detail.Text ~= detailText then
 		detail.Text = detailText
 	end

@@ -30,7 +30,7 @@ local CONFIG = {
 	MaxHeight = 230,
 	Margin = 12, -- pixels from the corner
 	TopOffset = 0.26, -- share of the screen height from the top: below the thief HUD's time panel
-	DisplayOrder = 5,
+	DisplayOrder = 3, -- below the role guide (4) when collapsed
 	LargeDisplayOrder = 20, -- above the HUD while the large map is open
 	LargeFraction = 0.8, -- the large map's share of the screen height (and at most 90% of its width)
 	TopBar = 48, -- pixels above the large map for its floor and close buttons, taken out of that share
@@ -44,19 +44,19 @@ local CONFIG = {
 	ShowCaption = true, -- the line under the map: "EXIT 84" with an arrow
 	OtherFloorTransparency = 0.65, -- markers on the floor you are not looking at
 
-	BackColor = Color3.fromRGB(10, 13, 20),
+	BackColor = Color3.fromRGB(9, 27, 54),
 	BackTransparency = 0.15,
-	RoomColor = Color3.fromRGB(46, 56, 80),
-	RoomTallColor = Color3.fromRGB(70, 62, 96), -- the atrium and other rooms that rise through both floors
-	RoomHereColor = Color3.fromRGB(78, 98, 140), -- the room you are standing in
-	RoomLine = Color3.fromRGB(150, 162, 190),
+	RoomColor = Color3.fromRGB(28, 61, 99),
+	RoomTallColor = Color3.fromRGB(63, 67, 116), -- the atrium and other rooms that rise through both floors
+	RoomHereColor = Color3.fromRGB(12, 116, 135), -- the room you are standing in
+	RoomLine = Color3.fromRGB(156, 193, 222),
 	RouteTransparency = 0.3, -- the line from you to the waypoint
 	LargeMarkerScale = 1.6, -- markers are this much bigger on the large map
 	SelfColor = Color3.fromRGB(255, 255, 255),
 	ArtifactColor = Color3.fromRGB(255, 205, 70),
 	SpecialColor = Color3.fromRGB(105, 246, 255),
 	ExitColor = Color3.fromRGB(70, 220, 120),
-	WaypointColor = Color3.fromRGB(255, 150, 40),
+	WaypointColor = Color3.fromRGB(255, 185, 69),
 	PingColor = Color3.fromRGB(255, 55, 55),
 	PingSize = 16, -- pixels
 	Font = Enum.Font.GothamBold,
@@ -81,6 +81,18 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = CONFIG.DisplayOrder
 gui.Enabled = false
 
+-- Keep the guide and HUD from showing through room names on the expanded plan.
+local backdrop = Instance.new("Frame")
+backdrop.Name = "MapBackdrop"
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = CONFIG.BackColor
+backdrop.BackgroundTransparency = 0.12
+backdrop.BorderSizePixel = 0
+backdrop.Active = true
+backdrop.Visible = false
+backdrop.ZIndex = 0
+backdrop.Parent = gui
+
 local panel = Instance.new("Frame")
 panel.BackgroundColor3 = CONFIG.BackColor
 panel.BackgroundTransparency = CONFIG.BackTransparency
@@ -89,6 +101,9 @@ panel.Parent = gui
 local panelCorner = Instance.new("UICorner")
 panelCorner.CornerRadius = UDim.new(0, 8)
 panelCorner.Parent = panel
+local trim = Instance.new("UIStroke")
+trim.Color = Color3.fromRGB(255, 209, 112)
+trim.Parent = panel
 
 -- Keep text outside the plan so it cannot cover a marker against an outer wall.
 local map = Instance.new("TextButton") -- a button so it can be tapped or clicked
@@ -123,7 +138,7 @@ for _, room in MuseumPlan.Rooms do
 	label.TextScaled = true
 	label.TextWrapped = true
 	label.TextColor3 = Color3.fromRGB(205, 214, 235)
-	label.TextTransparency = 0.25
+	label.TextTransparency = 0
 	label.Visible = false
 	label.Parent = frame
 	local limit = Instance.new("UITextSizeConstraint")
@@ -152,12 +167,13 @@ local function createLabel(size: number, position: UDim2, anchor: Vector2): Text
 end
 local floorButton = Instance.new("TextButton")
 floorButton.Position = UDim2.fromOffset(4, 4)
-floorButton.BackgroundColor3 = CONFIG.BackColor
-floorButton.BackgroundTransparency = 0.3
+floorButton.BackgroundColor3 = Color3.fromRGB(21, 61, 111)
+floorButton.BackgroundTransparency = 0
 floorButton.BorderSizePixel = 0
 floorButton.Font = CONFIG.Font
-floorButton.TextSize = 12
-floorButton.TextColor3 = Color3.fromRGB(235, 238, 245)
+floorButton.TextScaled = true
+Instance.new("UITextSizeConstraint", floorButton).MaxTextSize = 14
+floorButton.TextColor3 = Color3.fromRGB(255, 220, 148)
 floorButton.ZIndex = 10
 floorButton.Parent = panel
 local floorCorner = Instance.new("UICorner")
@@ -256,7 +272,7 @@ local closeButton = Instance.new("TextButton")
 closeButton.AnchorPoint = Vector2.new(1, 0)
 closeButton.Position = UDim2.new(1, -4, 0, 4)
 closeButton.Size = UDim2.fromOffset(44, 44)
-closeButton.BackgroundColor3 = CONFIG.BackColor
+closeButton.BackgroundColor3 = Color3.fromRGB(157, 47, 68)
 closeButton.BorderSizePixel = 0
 closeButton.Font = CONFIG.Font
 closeButton.Text = "X"
@@ -267,7 +283,7 @@ closeButton.Visible = false
 closeButton.ZIndex = 11
 closeButton.Parent = panel
 
-local pinHint = createLabel(12, UDim2.new(0.5, 20, 0, -(CONFIG.TopBar + 4) / 2), Vector2.new(0.5, 0.5))
+local pinHint = createLabel(12, UDim2.new(0.5, 58, 0, -(CONFIG.TopBar + 4) / 2), Vector2.new(0.5, 0.5))
 pinHint.Text = "Tap to drop or remove a pin"
 pinHint.Size = UDim2.fromOffset(180, 18)
 pinHint.Visible = false
@@ -324,41 +340,50 @@ noticeCorner.CornerRadius = UDim.new(0, 8)
 noticeCorner.Parent = notice
 
 local function layout()
-	local viewport = (workspace.CurrentCamera :: Camera).ViewportSize
-	local short = viewport.Y <= 500 and not large
+	local viewport = gui.AbsoluteSize
+	if viewport.X <= 0 or viewport.Y <= 0 then
+		return
+	end
+	local short = viewport.Y <= 450 and not large
+	local portrait = viewport.X < viewport.Y and viewport.X < 600
+	local keyboard = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	local height =
 		math.clamp(math.min(viewport.Y, viewport.X) * CONFIG.HeightFraction, CONFIG.MinHeight, CONFIG.MaxHeight)
-	-- The top row of TouchControls starts 170 px from the bottom. Leave space for the floor and distance too.
+	-- Reserve space for the touch actions below and the floor button above.
 	if short then
-		height = math.clamp(gui.AbsoluteSize.Y - 170 - 60, 80, CONFIG.MinHeight)
+		height = math.clamp(viewport.Y - 230, 68, CONFIG.MinHeight)
 	end
 	if large then
-		height =
-			math.min(viewport.Y * CONFIG.LargeFraction - CONFIG.TopBar - 24, viewport.X * 0.9 * planHeight / planWidth)
+		local space = math.max(1, viewport.Y - CONFIG.TopBar - 56)
+		height = math.min(space, viewport.Y * CONFIG.LargeFraction, viewport.X * 0.9 * planHeight / planWidth)
 	end
-	panel.Size = UDim2.fromOffset(height * planWidth / planHeight, height)
+	local width = math.floor(height * planWidth / planHeight)
+	panel.Size = UDim2.fromOffset(width, height)
 	panel.AnchorPoint = if large then Vector2.new(0.5, 0.5) else Vector2.new(1, 0)
 	panel.Position = if large
-		then UDim2.new(0.5, 0, 0.5, (CONFIG.TopBar - 24) / 2)
+		then UDim2.new(0.5, 0, 0.5, (CONFIG.TopBar - 50) / 2)
 		elseif short then UDim2.new(1, -CONFIG.Margin, 0, 32)
+		elseif portrait then UDim2.new(1, -CONFIG.Margin, 0, 82)
 		else UDim2.new(1, -CONFIG.Margin, CONFIG.TopOffset, 0)
-	-- In landscape the guard controls start immediately below the map. Use the floor header during a ping.
+	-- Put pings in the header if there is no room below the caption.
 	notice.Position = if short then UDim2.new(0.5, 0, 0, -28) else UDim2.new(0.5, 0, 1, 26)
 	floorButton.Position = if large then UDim2.fromOffset(0, -CONFIG.TopBar) else UDim2.fromOffset(0, -30)
 	closeButton.Position = if large then UDim2.new(1, 0, 0, -CONFIG.TopBar) else UDim2.new(1, -4, 0, 4)
-	floorButton.Size =
-		UDim2.fromOffset(if large then 160 else math.min(120, panel.Size.X.Offset), if large then 44 else 28)
+	keyHint.Visible = not large and keyboard and width >= 130
+	local floorWidth = if large then math.min(160, width - 50) else width - (if keyHint.Visible then 30 else 0)
+	floorButton.Size = UDim2.fromOffset(math.max(1, floorWidth), if large then 44 else 28)
+	backdrop.Visible = large
 	gui.DisplayOrder = if large then CONFIG.LargeDisplayOrder else CONFIG.DisplayOrder
 	closeButton.Visible = large
-	pinHint.Visible = large and height * planWidth / planHeight >= CONFIG.HintWidth
+	pinHint.Visible = large and width >= CONFIG.HintWidth
 	for _, room in roomFrames do
 		room.label.Visible = large
 	end
-	keyHint.Visible = not large and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 end
 
 local function setLarge(value: boolean)
 	large = value
+	panel.Visible = true
 	layout()
 end
 closeButton.Activated:Connect(function()
@@ -602,7 +627,7 @@ local pings = 0
 local function showPing(positions: { Vector3 }?, duration: number, text: string?)
 	pings += 1
 	local this = pings
-	notice.Text = text or (if positions then "THIEF SPOTTED  ·  Check map" else "POSITION REVEALED")
+	notice.Text = text or (if positions then "THIEF SPOTTED" else "POSITION REVEALED")
 	notice.Visible = true
 	task.delay(duration + 0.5, function()
 		if this == pings then
@@ -640,9 +665,22 @@ ReplicatedStorage:WaitForChild("ThiefPing").OnClientEvent:Connect(showPing)
 -- A motion sensor's sighting goes on the guard's map too, with its name (only those carry one).
 ReplicatedStorage:WaitForChild("NoisePing").OnClientEvent:Connect(function(position: Vector3, _, sensor: string?)
 	if sensor then
-		showPing({ position }, 4, `{sensor} tripped: check the map`)
+		showPing({ position }, 4, `{sensor} tripped`)
 	end
 end)
+
+-- The role guide moves when the input type changes, even without a viewport resize.
+-- Keep the compact plan out of its way. An explicit map toggle still takes priority.
+local function guideCoversMap(): boolean
+	local help = gui.Parent and gui.Parent:FindFirstChild("Help")
+	local guide = help and help:FindFirstChild("RoleGuide")
+	if not (help and help:IsA("ScreenGui") and help.Enabled and guide and guide:IsA("GuiObject") and guide.Visible) then
+		return false
+	end
+	local a, b = panel.AbsolutePosition, guide.AbsolutePosition
+	local panelEnd, guideEnd = a + panel.AbsoluteSize, b + guide.AbsoluteSize
+	return a.X < guideEnd.X and panelEnd.X > b.X and a.Y - 30 < guideEnd.Y and panelEnd.Y + 24 > b.Y
+end
 
 local lastRefresh = 0
 local lastDraw = 0
@@ -672,6 +710,7 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	lastDraw = now
+	panel.Visible = large or not guideCoversMap()
 	if now - lastRefresh >= CONFIG.RefreshTime then
 		lastRefresh = now
 		refresh(mode)
@@ -680,8 +719,9 @@ RunService.RenderStepped:Connect(function()
 	local character = localPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local shown = shownStorey()
-	floorButton.Text =
-		`{if shown == 0 then "GROUND FLOOR" else "UPPER FLOOR"} {if floorOverride then "🔒" else "⇅"}`
+	local floorName = if shown == 0 then "GROUND" else "UPPER"
+	local suffix = if floorButton.AbsoluteSize.X >= 122 then " FLOOR" else ""
+	floorButton.Text = `{floorName}{suffix} {if floorOverride then "🔒" else "⇅"}`
 	local here = if root then root.Position else nil
 	for _, room in roomFrames do
 		room.frame.Visible = room.tall or room.storey == shown
@@ -765,9 +805,15 @@ RunService.RenderStepped:Connect(function()
 		local arrow = ARROWS[math.round(relative / (math.pi / 4)) % 8 + 1]
 		local distance = math.round(offset.Magnitude)
 		-- Another floor: say so, since the line on this floor's map would point at the wrong place.
-		local floorNote = if storeyOf(target) ~= storeyOf(root.Position)
-			then (if storeyOf(target) == 1 then " (UPSTAIRS)" else " (DOWNSTAIRS)")
-			else ""
+		local floorNote = ""
+		if storeyOf(target) ~= storeyOf(root.Position) then
+			local upstairs = storeyOf(target) == 1
+			if panel.AbsoluteSize.X < 145 then
+				floorNote = if upstairs then " • UP" else " • DOWN"
+			else
+				floorNote = if upstairs then " (UPSTAIRS)" else " (DOWNSTAIRS)"
+			end
+		end
 		caption.Text = `{arrow} {targetName} {distance}{floorNote}`
 		tag.Text = `{targetName} {distance}`
 		tag.Size = UDim2.fromOffset(86 * scale, 16 * scale)
