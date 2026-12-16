@@ -139,7 +139,12 @@ local function plaster(player: Player, character: Model, material: Enum.Material
 			set(item, "TextureId", "")
 		elseif item:IsA("Decal") then
 			set(item, "Transparency", 1)
-		elseif item:IsA("Clothing") or item:IsA("ShirtGraphic") or item:IsA("SurfaceAppearance") then
+		elseif
+			item:IsA("Clothing")
+			or item:IsA("ShirtGraphic")
+			or item:IsA("SurfaceAppearance")
+			or item:IsA("FaceControls") -- a dynamic head's face: its smile and eye shapes still show through a flat colour
+		then
 			set(item, "Parent", nil)
 		end
 	end

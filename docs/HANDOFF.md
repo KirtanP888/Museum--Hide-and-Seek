@@ -1002,3 +1002,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** workspace attribute `GuardsHeldUntil` added (docs/CONTRACTS.md)
 - **Studio Sync Needed:** no. The seven scripts were patched into the shared place by `execute_luau` (lengths match the repo) and `HeadStartClient` was created in StarterPlayerScripts; saved as place version 216, not published. Test windows closed, no Rojo
 - **Left over:** music not judged by ear; a catch, accuse or power during the hold not tried; phone-sized countdown not seen
+
+### 2026-12-15 22:15 · T182, T183 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T182 (top-floor loot nerf and a per-room payout cap) DONE; T183 (camouflaged face) DONE as a hardening, face not reproduced
+- **Files Changed:** src/shared/{Loot,MuseumPlan,ThiefController}.luau, src/server/ArtifactService.luau, tests/loot.luau, TASKS.md, docs/tasks/
+- **Contract Changes:** none (no Remote, attribute or saved key changed)
+- **Studio Sync Needed:** no. The four scripts were patched into the shared place by `execute_luau` (byte sizes match the repo); saved as place version 217, not published, test windows closed, no Rojo
+- **Left over:** T182 cap not tried across two rooms, with the crown or several thieves, and the help text does not mention it; T183 needs a look on a real avatar

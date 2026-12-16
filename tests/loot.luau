@@ -131,6 +131,40 @@ end
 assert(Loot.propValue("Painting", 4) == 1000 and Loot.FURNITURE_VALUE * 20 <= Loot.PAINTING_VALUE)
 assert(Loot.propValue("Painting", 4) > Loot.propValue("Specimen2", 1))
 assert(Loot.money(12500) == "$ 12,500" and Loot.money(500) == "$ 500" and Loot.money(1234567) == "$ 1,234,567")
+-- T182: one room never counts for the whole quota, so a thief cannot fill a bag in one room and leave
+local lone = 0
+for thieves = 1, 6 do
+	for spots = 3, 14 do
+		for seed = 1, 100 do
+			local plan = Loot.plan(spots, thieves, newRandom(seed * 104729 + spots * 37 + thieves) :: any)
+			if plan.Quota >= 1000 then
+				local cap = Loot.roomCap(plan.Quota)
+				assert(cap < plan.Quota, `a room's cap {cap} reaches the quota {plan.Quota}`)
+				assert(math.ceil(plan.Quota / cap) >= 2, "one room can fill the quota")
+			end
+			if thieves == 1 and plan.Quota > lone then
+				lone = plan.Quota
+			end
+		end
+	end
+end
+assert(lone == 3000, `a lone thief's biggest quota is {lone}, not 3000`)
+local topCap = Loot.roomCap(lone)
+for _, piece in { "Star Sapphire", "Imperial Egg" } do
+	for _, item in Loot.Upstairs do
+		if item.Name == piece then
+			assert(item.Value <= topCap, `{piece} is worth more than a room counts for a lone thief`)
+		end
+	end
+end
+assert(Loot.Rare.Value <= topCap, "the rare mask is worth more than a room counts for a lone thief")
+assert(Loot.countedFromRoom(0, 1000, 2250) == 1000, "an empty room counts everything up to the cap")
+assert(Loot.countedFromRoom(2000, 1000, 2250) == 250, "only what is left of the cap counts")
+assert(
+	Loot.countedFromRoom(2250, 1000, 2250) == 0 and Loot.countedFromRoom(3000, 1000, 2250) == 0,
+	"a full room counts nothing"
+)
+assert(Loot.roomCap(3000) == 2250 and Loot.roomCap(5000) == 3750 and Loot.roomCap(9000) == 6750)
 print(`{runs} plans, {failures} failures`)
 if failures > 0 then
 	error("quota not always reachable")

@@ -169,6 +169,23 @@ function MuseumPlan.GetRoom(id: string): Room?
 	return nil
 end
 
+-- The room a point in the world is in: the gallery on its storey, else a tall room open through both. Nil outside them.
+function MuseumPlan.RoomAt(position: Vector3): Room?
+	local at = MuseumPlan.Origin:PointToObjectSpace(position)
+	local storey = if at.Y >= STOREY then 1 else 0
+	local openRoom = nil
+	for _, candidate in MuseumPlan.Rooms do
+		if at.X >= candidate.X0 and at.X <= candidate.X1 and at.Z >= candidate.Z0 and at.Z <= candidate.Z1 then
+			if candidate.Storey == storey then
+				return candidate
+			elseif candidate.Tall then
+				openRoom = candidate
+			end
+		end
+	end
+	return openRoom
+end
+
 -- The middle of a room's floor, in the world.
 function MuseumPlan.GetCenter(of: Room): CFrame
 	return MuseumPlan.Origin * CFrame.new((of.X0 + of.X1) / 2, of.Storey * STOREY, (of.Z0 + of.Z1) / 2)

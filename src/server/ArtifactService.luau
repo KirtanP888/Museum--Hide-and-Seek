@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Loot = require(ReplicatedStorage.Loot)
+local MuseumPlan = require(ReplicatedStorage.MuseumPlan)
 local SoundBank = require(ReplicatedStorage.SoundBank)
 local ThiefController = require(ReplicatedStorage.ThiefController)
 local RoundStats = require(ServerScriptService.RoundStats)
@@ -51,6 +52,7 @@ local ArtifactService = {}
 
 local carried: { [Player]: { Artifact } } = {}
 local taken: { Artifact } = {} -- props carried out of the museum this round
+local roomCounted: { [string]: number } = {} -- money counted from each room this round (Loot.ROOM_SHARE)
 local lying: { [Artifact]: ProximityPrompt } = {} -- left on the floor by caught thieves, each with its pick-up prompt
 
 -- Keeps the player's attributes in step with what is on their back.
@@ -483,7 +485,8 @@ local function addExit(exit: Instance)
 		if not heldLongEnough(prompt, player) then
 			return
 		end
-		local value, count = 0, 0
+		local value, count, lost, roomPicked = 0, 0, 0, ""
+		local cap = Loot.roomCap(workspace:GetAttribute("MoneyNeeded") or math.huge)
 		for _, artifact in release(player) do
 			if not artifact.model:IsDescendantOf(workspace) then
 				continue
@@ -499,8 +502,22 @@ local function addExit(exit: Instance)
 			else
 				artifact.model:Destroy()
 			end
-			value += artifact.value
+			-- One room only counts up to a share of the quota (Loot.ROOM_SHARE), the crown aside
+			local counted = artifact.value
+			local room = MuseumPlan.RoomAt(artifact.home.Position)
+			if room and not artifact.special then
+				counted = Loot.countedFromRoom(roomCounted[room.Id] or 0, artifact.value, cap)
+				roomCounted[room.Id] = (roomCounted[room.Id] or 0) + counted
+				if counted < artifact.value then
+					lost = artifact.value - counted
+					roomPicked = room.Title
+				end
+			end
+			value += counted
 			count += 1
+		end
+		if lost > 0 then
+			ThiefController.Tell(player, `The {roomPicked} is picked clean: it only counts up to {Loot.money(cap)}`)
 		end
 		if count > 0 then
 			RoundStats.Add(player, "ArtifactsExtracted", count)
@@ -519,6 +536,11 @@ local function forEachTagged(tag: string, callback: (Instance) -> ())
 end
 
 function ArtifactService.Start()
+	workspace:GetAttributeChangedSignal("MoneyEscaped"):Connect(function()
+		if workspace:GetAttribute("MoneyEscaped") == 0 then -- a new round's loot was placed
+			table.clear(roomCounted)
+		end
+	end)
 	forEachTagged("ArtifactStand", addStand)
 	forEachTagged("ThiefExit", addExit)
 	forEachTagged("BlendProp", addProp)

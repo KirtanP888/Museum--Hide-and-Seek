@@ -163,6 +163,9 @@ Loot.QUOTA_BASE, Loot.QUOTA_PER_THIEF = 1000, 2000 -- money wanted: a lone thief
 Loot.QUOTA_OF_PLACED = 0.65 -- the quota is never more than this share of the money placed
 Loot.TRIPS_PER_THIEF = 2 -- full loads each thief is expected to manage in a round; the quota fits in them
 Loot.ROUND_TO = 50
+-- One room counts for at most this share of the quota (T182), so a thief cannot go to one room, fill a bag and leave: the
+-- room's loot and its props together are worth more than that, but the rest is left in the bag. The Midnight Crown is exempt.
+Loot.ROOM_SHARE = 0.75
 
 local SPECIAL_ONE_IN = 10
 
@@ -322,12 +325,22 @@ Loot.Upstairs = {
 	named("Emerald Necklace"),
 	named("Diamond Tiara"),
 	named("Golden Idol"),
-	{ Name = "Star Sapphire", Value = 2400, Weight = 2, Parts = starSapphire() },
-	{ Name = "Imperial Egg", Value = 2800, Weight = 4, Parts = imperialEgg() },
+	{ Name = "Star Sapphire", Value = 2000, Weight = 2, Parts = starSapphire() },
+	{ Name = "Imperial Egg", Value = 2250, Weight = 4, Parts = imperialEgg() },
 } :: { Item }
 -- Now and then an upstairs stand holds this instead: too heavy to sprint with.
 Loot.RARE_ONE_IN = 8
-Loot.Rare = { Name = "Sun King's Mask", Value = 2950, Weight = 7, Parts = sunMask() } :: Item
+Loot.Rare = { Name = "Sun King's Mask", Value = 2250, Weight = 7, Parts = sunMask() } :: Item
+
+-- The most one room may add to the money escaped in a round with this quota.
+function Loot.roomCap(quota: number): number
+	return math.max(Loot.ROUND_TO, quota * Loot.ROOM_SHARE // Loot.ROUND_TO * Loot.ROUND_TO)
+end
+
+-- How much of `value` still counts when `already` has been counted from a room whose cap is `cap`.
+function Loot.countedFromRoom(already: number, value: number, cap: number): number
+	return math.clamp(cap - already, 0, value)
+end
 
 -- Most money that `thieves` thieves can carry out in their trips, packing the most valuable per unit of weight first.
 -- A greedy packing, so a real round can always do at least this well.
