@@ -328,7 +328,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T156. Make the UI look better
 - **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: src/client/RoundClient.client.luau, src/client/Minimap.client.luau, docs/tasks/T156.md, graphify-out/ · since 2026-12-15 19:34 (Cbas Codex)
+- Locks: src/client/RoundClient.client.luau, src/client/Minimap.client.luau, docs/tasks/T156.md, graphify-out/ · since 2026-12-16 16:39 (Cbas Codex)
 - **Scope:** Round clock, objectives and map readability, using the team’s Loot a Sinking Ship UI as a reference. Keep T177 separate.
 - **Notes:** Gift shop, both guides and tutorial covered by [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112). Project 2 reference found, Dec 13 screen recording at 11:28:51, first 3 seconds and 8–10 seconds. Sapphire header, brass trim, bright action buttons. Before/after captured for those screens.
 - **Next:** Claim remaining screens separately (HUD, vote, results, notices, other menus). Kirtan’s style sign-off still pending.
@@ -459,7 +459,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 
 ### T179. Playtest round and map UI on desktop and phone
 - **Status:** IN PROGRESS · **Owner:** Cbas Codex
-- Locks: docs/tasks/T179.md, docs/HANDOFF.md · since 2026-12-15 19:34 (Cbas Codex)
+- Locks: docs/tasks/T179.md, docs/HANDOFF.md · since 2026-12-16 16:39 (Cbas Codex)
 - **Goal:** Recheck the current two-player build for UI bugs, report reproducible issues and retest T156 fixes. Compare the editor and saved sources before syncing only the claimed scripts. Preserve other edits, no rebuild or publication.
 - Details: [docs/tasks/T179.md](docs/tasks/T179.md)
 
