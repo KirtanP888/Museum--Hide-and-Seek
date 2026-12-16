@@ -474,12 +474,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T181.md](docs/tasks/T181.md)
 
 ### T182. Nerf the top-floor loot, and stop the one-room cash-out
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: src/shared/Loot.luau, src/server/ArtifactService.luau, src/server/MuseumSetup.luau, src/shared/RoundRules.luau, tests/loot.luau · since 2026-12-15 21:40 (Ben's Claude)
 - **Goal:** Top-floor loot pays a bit too well: a thief can go to one room, collect enough money and leave. Keep the top floor good and worth the risk, but a thief must need loot from more than one area to reach the quota.
 - Details: [docs/tasks/T182.md](docs/tasks/T182.md)
 
 ### T183. The thief's face and head also take the camouflage (statue texture and wall blend)
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: src/shared/ThiefController.luau, src/server/ThiefOutfit.luau, src/client/TakeoverRing.client.luau, src/client/RevealClient.client.luau · since 2026-12-15 21:40 (Ben's Claude)
 - **Goal:** When a thief camouflages (statue takeover or wall blend) the body takes the statue or wall look, but the face and head keep their normal skin and give them away. The head and face must blend in too.
 - Details: [docs/tasks/T183.md](docs/tasks/T183.md)
 
