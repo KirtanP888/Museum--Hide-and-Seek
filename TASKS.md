@@ -486,12 +486,14 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T183.md](docs/tasks/T183.md)
 
 ### T184. Fix the flickering (z-fighting) or mesh problem on the entrance room's back wall
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: studio/museum/Shell.luau, studio/museum/Furnish.luau, studio/museum/Kit.luau · since 2026-12-15 22:30 (Ben's Claude)
 - **Goal:** There is still flickering or overlapping mesh work on the back wall of the entrance room.
 - Details: [docs/tasks/T184.md](docs/tasks/T184.md)
 
 ### T185. Remove the red carpet in the lobby
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: studio/build_lobby.luau · since 2026-12-15 22:30 (Ben's Claude)
 - **Goal:** Take the red carpet (runner) out of the lobby.
 - Details: [docs/tasks/T185.md](docs/tasks/T185.md)
 
