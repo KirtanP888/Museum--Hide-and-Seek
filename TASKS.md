@@ -448,6 +448,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** The shop, quests (and weekly quests, T175) and the other lobby screens look like the reference recording `ScreenRecording_12-13-2026 11-28-51_1.mp4` (the same video T156 points to): vivid title band, colourful preview cards, distinct action buttons.
 - **Notes:** stale lock from Kirtan's Claude on `LobbyShop.client.luau` taken for T171, T174 and T175 (owner's last commit 15:48, now 18:25, no newer handoff). Pull before you edit it; the Theme.luau restyle is untouched (only stylua formatting was applied to `Theme.luau` and `LobbyShop.client.luau`, as `main` failed `stylua --check`).
 - **Next:** Needs the video in a folder Claude can read (it was shared from Photos, which Claude's shell cannot open). Claude cannot start the redesign until it has seen the video. Locks: `src/gui/LobbyShop/`, `src/gui/Quests*` (if any) · since 2026-12-15 20:55 (Kirtan's Claude). Overlaps T156 (Cbas Codex did the gift shop and guide screens first): Kirtan asked for this on 2026-12-15, so T177 takes the shop and quest screens over from there.
+- **Notes (T187):** stale lock from Kirtan's Claude on `src/gui/LobbyShop/` taken for T187 (lock since 20:55, no commit or handoff since; now past 2 hours). Only the Gem Pack, bundle and badge lines in `LobbyShop.client.luau` and the pack preview in `Previews.luau` are touched; no restyle. Pull before editing.
 - Details: [docs/tasks/T177.md](docs/tasks/T177.md)
 
 ### T178. A camouflaged thief is caught after 2 seconds in the flashlight
@@ -506,7 +507,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T186.md](docs/tasks/T186.md)
 
 ### T187. More Robux products that earn money fairly
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: src/shared/CosmeticCatalogue.luau, src/server/MonetizationService.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Previews.luau, tests/receipts.luau, tests/catalogue.luau, docs/RELEASE_NOTES.md · since 2026-12-15 23:55 (Ben's Claude)
 - **Goal:** Add more things to buy with Robux so the game earns more. The player must always know what they get.
 - Details: [docs/tasks/T187.md](docs/tasks/T187.md)
 
