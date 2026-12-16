@@ -1050,3 +1050,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no (no builder change; the shared place id changed to 5d71afca after a Studio restart)
 - **Left over:** MeshPart and rotated-block overlaps not scanned; no phone or play-mode look at the roof-level wall tops
+
+### 2026-12-16 16:50 · T179 and T156 · Cbas Codex
+- **Agent:** Cbas Codex
+- **Task:** T179 DONE. T156 timer and map ready for review.
+- **Files Changed:** src/client/RoundClient.client.luau, src/client/Minimap.client.luau, docs/tasks/T156.md, docs/tasks/T179.md, docs/HANDOFF.md, TASKS.md, STATUS.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. Both scripts matched main before editing and the branch after testing. Shared draft only. No builder, export or publication.
+- **Left over:** Two clients reached InGame. The final portrait overlap fix was retested solo. Physical phone, full match and Kirtan's style sign-off remain unverified. Local graphify, StyLua, Selene and Rojo were unavailable.
