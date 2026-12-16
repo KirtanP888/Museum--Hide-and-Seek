@@ -499,7 +499,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T185.md](docs/tasks/T185.md)
 
 ### T186. Shop: really cool, rare items people want to buy
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: src/shared/CosmeticCatalogue.luau, src/shared/HatModel.luau, src/shared/FlashlightSkin.luau, src/shared/Emotes.luau, src/server/LobbyCosmetics.luau, tests/catalogue.luau · since 2026-12-15 23:20 (Ben's Claude)
+- **Notes:** Not touching `src/gui/LobbyShop/` (T177's lock): the shop already shows rarity names and colours, LIMITED countdowns and the chest rarity show, so the new items only need catalogue rows and effects.
 - **Goal:** Make the shop's items exciting: special rare, super-cool things (flashlight skins, hats, trails, thief outfits, emotes, lobby effects) that players show off and want to own.
 - Details: [docs/tasks/T186.md](docs/tasks/T186.md)
 
