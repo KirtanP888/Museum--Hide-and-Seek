@@ -507,9 +507,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T186.md](docs/tasks/T186.md)
 
 ### T187. More Robux products that earn money fairly
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: src/shared/CosmeticCatalogue.luau, src/server/MonetizationService.luau, src/gui/LobbyShop/LobbyShop.client.luau, src/gui/LobbyShop/Previews.luau, tests/receipts.luau, tests/catalogue.luau, docs/RELEASE_NOTES.md · since 2026-12-15 23:55 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** Add more things to buy with Robux so the game earns more. The player must always know what they get.
+- **Result:** 6 new products with catalogue rows (ProductId 0, shop shows "Soon"): Mountain of Gems 10,000 and Vault of Gems 25,000 (ladder with POPULAR / GOOD VALUE / BEST VALUE badges), Rookie Thief starter set (3,000 Gems + 3 Rare pieces), Torch Collection, Legend Showcase, and the limited New Year set. No pay-to-win, nothing random. Each grant is tested through `onReceipt` (retry after a failed save, replay, exact Gems). Names, prices and descriptions for the dashboard are in `docs/RELEASE_NOTES.md`. Not done: a first-purchase bonus and a cosmetic season pass (both need a new saved key), multi-chest Robux packs.
 - Details: [docs/tasks/T187.md](docs/tasks/T187.md)
 
 ### T188. Rewards that feel great: more dopamine moments

@@ -165,8 +165,8 @@ local function register(id)
 	used[id] = true
 	return id
 end
-for index, pack in catalogue.CoinPacks do
-	ids[index] = register(pack.ProductId)
+for index = 1, 3 do -- the three packs that exist on the dashboard; the T187 ones have id 0 until they are made
+	ids[index] = register(catalogue.CoinPacks[index].ProductId)
 end
 for _, pass in catalogue.Passes do
 	register(pass.GamePassId)
@@ -240,5 +240,55 @@ for index, id in { "StarlightTrail", "ImperialJade" } do
 	assert(market.ProcessReceipt(purchase) == "ok")
 	assert(saved.OwnedCosmetics[id] and saved.Coins == startingCoins)
 	assert(#saved.ProcessedReceipts == before + 1, id)
+end
+-- T187: the new packs and bundles have id 0 (not made yet), so nothing can be bought; with a substituted id each grant is
+-- exact, idempotent and survives a failed save. Substitute ids in this in-memory catalogue, never in the game.
+local nextId = 910000
+for _, key in { "Huge", "Vault" } do
+	local pack
+	for _, candidate in catalogue.CoinPacks do
+		if candidate.Key == key then
+			pack = candidate
+		end
+	end
+	assert(pack and pack.ProductId == 0 and pack.Badge, key)
+	local before = saved.Coins
+	local sentReceipts = #saved.ProcessedReceipts
+	assert(market.ProcessReceipt({ PlayerId = 1, ProductId = 0, PurchaseId = `id0-{key}` }) == "pending")
+	nextId += 1
+	pack.ProductId = register(nextId)
+	local order = { PlayerId = 1, ProductId = pack.ProductId, PurchaseId = `pack-{key}` }
+	failOnce = true
+	assert(market.ProcessReceipt(order) == "pending")
+	assert(market.ProcessReceipt(order) == "ok" and market.ProcessReceipt(order) == "ok")
+	assert(saved.Coins == before + pack.Coins, `{key} paid the wrong Gems`)
+	assert(#saved.ProcessedReceipts == sentReceipts + 1, key)
+end
+for _, id in { "RookiePack", "TorchSet", "LegendSet", "NewYearBundle" } do
+	local bundle = assert(catalogue.GetBundle(id), id)
+	assert(bundle.ProductId == 0 and not bundle.GemPrice, `{id} is sold for Robux only`)
+	now += 1
+	local ok, message = modules.BuyBundle.OnServerInvoke(player, id)
+	assert(not ok and (message == "Sold for Robux only" or message == "This offer is not on"), `{id}: {message}`)
+	local before, sentReceipts = saved.Coins, #saved.ProcessedReceipts
+	local owned = {}
+	for _, itemId in bundle.ItemIds do
+		owned[itemId] = saved.OwnedCosmetics[itemId] == true
+	end
+	nextId += 1
+	bundle.ProductId = register(nextId)
+	local order = { PlayerId = 1, ProductId = bundle.ProductId, PurchaseId = `bundle-{id}` }
+	failOnce = true
+	assert(market.ProcessReceipt(order) == "pending")
+	assert(market.ProcessReceipt(order) == "ok" and market.ProcessReceipt(order) == "ok")
+	local expected = before + (bundle.Gems or 0)
+	for _, itemId in bundle.ItemIds do
+		assert(saved.OwnedCosmetics[itemId], `{id} did not give {itemId}`)
+		if owned[itemId] then
+			expected += catalogue.DuplicateValue(catalogue.Get(itemId)) -- an item already owned pays its duplicate value
+		end
+	end
+	assert(saved.Coins == expected, `{id}: Gems {saved.Coins}, expected {expected}`)
+	assert(#saved.ProcessedReceipts == sentReceipts + 1, id)
 end
 print("Pass cancellation, direct purchases, receipt replay, retries and eligibility passed")

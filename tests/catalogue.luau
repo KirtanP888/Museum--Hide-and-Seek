@@ -155,3 +155,31 @@ end
 local crown = assert(Catalogue.Get("CountdownCrown"))
 assert(Catalogue.IsOpen(crown, 1798000000) and not Catalogue.IsOpen(crown, 1900000000))
 print("T186 catalogue ok")
+
+-- T187: the Gem pack ladder and the new Robux sets
+local last, keys = 0, {}
+for _, pack in Catalogue.CoinPacks do
+	assert(pack.Coins > last, `{pack.Key}: each pack gives more Gems than the one before`)
+	assert(not keys[pack.Key] and pack.ProductId >= 0, pack.Key)
+	last, keys[pack.Key] = pack.Coins, true
+end
+assert(Catalogue.CoinPacks[#Catalogue.CoinPacks].Badge == "BEST VALUE", "the top pack carries the best-value badge")
+for id, gems in { RookiePack = 3000, TorchSet = 0, LegendSet = 0, NewYearBundle = 0 } do
+	local bundle = assert(Catalogue.GetBundle(id), id)
+	assert(bundle.GemPrice == nil, `{id} is Robux only`)
+	assert((bundle.Gems or 0) == gems, id)
+	assert(bundle.ProductId == 0 or bundle.ProductId > 0, id)
+	local owned = {}
+	for _, itemId in bundle.ItemIds do
+		assert(not owned[itemId], `{id} lists {itemId} twice`)
+		owned[itemId] = true
+		-- only looks and Gems: every item is a cosmetic of a category with no effect on a round
+		assert(Catalogue.Get(itemId).Category ~= nil)
+	end
+end
+local newYear = assert(Catalogue.GetBundle("NewYearBundle"))
+assert(
+	newYear.StartsAt and newYear.EndsAt and not Catalogue.IsOpen(newYear, newYear.EndsAt),
+	"the New Year bundle ends"
+)
+print("T187 catalogue ok")

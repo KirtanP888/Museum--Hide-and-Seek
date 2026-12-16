@@ -27,7 +27,7 @@ export type Item = {
 }
 
 export type Pass = { Key: string, Name: string, GamePassId: number, Description: string }
-export type CoinPack = { Key: string, Name: string, ProductId: number, Coins: number }
+export type CoinPack = { Key: string, Name: string, ProductId: number, Coins: number, Badge: string? } -- Badge: a word on the card
 -- Several items sold together. StartsAt and EndsAt (UTC seconds) make it a limited offer.
 export type Bundle = {
 	Id: string,
@@ -35,6 +35,7 @@ export type Bundle = {
 	ItemIds: { string },
 	ProductId: number,
 	GemPrice: number?,
+	Gems: number?, -- Gems that come with the items (a starter pack)
 	StartsAt: number?,
 	EndsAt: number?,
 }
@@ -727,8 +728,11 @@ CosmeticCatalogue.Passes = {
 -- Robux developer products that give Gems (`Coins` in code). Handled by the one ProcessReceipt in MonetizationService.
 CosmeticCatalogue.CoinPacks = {
 	{ Key = "Small", Name = "Pile of Gems", ProductId = 3746002213, Coins = 500 },
-	{ Key = "Medium", Name = "Bag of Gems", ProductId = 3746002322, Coins = 1500 },
+	{ Key = "Medium", Name = "Bag of Gems", ProductId = 3746002322, Coins = 1500, Badge = "POPULAR" },
 	{ Key = "Large", Name = "Chest of Gems", ProductId = 3746002415, Coins = 4000 },
+	-- T187: the top of the ladder, each step more Gems for the Robux. ProductId 0 until the owner makes the product.
+	{ Key = "Huge", Name = "Mountain of Gems", ProductId = 0, Coins = 10000, Badge = "GOOD VALUE" },
+	{ Key = "Vault", Name = "Vault of Gems", ProductId = 0, Coins = 25000, Badge = "BEST VALUE" },
 } :: { CoinPack }
 
 CosmeticCatalogue.Bundles = {
@@ -738,6 +742,35 @@ CosmeticCatalogue.Bundles = {
 		ItemIds = { "NightCap", "ChalkTrail", "Salute" },
 		ProductId = 3746002466,
 		GemPrice = 700,
+	},
+	-- T187: Robux-only sets of pieces that are also in the chests; ProductId 0 until the owner makes the product.
+	-- Fixed contents, nothing random.
+	{
+		Id = "RookiePack",
+		Name = "Rookie Thief",
+		ItemIds = { "StargazerHat", "BloodMoon", "MuscleFlex" },
+		ProductId = 0,
+		Gems = 3000,
+	},
+	{
+		Id = "TorchSet",
+		Name = "Torch Collection",
+		ItemIds = { "BloodMoon", "CryoBeam", "Supernova" },
+		ProductId = 0,
+	},
+	{
+		Id = "LegendSet",
+		Name = "Legend Showcase",
+		ItemIds = { "CinderCrown", "Ghostfire", "GoldRush" },
+		ProductId = 0,
+	},
+	{
+		Id = "NewYearBundle",
+		Name = "New Year",
+		ItemIds = { "CountdownCrown", "ConfettiBurst" },
+		ProductId = 0,
+		StartsAt = 1797292800,
+		EndsAt = 1798761600,
 	},
 } :: { Bundle }
 

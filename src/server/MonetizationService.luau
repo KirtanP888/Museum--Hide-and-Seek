@@ -65,6 +65,11 @@ local function grantBundle(player: Player, bundle: CosmeticCatalogue.Bundle)
 	for _, id in bundle.ItemIds do
 		ChestService.Award(player, CosmeticCatalogue.Get(id) :: CosmeticCatalogue.Item)
 	end
+	if bundle.Gems then
+		PlayerDataService.AddCoins(player, bundle.Gems)
+		local balance = PlayerDataService.GetCoins(player)
+		Analytics.Coins(player, bundle.Gems, balance, Enum.AnalyticsEconomyTransactionType.IAP, bundle.Name)
+	end
 end
 
 local function buy(player: Player, id: unknown): (boolean, string)

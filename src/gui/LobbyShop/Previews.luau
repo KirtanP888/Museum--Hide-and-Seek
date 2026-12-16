@@ -268,7 +268,8 @@ end
 
 function Previews.Pack(key: string): ViewportFrame
 	local model = Instance.new("Model")
-	packs[key](model)
+	local build = packs[key] or packs.Large -- the bigger packs are drawn like the Chest of Gems
+	build(model)
 	return frame(model, Vector3.new(0.35, 0.55, -1))
 end
 

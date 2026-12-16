@@ -1026,3 +1026,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none (new item ids only; `Effect` is a catalogue field)
 - **Studio Sync Needed:** no. The five scripts were patched into the shared place by `execute_luau` (byte sizes match), saved as place version 221, not published, play test stopped, no Rojo
 - **Left over:** shop screens untouched (T177 lock), no NEW tag; new torch beams and emotes not seen in a round; limited items not bought; T187 (Robux products) and T188 still open
+
+### 2026-12-16 00:30 · T187 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T187 (more Robux products) DONE
+- **Files Changed:** src/shared/CosmeticCatalogue.luau, src/server/MonetizationService.luau, src/gui/LobbyShop/{LobbyShop.client,Previews}.luau, tests/{receipts,catalogue}.luau, docs/RELEASE_NOTES.md, TASKS.md, docs/tasks/T187.md
+- **Contract Changes:** none (no Remote, attribute or saved key; `Bundle.Gems` and `CoinPack.Badge` are catalogue fields)
+- **Studio Sync Needed:** no. The four scripts were patched into the shared place by `execute_luau` (byte sizes match), saved as place version 222, not published, play test stopped, no Rojo. Took a stale T177 lock on `src/gui/LobbyShop/` for two small edits
+- **Left over:** the owner must create the six products (RELEASE_NOTES) and paste the ids; real purchases untested; first-purchase bonus and season pass not built

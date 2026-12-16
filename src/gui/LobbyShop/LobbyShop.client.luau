@@ -486,6 +486,9 @@ local function bundleCard(add: () -> Frame, bundle: CosmeticCatalogue.Bundle, ow
 		lead = lead or item
 	end
 	local line = if bundle.EndsAt then timeLeft(bundle.EndsAt) else table.concat(names, ", ")
+	if bundle.Gems then
+		line = `{GEM} {bundle.Gems} + {line}`
+	end
 	face(card, Previews.Item(lead :: CosmeticCatalogue.Item), `{bundle.Name} bundle`, line, nil, 104)
 	if not missing then
 		action(card, "Owned", Theme.BOTTLE)
@@ -682,7 +685,11 @@ local function passesTab()
 	local packs = grid(214)
 	for _, pack in CosmeticCatalogue.CoinPacks do
 		local card = packs()
-		face(card, Previews.Pack(pack.Key), pack.Name, `{pack.Coins} Gems`, nil, 56)
+		local line = `{pack.Coins} Gems`
+		if pack.Badge then
+			line = `{line} · {pack.Badge}`
+		end
+		face(card, Previews.Pack(pack.Key), pack.Name, line, nil, 56)
 		robuxAction(card, pack.ProductId)
 	end
 end
