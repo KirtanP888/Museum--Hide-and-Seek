@@ -326,7 +326,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T155.md](docs/tasks/T155.md)
 
 ### T156. Make the UI look better
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex
+- Locks: src/client/RoundClient.client.luau, src/client/Minimap.client.luau, docs/tasks/T156.md, graphify-out/ · since 2026-12-15 19:34 (Cbas Codex)
+- **Scope:** Round clock, objectives and map readability, using the team’s Loot a Sinking Ship UI as a reference. Keep T177 separate.
 - **Notes:** Gift shop, both guides and tutorial covered by [Draft #112](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/112). Project 2 reference found, Dec 13 screen recording at 11:28:51, first 3 seconds and 8–10 seconds. Sapphire header, brass trim, bright action buttons. Before/after captured for those screens.
 - **Next:** Claim remaining screens separately (HUD, vote, results, notices, other menus). Kirtan’s style sign-off still pending.
 - **Notes:** 2026-12-15, Claude (Code, Ben's session) · results screen (`RoundSummary`) restyled (see T156). role reveal card and catch notice restyled too. thief HUD restyled too (colours and font). guard tablet screen colours restyled too (not its grey bezel). BlendScore meter restyled too; ChestOpening already used the shop theme. Only Kirtan's style sign-off and any older lobby menus are left.
@@ -452,6 +454,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** Camouflage becomes a risk: 2 seconds of flashlight on a camouflaged thief catches them, including a statue takeover (today only an accusation catches that, T139).
 - **Result:** 2-player test 2026-12-15: wall blend caught at about 2.4 s of beam, looking away at 1.5 s survives; statue test used forced attributes (not a real V takeover).
 - Details: [docs/tasks/T178.md](docs/tasks/T178.md)
+
+### T179. Playtest round and map UI on desktop and phone
+- **Status:** IN PROGRESS · **Owner:** Cbas Codex
+- Locks: docs/tasks/T179.md, docs/HANDOFF.md · since 2026-12-15 19:34 (Cbas Codex)
+- **Goal:** Recheck the current two-player build for UI bugs, report reproducible issues and retest T156 fixes. Compare the editor and saved sources before syncing only the claimed scripts. Preserve other edits, no rebuild or publication.
+- Details: [docs/tasks/T179.md](docs/tasks/T179.md)
 
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
