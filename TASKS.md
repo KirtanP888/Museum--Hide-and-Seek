@@ -513,7 +513,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T187.md](docs/tasks/T187.md)
 
 ### T188. Rewards that feel great: more dopamine moments
-- **Status:** OPEN · **Owner:** none
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude
+- Locks: src/client/RewardFeel.client.luau (new), src/gui/RoundSummary/SummaryController.client.luau, src/server/RoundManager.luau, src/shared/SoundBank.luau, docs/CONTRACTS.md · since 2026-12-16 00:45 (Ben's Claude)
+- **Notes:** `RoundClient.client.luau` stays untouched (Cbas Codex's T156 lock, now over 5 hours old but not needed): the new moments live in their own client script.
 - **Goal:** Make winning, stealing and unlocking feel exciting so players want one more round: bigger, faster feedback and reasons to come back.
 - Details: [docs/tasks/T188.md](docs/tasks/T188.md)
 
