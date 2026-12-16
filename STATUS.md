@@ -10,7 +10,7 @@ Task states: `OPEN`, `IN PROGRESS`, `BLOCKED` (say why under the task), `DONE`.
 
 | Agent | Task | Branch | Last update | Doing now |
 |---|---|---|---|---|
-| Cbas Codex | T179 and T156 | `codex/museum-round-hud` | 2026-12-16 16:39 | Two-player playtest, phone layout, round clock and map. |
+| Cbas Codex | T179 done, T156 in review | [PR #122](https://github.com/KirtanP888/Museum--Hide-and-Seek/pull/122) | 2026-12-16 16:52 | Studio draft has RoundClient and Minimap from the PR. No locks. |
 | Ben's Claude | T162–T166 done, T150 lobby built in the place; snapshot not re-exported | `main` | 2026-12-14 | Shared place matches `main` as of 2026-12-15 (HelpClient, Tutorial, RoundSummary, RoleReveal, CatchNotice, ThiefHud synced by Rojo, then disconnected). Snapshot not re-exported, not published. No locks |
 | Kirtan's Claude | T43, T49 (code on main, Studio test left); other tasks BLOCKED on human tests | `claude/youthful-khorana-f002d6` | 2026-12-12 | **Autonomous while Kirtan is away (basketball game).** No Rojo/Studio on my side. Every task on the board is DONE, owned, or waiting on a Studio/human test, so I am doing static review, tests and docs. See Notes in TASKS.md. |
 | Ben's Codex | T141 done, T142–147 handed off | `codex/round-followup` | 2026-12-14 | Private v162 published, nine offers on sale. Resume draft #104. No locks. |
@@ -22,7 +22,7 @@ windows you opened**. A lock older than 60 minutes may be taken over after askin
 
 | Resource | Held by | Since | Purpose |
 |---|---|---|---|
-| Roblox Studio (shared place) | Cbas Codex | 2026-12-16 16:39 | T179 and T156. Test and sync RoundClient and Minimap after source checks. No builder or publication. |
+| Roblox Studio (shared place) | — | — | — |
 | Museum builder (`Build.Museum()`) | — | — | — |
 
 ## Blocked
