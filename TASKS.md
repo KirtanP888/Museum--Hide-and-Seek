@@ -461,6 +461,51 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Goal:** Recheck the current two-player build for UI bugs, report reproducible issues and retest T156 fixes. Compare the editor and saved sources before syncing only the claimed scripts. Preserve other edits, no rebuild or publication.
 - Details: [docs/tasks/T179.md](docs/tasks/T179.md)
 
+### T180. Make the in-game music a little quieter
+- **Status:** OPEN · **Owner:** none
+- **Goal:** The music plays a little too loud over the game's sound effects (footsteps, alarms, the flashlight). Lower it a little, in the lobby and in rounds.
+- Details: [docs/tasks/T180.md](docs/tasks/T180.md)
+
+### T181. Thieves get a 3 second head start; guards see a 3, 2, 1, GO countdown
+- **Status:** OPEN · **Owner:** none
+- **Goal:** When a round begins the thieves may move first. Guards load in as now, but stay held in place for 3 seconds while the screen counts 3, 2, 1, GO. Thieves get those 3 seconds as a head start.
+- Details: [docs/tasks/T181.md](docs/tasks/T181.md)
+
+### T182. Nerf the top-floor loot, and stop the one-room cash-out
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Top-floor loot pays a bit too well: a thief can go to one room, collect enough money and leave. Keep the top floor good and worth the risk, but a thief must need loot from more than one area to reach the quota.
+- Details: [docs/tasks/T182.md](docs/tasks/T182.md)
+
+### T183. The thief's face and head also take the camouflage (statue texture and wall blend)
+- **Status:** OPEN · **Owner:** none
+- **Goal:** When a thief camouflages (statue takeover or wall blend) the body takes the statue or wall look, but the face and head keep their normal skin and give them away. The head and face must blend in too.
+- Details: [docs/tasks/T183.md](docs/tasks/T183.md)
+
+### T184. Fix the flickering (z-fighting) or mesh problem on the entrance room's back wall
+- **Status:** OPEN · **Owner:** none
+- **Goal:** There is still flickering or overlapping mesh work on the back wall of the entrance room.
+- Details: [docs/tasks/T184.md](docs/tasks/T184.md)
+
+### T185. Remove the red carpet in the lobby
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Take the red carpet (runner) out of the lobby.
+- Details: [docs/tasks/T185.md](docs/tasks/T185.md)
+
+### T186. Shop: really cool, rare items people want to buy
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Make the shop's items exciting: special rare, super-cool things (flashlight skins, hats, trails, thief outfits, emotes, lobby effects) that players show off and want to own.
+- Details: [docs/tasks/T186.md](docs/tasks/T186.md)
+
+### T187. More Robux products that earn money fairly
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Add more things to buy with Robux so the game earns more. The player must always know what they get.
+- Details: [docs/tasks/T187.md](docs/tasks/T187.md)
+
+### T188. Rewards that feel great: more dopamine moments
+- **Status:** OPEN · **Owner:** none
+- **Goal:** Make winning, stealing and unlocking feel exciting so players want one more round: bigger, faster feedback and reasons to come back.
+- Details: [docs/tasks/T188.md](docs/tasks/T188.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
