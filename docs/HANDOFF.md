@@ -1010,3 +1010,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none (no Remote, attribute or saved key changed)
 - **Studio Sync Needed:** no. The four scripts were patched into the shared place by `execute_luau` (byte sizes match the repo); saved as place version 217, not published, test windows closed, no Rojo
 - **Left over:** T182 cap not tried across two rooms, with the crown or several thieves, and the help text does not mention it; T183 needs a look on a real avatar
+
+### 2026-12-15 23:05 · T184, T185 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T184 (entrance back-wall flicker) DONE; T185 (remove lobby red carpet) DONE
+- **Files Changed:** studio/museum/Exterior.luau, studio/build_lobby.luau, TASKS.md, docs/tasks/T184.md, T185.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. The shared place was patched by `execute_luau` with the same changes (portico block moved, carpet/posts/ropes deleted), saved, not published, no Rojo. The next `Build.Museum()` and `build_lobby` run give the same result
+- **Left over:** T6 may still find other flicker spots; the real museum was not rebuilt from the builder, so the clamp has run only as the equivalent edit

@@ -15,6 +15,7 @@ local Exterior = {}
 
 local FRONT_Z = 150 -- the Entrance Hall's outer wall (MuseumPlan.HalfSize.Y)
 local SIDE_X = 186 -- the outer walls east and west
+local WALL_HIDE = 0.9 -- how far into the 1 stud wall the portico may start
 local BAY = 46 -- the width of the Facade piece
 local PORTICO_HALF = 36 -- the front bays stop here, either side of the middle
 local LAMP_X = { -90, -60, 60, 90 }
@@ -75,7 +76,15 @@ function Exterior.Build(museum: Instance)
 	lamps.Name = "Uplights"
 	lamps.Parent = model
 
-	put(model, "Portico", 0, FRONT_Z, 0)
+	for _, part in put(model, "Portico", 0, FRONT_Z, 0) do
+		-- The stone block reaches 3 studs into the hall and its slope shows through the back wall (T184): keep every piece
+		-- behind the wall's room face, inside the wall's thickness
+		local back = part.Position.Z - part.Size.Z / 2
+		local limit = FRONT_Z - WALL_HIDE
+		if back < limit then
+			part.CFrame += Vector3.new(0, 0, limit - back)
+		end
+	end
 	for _, x in { -26, -9, 9, 26 } do -- a wash of light on the columns, as in a floodlit museum
 		light(lamps, Vector3.new(x, 1.4, FRONT_Z + 24.5) + MuseumPlan.Origin.Position, 60, 75, 7)
 	end

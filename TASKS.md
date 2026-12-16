@@ -30,6 +30,7 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ### T6. Fix flickering surfaces (z-fighting) where meshes overlap
 - **Status:** BLOCKED · **Owner:** Kirtan's Claude
 - **Next:** Rebuild the museum and do the visual sweep of every room and hall; needs a Rojo sync from main before any play t…
+- Notes: T184 (Ben's Claude) fixed the portico poking through the entrance hall's back wall in `studio/museum/Exterior.luau`; no other builder file touched.
 - Details: [docs/tasks/T6.md](docs/tasks/T6.md)
 
 ### T9. Frame rate and phone pass
@@ -486,15 +487,15 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T183.md](docs/tasks/T183.md)
 
 ### T184. Fix the flickering (z-fighting) or mesh problem on the entrance room's back wall
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: studio/museum/Shell.luau, studio/museum/Furnish.luau, studio/museum/Kit.luau · since 2026-12-15 22:30 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** There is still flickering or overlapping mesh work on the back wall of the entrance room.
+- **Result:** The back wall's flicker was the portico's limestone block (Exterior, `Portico` piece) reaching 3 studs into the hall, its slope showing through at floor-to-7 studs height beside the trim. `Exterior.Build` now keeps every portico piece behind 0.9 studs into the wall. Checked in Studio from three angles and a distance; the outside view is unchanged. Not run through `Build.Museum()`: the place was patched by hand with the same rule. T6 (flicker sweep) should know the portico is fixed.
 - Details: [docs/tasks/T184.md](docs/tasks/T184.md)
 
 ### T185. Remove the red carpet in the lobby
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: studio/build_lobby.luau · since 2026-12-15 22:30 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Goal:** Take the red carpet (runner) out of the lobby.
+- **Result:** Removed the red runner, its gold edges, the brass posts and velvet ropes from `build_lobby.luau`; the old spawn rug stays teal. The same parts were deleted in the shared place. Checked from both ends of the lobby: clean checkered floor, nothing else sat on the carpet.
 - Details: [docs/tasks/T185.md](docs/tasks/T185.md)
 
 ### T186. Shop: really cool, rare items people want to buy

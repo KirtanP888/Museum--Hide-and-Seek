@@ -889,48 +889,6 @@ for _, x in COLUMN_X do
 	end
 end
 
--- A red velvet runner from the doors to the vote board, with a gold edge, and the old spawn rug made to match
-rug.Color, rug.Material = VELVET, Enum.Material.Fabric
-local function runner(z0: number, z1: number)
-	local length, z = math.abs(z1 - z0), (z0 + z1) / 2
-	local carpet = part(decor, "Runner", Vector3.new(8, 0.08, length), 0, 0.04, z, VELVET, Enum.Material.Fabric)
-	carpet.CanCollide = false
-	for _, dx in { -4.15, 4.15 } do
-		local edge = part(decor, "RunnerEdge", Vector3.new(0.3, 0.12, length), dx, 0.06, z, GOLD, Enum.Material.Metal)
-		edge.CanCollide = false
-	end
-end
-runner(DEPTH / 2 - 2, 14)
-runner(2, -DEPTH / 2 + 8)
-
--- Brass posts and velvet rope along the runner
-local function post(x: number, z: number)
-	pillar(decor, "StanchionBase", 1.2, 0.3, x, 0.15, z, GOLD, Enum.Material.Metal)
-	pillar(decor, "StanchionPost", 0.35, 3, x, 1.8, z, GOLD, Enum.Material.Metal)
-	local top = part(decor, "StanchionTop", Vector3.one * 0.6, x, 3.4, z, GOLD, Enum.Material.Metal)
-	top.Shape = Enum.PartType.Ball
-end
-for _, run in { { DEPTH / 2 - 4, 16 }, { 0, -DEPTH / 2 + 10 } } do
-	for _, dx in { -5.5, 5.5 } do
-		local posts = {}
-		for z = run[1], run[2], if run[1] > run[2] then -6 else 6 do
-			table.insert(posts, z)
-		end
-		for i, z in posts do
-			post(dx, z)
-			if posts[i + 1] then
-				local length = math.abs(posts[i + 1] - z)
-				local middle = (z + posts[i + 1]) / 2
-				local rope =
-					part(decor, "Rope", Vector3.new(length, 0.18, 0.18), dx, 2.9, middle, VELVET, Enum.Material.Fabric)
-				rope.Shape = Enum.PartType.Cylinder
-				rope.CFrame = ORIGIN * CFrame.new(dx, FLOOR + 2.9, middle) * CFrame.Angles(0, math.pi / 2, 0)
-				rope.CanCollide = false
-			end
-		end
-	end
-end
-
 -- Chandeliers on the centre line and over each side aisle
 local function chandelier(x: number, z: number)
 	local group = folder("Chandelier")
