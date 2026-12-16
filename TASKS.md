@@ -499,10 +499,10 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T185.md](docs/tasks/T185.md)
 
 ### T186. Shop: really cool, rare items people want to buy
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: src/shared/CosmeticCatalogue.luau, src/shared/HatModel.luau, src/shared/FlashlightSkin.luau, src/shared/Emotes.luau, src/server/LobbyCosmetics.luau, tests/catalogue.luau · since 2026-12-15 23:20 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Notes:** Not touching `src/gui/LobbyShop/` (T177's lock): the shop already shows rarity names and colours, LIMITED countdowns and the chest rarity show, so the new items only need catalogue rows and effects.
 - **Goal:** Make the shop's items exciting: special rare, super-cool things (flashlight skins, hats, trails, thief outfits, emotes, lobby effects) that players show off and want to own.
+- **Result:** 13 new pieces (list and prices in `docs/SHOP_DESIGN.md`): 3 Rare, 4 Epic, 4 Legendary, 2 limited to 1 Jan 2027. New hat shapes (Wizard, Halo), three flashlight skins, two emotes, and lobby light/particle effects on Epic/Legendary hats and trails (`LobbyCosmetics`). Catalogue tests pass; effect checked on a play-test player (light, particles and trail present). Not done: shop screens untouched (T177's lock), so no new 'NEW' tag; flashlight beams of the new skins and the two emotes were only built and checked, not seen in a round; the limited items were not bought.
 - Details: [docs/tasks/T186.md](docs/tasks/T186.md)
 
 ### T187. More Robux products that earn money fairly

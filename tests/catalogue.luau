@@ -106,3 +106,52 @@ for _, chest in Chests.Chests do
 end
 
 print("catalogue OK")
+
+-- T186: the rarer pieces
+local newPieces = {
+	StargazerHat = { "Hat", "Rare" },
+	HeistHalo = { "Hat", "Epic" },
+	CinderCrown = { "Hat", "Legendary" },
+	PrismRibbon = { "Trail", "Epic" },
+	Ghostfire = { "Trail", "Legendary" },
+	GoldRush = { "Trail", "Legendary" },
+	BloodMoon = { "Flashlight", "Rare" },
+	CryoBeam = { "Flashlight", "Epic" },
+	Supernova = { "Flashlight", "Legendary" },
+	MuscleFlex = { "Emote", "Rare" },
+	VictorySpin = { "Emote", "Epic" },
+	CountdownCrown = { "Hat", "Legendary" },
+	ConfettiBurst = { "Trail", "Epic" },
+}
+local effects = { Glow = true, Flames = true, Confetti = true, Rainbow = true, Sparks = true, Coins = true }
+local floorPrice = { Rare = 600, Epic = 950, Legendary = 2000 }
+for id, kind in newPieces do
+	local item = assert(Catalogue.Get(id), id)
+	assert(item.Category == kind[1] and item.Rarity == kind[2], `{id}: category or rarity`)
+	assert(item.Price >= floorPrice[item.Rarity], `{id}: a {item.Rarity} costs at least {floorPrice[item.Rarity]}`)
+	assert(not item.VipOnly and item.ProductId == nil, id)
+	if item.Effect then
+		assert(effects[item.Effect], `{id}: unknown effect {item.Effect}`)
+	end
+	-- Epic and Legendary hats and trails show something others can see
+	if (item.Category == "Hat" or item.Category == "Trail") and item.Rarity ~= "Rare" then
+		assert(item.Effect, `{id} has no effect`)
+	end
+	-- A limited piece is a direct offer with a window; the rest are in the chests
+	local limited = item.EndsAt ~= nil
+	assert((table.find(Catalogue.Items, item) == nil) == limited, `{id}: limited pieces are direct offers only`)
+	if limited then
+		assert(item.Exclusive and item.StartsAt and item.EndsAt > item.StartsAt, id)
+	end
+end
+-- every chest rarity still has pieces to give while a limited offer is open or closed
+for _, chest in Chests.Chests do
+	for rarity in chest.Weights do
+		assert(#Chests.Pool(chest, rarity, 1798000000) > 0, `{chest.Id} has no {rarity}`)
+		assert(#Chests.Pool(chest, rarity, 1900000000) > 0, `{chest.Id} has no {rarity} after the offer`)
+	end
+end
+-- a closed limited offer cannot come out of a chest or be on sale
+local crown = assert(Catalogue.Get("CountdownCrown"))
+assert(Catalogue.IsOpen(crown, 1798000000) and not Catalogue.IsOpen(crown, 1900000000))
+print("T186 catalogue ok")

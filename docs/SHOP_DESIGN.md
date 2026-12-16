@@ -33,6 +33,8 @@ Later, if wanted: gadget skins (the item in the hand only, never the smoke or de
 | Epic | purple `#A66BE0` | 900 to 1000 | 250 | Royal Gold, Solar Gold |
 | Legendary | gold `#E8B44C` | 2000 or Robux only | 500 | none yet |
 
+**T186 additions (2026-12-15):** 13 pieces. Rare: Stargazer's Hat 650, Blood Moon torch 700, Muscle Flex 650. Epic: Heist Halo 1100 (gold glow), Prism Ribbon trail 1150 (rainbow), Cryo Beam torch 1050, Victory Spin 1050. Legendary: Crown of Cinders 2400 (flames), Ghostfire trail 2300 (sparks), Gold Rush trail 2400 (falling gold), Supernova torch 2500. Limited until 1 January 2027 UTC (direct offers, Gems): Midnight Countdown Crown 3000 (Legendary, confetti), Confetti Burst trail 1200 (Epic). Epic and Legendary hats and trails carry an `Effect` (lights and particles) that everyone in the lobby sees. The first nine and the two emotes drop from chests at the existing odds.
+
 Existing prices do not change. The rarity is always written as a word, not shown by colour alone.
 
 **Catalogue needed before chests open:** at least 4 items per rarity (about 20 new ones, Legendary included).

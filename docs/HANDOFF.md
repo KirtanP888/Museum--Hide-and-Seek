@@ -1018,3 +1018,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no. The shared place was patched by `execute_luau` with the same changes (portico block moved, carpet/posts/ropes deleted), saved, not published, no Rojo. The next `Build.Museum()` and `build_lobby` run give the same result
 - **Left over:** T6 may still find other flicker spots; the real museum was not rebuilt from the builder, so the clamp has run only as the equivalent edit
+
+### 2026-12-15 23:50 · T186 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T186 (rare and legendary shop items) DONE
+- **Files Changed:** src/shared/{CosmeticCatalogue,HatModel,FlashlightSkin,Emotes}.luau, src/server/LobbyCosmetics.luau, tests/catalogue.luau, docs/SHOP_DESIGN.md, TASKS.md, docs/tasks/T186.md
+- **Contract Changes:** none (new item ids only; `Effect` is a catalogue field)
+- **Studio Sync Needed:** no. The five scripts were patched into the shared place by `execute_luau` (byte sizes match), saved as place version 221, not published, play test stopped, no Rojo
+- **Left over:** shop screens untouched (T177 lock), no NEW tag; new torch beams and emotes not seen in a round; limited items not bought; T187 (Robux products) and T188 still open

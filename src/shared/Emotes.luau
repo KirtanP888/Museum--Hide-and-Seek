@@ -35,6 +35,22 @@ local moves: { [string]: (t: number) -> { [string]: CFrame } } = {
 			LeftShoulder = CFrame.Angles(0, 0, rad(-155) - pump),
 		}
 	end,
+	Flex = function(t)
+		local pump = sin(t * 9) * rad(12)
+		return {
+			RightShoulder = CFrame.Angles(0, 0, rad(95)),
+			LeftShoulder = CFrame.Angles(0, 0, rad(-95)),
+			RightElbow = CFrame.Angles(0, 0, rad(105) + pump),
+			LeftElbow = CFrame.Angles(0, 0, rad(-105) - pump),
+		}
+	end,
+	Spin = function(t)
+		return {
+			Waist = CFrame.Angles(0, t * 12, 0),
+			RightShoulder = CFrame.Angles(0, 0, rad(155)),
+			LeftShoulder = CFrame.Angles(0, 0, rad(-155)),
+		}
+	end,
 	Dance = function(t)
 		local beat = t * 7
 		return {

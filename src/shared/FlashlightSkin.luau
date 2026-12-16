@@ -114,6 +114,9 @@ local olive, forest, nightGreen = rgb(62, 78, 46), rgb(20, 54, 36), rgb(120, 255
 local sunGold, ember = rgb(232, 186, 78), rgb(255, 128, 40)
 local navy, teal, dusk = rgb(24, 46, 76), rgb(96, 235, 214), rgb(164, 108, 255)
 local regal, ruby, rose = rgb(236, 196, 84), rgb(204, 24, 66), rgb(255, 120, 160)
+local crimson, moonRed = rgb(235, 50, 60), rgb(70, 12, 20)
+local ice, frost = rgb(170, 235, 255), rgb(60, 110, 160)
+local nova, novaGold = rgb(255, 246, 214), rgb(255, 196, 80)
 
 local SKINS: { [string]: Skin } = {
 	-- A lamp from a night watchman: brass, a wooden grip and a wire guard over the glass
@@ -220,6 +223,62 @@ local SKINS: { [string]: Skin } = {
 		glow = teal,
 		spark = rgb(150, 220, 255),
 		cone = dusk,
+	},
+	-- A red moon in the tail and spikes round the lens
+	BloodMoon = {
+		paint = {
+			shell = paint(moonRed, METAL),
+			trim = paint(rgb(120, 30, 40), METAL),
+			wrap = paint(rgb(20, 6, 10), FABRIC),
+			accent = paint(crimson, NEON),
+		},
+		extras = function(pieces)
+			ring(pieces, 6, 0.5, -1.0, v(0.08, 0.24, 0.08), crimson, NEON, math.pi / 6)
+			ring(pieces, 6, 0.44, -1.2, v(0.1, 0.1, 0.22), moonRed, METAL)
+			ball(pieces, v(0, 0, 0.86), 0.3, crimson, GLASS)
+			band(pieces, v(0, 0, 0.78), 0.06, 0.4, moonRed, METAL)
+		end,
+		glow = crimson,
+		spark = rgb(255, 120, 120),
+		cone = rgb(200, 20, 40),
+	},
+	-- Frost: glass shards round the head and an ice crystal tail
+	CryoBeam = {
+		paint = {
+			shell = paint(frost, METAL),
+			trim = paint(ice, METAL),
+			wrap = paint(rgb(20, 40, 64), METAL),
+			accent = paint(ice, NEON),
+		},
+		extras = function(pieces)
+			ring(pieces, 8, 0.52, -0.98, v(0.1, 0.34, 0.1), ice, GLASS)
+			ring(pieces, 8, 0.46, -1.2, v(0.07, 0.2, 0.18), rgb(230, 250, 255), GLASS, math.pi / 8)
+			for i, size in { 0.3, 0.2 } do
+				local turn = CFrame.Angles(math.pi / 4, i * math.pi / 4, math.pi / 4)
+				add(pieces, Vector3.one * size, CFrame.new(0, 0, 0.72 + i * 0.1) * turn, ice, GLASS)
+			end
+		end,
+		glow = ice,
+		spark = rgb(220, 248, 255),
+		cone = rgb(90, 170, 255),
+	},
+	-- A star: a ring of rays round the head, a burning core in the tail
+	Supernova = {
+		paint = {
+			shell = paint(nova, METAL),
+			trim = paint(novaGold, METAL),
+			wrap = paint(rgb(120, 80, 30), METAL),
+			accent = paint(novaGold, NEON),
+		},
+		extras = function(pieces)
+			ring(pieces, 12, 0.6, -0.98, v(0.08, 0.34, 0.08), novaGold, NEON)
+			ring(pieces, 12, 0.52, -0.98, v(0.06, 0.18, 0.06), nova, NEON, math.pi / 12)
+			ball(pieces, v(0, 0, 0.84), 0.34, nova, NEON)
+			ring(pieces, 8, 0.28, 0.84, v(0.05, 0.22, 0.05), novaGold, NEON)
+		end,
+		glow = nova,
+		spark = novaGold,
+		cone = rgb(255, 170, 60),
 	},
 	-- Fit for the treasury: a crown round the lens, rubies on the collar and one in the tail
 	CrownJewel = {

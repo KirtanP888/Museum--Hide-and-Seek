@@ -7,7 +7,14 @@ local HatModel = {}
 local UPRIGHT = CFrame.Angles(0, 0, math.pi / 2) -- a cylinder's axis is X: this stands it up
 local DARK = Color3.fromRGB(32, 32, 38)
 
-export type Piece = { size: Vector3, offset: CFrame, color: Color3, shape: Enum.PartType?, metal: boolean? }
+export type Piece = {
+	size: Vector3,
+	offset: CFrame,
+	color: Color3,
+	shape: Enum.PartType?,
+	metal: boolean?,
+	glow: boolean?,
+}
 
 local function disc(width: number, height: number, y: number, color: Color3, metal: boolean?): Piece
 	return {
@@ -19,10 +26,21 @@ local function disc(width: number, height: number, y: number, color: Color3, met
 	}
 end
 
-local function ring(pieces: { Piece }, count: number, radius: number, y: number, size: Vector3, color: Color3)
+local function ring(
+	pieces: { Piece },
+	count: number,
+	radius: number,
+	y: number,
+	size: Vector3,
+	color: Color3,
+	glow: boolean?
+)
 	for i = 1, count do
 		local turn = CFrame.Angles(0, i * 2 * math.pi / count, 0)
-		table.insert(pieces, { size = size, offset = turn * CFrame.new(0, y, -radius), color = color, metal = true })
+		table.insert(
+			pieces,
+			{ size = size, offset = turn * CFrame.new(0, y, -radius), color = color, metal = true, glow = glow }
+		)
 	end
 end
 
@@ -50,6 +68,14 @@ function HatModel.Pieces(shape: string, color: Color3): { Piece }
 			color = Color3.fromRGB(46, 90, 190),
 			metal = true,
 		})
+	elseif shape == "Wizard" then
+		table.insert(pieces, disc(1.8, 0.12, 0, color))
+		table.insert(pieces, disc(1.2, 0.4, 0.25, color))
+		table.insert(pieces, disc(0.8, 0.4, 0.62, color))
+		table.insert(pieces, disc(0.4, 0.4, 0.98, color))
+		table.insert(pieces, disc(1.22, 0.1, 0.1, Color3.fromRGB(255, 214, 110), true))
+	elseif shape == "Halo" then
+		ring(pieces, 14, 0.62, 0.95, Vector3.new(0.3, 0.1, 0.16), color, true)
 	elseif shape == "Laurel" then
 		ring(pieces, 12, 0.62, -0.05, Vector3.new(0.36, 0.14, 0.12), color)
 	elseif shape == "Crown" then
@@ -65,7 +91,10 @@ function HatModel.Part(piece: Piece): Part
 	part.Shape = piece.shape or Enum.PartType.Block
 	part.Size = piece.size
 	part.Color = piece.color
-	part.Material = if piece.metal then Enum.Material.Metal else Enum.Material.Fabric
+	part.Material = if piece.glow
+		then Enum.Material.Neon
+		elseif piece.metal then Enum.Material.Metal
+		else Enum.Material.Fabric
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false

@@ -21,6 +21,7 @@ export type Item = {
 	Color: Color3, -- Outfit: the figure's body colour. Flashlight: the beam's tint. Flair: the ghost mist's tint.
 	Handle: Color3?, -- Flashlight: the torch's casing. Trail: the colour it fades to.
 	Shape: string?, -- Hat only: a shape in HatModel
+	Effect: string?, -- Hat and Trail: a light or particle effect other players see in the lobby (LobbyCosmetics)
 	Move: string?, -- Emote only: a move in Emotes
 	Description: string,
 }
@@ -430,10 +431,155 @@ CosmeticCatalogue.Items = {
 		Color = Color3.fromRGB(255, 120, 160),
 		Description = "A ruby-set torch",
 	},
+
+	-- T186: rarer pieces. Epic and Legendary hats and trails carry an Effect everyone in the lobby can see.
+	{
+		Id = "StargazerHat",
+		Name = "Stargazer's Hat",
+		Category = "Hat",
+		Price = 650,
+		Rarity = "Rare",
+		Shape = "Wizard",
+		Color = Color3.fromRGB(70, 60, 160),
+		Description = "It knows where the loot is",
+	},
+	{
+		Id = "HeistHalo",
+		Name = "Heist Halo",
+		Category = "Hat",
+		Price = 1100,
+		Rarity = "Epic",
+		Shape = "Halo",
+		Effect = "Glow",
+		Color = Color3.fromRGB(255, 214, 110),
+		Description = "Innocent. Probably.",
+	},
+	{
+		Id = "CinderCrown",
+		Name = "Crown of Cinders",
+		Category = "Hat",
+		Price = 2400,
+		Rarity = "Legendary",
+		Shape = "Crown",
+		Effect = "Flames",
+		Color = Color3.fromRGB(255, 120, 40),
+		Description = "Too hot to steal",
+	},
+	{
+		Id = "PrismRibbon",
+		Name = "Prism Ribbon",
+		Category = "Trail",
+		Price = 1150,
+		Rarity = "Epic",
+		Effect = "Rainbow",
+		Color = Color3.fromRGB(255, 90, 120),
+		Handle = Color3.fromRGB(90, 120, 255),
+		Description = "Every colour of the night",
+	},
+	{
+		Id = "Ghostfire",
+		Name = "Ghostfire",
+		Category = "Trail",
+		Price = 2300,
+		Rarity = "Legendary",
+		Effect = "Sparks",
+		Color = Color3.fromRGB(120, 255, 200),
+		Handle = Color3.fromRGB(110, 40, 190),
+		Description = "Cold green flames, hot purple smoke",
+	},
+	{
+		Id = "GoldRush",
+		Name = "Gold Rush",
+		Category = "Trail",
+		Price = 2400,
+		Rarity = "Legendary",
+		Effect = "Coins",
+		Color = Color3.fromRGB(255, 210, 80),
+		Handle = Color3.fromRGB(200, 120, 30),
+		Description = "Leaves a little fortune behind",
+	},
+	{
+		Id = "BloodMoon",
+		Name = "Blood Moon",
+		Category = "Flashlight",
+		Price = 700,
+		Rarity = "Rare",
+		Color = Color3.fromRGB(235, 50, 60),
+		Handle = Color3.fromRGB(90, 14, 24),
+		Description = "A crimson beam from a red moon",
+	},
+	{
+		Id = "CryoBeam",
+		Name = "Cryo Beam",
+		Category = "Flashlight",
+		Price = 1050,
+		Rarity = "Epic",
+		Color = Color3.fromRGB(170, 235, 255),
+		Handle = Color3.fromRGB(60, 110, 160),
+		Description = "Frost on the glass, ice in the light",
+	},
+	{
+		Id = "Supernova",
+		Name = "Supernova",
+		Category = "Flashlight",
+		Price = 2500,
+		Rarity = "Legendary",
+		Color = Color3.fromRGB(255, 246, 214),
+		Handle = Color3.fromRGB(236, 196, 84),
+		Description = "A star in your hand",
+	},
+	{
+		Id = "MuscleFlex",
+		Name = "Muscle Flex",
+		Category = "Emote",
+		Price = 650,
+		Rarity = "Rare",
+		Move = "Flex",
+		Color = Color3.fromRGB(210, 90, 60),
+		Description = "Lift the loot, show the guns",
+	},
+	{
+		Id = "VictorySpin",
+		Name = "Victory Spin",
+		Category = "Emote",
+		Price = 1050,
+		Rarity = "Epic",
+		Move = "Spin",
+		Color = Color3.fromRGB(120, 200, 255),
+		Description = "Round and round with the haul",
+	},
 } :: { Item }
 
 -- Keep the original collection intact. After-hours pieces only appear in the direct shop.
 local afterHours = {
+	{
+		Id = "CountdownCrown",
+		Name = "Midnight Countdown Crown",
+		Category = "Hat",
+		Price = 3000,
+		Rarity = "Legendary",
+		Exclusive = true,
+		StartsAt = 1797292800, -- 15 December 2026
+		EndsAt = 1798761600, -- until 1 January 2027, UTC
+		Shape = "Crown",
+		Effect = "Confetti",
+		Color = Color3.fromRGB(235, 235, 245),
+		Description = "Gone at midnight on New Year's Eve",
+	},
+	{
+		Id = "ConfettiBurst",
+		Name = "Confetti Burst",
+		Category = "Trail",
+		Price = 1200,
+		Rarity = "Epic",
+		Exclusive = true,
+		StartsAt = 1797292800, -- 15 December 2026
+		EndsAt = 1798761600, -- until 1 January 2027, UTC
+		Effect = "Confetti",
+		Color = Color3.fromRGB(255, 120, 200),
+		Handle = Color3.fromRGB(80, 200, 255),
+		Description = "A party that follows you",
+	},
 	{
 		Id = "SeaGlass",
 		Name = "Sea Glass",

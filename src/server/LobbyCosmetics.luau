@@ -25,6 +25,80 @@ local function weld(part: BasePart, to: BasePart, offset: CFrame)
 	joint.Parent = part
 end
 
+local function sequence(...: Color3): ColorSequence
+	local colors = { ... }
+	local points = {}
+	for i, color in colors do
+		table.insert(points, ColorSequenceKeypoint.new((i - 1) / (#colors - 1), color))
+	end
+	return ColorSequence.new(points)
+end
+
+local RAINBOW = sequence(
+	Color3.fromRGB(255, 80, 80),
+	Color3.fromRGB(255, 200, 60),
+	Color3.fromRGB(90, 230, 120),
+	Color3.fromRGB(80, 160, 255),
+	Color3.fromRGB(190, 100, 255)
+)
+local CONFETTI = sequence(
+	Color3.fromRGB(255, 110, 190),
+	Color3.fromRGB(255, 220, 80),
+	Color3.fromRGB(90, 220, 255),
+	Color3.fromRGB(170, 120, 255)
+)
+local GOLD = sequence(Color3.fromRGB(255, 230, 120), Color3.fromRGB(255, 170, 40))
+local FIRE = sequence(Color3.fromRGB(255, 220, 90), Color3.fromRGB(255, 80, 30))
+
+-- Light and particles on a hat or trail that others see (CosmeticCatalogue Effect). Lobby only, like the rest of the wear.
+local function emitter(parent: Instance, color: ColorSequence, rate: number, speed: number, rise: number)
+	local particles = Instance.new("ParticleEmitter")
+	particles.Color = color
+	particles.Rate = rate
+	particles.Lifetime = NumberRange.new(0.6, 1.2)
+	particles.Speed = NumberRange.new(speed * 0.5, speed)
+	particles.SpreadAngle = Vector2.new(180, 180)
+	particles.Acceleration = Vector3.new(0, rise, 0)
+	particles.Size = NumberSequence.new(0.5, 0)
+	particles.Transparency = NumberSequence.new(0, 1)
+	particles.LightEmission = 0.8
+	particles.Parent = parent
+end
+
+local function glow(parent: Instance, color: Color3, range: number)
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = range
+	light.Brightness = 1.4
+	light.Parent = parent
+end
+
+local function hatEffect(effect: string?, part: BasePart)
+	if effect == "Glow" then
+		glow(part, Color3.fromRGB(255, 214, 110), 9)
+		emitter(part, GOLD, 8, 1.5, 1)
+	elseif effect == "Flames" then
+		glow(part, Color3.fromRGB(255, 130, 50), 10)
+		emitter(part, FIRE, 45, 2, 5)
+	elseif effect == "Confetti" then
+		glow(part, Color3.fromRGB(255, 240, 200), 8)
+		emitter(part, CONFETTI, 18, 2, -4)
+	end
+end
+
+local function trailEffect(effect: string?, ribbon: Trail, at: Attachment, trail: CosmeticCatalogue.Item)
+	if effect == "Rainbow" then
+		ribbon.Color = RAINBOW
+	elseif effect == "Sparks" then
+		emitter(at, ColorSequence.new(trail.Color, trail.Handle or trail.Color), 30, 3, 1)
+	elseif effect == "Coins" then
+		emitter(at, GOLD, 50, 3, -3)
+	elseif effect == "Confetti" then
+		ribbon.Color = CONFETTI
+		emitter(at, CONFETTI, 24, 3, -4)
+	end
+end
+
 local function dress(player: Player)
 	local character = player.Character
 	if not character then
@@ -43,10 +117,15 @@ local function dress(player: Player)
 	folder.Name = FOLDER
 
 	local hat = CosmeticCatalogue.Resolve(player:GetAttribute("EquippedHat"), "Hat")
+	local hatParts = {}
 	for _, piece in HatModel.Pieces(hat.Shape or "None", hat.Color) do
 		local part = HatModel.Part(piece)
 		weld(part, head, CFrame.new(0, head.Size.Y / 2, 0) * piece.offset)
 		part.Parent = folder
+		table.insert(hatParts, part)
+	end
+	if hatParts[1] then
+		hatEffect(hat.Effect, hatParts[1])
 	end
 
 	local trail = CosmeticCatalogue.Resolve(player:GetAttribute("EquippedTrail"), "Trail")
@@ -59,7 +138,8 @@ local function dress(player: Player)
 		ribbon.Attachment0, ribbon.Attachment1 = top, bottom
 		ribbon.Color = ColorSequence.new(trail.Color, trail.Handle or trail.Color)
 		ribbon.Transparency = NumberSequence.new(0.2, 1)
-		ribbon.Lifetime = 0.6
+		ribbon.Lifetime = if trail.Effect then 0.9 else 0.6
+		trailEffect(trail.Effect, ribbon, bottom, trail)
 		ribbon.Destroying:Connect(function()
 			top:Destroy()
 			bottom:Destroy()
