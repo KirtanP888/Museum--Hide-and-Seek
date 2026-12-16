@@ -8,9 +8,11 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 
 local gui = script.Parent :: ScreenGui
 local Keys = require(ReplicatedStorage:WaitForChild("Keys"))
+local SoundBank = require(ReplicatedStorage:WaitForChild("SoundBank"))
 local localPlayer = Players.LocalPlayer
 
 local CONFIG = {
@@ -223,6 +225,23 @@ local function guardResult(guard: any): string
 	return if guard.catches == 1 then "1 catch" else `{guard.catches} catches`
 end
 
+-- The Gems line: the amount, with the wins in a row and a new best when there are any (T188)
+local function gemLine(amount: number): string
+	local line = `💎 +{amount} Gems`
+	local extras = {}
+	local streak = localPlayer:GetAttribute("WinStreak") or 0
+	if streak >= 2 then
+		table.insert(extras, `🔥 {streak} in a row`)
+	end
+	if localPlayer:GetAttribute("NewBest") then
+		table.insert(extras, "⭐ NEW BEST")
+	end
+	if #extras > 0 then
+		line ..= `\n{table.concat(extras, "   ")}` -- a second line, so a phone never wraps it in the middle
+	end
+	return line
+end
+
 local function fill(summary: any)
 	for _, child in list:GetChildren() do
 		if child:IsA("TextLabel") then
@@ -274,7 +293,7 @@ local function fill(summary: any)
 	own.Text = `You: {mine or ""}`
 	local earned = localPlayer:GetAttribute("RoundCoins") -- unset in a practice round, which pays nothing
 	gems.Visible = earned ~= nil
-	gems.Text = `💎 +{earned or 0} Gems`
+	gems.Text = gemLine(earned or 0)
 	duration.Text = `Round time {formatTime(summary.seconds)}`
 
 	addLine("THIEVES", true, CONFIG.ThievesColor)
@@ -298,6 +317,30 @@ end
 
 local dismissed = false
 
+-- The Gems count up from 0 in about a second with a few rising ticks, once per round's summary, when the card shows.
+-- Closing the card ends it; a later update shows the final number at once.
+local countedFor: string? = nil
+local countToken = 0
+local function countUp(earned: number)
+	countToken += 1
+	local token = countToken
+	task.spawn(function()
+		local steps = 8
+		for step = 1, steps do
+			if token ~= countToken or not gui.Enabled then
+				return
+			end
+			gems.Text = gemLine(math.floor(earned * step / steps))
+			local tick = SoundBank.PlayOnce("RewardPop", SoundService)
+			tick.PlaybackSpeed = 0.9 + 0.1 * step
+			task.wait(0.11)
+		end
+		if token == countToken then
+			gems.Text = gemLine(earned)
+		end
+	end)
+end
+
 local function update()
 	local json = workspace:GetAttribute("RoundSummary")
 	local summary = nil
@@ -312,6 +355,13 @@ local function update()
 		and not dismissed
 		and not localPlayer:GetAttribute("Revealing")
 		and not localPlayer:GetAttribute("Replaying")
+	local earned = localPlayer:GetAttribute("RoundCoins")
+	if gui.Enabled and type(json) == "string" and countedFor ~= json and earned then
+		countedFor = json
+		if earned > 0 then
+			countUp(earned)
+		end
+	end
 end
 
 close.Activated:Connect(function()

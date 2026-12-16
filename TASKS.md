@@ -513,10 +513,10 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T187.md](docs/tasks/T187.md)
 
 ### T188. Rewards that feel great: more dopamine moments
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude
-- Locks: src/client/RewardFeel.client.luau (new), src/gui/RoundSummary/SummaryController.client.luau, src/server/RoundManager.luau, src/shared/SoundBank.luau, docs/CONTRACTS.md · since 2026-12-16 00:45 (Ben's Claude)
+- **Status:** DONE · **Owner:** Ben's Claude
 - **Notes:** `RoundClient.client.luau` stays untouched (Cbas Codex's T156 lock, now over 5 hours old but not needed): the new moments live in their own client script.
 - **Goal:** Make winning, stealing and unlocking feel exciting so players want one more round: bigger, faster feedback and reasons to come back.
+- **Result:** 5 moments, each under 1.5 s and quiet. In a round (`src/client/RewardFeel.client.luau`): a "+$" pop at every pickup with a tick that rises for pickups in a row, and a green "ESCAPED +$" pop with a brighter sound when you get out with loot. On the summary (`SummaryController`): the Gems count up from 0 with rising ticks, a "🔥 N in a row" line for 2 or more wins in a row, and "⭐ NEW BEST" when the round paid more than your best this visit. Server: `RoundManager.awardCoins` sets `WinStreak`, `NewBest`, `BestRoundCoins`. Streak and best last for the visit only (no saved key). Checked in Studio with forced values (pops, escape, summary); a real 2-player round set the attributes (loss path only). Not built: a level bar, free chest or spin, login streak glow (need saved keys). `RoundClient` untouched.
 - Details: [docs/tasks/T188.md](docs/tasks/T188.md)
 
 ## Notes and follow-ups

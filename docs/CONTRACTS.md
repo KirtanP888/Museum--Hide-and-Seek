@@ -113,6 +113,9 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `Replaying` | localPlayer | `client/CatchReplay.client.luau` |
 | `Room` | camera | `server/SecurityCameras.server.luau` |
 | `RoundCoins` | player | `server/RoundManager.luau` |
+| `WinStreak` | player (rounds won in a row this visit, 0 after a loss; T188, read by `gui/RoundSummary`) | `server/RoundManager.luau` |
+| `BestRoundCoins` | player (the most Gems one round paid this visit; T188) | `server/RoundManager.luau` |
+| `NewBest` | player (true when the last round beat `BestRoundCoins`; cleared when the next round starts; T188, read by `gui/RoundSummary`) | `server/RoundManager.luau` |
 | `RoundEndsAt` | workspace | `server/RoundManager.luau` |
 | `RoundMap` | workspace | `server/RoundManager.luau` |
 | `RoundResult` | workspace | `server/RoundManager.luau` |

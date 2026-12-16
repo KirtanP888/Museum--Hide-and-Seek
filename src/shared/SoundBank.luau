@@ -82,6 +82,9 @@ SoundBank.Defs = {
 	-- The guards' 3, 2, 1, GO at the start of a round (HeadStartClient, T181): a tick for each number, a higher one for GO.
 	CountdownTick = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.6, Pitch = NumberRange.new(1.5, 1.5) },
 	CountdownGo = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.8, Pitch = NumberRange.new(2, 2) },
+	-- Reward moments (RewardFeel, SummaryController; T188): short and quiet, so they never hide a footstep or an alarm.
+	RewardPop = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.4, Pitch = NumberRange.new(1.2, 1.2) },
+	RewardCash = { Id = "rbxasset://sounds/switch.mp3", Volume = 0.6, Pitch = NumberRange.new(1.7, 1.7) },
 	CameraStatic = {
 		Id = "rbxassetid://9118013971",
 		Volume = 0.6,
@@ -196,13 +199,14 @@ function SoundBank.CreateAt(name: string, position: Vector3): Sound
 end
 
 -- Plays a sound once from `parent` (a part for a 3D sound, or a gui or the SoundService for a flat one) and cleans it up.
-function SoundBank.PlayOnce(name: string, parent: Instance)
+function SoundBank.PlayOnce(name: string, parent: Instance): Sound
 	local sound = SoundBank.Create(name, parent)
 	sound.Ended:Once(function()
 		sound:Destroy()
 	end)
 	Debris:AddItem(sound, CLEANUP_AFTER)
 	sound:Play()
+	return sound
 end
 
 -- Removes every sound and sound holder a round made. Safe to call at any time, and when there is nothing to remove.

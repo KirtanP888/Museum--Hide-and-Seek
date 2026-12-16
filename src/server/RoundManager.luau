@@ -293,10 +293,17 @@ local function awardCoins(thievesWon: boolean, early: boolean)
 			if player.Team == Thieves then
 				coins += COINS.ThiefSurvived
 			end
-			if isThief == thievesWon and not early then
+			local won = isThief == thievesWon and not early
+			if won then
 				coins += COINS.Won
 			end
-			player:SetAttribute("RoundCoins", MonetizationService.GrantRoundCoins(player, coins))
+			-- The summary reads these with RoundCoins (T188): wins in a row and a best round, both for this visit only
+			local paid = MonetizationService.GrantRoundCoins(player, coins)
+			local best = player:GetAttribute("BestRoundCoins") or 0
+			player:SetAttribute("WinStreak", if won then (player:GetAttribute("WinStreak") or 0) + 1 else 0)
+			player:SetAttribute("NewBest", best > 0 and paid > best)
+			player:SetAttribute("BestRoundCoins", math.max(best, paid))
+			player:SetAttribute("RoundCoins", paid)
 		end
 	end
 end
@@ -424,6 +431,7 @@ local function runRound()
 	workspace:SetAttribute("RoundReplay", nil)
 	for _, player in players do
 		player:SetAttribute("RoundCoins", nil)
+		player:SetAttribute("NewBest", nil)
 	end
 
 	-- Loot and the quota scale with the thieves. Guard spawns are not known yet, so this assumes there are enough.

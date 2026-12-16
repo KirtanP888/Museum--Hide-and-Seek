@@ -1034,3 +1034,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none (no Remote, attribute or saved key; `Bundle.Gems` and `CoinPack.Badge` are catalogue fields)
 - **Studio Sync Needed:** no. The four scripts were patched into the shared place by `execute_luau` (byte sizes match), saved as place version 222, not published, play test stopped, no Rojo. Took a stale T177 lock on `src/gui/LobbyShop/` for two small edits
 - **Left over:** the owner must create the six products (RELEASE_NOTES) and paste the ids; real purchases untested; first-purchase bonus and season pass not built
+
+### 2026-12-16 01:40 · T188 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T188 (reward moments) DONE
+- **Files Changed:** src/client/RewardFeel.client.luau (new), src/gui/RoundSummary/SummaryController.client.luau, src/server/RoundManager.luau, src/shared/SoundBank.luau, docs/CONTRACTS.md, TASKS.md, docs/tasks/T188.md
+- **Contract Changes:** player attributes `WinStreak`, `BestRoundCoins`, `NewBest` added (docs/CONTRACTS.md)
+- **Studio Sync Needed:** no. Four scripts patched into the shared place by `execute_luau` (byte sizes match), `RewardFeel` created in StarterPlayerScripts; saved as place version 224, not published, test windows closed, no Rojo
+- **Left over:** a win in a real round not seen (the 2-player test ended early, so no win bonus); sounds not judged by ear (reuse switch.mp3 at other pitches); level bar, free chest and login glow not built
