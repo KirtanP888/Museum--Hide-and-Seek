@@ -28,7 +28,8 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ## Tasks
 
 ### T6. Fix flickering surfaces (z-fighting) where meshes overlap
-- **Status:** BLOCKED · **Owner:** Kirtan's Claude
+- **Status:** IN PROGRESS · **Owner:** Ben's Claude (taken over from Kirtan's Claude, who was blocked on the sweep)
+- Locks: studio/museum/ (any builder file the sweep finds), docs/tasks/T6.md · since 2026-12-16 01:55 (Ben's Claude)
 - **Next:** Rebuild the museum and do the visual sweep of every room and hall; needs a Rojo sync from main before any play t…
 - Notes: T184 (Ben's Claude) fixed the portico poking through the entrance hall's back wall in `studio/museum/Exterior.luau`; no other builder file touched.
 - Details: [docs/tasks/T6.md](docs/tasks/T6.md)
