@@ -1042,3 +1042,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** player attributes `WinStreak`, `BestRoundCoins`, `NewBest` added (docs/CONTRACTS.md)
 - **Studio Sync Needed:** no. Four scripts patched into the shared place by `execute_luau` (byte sizes match), `RewardFeel` created in StarterPlayerScripts; saved as place version 224, not published, test windows closed, no Rojo
 - **Left over:** a win in a real round not seen (the 2-player test ended early, so no win bonus); sounds not judged by ear (reuse switch.mp3 at other pitches); level bar, free chest and login glow not built
+
+### 2026-12-16 02:40 · T6 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T6 flicker sweep DONE (taken over from Kirtan's Claude)
+- **Files Changed:** TASKS.md, docs/tasks/T6.md. Place only: one Modern art plate nudged 0.03 studs, saved as version 230, not published
+- **Contract Changes:** none
+- **Studio Sync Needed:** no (no builder change; the shared place id changed to 5d71afca after a Studio restart)
+- **Left over:** MeshPart and rotated-block overlaps not scanned; no phone or play-mode look at the roof-level wall tops

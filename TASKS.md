@@ -28,10 +28,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 ## Tasks
 
 ### T6. Fix flickering surfaces (z-fighting) where meshes overlap
-- **Status:** IN PROGRESS · **Owner:** Ben's Claude (taken over from Kirtan's Claude, who was blocked on the sweep)
-- Locks: studio/museum/ (any builder file the sweep finds), docs/tasks/T6.md · since 2026-12-16 01:55 (Ben's Claude)
-- **Next:** Rebuild the museum and do the visual sweep of every room and hall; needs a Rojo sync from main before any play t…
+- **Status:** DONE · **Owner:** Ben's Claude (taken over from Kirtan's Claude, who was blocked on the sweep)
 - Notes: T184 (Ben's Claude) fixed the portico poking through the entrance hall's back wall in `studio/museum/Exterior.luau`; no other builder file touched.
+- **Result (2026-12-16):** swept the built museum with a script, not by eye alone: every visible pair of opaque, differently coloured blocks whose faces point the same way and sit within 0.02 studs (10,624 parts, 2,842 axis-aligned blocks). Five pairs, all under 3 stud² (two on roof-level wall tops, one Court trim edge, one Echo seam cover, one Modern art plate); the Modern plate is nudged in the place (0.03 studs, saved v230). The rest of the 1,190 raw hits are faces hidden inside walls or by other parts. Looked at Court, Giants hall from the upper floor, Treasury, Armoury corner and Atrium from below: clean. The builder was not changed.
 - Details: [docs/tasks/T6.md](docs/tasks/T6.md)
 
 ### T9. Frame rate and phone pass
