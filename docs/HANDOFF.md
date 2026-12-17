@@ -1066,3 +1066,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** remote `Watch`, attribute `Watching`; `CatchNotice` now goes to everyone with `isGuard` nil for bystanders; `Stamina` applies to guards (docs/CONTRACTS.md)
 - **Studio Sync Needed:** yes: Rojo sync into the shared place, then publish. No builder run. Tested in a throwaway local copy only
 - **Left over:** real late join, phone layout, beam range feel and a real phone lag check; `tests/drop` and `tests/guardGear` already fail on `main`; graphify not installed here, so the graph was not updated
+
+### 2026-12-17 11:30 · T199 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T199 CI red on main (DONE)
+- **Files Changed:** tests/drop.luau, TASKS.md, docs/tasks/T199.md, docs/HANDOFF.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no (test only)
+- **Left over:** none for CI; every step passes locally, including `tests/guardGear` after a fresh build. graphify is not installed here, so the graph was not updated
