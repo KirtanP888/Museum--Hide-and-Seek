@@ -8,7 +8,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 
 | Remote | Class | Direction and arguments | Server side | Client side |
 |---|---|---|---|---|
-| `CatchNotice` | RemoteEvent | server to involved players only (isGuard: boolean, guardName: string or "a guard", thiefName: string), display names only | `server/RoundManager.luau` | `client/CatchNotice.client.luau` |
+| `CatchNotice` | RemoteEvent | server to every player (isGuard: boolean? — true for the catching guard, false for the caught thief, nil for everyone else; guardName: string or "a guard"; thiefName: string), display names only | `server/RoundManager.luau` | `client/CatchNotice.client.luau` |
 | `Accuse` | RemoteEvent | client fires no args (guard, `InGame`, 1 s between tries); server replies on miss/error `FireClient(player, text: string)` | `server/AccuseService.luau` | `client/AccuseClient.client.luau`, `client/HelpClient.client.luau` |
 | `BlendMotion` | UnreliableRemoteEvent | client to server: `pixels: number` (camera motion; server ignores non-numbers, caps at `MAX_MOTION`) | `shared/ThiefController.luau` | same file |
 | `BuyCosmetic` | RemoteFunction | client invokes `(id: string)`; returns `(ok: boolean, message: string)` | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
@@ -30,6 +30,7 @@ handlers. Where a row says *not recorded*, nobody has written it down yet: check
 | `TutorialDone` | RemoteEvent | client fires no args once its tutorial is skipped or finished; the server only marks that player's own save | `server/PlayerDataService.luau` | `client/Tutorial.client.luau` |
 | `SetSetting` | RemoteEvent | client to server: `(name: string, on: boolean)`, `name` from `Keys.SETTINGS`; anything else is ignored; it only changes the sender's own save | `server/PlayerDataService.luau` | `client/HelpClient.client.luau` |
 | `NoisePing` | RemoteEvent | server to client: `(position: Vector3, isThief: boolean, tag: string?)` (`tag` names a motion sensor) | `shared/ThiefController.luau` (fires) | `client/NoisePing.client.luau`, `client/Minimap.client.luau`, `gui/GuardTablet/CameraController.client.luau` |
+| `Watch` | RemoteEvent | client to server: `userId: number` of a player in the round to watch, or `nil` to stop (a lobby player with no team, during `InGame`; adds a replication focus and sets `Watching`) | `server/RoundManager.luau` | `client/SpectateClient.client.luau` |
 | `OpenShop` | RemoteEvent | server to client, no args | `server/MonetizationService.luau` | `gui/LobbyShop/LobbyShop.client.luau` |
 | `ThiefAction` | RemoteEvent | client to server: action string `"Taunt"`, `"NextPose"`, `"SprintStart"`, `"SprintStop"`, `"Camouflage"`, `"TurnLeft"`, `"TurnRight"` (`"Camouflage"` starts a blend in `InGame` only) | `shared/ThiefController.luau` | same file |
 | `ThiefPing` | RemoteEvent | server to client: `(positions: {Vector3}?, duration: number)`; thieves get `nil`, guards get the list | `server/PingService.luau` | `client/Minimap.client.luau` |
@@ -126,8 +127,9 @@ Set with `SetAttribute` (the server owns them unless the file column is under `c
 | `SensorsPlaced` | guard, player | `server/MotionSensors.luau` |
 | `ShopOpen` | player | `gui/LobbyShop/LobbyShop.client.luau` |
 | `Spectating` | player, thief | `server/RoundManager.luau` |
+| `Watching` | player (`true` while a lobby player watches a round; camera only, T192) | `server/RoundManager.luau` |
 | `SpeedMultiplier` | guard | `server/TensionEvents.luau` |
-| `Stamina` | player, 0–100, guards stay at 100 while sprinting | `shared/ThiefController.luau` |
+| `Stamina` | player, 0–100, both roles (guards drain a little slower) | `shared/ThiefController.luau` |
 | `StandardFigure` | character | `server/ThiefOutfit.luau` |
 | `StormActive` | workspace | `server/TensionEvents.luau` |
 | `SweepPulse` | workspace | `server/TensionEvents.luau` |

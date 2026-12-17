@@ -43,6 +43,7 @@ local DRAIN_PER_SECOND = 3 -- at complexity 1
 local TAKEOVER_DRAIN_FACTOR = 0.6 -- a figure's place can be held longer than a wall
 local TAUNT_STAMINA = 10 -- paid back by a taunt that does not end in a catch
 local SPRINT_DRAIN_PER_SECOND = 15
+local GUARD_SPRINT_DRAIN_PER_SECOND = 12 -- guards tire too, only a little slower (8 s of running against 6.7)
 local REGEN_PER_SECOND = 8
 local WALK_SPEED = 16
 local SPRINT_FACTOR = 1.6
@@ -121,6 +122,29 @@ local function plaster(player: Player, character: Model, material: Enum.Material
 		local tween = TweenService:Create(part, TweenInfo.new(CHAMELEON_FADE), { Color = to })
 		table.insert(tweens, tween)
 		tween:Play()
+	end
+
+	-- The engine draws the standard figure's head smooth whatever its Material says (seen in a play test, T189), so while
+	-- disguised it wears a bare copy of its own mesh, which does take the material. The loop below gives the copy the look.
+	local head = character:FindFirstChild("Head")
+	if head and head:IsA("MeshPart") then
+		local mask = head:Clone()
+		mask:ClearAllChildren() -- no joints, face or wrap: only the shape
+		mask.Name = "StoneHead"
+		mask.Anchored = false
+		mask.CanCollide = false
+		mask.CanQuery = false -- sight rays still hit the hidden head behind it
+		mask.CanTouch = false
+		mask.Massless = true
+		local weld = Instance.new("Weld")
+		weld.Part0 = head
+		weld.Part1 = mask
+		weld.Parent = mask
+		mask.Parent = character
+		set(head, "Transparency", 1)
+		table.insert(undo, function()
+			mask:Destroy()
+		end)
 	end
 
 	for _, item in character:GetDescendants() do
@@ -826,6 +850,7 @@ local function updatePlayer(player: Player, deltaTime: number)
 	local velocity = if root then root.AssemblyLinearVelocity * Vector3.new(1, 0, 1) else Vector3.zero
 	local weight = player:GetAttribute("CarryWeight") or 0
 	local sprint = sprinting[player] and Loot.canSprint(weight)
+	local guard = player.Team ~= nil and player.Team.Name == "Guards"
 	if pose and (pose.character ~= character or not pose.character.Parent) then
 		stopPosing(player) -- the body it was on is gone
 		pose = nil
@@ -842,15 +867,13 @@ local function updatePlayer(player: Player, deltaTime: number)
 			rate = if player:GetAttribute("BlendLocked") then rate * TAKEOVER_DRAIN_FACTOR else 0
 		end
 	elseif sprint and velocity.Magnitude > 1 then
-		rate = -SPRINT_DRAIN_PER_SECOND
+		rate = -(if guard then GUARD_SPRINT_DRAIN_PER_SECOND else SPRINT_DRAIN_PER_SECOND)
 	end
 	if rate < 0 and player.Team and player.Team.Name == TEAM_NAME then
 		rate *= workspace:GetAttribute("ThiefDrainMultiplier") or 1
 	end
 
-	local stamina = if player.Team and player.Team.Name == "Guards"
-		then MAX_STAMINA
-		else math.clamp((player:GetAttribute("Stamina") or MAX_STAMINA) + rate * deltaTime, 0, MAX_STAMINA)
+	local stamina = math.clamp((player:GetAttribute("Stamina") or MAX_STAMINA) + rate * deltaTime, 0, MAX_STAMINA)
 	player:SetAttribute("Stamina", stamina)
 	if stamina == 0 then
 		sprinting[player] = nil -- out of breath until the key is pressed again
@@ -861,8 +884,7 @@ local function updatePlayer(player: Player, deltaTime: number)
 
 	if humanoid then
 		-- Guards stand still for the thieves' head start (RoundRules.HEAD_START)
-		local held = player.Team ~= nil
-			and player.Team.Name == "Guards"
+		local held = guard
 			and RoundRules.GuardsHeld(workspace:GetAttribute("GuardsHeldUntil"), workspace:GetServerTimeNow())
 		humanoid.WalkSpeed = if held
 			then 0

@@ -34,11 +34,11 @@ local DECOY_DAZZLE = 4 -- seconds without a flashlight for the guard who shows o
 local EXPOSED_BELOW = 30 -- blend score under which a still, disguised thief can be caught (see ThiefController)
 local MAX_PITCH = math.rad(80)
 local BEAMS = { -- by player attribute "GuardLoadout"; 60 is the longest range the engine allows
-	WideBeam = { Angle = 80, Range = 35 },
-	Spotlight = { Angle = 30, Range = 60 },
+	WideBeam = { Angle = 80, Range = 26 },
+	Spotlight = { Angle = 30, Range = 45 },
 	-- The Motion Sensor and Fast Alarm guards give up the extremes: a middling beam for the gadget they chose
-	MotionSensor = { Angle = 55, Range = 45 },
-	FastAlarm = { Angle = 55, Range = 45 },
+	MotionSensor = { Angle = 55, Range = 34 },
+	FastAlarm = { Angle = 55, Range = 34 },
 }
 local SIGHT_GROUP = "Sight" -- collision group of the sight rays
 local SEE_THROUGH_GROUP = "SeeThrough" -- solid to players but not to sight, like the atrium railings

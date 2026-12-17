@@ -1,7 +1,7 @@
 -- Run with `lune run tests/rules`: guard numbers, and every way a round can end.
 local RoundRules = require("../src/shared/RoundRules")
 
-local GUARDS = { 0, 1, 1, 2, 2, 2, 3, 3 } -- for 1 to 8 players
+local GUARDS = { 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3 } -- for 1 to 12 players
 for players, expected in GUARDS do
 	local guards = RoundRules.CountGuards(players, math.huge)
 	assert(guards == expected, `{players} players got {guards} guards, not {expected}`)
