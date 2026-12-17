@@ -1075,3 +1075,10 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Studio Sync Needed:** no. Saved as version 237, not published, Rojo disconnected
 - **Left over:** short solo play check only (round starts, thieves-left counter shows, no script errors). Not published; snapshot not re-exported
 
+### 2026-12-17 11:30 · T199 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T199 CI red on main (DONE)
+- **Files Changed:** tests/drop.luau, TASKS.md, docs/tasks/T199.md, docs/HANDOFF.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no (test only)
+- **Left over:** none for CI; every step passes locally, including `tests/guardGear` after a fresh build. graphify is not installed here, so the graph was not updated

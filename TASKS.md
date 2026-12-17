@@ -579,9 +579,9 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T198.md](docs/tasks/T198.md)
 
 ### T199. CI is red on main: fix the failing test steps
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Every step in `.github/workflows/ci.yml` passes. `tests/drop` fails today because its fake `workspace` lacks `GetAttributeChangedSignal`.
-- Locks: `tests/drop.luau`, `tests/guardGear.luau` · since 2026-12-17 11:21 (Claude, Code, Ben's session)
+- **Result:** Test-only fix in `tests/drop.luau`: the stand-ins had fallen behind T182 (`GetAttributeChangedSignal`, `Loot.roomCap`, `MuseumPlan.RoomAt`). Every CI step passes locally; no game code changed.
 - Details: [docs/tasks/T199.md](docs/tasks/T199.md)
 
 ## Notes and follow-ups

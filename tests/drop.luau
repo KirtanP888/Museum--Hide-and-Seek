@@ -27,7 +27,8 @@ end
 
 local Object = {}
 local function new(class: string, name: string?): any
-	local data: any = { ClassName = class, Name = name or class, children = {}, attributes = {}, Enabled = true }
+	local data: any =
+		{ ClassName = class, Name = name or class, children = {}, attributes = {}, changed = {}, Enabled = true }
 	data.Destroying, data.Triggered, data.PromptButtonHoldBegan = signal(), signal(), signal()
 	return setmetatable({ data = data }, Object)
 end
@@ -100,8 +101,18 @@ end
 function Object:GetAttribute(name)
 	return self.attributes[name]
 end
+function Object:GetAttributeChangedSignal(name)
+	self.changed[name] = self.changed[name] or signal()
+	return self.changed[name]
+end
 function Object:SetAttribute(name, value)
+	if self.attributes[name] == value then
+		return
+	end
 	self.attributes[name] = value
+	if self.changed[name] then
+		self.changed[name]:Fire()
+	end
 end
 function Object:Destroy()
 	self.Destroying:Fire()
@@ -211,6 +222,15 @@ local stubs = {
 		end,
 		propValue = function()
 			return 40
+		end,
+		roomCap = function()
+			return math.huge
+		end,
+	},
+	-- Nothing here stands in a room, so the per-room cap (covered by tests/loot) never applies.
+	MuseumPlan = {
+		RoomAt = function()
+			return nil
 		end,
 	},
 	SoundBank = {
