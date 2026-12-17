@@ -517,6 +517,58 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Result:** 5 moments, each under 1.5 s and quiet. In a round (`src/client/RewardFeel.client.luau`): a "+$" pop at every pickup with a tick that rises for pickups in a row, and a green "ESCAPED +$" pop with a brighter sound when you get out with loot. On the summary (`SummaryController`): the Gems count up from 0 with rising ticks, a "🔥 N in a row" line for 2 or more wins in a row, and "⭐ NEW BEST" when the round paid more than your best this visit. Server: `RoundManager.awardCoins` sets `WinStreak`, `NewBest`, `BestRoundCoins`. Streak and best last for the visit only (no saved key). Checked in Studio with forced values (pops, escape, summary); a real 2-player round set the attributes (loss path only). Not built: a level bar, free chest or spin, login streak glow (need saved keys). `RoundClient` untouched.
 - Details: [docs/tasks/T188.md](docs/tasks/T188.md)
 
+### T189. Statue takeover: the head takes the statue look too
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** When a thief takes a statue's place, the head changes with the body. Today Ben still sees the head stay as it was (T183 could not reproduce it).
+- Locks: `src/shared/ThiefController.luau`, `src/shared/RoundRules.luau`, `src/server/{RoundManager,RolePicker,ThiefOutfit,FlashlightService,GuardBot,ChallengeService}.luau`, `src/client/{SpectateClient,RoundClient,CatchNotice}.client.luau`, `src/gui/{LobbyShop,ThiefHud}/`, `src/storage/Flashlight.model.json`, `tests/{roles,rules}.luau` · since 2026-12-17 10:50 (Ben's Claude), one lock for T189 to T198
+- **Notes:** stale T177 lock from Kirtan's Claude on `src/gui/LobbyShop/` taken (since 2026-12-15 20:55, no commit or handoff since).
+- Details: [docs/tasks/T189.md](docs/tasks/T189.md)
+
+### T190. Quests: a Claim All button
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** One button claims every finished quest (starter, daily and weekly) at once.
+- Details: [docs/tasks/T190.md](docs/tasks/T190.md)
+
+### T191. Even player counts: pick roles at random
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** With an even number of players the guard is picked at random, so roles do not just swap back and forth.
+- Details: [docs/tasks/T191.md](docs/tasks/T191.md)
+
+### T192. Spectate when joining mid-round
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** A player who joins while a round is running waits in the lobby and can watch it.
+- Details: [docs/tasks/T192.md](docs/tasks/T192.md)
+
+### T193. Guards have stamina, a little more than thieves
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** Guards can no longer sprint the whole time: they tire and recover like thieves, with slightly more stamina. Replaces T145.
+- Details: [docs/tasks/T193.md](docs/tasks/T193.md)
+
+### T194. Show how many thieves are left
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** Guards and thieves both see how many thieves are still in the round.
+- Details: [docs/tasks/T194.md](docs/tasks/T194.md)
+
+### T195. Everyone sees who caught whom
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** Every player, not only the two involved, gets the message `<guard> caught <thief>`.
+- Details: [docs/tasks/T195.md](docs/tasks/T195.md)
+
+### T196. One guard for every three thieves
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** Role counts follow a 1:3 guard to thief ratio (at least one guard from 2 players).
+- Details: [docs/tasks/T196.md](docs/tasks/T196.md)
+
+### T197. Shorter guard flashlight range
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** The guard's beam reaches less far, for every loadout.
+- Details: [docs/tasks/T197.md](docs/tasks/T197.md)
+
+### T198. Lag when players join: find the cause
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** Some players lag badly right after loading in. List the likely causes, measure what can be measured, and fix the clear ones.
+- Details: [docs/tasks/T198.md](docs/tasks/T198.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
