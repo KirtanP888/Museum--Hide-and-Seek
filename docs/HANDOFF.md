@@ -1058,3 +1058,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no. Both scripts matched main before editing and the branch after testing. Shared draft only. No builder, export or publication.
 - **Left over:** Two clients reached InGame. The final portrait overlap fix was retested solo. Physical phone, full match and Kirtan's style sign-off remain unverified. Local graphify, StyLua, Selene and Rojo were unavailable.
+
+### 2026-12-17 11:19 · T189 to T198 · Ben's Claude (Code)
+- **Agent:** Ben's Claude (Code)
+- **Task:** T189 to T198 DONE. Stale T177 lock on `src/gui/LobbyShop/` taken
+- **Files Changed:** src/shared/{ThiefController,RoundRules}.luau, src/shared/Watch.model.json (new), src/server/{RoundManager,RolePicker,FlashlightService,GuardBot}.luau, src/client/{SpectateClient,RoundClient,CatchNotice,HelpClient,RoleLighting}.client.luau, src/gui/{LobbyShop,ThiefHud}/, tests/{roles,rules}.luau
+- **Contract Changes:** remote `Watch`, attribute `Watching`; `CatchNotice` now goes to everyone with `isGuard` nil for bystanders; `Stamina` applies to guards (docs/CONTRACTS.md)
+- **Studio Sync Needed:** yes: Rojo sync into the shared place, then publish. No builder run. Tested in a throwaway local copy only
+- **Left over:** real late join, phone layout, beam range feel and a real phone lag check; `tests/drop` and `tests/guardGear` already fail on `main`; graphify not installed here, so the graph was not updated

@@ -77,7 +77,7 @@ local function getRole(): string
 		end
 		return if team.Name == "Guards" then "Guard" elseif team.Name == "Thieves" then "Thief" else "Lobby"
 	end
-	return if localPlayer:GetAttribute("Spectating") then "Thief" else "Lobby"
+	return if localPlayer:GetAttribute("Spectating") or localPlayer:GetAttribute("Watching") then "Thief" else "Lobby"
 end
 
 -- Lamps and exhibit spots in the museum. The guard's flashlight lives on the character, so it is never scaled.

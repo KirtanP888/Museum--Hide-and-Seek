@@ -849,7 +849,56 @@ local function dailyCard()
 	end
 end
 
+-- Claims every finished quest and today's daily reward, one request at a time, so the server checks each as usual.
+local function claimAll()
+	if busy then
+		return
+	end
+	busy = true
+	local view = getQuests()
+	local ready: { { remote: RemoteFunction, id: string } } = {}
+	local function add(entry: any)
+		if entry and entry.ready then
+			table.insert(ready, { remote = claimQuest, id = entry.id })
+		end
+	end
+	add(view.starter)
+	for _, list in { view.daily or {}, view.weekly or {} } do
+		for _, entry in list do
+			add(entry)
+		end
+	end
+	if getDaily().ready == true then
+		table.insert(ready, { remote = claimDaily, id = "daily" })
+	end
+	local claimed, problem = 0, nil
+	for _, claim in ready do
+		local ok, success, reply = pcall(function()
+			return claim.remote:InvokeServer(claim.id)
+		end)
+		if ok and success then
+			claimed += 1
+		else
+			problem = if ok and typeof(reply) == "string" then reply else "Something went wrong, try again"
+		end
+	end
+	busy = false
+	say(problem or `Claimed {claimed} {if claimed == 1 then "reward" else "rewards"}!`)
+end
+
+local function claimAllButton()
+	local count = (getQuests().ready or 0) + (if getDaily().ready == true then 1 else 0)
+	if count == 0 then
+		return
+	end
+	local button = Theme.button(content, `CLAIM ALL ({count})`, Theme.BOTTLE)
+	button.LayoutOrder = nextOrder()
+	button.Size = UDim2.new(1, -8, 0, 48)
+	button.Activated:Connect(claimAll)
+end
+
 local function questsTab()
+	claimAllButton()
 	heading("Daily reward (log in every day)")
 	dailyCard()
 	local view = getQuests()
@@ -948,18 +997,6 @@ function render()
 end
 
 local function refresh()
-	-- The character moves between the museum and the lobby without any attribute changing, so look for it (a quarter second)
-	task.spawn(function()
-		local was = inLobby()
-		while true do
-			task.wait(0.25)
-			local now = inLobby()
-			if now ~= was then
-				was = now
-				refresh()
-			end
-		end
-	end)
 	local allowed = canShop()
 	toggle.Visible = allowed and not panel.Visible
 	questToggle.Visible = toggle.Visible
@@ -980,18 +1017,6 @@ local function setOpen(openIt: boolean, openTab: number?)
 	panel.Visible = openIt and canShop()
 	if not panel.Visible then
 		refresh()
-		-- The character moves between the museum and the lobby without any attribute changing, so look for it (a quarter second)
-		task.spawn(function()
-			local was = inLobby()
-			while true do
-				task.wait(0.25)
-				local now = inLobby()
-				if now ~= was then
-					was = now
-					refresh()
-				end
-			end
-		end)
 	end
 	tab = if panel.Visible and openTab then openTab else tab
 	if panel.Visible then

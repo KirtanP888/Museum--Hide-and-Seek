@@ -70,7 +70,7 @@ local function getCards(): { [string]: { string } }
 			if device == "Touch"
 				then `Face a statue up close. Tap {key(accuse)}.`
 				else `{key(accuse)} Accuse a statue up close.`,
-			`{key(Keys.Get("MovementInput", "Sprint"))} Sprint without tiring.`,
+			`{key(Keys.Get("MovementInput", "Sprint"))} Sprint. You tire too.`,
 			"Locked poses need an accusation.",
 		},
 	}

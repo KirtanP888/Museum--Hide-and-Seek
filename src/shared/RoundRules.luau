@@ -3,7 +3,9 @@
 
 local RoundRules = {}
 
-local PLAYERS_PER_GUARD = 3 -- 2–3 players get one guard, 4–6 get two, and so on
+-- One guard for every three thieves or part of three: 1–3 thieves get one guard, 4–6 two, 7–9 three. So 2–4 players get
+-- one guard and 5–8 two (5 and 9 players cannot match exactly, and get the extra guard).
+local PLAYERS_PER_GUARD = 4
 
 -- At least one thief is always left, so a lone player has no human guard.
 function RoundRules.CountGuards(playerCount: number, spawnCount: number): number

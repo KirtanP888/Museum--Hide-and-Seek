@@ -3,7 +3,8 @@
 -- Workspace attributes "RoundState", "RoundEndsAt" (server time the state ends; nil while waiting for players),
 -- "RoundMap", "RoundResult", "RoundSummary" (JSON, from RoundStats) and "RoundReveal" (JSON: where the thieves still
 -- blended in were hiding) replicate it. Roles are teams; players in the lobby have none. Neither do caught thieves,
--- who have the player attribute "Spectating" until the round ends.
+-- who have the player attribute "Spectating" until the round ends. A player who is in the lobby while a round runs (they
+-- joined late) can watch it: "Watching" is a camera only, with no ghost powers and no pay.
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -208,6 +209,42 @@ local function enterMuseum(player: Player)
 	end
 end
 
+local watched: { [Player]: BasePart } = {} -- where each watcher's extra streaming focus is
+
+local function stopWatching(player: Player)
+	local focus = watched[player]
+	if focus then
+		watched[player] = nil
+		player:RemoveReplicationFocus(focus) -- a destroyed part is fine to remove
+	end
+	player:SetAttribute("Watching", nil)
+end
+
+-- The "Watch" remote: the userId of the player in the round to watch, or nil to stop. The museum streams in around them,
+-- as well as around the watcher's own character in the lobby.
+local function onWatch(player: Player, userId: unknown)
+	if userId == nil then
+		stopWatching(player)
+		return
+	end
+	local target = if type(userId) == "number" then Players:GetPlayerByUserId(userId) else nil
+	local character = target and target.Team and target.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if
+		not root
+		or player.Team ~= nil
+		or player:GetAttribute("Spectating")
+		or workspace:GetAttribute("RoundState") ~= "InGame"
+		or watched[player] == root
+	then
+		return
+	end
+	stopWatching(player)
+	watched[player] = root
+	player:AddReplicationFocus(root)
+	player:SetAttribute("Watching", true)
+end
+
 -- A new character has no tools, pose or speed changes, and with no role it spawns in the lobby.
 local function returnToLobby(player: Player)
 	player.Team = nil
@@ -216,6 +253,7 @@ local function returnToLobby(player: Player)
 	player.RespawnLocation = if spawnPad and spawnPad:IsA("SpawnLocation") then spawnPad else nil
 	player.ReplicationFocus = nil
 	player:SetAttribute("Spectating", nil)
+	stopWatching(player)
 	local ok, reason = pcall(player.LoadCharacterAsync, player)
 	if not ok and player.Parent == Players and not player.Team then
 		warn(`Lobby respawn failed for {player.UserId}: {reason}`)
@@ -261,10 +299,10 @@ function RoundManager.Eliminate(thief: Player, guard: Player?)
 	RoundStats.Caught(thief, guard, character:GetPivot().Position)
 	local notice = ReplicatedStorage.CatchNotice :: RemoteEvent
 	local by = if guard then guard.DisplayName else "a guard"
-	if guard and guard.Parent == Players then
-		notice:FireClient(guard, true, by, thief.DisplayName)
+	for _, player in Players:GetPlayers() do -- everyone hears it: true for the catcher, false for the caught, nil else
+		local isGuard: boolean? = if player == guard then true elseif player == thief then false else nil
+		notice:FireClient(player, isGuard, by, thief.DisplayName)
 	end
-	notice:FireClient(thief, false, by, thief.DisplayName)
 	if humanRound then
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
@@ -588,13 +626,14 @@ local function addPlayer(player: Player)
 	end)
 end
 
--- Spectators can see everyone, so players still in the round don't get their messages.
+-- Spectators and watchers can see everyone, so players still in the round don't get their messages.
 local function muteSpectators()
 	local channel = TextChatService:WaitForChild("TextChannels"):WaitForChild("RBXGeneral") :: TextChannel
 	channel.ShouldDeliverCallback = function(message: TextChatMessage, receiver: TextSource)
 		local sender = message.TextSource and Players:GetPlayerByUserId(message.TextSource.UserId)
 		local recipient = Players:GetPlayerByUserId(receiver.UserId)
-		return not (sender and sender:GetAttribute("Spectating") and recipient and recipient.Team)
+		local seesAll = sender and (sender:GetAttribute("Spectating") or sender:GetAttribute("Watching"))
+		return not (seesAll and recipient and recipient.Team)
 	end
 end
 
@@ -602,10 +641,12 @@ function RoundManager.Start()
 	workspace:SetAttribute("MinPlayers", MIN_PLAYERS) -- the lobby text says how many more are needed
 	task.spawn(muteSpectators)
 	ThiefController.Taunted:Connect(onTaunt)
+	ReplicatedStorage.Watch.OnServerEvent:Connect(onWatch)
 	Players.PlayerAdded:Connect(addPlayer)
 	Players.PlayerRemoving:Connect(function(player)
 		sinceGuard[player] = nil
 		paidForPasses[player] = nil
+		watched[player] = nil
 	end)
 	for _, player in Players:GetPlayers() do
 		addPlayer(player)

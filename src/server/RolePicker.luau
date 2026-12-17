@@ -3,6 +3,9 @@
 -- Anyone who has waited too long for a turn goes first, whatever they asked for. Then those who asked to be guard, then
 -- those with no preference, then those who asked to be a thief; inside each, whoever has waited longest. Ties are
 -- broken at random. A preference never guarantees a role.
+-- With an even number of players, waiting longer does not move a player up: with two players it would just swap the
+-- roles every round. The pick is random there, and only the overdue rule stops anyone waiting for ever. (Rounds with
+-- a Role Guarantee choice keep the usual order.)
 --
 -- The one exception is the Role Guarantee pass (docs/SHOP_DESIGN.md). A holder who chose a role gets it when there is room:
 -- holders who chose Guard go first (the longest waiting when there are more of them than places), and a holder who chose
@@ -30,6 +33,12 @@ function RolePicker.Pick(
 	random: () -> number
 ): ({ number }, { [number]: boolean })
 	local overdue = OVERDUE_TURNS * math.ceil(#candidates / math.max(count, 1))
+	local randomTurns = #candidates % 2 == 0
+	for _, candidate in candidates do
+		if candidate.guarantee then
+			randomTurns = false -- the pass rules below count rounds paid from the usual order
+		end
+	end
 	local order = {}
 	for i, candidate in candidates do
 		table.insert(order, {
@@ -42,7 +51,7 @@ function RolePicker.Pick(
 	table.sort(order, function(a, b)
 		if a.rank ~= b.rank then
 			return a.rank < b.rank
-		elseif a.waited ~= b.waited then
+		elseif (not randomTurns or a.rank == 0) and a.waited ~= b.waited then
 			return a.waited > b.waited
 		end
 		return a.tie < b.tie

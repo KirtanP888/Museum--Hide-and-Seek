@@ -13,7 +13,7 @@ gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local active: TextLabel? = nil
 local remote = ReplicatedStorage:WaitForChild("CatchNotice") :: RemoteEvent
-remote.OnClientEvent:Connect(function(isGuard: boolean, by: string, thief: string)
+remote.OnClientEvent:Connect(function(isGuard: boolean?, by: string, thief: string)
 	if active then
 		active:Destroy()
 	end
@@ -26,7 +26,10 @@ remote.OnClientEvent:Connect(function(isGuard: boolean, by: string, thief: strin
 	size.MaxSize = Vector2.new(430, 50)
 	size.Parent = label
 	label.BackgroundColor3 = Color3.fromRGB(15, 34, 52) -- the shop's sapphire felt
-	label.TextColor3 = if isGuard then Color3.fromRGB(255, 222, 134) else Color3.fromRGB(255, 167, 146)
+	label.TextColor3 = if isGuard
+		then Color3.fromRGB(255, 222, 134)
+		elseif isGuard == false then Color3.fromRGB(255, 167, 146)
+		else Color3.fromRGB(255, 247, 224)
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
 	local cap = Instance.new("UITextSizeConstraint")
@@ -40,7 +43,10 @@ remote.OnClientEvent:Connect(function(isGuard: boolean, by: string, thief: strin
 	rule.Thickness = 2
 	rule.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	rule.Parent = label
-	label.Text = if isGuard then `You caught {thief}` else `CAUGHT by {by}`
+	label.Text = if isGuard
+		then `You caught {thief}`
+		elseif isGuard == false then `CAUGHT by {by}`
+		else `{if by == "a guard" then "A guard" else by} caught {thief}`
 	label.Parent = gui
 	TweenService:Create(label, TweenInfo.new(0.18), { Position = UDim2.fromScale(0.5, 0.28) }):Play()
 	task.delay(1.85, function()

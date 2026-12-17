@@ -518,55 +518,64 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - Details: [docs/tasks/T188.md](docs/tasks/T188.md)
 
 ### T189. Statue takeover: the head takes the statue look too
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** When a thief takes a statue's place, the head changes with the body. Today Ben still sees the head stay as it was (T183 could not reproduce it).
-- Locks: `src/shared/ThiefController.luau`, `src/shared/RoundRules.luau`, `src/server/{RoundManager,RolePicker,ThiefOutfit,FlashlightService,GuardBot,ChallengeService}.luau`, `src/client/{SpectateClient,RoundClient,CatchNotice}.client.luau`, `src/gui/{LobbyShop,ThiefHud}/`, `src/storage/Flashlight.model.json`, `tests/{roles,rules}.luau` · since 2026-12-17 10:50 (Ben's Claude), one lock for T189 to T198
 - **Notes:** stale T177 lock from Kirtan's Claude on `src/gui/LobbyShop/` taken (since 2026-12-15 20:55, no commit or handoff since).
+- **Result:** Reproduced and fixed. The standard figure's head mesh is drawn smooth whatever its Material, so while disguised it now wears a bare copy of its mesh (`StoneHead` in `plaster`). Seen in a play test: marble head on takeover, normal head after stepping out. Wall blend uses the same function but was not looked at separately. T183 checked properties only, which is why it missed this.
 - Details: [docs/tasks/T189.md](docs/tasks/T189.md)
 
 ### T190. Quests: a Claim All button
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** One button claims every finished quest (starter, daily and weekly) at once.
+- **Result:** CLAIM ALL (n) button at the top of the Rewards tab: every finished starter, daily and weekly quest plus today's daily reward, one server request each. Tested in Studio: 5 rewards claimed, 165 to 1255 Gems. If several rewards are chests, only the last chest animation is shown (all are granted).
 - Details: [docs/tasks/T190.md](docs/tasks/T190.md)
 
 ### T191. Even player counts: pick roles at random
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** With an even number of players the guard is picked at random, so roles do not just swap back and forth.
+- **Result:** With an even number of players the pick is random; a player waiting a long time still goes first (with 2 players, after 4 rounds as thief). Lobby preferences still count. Rounds where a Role Guarantee choice is active keep the old order, so the pass is unchanged. Lune test added.
 - Details: [docs/tasks/T191.md](docs/tasks/T191.md)
 
 ### T192. Spectate when joining mid-round
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** A player who joins while a round is running waits in the lobby and can watch it.
+- **Result:** A lobby player during a round gets a WATCH HEIST button (camera only: no pings, no pay, chat hidden from players). New remote `Watch`, attribute `Watching`. Tested with two clients by moving one back to the lobby mid-round, not by a real late join; not seen on a phone.
 - Details: [docs/tasks/T192.md](docs/tasks/T192.md)
 
 ### T193. Guards have stamina, a little more than thieves
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Guards can no longer sprint the whole time: they tire and recover like thieves, with slightly more stamina. Replaces T145.
+- **Result:** Guards use stamina: 12 a second against the thieves' 15 (about 8 s of running against 6.7), same recovery. Plain stamina bar for guards; help text updated. Replaces T145. Measured in Studio.
 - Details: [docs/tasks/T193.md](docs/tasks/T193.md)
 
 ### T194. Show how many thieves are left
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Guards and thieves both see how many thieves are still in the round.
+- **Result:** The round banner's title shows `N THIEVES LEFT` during play, for guards, thieves and watchers. Seen in Studio.
 - Details: [docs/tasks/T194.md](docs/tasks/T194.md)
 
 ### T195. Everyone sees who caught whom
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Every player, not only the two involved, gets the message `<guard> caught <thief>`.
+- **Result:** Every player gets the catch message; bystanders see `<guard> caught <thief>`. Bystander text read from a test client.
 - Details: [docs/tasks/T195.md](docs/tasks/T195.md)
 
 ### T196. One guard for every three thieves
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
-- **Goal:** Role counts follow a 1:3 guard to thief ratio (at least one guard from 2 players).
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
+- **Goal:** One guard for 1 to 3 thieves, two for 4 to 6, three for 7 to 9, and so on.
+- **Result:** Guards by players: 2 to 4 get one, 5 to 8 two, 9 to 12 three (Ben: 1 to 3 thieves one guard, 4 to 6 two, 7 to 9 three). 5 and 9 players cannot match exactly and get the extra guard. Lune tests.
 - Details: [docs/tasks/T196.md](docs/tasks/T196.md)
 
 ### T197. Shorter guard flashlight range
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** The guard's beam reaches less far, for every loadout.
+- **Result:** Beam ranges cut by about a quarter: Wide-Beam 35 to 26, Spotlight 60 to 45, sensor and alarm guards 45 to 34, practice guard 35 to 26. Not judged in play; tune `BEAMS` in `FlashlightService`.
 - Details: [docs/tasks/T197.md](docs/tasks/T197.md)
 
 ### T198. Lag when players join: find the cause
-- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Status:** DONE · **Owner:** Claude (Code, Ben's session)
 - **Goal:** Some players lag badly right after loading in. List the likely causes, measure what can be measured, and fix the clear ones.
+- **Result:** Found a real leak and fixed it: `refresh()` and `setOpen()` in `LobbyShop` each started a new endless watcher loop, so the shop redraws per lobby trip went 12, 48, 192, 768, 3072, 12288 (measured). Now 2 per trip. Came in with T171/T174.
 - Details: [docs/tasks/T198.md](docs/tasks/T198.md)
 
 ## Notes and follow-ups

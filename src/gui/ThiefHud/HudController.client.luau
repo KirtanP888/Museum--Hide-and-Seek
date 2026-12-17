@@ -1,5 +1,6 @@
 --!strict
--- The thief's HUD, shown while the player is on the Thieves team. It only displays state owned elsewhere:
+-- The thief's HUD, shown while the player is on the Thieves team, and the guard's one stamina bar. It only displays
+-- state owned elsewhere:
 -- "Stamina", "CarryValue", "CarryWeight" and "GuardCloseness" on the player, "Pose" on the character and the
 -- "MoneyEscaped" and "MoneyNeeded" quota on Workspace. RoundClient owns the clock.
 
@@ -209,6 +210,30 @@ Ui.fit(gui, topLeft, Vector2.new(1100, 710))
 Ui.fit(gui, topRight, Vector2.new(1250, 710))
 Ui.fit(gui, bottom, Vector2.new(1408, 710 / 0.7))
 
+-- A guard tires too (T193) and needs nothing else from this HUD, so they get a plain bar above the tool hotbar.
+local guardGui = Ui.create("ScreenGui", {
+	Name = "GuardStamina",
+	Enabled = false,
+	ResetOnSpawn = false,
+	Parent = player:WaitForChild("PlayerGui"),
+})
+local guardBar = Ui.box(guardGui, 0, 0, 220, 18, PANEL, 9)
+guardBar.AnchorPoint = Vector2.new(0.5, 1)
+guardBar.Position = UDim2.new(0.5, 0, 1, -HOTBAR_HEIGHT - 12)
+Ui.create("UIStroke", { Color = GOLD, Thickness = 1.5, Parent = guardBar })
+local guardFill = Ui.box(guardBar, 0, 0, 220, 18, GOLD, 9)
+local guardText = Ui.create("TextLabel", {
+	Position = UDim2.fromOffset(0, -20),
+	Size = UDim2.new(1, 0, 0, 18),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = 14,
+	TextColor3 = TEXT,
+	TextStrokeTransparency = 0.4,
+	Text = "STAMINA",
+	Parent = guardBar,
+})
+
 -- State ----------------------------------------------------------------------
 
 local function updateStamina()
@@ -227,6 +252,9 @@ local function updateStamina()
 		end
 	end
 	staminaText.Text = `STAMINA: <font color="{ACCENT}">{math.ceil(fraction * 100)}%</font>`
+	guardFill.Size = UDim2.fromScale(fraction, 1)
+	guardFill.Visible = fraction > 0
+	guardText.Text = `STAMINA {math.ceil(fraction * 100)}%`
 end
 
 local function updatePose()
@@ -304,7 +332,9 @@ end
 local function updateRole()
 	local thief = player.Team ~= nil and player.Team.Name == "Thieves"
 	-- The intro cutscene has the screen to itself.
-	gui.Enabled = thief and workspace:GetAttribute("RoundState") == "InGame" and not player:GetAttribute("IntroPlaying")
+	local playing = workspace:GetAttribute("RoundState") == "InGame" and not player:GetAttribute("IntroPlaying")
+	gui.Enabled = thief and playing
+	guardGui.Enabled = player.Team ~= nil and player.Team.Name == "Guards" and playing
 	-- The player list sits where the objective panel goes.
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not thief)
 end

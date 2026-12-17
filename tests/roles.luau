@@ -50,12 +50,13 @@ local function filled(count: number, value: string): { string }
 end
 
 for players = 2, 12 do
-	local guardCount = math.ceil(players / 3) -- as RoundManager counts them
+	local guardCount = math.ceil(players / 4) -- as RoundManager counts them
 	local fair = math.ceil(players / guardCount)
 
-	-- With no preferences it is a straight rotation
+	-- With no preferences an odd count is a straight rotation; an even one is random, but a turn still comes round
 	local _, longest = play(filled(players, "Any"), guardCount)
-	assert(longest <= fair - 1, `{players} players: someone waited {longest} rounds`)
+	local most = if players % 2 == 0 then 3 * fair - 1 else fair - 1
+	assert(longest <= most, `{players} players: someone waited {longest} rounds`)
 
 	-- Whatever people ask for, a turn still comes round
 	for _ = 1, 100 do
@@ -67,6 +68,20 @@ for players = 2, 12 do
 		assert(waited < 3 * fair, `{table.concat(preferences, " ")}: someone waited {waited} rounds`)
 	end
 end
+
+-- Two players do not just swap: the same one often guards twice running, and each still guards about half the time
+local waited, previous, repeats, mine = { 0, 0 }, 0, 0, 0
+for _ = 1, 1000 do
+	local guard = RolePicker.Pick({ { waited = waited[1] }, { waited = waited[2] } }, 1, nextRandom)[1]
+	repeats += if guard == previous then 1 else 0
+	mine += if guard == 1 then 1 else 0
+	previous = guard
+	for i = 1, 2 do
+		waited[i] = if i == guard then 0 else waited[i] + 1
+	end
+end
+assert(repeats > 300, `two players swapped almost every round ({repeats} repeats in 1000)`)
+assert(mine > 400 and mine < 600, `one player guarded {mine} of 1000 rounds`)
 
 -- Asking to guard gets it more often, asking to be a thief less often
 local turns = play({ "Guard", "Any", "Any" }, 1)

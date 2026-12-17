@@ -5,6 +5,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Teams = game:GetService("Teams")
 
 local LightingConfig = require(ReplicatedStorage:WaitForChild("LightingConfig"))
 
@@ -174,6 +175,12 @@ RunService.Heartbeat:Connect(function()
 		elseif sweeping then "THE SWEEP"
 		elseif left then TITLES[state]
 		else "WAITING FOR PLAYERS"
+	if state == "InGame" then -- both sides see how many thieves are still in it, in place of the phase name
+		local thieves = Teams:FindFirstChild("Thieves") :: Team?
+		local count = if thieves then #thieves:GetPlayers() else 0
+		local remaining = `{count} {if count == 1 then "THIEF" else "THIEVES"} LEFT`
+		titleText = if special or alarm or sweeping then `{titleText} • {remaining}` else remaining
+	end
 	if title.Text ~= titleText then
 		title.Text = titleText
 	end
