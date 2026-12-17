@@ -1066,3 +1066,12 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** remote `Watch`, attribute `Watching`; `CatchNotice` now goes to everyone with `isGuard` nil for bystanders; `Stamina` applies to guards (docs/CONTRACTS.md)
 - **Studio Sync Needed:** yes: Rojo sync into the shared place, then publish. No builder run. Tested in a throwaway local copy only
 - **Left over:** real late join, phone layout, beam range feel and a real phone lag check; `tests/drop` and `tests/guardGear` already fail on `main`; graphify not installed here, so the graph was not updated
+
+### 2026-12-17 11:25 · T189–T198 · Ben's Claude
+- **Agent:** Ben's Claude
+- **Task:** Sync PR 123 into the shared place (DONE)
+- **Files Changed:** STATUS.md, docs/HANDOFF.md. Place: 13 PR 123 scripts, `Watch` remote, and `StudioBuild/Exterior` (the T184 script that was never synced)
+- **Contract Changes:** none
+- **Studio Sync Needed:** no. Saved as version 237, not published, Rojo disconnected
+- **Left over:** short solo play check only (round starts, thieves-left counter shows, no script errors). Not published; snapshot not re-exported
+
