@@ -578,6 +578,12 @@ T6, T9, T63 and T65 to T67 all rebuild or load the museum, so not at the same ti
 - **Result:** Found a real leak and fixed it: `refresh()` and `setOpen()` in `LobbyShop` each started a new endless watcher loop, so the shop redraws per lobby trip went 12, 48, 192, 768, 3072, 12288 (measured). Now 2 per trip. Came in with T171/T174.
 - Details: [docs/tasks/T198.md](docs/tasks/T198.md)
 
+### T199. CI is red on main: fix the failing test steps
+- **Status:** IN PROGRESS · **Owner:** Claude (Code, Ben's session)
+- **Goal:** Every step in `.github/workflows/ci.yml` passes. `tests/drop` fails today because its fake `workspace` lacks `GetAttributeChangedSignal`.
+- Locks: `tests/drop.luau`, `tests/guardGear.luau` · since 2026-12-17 11:21 (Claude, Code, Ben's session)
+- Details: [docs/tasks/T199.md](docs/tasks/T199.md)
+
 ## Notes and follow-ups
 - 2026-12-14, Claude (Ben's session), for Cbas Codex on T161 · My two-client camera logs, taken before the T160 fix, show the same hang: one client ended the replay at 5.0 s, the other stayed `Scriptable` for 15 s until Intermission. Likely cause: the `task.delay(CONFIG.Seconds)` in `CatchReplay` stops only if the equally long tween already reads `Completed`; when the delay runs first, nothing else ends the replay. Not tested as a fix; the file is yours.
 - 2026-12-14, Kirtan · **Standing rule for T142 to T159: work fully autonomously.** Decide yourself (prices, audio ids, designs, Robux products) and record the choice in Notes. Ask only for something that is truly dangerous or cannot be undone. The one exception is T156 (UI), where Kirtan asked you to ask for or reference the supplementary video.
