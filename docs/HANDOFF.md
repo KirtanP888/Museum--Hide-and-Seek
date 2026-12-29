@@ -1082,3 +1082,11 @@ Contract changes also go in [docs/CONTRACTS.md](CONTRACTS.md).
 - **Contract Changes:** none
 - **Studio Sync Needed:** no (test only)
 - **Left over:** none for CI; every step passes locally, including `tests/guardGear` after a fresh build. graphify is not installed here, so the graph was not updated
+
+### 2026-12-29 18:14 · reels · Kirtan's Claude
+- **Agent:** Kirtan's Claude
+- **Task:** New reel pipeline: skill, three story scripts, Fish Audio voice and sound effect scripts (no board task)
+- **Files Changed:** .agents/skills/museum-reels/, .claude/skills/museum-reels/, reels/, docs/HANDOFF.md
+- **Contract Changes:** none
+- **Studio Sync Needed:** no
+- **Left over:** nothing rendered yet; Fish Audio call untested (no key)
